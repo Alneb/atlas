@@ -2526,12 +2526,33 @@ function Xi(e, t = /* @__PURE__ */ new Date()) {
 	}
 	return o.setHours(a[2] ? Number(a[2]) : 8, a[3] ? Number(a[3]) : 0, 0, 0), Math.floor(o.getTime() / 1e3);
 }
-var Zi = (e, t, n) => typeof e.confirm == "function" ? e.confirm(t, n) : Promise.resolve(window.confirm(t)), Qi = (e, t, n = "") => typeof e.input == "function" ? e.input(t, { value: n }) : Promise.resolve(window.prompt(t, n)?.trim() || null), $i = /* @__PURE__ */ yr("<iframe class=\"frame svelte-16wjo63\" sandbox=\"allow-same-origin allow-scripts allow-popups allow-popups-to-escape-sandbox\" scrolling=\"no\"></iframe>"), ea = {
+var Zi = (e, t, n) => typeof e.confirm == "function" ? e.confirm(t, n) : Promise.resolve(window.confirm(t)), Qi = (e, t, n = "") => typeof e.input == "function" ? e.input(t, { value: n }) : Promise.resolve(window.prompt(t, n)?.trim() || null);
+// plugins/stable/email/ui/src/open-mail.ts
+function $i(e, t = {}) {
+	window.__atlasEmailOpen = t, e.openView(void 0, {
+		title: "Email",
+		icon: "mail"
+	}), setTimeout(() => window.dispatchEvent(new CustomEvent("atlas-email:open", { detail: t })), 0);
+}
+// plugins/stable/email/ui/src/rules-host.ts
+var ea = (e) => ({
+	call: (t, n = {}, r = 120) => Li(e, t, n, r),
+	search: (t) => $i(e, { search: t }),
+	toast: (t, n = "info") => e.toast("Email", t, n),
+	atlas: { open: (t, n, r) => e.open(t, n, r) }
+}), ta = JSON.stringify({ dialog: "rules" }), na = JSON.stringify({ dialog: "thunderbird" }), ra = (e) => typeof e.openDialog == "function" ? void e.openDialog(na, {
+	title: "Import from Thunderbird",
+	width: 640,
+	height: 560
+}) : e.openView(na, {
+	title: "Thunderbird",
+	icon: "mail"
+}), ia = /* @__PURE__ */ yr("<iframe class=\"frame svelte-16wjo63\" sandbox=\"allow-same-origin allow-scripts allow-popups allow-popups-to-escape-sandbox\" scrolling=\"no\"></iframe>"), aa = {
 	hash: "svelte-16wjo63",
 	code: ".frame.svelte-16wjo63 {display:block;width:100%;border:0;background:transparent;color-scheme:normal;}"
 };
-function ta(e, t) {
-	Ke(t, !0), Jr(e, ea);
+function oa(e, t) {
+	Ke(t, !0), Jr(e, aa);
 	let n = ji(t, "plain", 3, !1), r = ji(t, "remote", 3, !1), i = ji(t, "prose", 3, ""), a = ji(t, "title", 3, "The message"), o = ji(t, "quotes", 3, !0);
 	function s() {
 		let e = document.documentElement, t = getComputedStyle(e), n = e.dataset.theme !== "light", r = (e, r, i) => t.getPropertyValue(e).trim() || (n ? i : r);
@@ -2683,31 +2704,36 @@ mark.atlas-find.cur{background:color-mix(in srgb,${o.orange} 45%,transparent)}
 			})));
 		});
 	}
-	var x = $i();
+	var x = ia();
 	let S;
 	Oi(x, (e) => F(u, e), () => Z(u)), wn(() => {
 		$(x, "title", a()), $(x, "srcdoc", Z(y)), S = ai(x, "", S, { height: `${Z(d) ?? ""}px` });
 	}), ur("load", x, b), cr(x), wr(e, x), qe();
 }
-// plugins/stable/email/ui/src/open-mail.ts
-function na(e, t = {}) {
-	window.__atlasEmailOpen = t, e.openView(void 0, {
-		title: "Email",
+// plugins/stable/email/ui/src/signin.ts
+var sa = (e, t) => JSON.stringify({
+	dialog: "signin",
+	account: e,
+	record: t
+});
+function ca(e, t) {
+	let n = typeof t == "object" ? t : void 0, r = sa(typeof t == "string" ? t : n?.name, n);
+	typeof e.openDialog == "function" ? e.openDialog(r, {
+		title: "Sign in",
+		width: 560,
+		height: 360
+	}) : e.openView(r, {
+		title: "Mail sign-in",
 		icon: "mail"
-	}), setTimeout(() => window.dispatchEvent(new CustomEvent("atlas-email:open", { detail: t })), 0);
+	});
 }
-// plugins/stable/email/ui/src/rules-host.ts
-var ra = (e) => ({
-	call: (t, n = {}, r = 120) => Li(e, t, n, r),
-	search: (t) => na(e, { search: t }),
-	toast: (t, n = "info") => e.toast("Email", t, n),
-	atlas: { open: (t, n, r) => e.open(t, n, r) }
-}), ia = JSON.stringify({ dialog: "rules" }), aa = JSON.stringify({ dialog: "thunderbird" }), oa = /* @__PURE__ */ yr("<div class=\"rule svelte-1mt0jy7\"><input class=\"when svelte-1mt0jy7\" placeholder=\"from:newsletter@shop.example\" aria-label=\"When new mail matches\"/> <span class=\"arrow svelte-1mt0jy7\">→</span> <input class=\"acts svelte-1mt0jy7\" placeholder=\"move Newsletters, read\" aria-label=\"Do\" list=\"email-rule-actions\"/> <button class=\"tool svelte-1mt0jy7\" title=\"Show the mail it matches now\"><!></button> <button class=\"tool svelte-1mt0jy7\" title=\"Remove this rule\"><!></button></div>"), sa = /* @__PURE__ */ yr("<p class=\"faint svelte-1mt0jy7\">No rules yet.</p>"), ca = /* @__PURE__ */ yr("<option></option>"), la = /* @__PURE__ */ yr("<p class=\"error svelte-1mt0jy7\"> </p>"), ua = /* @__PURE__ */ yr("<button class=\"atlas-btn svelte-1mt0jy7\">Cancel</button>"), da = /* @__PURE__ */ yr("<div><span class=\"faint svelte-1mt0jy7\">for new mail in an inbox · kept in <button class=\"link svelte-1mt0jy7\"> </button></span> <p class=\"hint svelte-1mt0jy7\">When new mail matches the search, do the actions in order. A search is written as in the search box: <code class=\"svelte-1mt0jy7\">from:shop.example</code>, <code class=\"svelte-1mt0jy7\">subject:invoice has:attachment</code>, <code class=\"svelte-1mt0jy7\">list:physics</code>, <code class=\"svelte-1mt0jy7\">-from:boss</code>, several people at once: <code class=\"svelte-1mt0jy7\">from:ana@uni.example,bo@uni.example</code>. <b>important</b> stars it and keeps the conversation as a note at once; <b>not-important</b> moves it out of the inbox; <b>stop</b> keeps later rules from seeing it; <b>save</b> keeps the conversation as a note.</p> <!> <datalist id=\"email-rule-actions\"></datalist> <!> <footer class=\"svelte-1mt0jy7\"><button class=\"atlas-btn svelte-1mt0jy7\"><!> Add a rule</button> <span class=\"grow svelte-1mt0jy7\"></span> <!> <button class=\"atlas-btn primary svelte-1mt0jy7\"> </button></footer></div>"), fa = {
+// plugins/stable/email/ui/src/Rules.svelte
+var la = /* @__PURE__ */ yr("<div class=\"rule svelte-1mt0jy7\"><input class=\"when svelte-1mt0jy7\" placeholder=\"from:newsletter@shop.example\" aria-label=\"When new mail matches\"/> <span class=\"arrow svelte-1mt0jy7\">→</span> <input class=\"acts svelte-1mt0jy7\" placeholder=\"move Newsletters, read\" aria-label=\"Do\" list=\"email-rule-actions\"/> <button class=\"tool svelte-1mt0jy7\" title=\"Show the mail it matches now\"><!></button> <button class=\"tool svelte-1mt0jy7\" title=\"Remove this rule\"><!></button></div>"), ua = /* @__PURE__ */ yr("<p class=\"faint svelte-1mt0jy7\">No rules yet.</p>"), da = /* @__PURE__ */ yr("<option></option>"), fa = /* @__PURE__ */ yr("<p class=\"error svelte-1mt0jy7\"> </p>"), pa = /* @__PURE__ */ yr("<button class=\"atlas-btn svelte-1mt0jy7\">Cancel</button>"), ma = /* @__PURE__ */ yr("<div><span class=\"faint svelte-1mt0jy7\">for new mail in an inbox · kept in <button class=\"link svelte-1mt0jy7\"> </button></span> <p class=\"hint svelte-1mt0jy7\">When new mail matches the search, do the actions in order. A search is written as in the search box: <code class=\"svelte-1mt0jy7\">from:shop.example</code>, <code class=\"svelte-1mt0jy7\">subject:invoice has:attachment</code>, <code class=\"svelte-1mt0jy7\">list:physics</code>, <code class=\"svelte-1mt0jy7\">-from:boss</code>, several people at once: <code class=\"svelte-1mt0jy7\">from:ana@uni.example,bo@uni.example</code>. <b>important</b> stars it and keeps the conversation as a note at once; <b>not-important</b> moves it out of the inbox; <b>stop</b> keeps later rules from seeing it; <b>save</b> keeps the conversation as a note.</p> <!> <datalist id=\"email-rule-actions\"></datalist> <!> <footer class=\"svelte-1mt0jy7\"><button class=\"atlas-btn svelte-1mt0jy7\"><!> Add a rule</button> <span class=\"grow svelte-1mt0jy7\"></span> <!> <button class=\"atlas-btn primary svelte-1mt0jy7\"> </button></footer></div>"), ha = {
 	hash: "svelte-1mt0jy7",
 	code: ".page.svelte-1mt0jy7 {display:grid;gap:10px;container-type:inline-size;}.dialog.svelte-1mt0jy7 {display:grid;gap:10px;align-content:start;container-type:inline-size;padding:14px 18px;height:100%;box-sizing:border-box;overflow:auto;}.faint.svelte-1mt0jy7 {color:var(--text-faint);font-size:0.9em;}.hint.svelte-1mt0jy7 {margin:0;color:var(--text-muted);font-size:0.9em;line-height:1.5;}code.svelte-1mt0jy7 {font-family:var(--font-mono);font-size:0.9em;background:var(--bg-hover);padding:0 4px;border-radius:4px;}.link.svelte-1mt0jy7 {all:unset;cursor:pointer;color:var(--accent);}.rule.svelte-1mt0jy7 {display:flex;gap:8px;align-items:center;}.rule.svelte-1mt0jy7 input:where(.svelte-1mt0jy7) {min-width:0;background:var(--bg);color:var(--text);border:1px solid var(--border-strong);border-radius:var(--radius-sm);padding:6px 9px;font:inherit;}.when.svelte-1mt0jy7 {flex:3;font-family:var(--font-mono);font-size:0.92em !important;}.acts.svelte-1mt0jy7 {flex:2;}.arrow.svelte-1mt0jy7 {color:var(--text-faint);}.tool.svelte-1mt0jy7 {all:unset;cursor:pointer;padding:6px;border-radius:var(--radius-sm);color:var(--text-muted);}.tool.svelte-1mt0jy7:hover {background:var(--bg-hover);color:var(--text);}footer.svelte-1mt0jy7 {display:flex;gap:8px;align-items:center;padding-top:6px;}footer.svelte-1mt0jy7 .atlas-btn:where(.svelte-1mt0jy7) {display:inline-flex;gap:6px;align-items:center;}.primary.svelte-1mt0jy7 {background:var(--accent) !important;color:var(--accent-fg) !important;border-color:transparent !important;}.grow.svelte-1mt0jy7 {flex:1;}.error.svelte-1mt0jy7 {color:var(--red);margin:0;}\n  @container (max-width: 600px) {.rule.svelte-1mt0jy7 {flex-wrap:wrap;}.when.svelte-1mt0jy7, .acts.svelte-1mt0jy7 {flex-basis:100%;}.arrow.svelte-1mt0jy7 {display:none;} }"
 };
-function pa(e, t) {
-	Ke(t, !0), Jr(e, fa);
+function ga(e, t) {
+	Ke(t, !0), Jr(e, ha);
 	let n = ji(t, "onclose", 3, () => {}), r = /* @__PURE__ */ ht(() => t.frame === "page"), i = /* @__PURE__ */ P(Yt([])), a = /* @__PURE__ */ P(""), o = /* @__PURE__ */ P(""), s = /* @__PURE__ */ P(!1), c = [
 		"important",
 		"not-important",
@@ -2748,11 +2774,11 @@ function pa(e, t) {
 	async function f(e) {
 		t.mail.search(e.when), n()();
 	}
-	var p = da(), m = an(p), h = R(an(m)), g = sn(h, !0);
+	var p = ma(), m = an(p), h = R(an(m)), g = sn(h, !0);
 	D(m);
 	var _ = R(m, 4);
 	Vr(_, 17, () => Z(i), Lr, (e, t, n) => {
-		var r = oa(), i = an(r);
+		var r = la(), i = an(r);
 		_i(i);
 		var a = R(i, 4);
 		_i(a);
@@ -2767,17 +2793,17 @@ function pa(e, t) {
 			size: 15
 		}), D(s), D(r), wn((e) => vi(a, e), [() => Z(t).actions.join(", ")]), Si(i, () => Z(t).when, (e) => Z(t).when = e), dr("input", a, (e) => Z(t).actions = e.currentTarget.value.split(",")), dr("click", o, () => f(Z(t))), dr("click", s, () => u(n)), wr(e, r);
 	}, (e) => {
-		wr(e, sa());
+		wr(e, ua());
 	});
 	var v = R(_, 2);
 	Vr(v, 20, () => c, (e) => e, (e, t) => {
-		var n = ca(), r = {};
+		var n = da(), r = {};
 		wn(() => {
 			r !== (r = t) && (n.value = (n.__value = r) ?? "");
 		}), wr(e, n);
 	}), D(v);
 	var y = R(v, 2), b = (e) => {
-		var t = la(), n = sn(t, !0);
+		var t = fa(), n = sn(t, !0);
 		wn(() => kr(n, Z(o))), wr(e, t);
 	};
 	Ir(y, (e) => {
@@ -2789,7 +2815,7 @@ function pa(e, t) {
 		size: 14
 	}), De(), D(S);
 	var ee = R(S, 4), te = (e) => {
-		var t = ua();
+		var t = pa();
 		dr("click", t, function(...e) {
 			n()?.apply(this, e);
 		}), wr(e, t);
@@ -2805,4 +2831,4 @@ function pa(e, t) {
 	}), dr("click", S, l), dr("click", ne, d), wr(e, p), qe();
 }
 fr(["click", "input"]);
-export { Qt as $, li as A, kr as B, ji as C, _i as D, Si as E, qr as F, Sr as G, wr as H, Vr as I, ur as J, fr as K, Lr as L, ai as M, ri as N, $ as O, Jr as P, vn as Q, Ir as R, Mi as S, Ei as T, Cr as U, Pr as V, yr as W, nr as X, Z as Y, wn as Z, Ki as _, na as a, F as at, zi as b, Zi as c, nt as ct, Wi as d, Ke as dt, an as et, qi as f, De as ft, Ri as g, Vi as h, m as ht, ra as i, Yt as it, ci as j, ui as k, Li as l, rt as lt, Xi as m, d as mt, ia as n, sn as nt, ta as o, P as ot, Ji as p, D as pt, dr as q, aa as r, R as rt, Qi as s, ht as st, pa as t, on as tt, Bi as u, qe as ut, Yi as v, Oi as w, Ii as x, Ui as y, Ar as z };
+export { wn as $, $ as A, Ir as B, Ii as C, Ei as D, Oi as E, ri as F, Cr as G, kr as H, Jr as I, fr as J, yr as K, qr as L, li as M, ci as N, Si as O, ai as P, nr as Q, Vr as R, zi as S, ji as T, Pr as U, Ar as V, wr as W, ur as X, dr as Y, Z, Vi as _, m as _t, na as a, R as at, Yi as b, $i as c, P as ct, Li as d, rt as dt, vn as et, Bi as f, qe as ft, Xi as g, d as gt, Ji as h, D as ht, ta as i, sn as it, ui as j, _i as k, Qi as l, ht as lt, qi as m, De as mt, ca as n, an as nt, ra as o, Yt as ot, Wi as p, Ke as pt, Sr as q, oa as r, on as rt, ea as s, F as st, ga as t, Qt as tt, Zi as u, nt as ut, Ri as v, Mi as w, Ui as x, Ki as y, Lr as z };

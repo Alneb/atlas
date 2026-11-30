@@ -277,6 +277,8 @@ export const actions: Action[] = [
   { id: "ui.capture-bar", title: "Capture in the bar", run: () => openPalette("capture") },
   // every capture by day, to triage (components/views/Captures.svelte): the `captures` block alone in a tab
   { id: "ui.captures", title: "Captures: triage what was captured", icon: "inbox", run: () => openCaptures() },
+  // the vault's trash (`.atlas/trash/`), to look through and restore: the `trash` block alone in a tab
+  { id: "ui.trash", title: "Trash: show the vault's trash (restore)", icon: "trash", run: () => void open({ kind: "block", src: "type: trash\n", doc: "", title: "Trash", icon: "trash" }) },
   // what must be done by a day — dated tasks, notes with due:, deadline calendars (lib/deadlines.ts): its page, and its box on Home
   { id: "ui.deadlines", title: "Deadlines: what is due, overdue first", icon: "flag", label: "Deadlines", run: () => void import("./deadlines").then((m) => m.openDeadlines()) },
   { id: "ui.home.addDeadlines", title: "Home: add the deadlines box", icon: "flag", run: () => void import("./deadlines").then((m) => m.addDeadlinesToHome()) },
@@ -331,7 +333,9 @@ export const actions: Action[] = [
   { id: "ui.sidePanel.move", title: "Move side panel (beside the editors ↔ in the left bar)", run: () => placeSidePanel(sideInBar() ? "dock" : "sidebar") },
   { id: "ui.panel", title: "Show / hide terminal panel", icon: "terminal", label: "Terminal (show / hide)", keys: "Super+J", run: () => toggleTerminalPanel() },
   { id: "ui.panel.move", title: "Move terminal panel (bottom ↔ right)", run: () => setTerminalPosition(settings.config?.terminal.position === "right" ? "bottom" : "right") },
-  { id: "ui.properties.inline", title: "Properties: show them in the note (as Obsidian)", run: () => setPropertiesView("inline") },
+  { id: "ui.properties.inline", title: "Properties: show them in the note, to read", run: () => setPropertiesView("inline") },
+  { id: "ui.properties.editable", title: "Properties: edit them in the note (as Obsidian and Notion)", run: () => setPropertiesView("editable") },
+  { id: "ui.properties.panel", title: "Properties: edit them in a panel beside the note", run: () => setPropertiesView("panel") },
   { id: "ui.web", title: "Open web page…", run: () => openPalette("url") },
   { id: "web.forgetSiteData", title: "Web tabs: forget sign-ins and site data", icon: "globe", run: () => void import("./web-links").then((m) => m.forgetWebData()) },
   { id: "ui.openWith", title: "Open with… (this file in another view)", keys: "Ctrl+Alt+O", run: () => openWith() },

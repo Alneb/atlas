@@ -485,8 +485,10 @@ pub enum TabSwitcher {
 pub enum PropertiesView {
     /// Out of the way: a faint "Properties" line above the note; a click shows the YAML.
     Hidden,
-    /// In the note, above its text, as Obsidian shows them.
+    /// In the note, above its text, as Obsidian shows them: a table to read (Alt+click edits the YAML).
     Inline,
+    /// In the note, above its text, each one edited in place with a control of its kind (Obsidian's and Notion's way).
+    Editable,
     /// In a panel at the right of the note, one control per property (date, list, link…).
     Panel,
 }
@@ -752,8 +754,8 @@ pub struct EditorConfig {
     /// one's typing and cursor show on the other as it happens, and drawings share their strokes and pen. Off: each
     /// device saves on its own, as files do.
     pub live: bool,
-    /// A note's properties (its frontmatter): hidden behind a "Properties" line, shown in the note,
-    /// or in a panel at the right of the note where each one is edited with a control of its kind.
+    /// A note's properties (its frontmatter): hidden behind a "Properties" line, shown in the note (to read, or each
+    /// one edited in place), or in a panel at the right of the note where each one is edited with a control of its kind.
     pub properties: PropertiesView,
     /// The vault's property spec: which properties exist, their kinds and which note types use
     /// them (the panel's controls and suggestions). A path from the vault's root; without the

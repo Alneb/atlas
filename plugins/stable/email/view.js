@@ -1,12 +1,12 @@
-import { $ as e, A as t, B as n, C as r, D as i, E as a, F as o, G as s, H as c, I as l, J as u, K as d, L as f, M as p, N as m, O as h, P as g, Q as _, R as v, S as y, T as b, U as x, V as S, W as C, X as w, Y as T, Z as E, _ as D, at as O, b as k, c as A, d as j, dt as M, et as N, f as P, ft as F, g as I, h as L, ht as R, i as z, it as B, j as V, k as ee, l as H, lt as U, m as W, n as te, nt as G, o as ne, ot as K, p as re, pt as q, q as J, r as ie, rt as Y, s as ae, st as X, t as oe, tt as Z, u as se, ut as ce, v as le, w as ue, x as Q, y as de, z as fe } from "./ui-lib/Rules.js";
+import { $ as e, A as t, B as n, C as r, D as i, E as a, F as o, G as s, H as c, I as l, J as u, K as d, L as f, M as p, N as m, O as h, P as g, Q as _, R as v, S as y, T as b, U as x, V as S, W as C, X as w, Y as T, Z as E, _ as D, _t as O, a as k, at as A, b as j, ct as M, d as N, dt as P, et as F, f as I, ft as ee, g as L, h as R, ht as z, i as B, it as V, j as H, k as te, l as ne, lt as U, m as W, mt as G, n as K, nt as q, o as re, ot as J, p as Y, pt as ie, q as ae, r as oe, rt as X, s as se, st as Z, t as ce, tt as le, u as Q, v as ue, w as de, x as fe, y as pe, z as me } from "./ui-lib/Rules.js";
 // plugins/stable/email/ui/src/Sidebar.svelte
-var pe = C("<span>New message</span>"), me = C("<span class=\"name svelte-t2e5ba\"> </span>"), $ = C("<span> </span>"), he = C("<button><!> <!> <!></button>"), ge = C("<span class=\"ini acct-ini svelte-t2e5ba\"> </span><span></span>", 1), _e = C("<span class=\"spin svelte-t2e5ba\" title=\"Checking for mail…\"></span>"), ve = C("<span class=\"faint svelte-t2e5ba\">offline</span>"), ye = C("<!> <span class=\"acct svelte-t2e5ba\"> </span> <!> <!>", 1), be = C("<b>Sign-in needed.</b>"), xe = C("<button class=\"link svelte-t2e5ba\">Sign in…</button>"), Se = C("<div class=\"err svelte-t2e5ba\" role=\"alert\"><span class=\"svelte-t2e5ba\"><!> </span> <!> <button class=\"link svelte-t2e5ba\">Settings…</button></div>"), Ce = C("<span class=\"ini svelte-t2e5ba\" aria-hidden=\"true\"> </span>"), we = C("<button class=\"twist svelte-t2e5ba\"><!></button>"), Te = C("<div class=\"frow svelte-t2e5ba\"><button><!> <!> <!></button> <!></div>"), Ee = C("<button><!><span class=\"name svelte-t2e5ba\"> </span></button>"), De = C("<button class=\"row faint svelte-t2e5ba\"><!><span class=\"name svelte-t2e5ba\"> </span></button> <!>", 1), Oe = C("<button class=\"row faint add svelte-t2e5ba\"><!><span class=\"name svelte-t2e5ba\">New folder…</span></button>"), ke = C("<!> <!> <!>", 1), Ae = C("<div class=\"group svelte-t2e5ba\"><button class=\"head svelte-t2e5ba\"><!></button> <!> <!></div>"), je = C("<div class=\"empty svelte-t2e5ba\"><p class=\"svelte-t2e5ba\">No mail account yet.</p> <button class=\"atlas-btn\">Add an account…</button></div>"), Me = C("<nav aria-label=\"Mail folders\"><button class=\"compose svelte-t2e5ba\" title=\"New message (c)\"><!><!></button> <div class=\"group svelte-t2e5ba\"></div> <!></nav>"), Ne = {
+var $ = d("<span>New message</span>"), he = d("<span class=\"name svelte-t2e5ba\"> </span>"), ge = d("<span> </span>"), _e = d("<button><!> <!> <!></button>"), ve = d("<span class=\"ini acct-ini svelte-t2e5ba\"> </span><span></span>", 1), ye = d("<span class=\"spin svelte-t2e5ba\" title=\"Checking for mail…\"></span>"), be = d("<span class=\"faint svelte-t2e5ba\">offline</span>"), xe = d("<!> <span class=\"acct svelte-t2e5ba\"> </span> <!> <!>", 1), Se = d("<b>Sign-in needed.</b>"), Ce = d("<button class=\"link svelte-t2e5ba\">Sign in…</button>"), we = d("<div class=\"err svelte-t2e5ba\" role=\"alert\"><span class=\"svelte-t2e5ba\"><!> </span> <!> <button class=\"link svelte-t2e5ba\">Settings…</button></div>"), Te = d("<span class=\"ini svelte-t2e5ba\" aria-hidden=\"true\"> </span>"), Ee = d("<button class=\"twist svelte-t2e5ba\"><!></button>"), De = d("<div class=\"frow svelte-t2e5ba\"><button><!> <!> <!></button> <!></div>"), Oe = d("<button><!><span class=\"name svelte-t2e5ba\"> </span></button>"), ke = d("<button class=\"row faint svelte-t2e5ba\"><!><span class=\"name svelte-t2e5ba\"> </span></button> <!>", 1), Ae = d("<button class=\"row faint add svelte-t2e5ba\"><!><span class=\"name svelte-t2e5ba\">New folder…</span></button>"), je = d("<!> <!> <!>", 1), Me = d("<div class=\"group svelte-t2e5ba\"><button class=\"head svelte-t2e5ba\"><!></button> <!> <!></div>"), Ne = d("<div class=\"empty svelte-t2e5ba\"><p class=\"svelte-t2e5ba\">No mail account yet.</p> <button class=\"atlas-btn\">Add an account…</button> <button class=\"link svelte-t2e5ba\">From Thunderbird…</button></div>"), Pe = d("<nav aria-label=\"Mail folders\"><button class=\"compose svelte-t2e5ba\" title=\"New message (c)\"><!><!></button> <div class=\"group svelte-t2e5ba\"></div> <!></nav>"), Fe = {
 	hash: "svelte-t2e5ba",
 	code: ".side.svelte-t2e5ba {display:flex;flex-direction:column;gap:10px;padding:10px 8px 16px;overflow-y:auto;height:100%;box-sizing:border-box;font-size:0.95em;}.compose.svelte-t2e5ba {all:unset;box-sizing:border-box;display:flex;align-items:center;gap:10px;cursor:pointer;padding:9px 14px;border-radius:var(--radius);background:var(--accent);color:var(--accent-fg);font-weight:600;box-shadow:var(--shadow-sm);}.compose.svelte-t2e5ba:hover {filter:brightness(1.06);}.compose.svelte-t2e5ba:focus-visible {outline:2px solid var(--accent-strong);outline-offset:2px;}.rail.svelte-t2e5ba .compose:where(.svelte-t2e5ba) {justify-content:center;padding:9px;}.group.svelte-t2e5ba {display:flex;flex-direction:column;gap:1px;}.row.svelte-t2e5ba {all:unset;box-sizing:border-box;display:flex;align-items:center;gap:9px;cursor:pointer;padding:5px 8px 5px calc(8px + var(--depth, 0) * 14px);border-radius:var(--radius-sm);color:var(--text-muted);min-height:28px;flex:1;min-width:0;}.row.svelte-t2e5ba:hover {background:var(--bg-hover);color:var(--text);}.row.on.svelte-t2e5ba {background:var(--accent-soft);color:var(--accent-strong);font-weight:600;}.row.over.svelte-t2e5ba {outline:2px dashed var(--accent);background:var(--accent-soft);}.row.svelte-t2e5ba:focus-visible, .head.svelte-t2e5ba:focus-visible, .twist.svelte-t2e5ba:focus-visible {outline:2px solid var(--accent);outline-offset:-2px;}.rail.svelte-t2e5ba .row:where(.svelte-t2e5ba) {justify-content:center;padding:6px;}.frow.svelte-t2e5ba {display:flex;align-items:center;}.twist.svelte-t2e5ba {all:unset;cursor:pointer;padding:6px;border-radius:var(--radius-sm);color:var(--text-faint);}.twist.svelte-t2e5ba:hover {background:var(--bg-hover);color:var(--text);}.name.svelte-t2e5ba {flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}.n.svelte-t2e5ba {font-size:0.85em;color:var(--text-faint);font-variant-numeric:tabular-nums;}.n.strong.svelte-t2e5ba {color:var(--text);font-weight:600;}.rail.svelte-t2e5ba .n:where(.svelte-t2e5ba) {display:none;}.head.svelte-t2e5ba {all:unset;display:flex;align-items:center;gap:6px;cursor:pointer;padding:8px 8px 4px;color:var(--text-faint);font-size:0.78em;text-transform:uppercase;letter-spacing:0.06em;font-weight:600;min-width:0;}.head.svelte-t2e5ba:hover {color:var(--text-muted);}.rail.svelte-t2e5ba .head:where(.svelte-t2e5ba) {justify-content:center;padding:8px 0 4px;}.acct.svelte-t2e5ba {overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-transform:none;letter-spacing:0;font-size:1.15em;}.faint.svelte-t2e5ba {color:var(--text-faint);font-weight:400;}.add.svelte-t2e5ba {font-size:0.9em;}\n  /* the rail's letter for a folder with no role of its own (and for an account): plain folders all drew the same\n     icon there, and two accounts' Inbox / Trash looked alike, with nothing to tell them apart but the tooltip */.ini.svelte-t2e5ba {width:18px;height:18px;display:inline-grid;place-items:center;border-radius:5px;border:1px solid var(--border);font-size:0.78em;font-weight:600;line-height:1;color:inherit;text-transform:uppercase;}.acct-ini.svelte-t2e5ba {border:none;background:var(--bg-hover);color:var(--text-muted);letter-spacing:0;font-size:1em;}.dot.svelte-t2e5ba {width:8px;height:8px;border-radius:50%;background:var(--text-faint);}.dot.busy.svelte-t2e5ba {background:var(--accent);}.dot.bad.svelte-t2e5ba {background:var(--red);}.dot.off.svelte-t2e5ba {background:transparent;border:1px solid var(--text-faint);}.spin.svelte-t2e5ba {width:9px;height:9px;border-radius:50%;border:2px solid var(--accent);border-right-color:transparent; animation: svelte-t2e5ba-spin 0.8s linear infinite;}\n  @keyframes svelte-t2e5ba-spin { to { transform: rotate(360deg); } }\n  @media (prefers-reduced-motion: reduce) {.spin.svelte-t2e5ba { animation: none;} }.err.svelte-t2e5ba {margin:2px 6px 6px;padding:8px 10px;border-radius:var(--radius-sm);background:color-mix(in srgb, var(--red) 12%, transparent);color:var(--text);font-size:0.88em;display:flex;flex-wrap:wrap;gap:6px 10px;}.err.svelte-t2e5ba span:where(.svelte-t2e5ba) {flex-basis:100%;overflow-wrap:anywhere;}.link.svelte-t2e5ba {all:unset;cursor:pointer;color:var(--accent);}.empty.svelte-t2e5ba {padding:14px 8px;color:var(--text-muted);display:grid;gap:8px;justify-items:start;}.empty.svelte-t2e5ba p:where(.svelte-t2e5ba) {margin:0;}"
 };
-function Pe(e, t) {
-	M(t, !0), g(e, Ne);
-	let i = r(t, "rail", 3, !1), a = [
+function Ie(i, a) {
+	ie(a, !0), l(i, Fe);
+	let u = b(a, "rail", 3, !1), d = [
 		[
 			"inbox",
 			"Inbox",
@@ -47,7 +47,7 @@ function Pe(e, t) {
 			"All mail",
 			"all"
 		]
-	], o = {
+	], f = {
 		inbox: "inbox",
 		sent: "send",
 		drafts: "draft",
@@ -57,7 +57,7 @@ function Pe(e, t) {
 		snoozed: "clock",
 		unimportant: "down",
 		all: "all"
-	}, s = {
+	}, p = {
 		inbox: 0,
 		unimportant: 1,
 		snoozed: 2,
@@ -67,7 +67,7 @@ function Pe(e, t) {
 		junk: 6,
 		trash: 7,
 		all: 8
-	}, d = X(() => t.mail.accounts.filter((e) => !e.error).length > 1), f = K(B(y())), _ = K(null);
+	}, m = U(() => a.mail.accounts.filter((e) => !e.error).length > 1), h = M(J(y())), _ = M(null);
 	function y() {
 		try {
 			return JSON.parse(localStorage.getItem("atlas-email-folded") ?? "{}");
@@ -75,568 +75,568 @@ function Pe(e, t) {
 			return {};
 		}
 	}
-	function b(e) {
-		O(f, {
-			...T(f),
-			[e]: !T(f)[e]
+	function x(e) {
+		Z(h, {
+			...E(h),
+			[e]: !E(h)[e]
 		}, !0);
 		try {
-			localStorage.setItem("atlas-email-folded", JSON.stringify(T(f)));
+			localStorage.setItem("atlas-email-folded", JSON.stringify(E(h)));
 		} catch {}
 	}
 	function S(e) {
-		let n = t.mail.folders.filter((t) => t.account === e), r = n.filter((e) => e.role === "other" || e.role === "view"), i = n.filter((e) => e.role !== "other" && e.role !== "view"), a = i.filter((e) => e.role && s[e.role] !== void 0).sort((e, t) => s[e.role] - s[t.role]), o = i.filter((e) => !a.includes(e)).sort((e, t) => e.label.localeCompare(t.label)), c = a.map((e) => ({
+		let t = a.mail.folders.filter((t) => t.account === e), n = t.filter((e) => e.role === "other" || e.role === "view"), r = t.filter((e) => e.role !== "other" && e.role !== "view"), i = r.filter((e) => e.role && p[e.role] !== void 0).sort((e, t) => p[e.role] - p[t.role]), o = r.filter((e) => !i.includes(e)).sort((e, t) => e.label.localeCompare(t.label)), s = i.map((e) => ({
 			f: e,
 			depth: 0,
 			children: 0
-		})), l = (e) => e.label.split(e.delimiter ?? "/");
+		})), c = (e) => e.label.split(e.delimiter ?? "/");
 		for (let t of o) {
-			let n = l(t).length - 1, r = o.filter((e) => e !== t && e.label.startsWith(t.label + (t.delimiter ?? "/"))).length;
-			o.some((n) => n !== t && t.label.startsWith(n.label + (n.delimiter ?? "/")) && T(f)[`${e}:${n.path}`]) || c.push({
+			let n = c(t).length - 1, r = o.filter((e) => e !== t && e.label.startsWith(t.label + (t.delimiter ?? "/"))).length;
+			o.some((n) => n !== t && t.label.startsWith(n.label + (n.delimiter ?? "/")) && E(h)[`${e}:${n.path}`]) || s.push({
 				f: t,
 				depth: n,
 				children: r
 			});
 		}
 		return {
-			main: c,
-			other: r
+			main: s,
+			other: n
 		};
 	}
-	let C = (e) => e.label.split(e.delimiter ?? "/").at(-1) ?? e.label, w = (e) => /[\p{L}\p{N}]/u.exec(e)?.[0] ?? "·";
-	function D(e) {
-		t.mail.go(e), t.onpicked?.();
+	let D = (e) => e.label.split(e.delimiter ?? "/").at(-1) ?? e.label, k = (e) => /[\p{L}\p{N}]/u.exec(e)?.[0] ?? "·";
+	function j(e) {
+		a.mail.go(e), a.onpicked?.();
 	}
-	let k = (e, n = null) => t.mail.view.name === e && t.mail.view.account === n, A = (e) => t.mail.view.name === "folder" && t.mail.view.account === e.account && t.mail.view.folder === e.path, j = (e) => [
+	let N = (e, t = null) => a.mail.view.name === e && a.mail.view.account === t, P = (e) => a.mail.view.name === "folder" && a.mail.view.account === e.account && a.mail.view.folder === e.path, F = (e) => [
 		"inbox",
 		"snoozed",
 		"drafts",
 		"scheduled",
 		"unimportant"
-	].includes(e) ? t.mail.counts[e] : void 0;
-	function P(e, n) {
-		e.preventDefault(), O(_, null);
-		let r = JSON.parse(e.dataTransfer?.getData("application/x-atlas-mail") || "[]"), i = t.mail.rows.filter((e) => r.includes(e.id) && e.account === n.account), a = i.filter((e) => e.folder !== n.path);
-		(!i.length || a.length) && (a.length ? t.mail.moveTo(n.path, n.label, a) : r.length && t.mail.toast("Mail moves within its own account", "error"));
+	].includes(e) ? a.mail.counts[e] : void 0;
+	function I(e, t) {
+		e.preventDefault(), Z(_, null);
+		let n = JSON.parse(e.dataTransfer?.getData("application/x-atlas-mail") || "[]"), r = a.mail.rows.filter((e) => n.includes(e.id) && e.account === t.account), i = r.filter((e) => e.folder !== t.path);
+		(!r.length || i.length) && (i.length ? a.mail.moveTo(t.path, t.label, i) : n.length && a.mail.toast("Mail moves within its own account", "error"));
 	}
-	var I = Me();
-	let L;
-	var z = N(I), V = N(z);
-	Q(V, {
+	var L = Pe();
+	let R;
+	var B = q(L), H = q(B);
+	r(H, {
 		name: "pen",
 		size: 17
 	});
-	var ee = Y(V), H = (e) => {
-		var t = pe();
-		c(e, t);
+	var te = A(H), ne = (e) => {
+		var t = $();
+		C(e, t);
 	};
-	v(ee, (e) => {
-		i() || e(H);
-	}), q(z);
-	var U = Y(z, 2);
-	l(U, 21, () => a, ([e, t, n]) => e, (e, t) => {
-		var r = X(() => R(T(t), 3));
-		let a = () => T(r)[0], o = () => T(r)[1], s = () => T(r)[2], l = X(() => j(a()));
-		var u = x(), f = Z(u), p = (e) => {
-			var t = he();
-			let r;
-			var u = N(t);
-			Q(u, { get name() {
-				return s();
+	n(te, (e) => {
+		u() || e(ne);
+	}), z(B);
+	var W = A(B, 2);
+	v(W, 21, () => d, ([e, t, n]) => e, (i, a) => {
+		var l = U(() => O(E(a), 3));
+		let d = () => E(l)[0], f = () => E(l)[1], p = () => E(l)[2], h = U(() => F(d()));
+		var g = s(), _ = X(g), v = (i) => {
+			var a = _e();
+			let s;
+			var l = q(a);
+			r(l, { get name() {
+				return p();
 			} });
-			var f = Y(u, 2), p = (e) => {
-				var t = me(), r = G(t, !0);
-				E(() => n(r, T(d) && a() === "inbox" ? "All inboxes" : o())), c(e, t);
+			var g = A(l, 2), _ = (t) => {
+				var n = he(), r = V(n, !0);
+				e(() => c(r, E(m) && d() === "inbox" ? "All inboxes" : f())), C(t, n);
 			};
-			v(f, (e) => {
-				i() || e(p);
+			n(g, (e) => {
+				u() || e(_);
 			});
-			var g = Y(f, 2), _ = (e) => {
-				var t = $();
+			var v = A(g, 2), y = (t) => {
+				var n = ge();
 				let r;
-				var i = G(t, !0);
-				E(() => {
-					r = m(t, 1, "n svelte-t2e5ba", null, r, { strong: a() === "inbox" }), n(i, a() === "inbox" ? T(l).unread : T(l).total);
-				}), c(e, t);
+				var i = V(n, !0);
+				e(() => {
+					r = o(n, 1, "n svelte-t2e5ba", null, r, { strong: d() === "inbox" }), c(i, d() === "inbox" ? E(h).unread : E(h).total);
+				}), C(t, n);
 			};
-			v(g, (e) => {
-				T(l) && (a() === "inbox" ? T(l).unread : T(l).total) && e(_);
-			}), q(t), E((e) => {
-				r = m(t, 1, "row svelte-t2e5ba", null, r, { on: e }), h(t, "title", o());
-			}, [() => k(a())]), J("click", t, () => D({
-				name: a(),
+			n(v, (e) => {
+				E(h) && (d() === "inbox" ? E(h).unread : E(h).total) && e(y);
+			}), z(a), e((e) => {
+				s = o(a, 1, "row svelte-t2e5ba", null, s, { on: e }), t(a, "title", f());
+			}, [() => N(d())]), T("click", a, () => j({
+				name: d(),
 				account: null,
 				folder: null,
-				label: T(d) && a() === "inbox" ? "All inboxes" : o()
-			})), c(e, t);
+				label: E(m) && d() === "inbox" ? "All inboxes" : f()
+			})), C(i, a);
 		};
-		v(f, (e) => {
-			(a() !== "scheduled" && a() !== "unimportant" || (T(l)?.total ?? 0) > 0) && e(p);
-		}), c(e, u);
-	}), q(U);
-	var W = Y(U, 2);
-	l(W, 17, () => t.mail.accounts, (e) => e.name, (e, r) => {
-		let a = X(() => `acct:${T(r).name}`), s = X(() => S(T(r).name));
-		var d = Ae(), g = N(d), y = N(g), k = (e) => {
-			var t = ge(), i = Z(t), a = G(i, !0), o = Y(i);
+		n(_, (e) => {
+			(d() !== "scheduled" && d() !== "unimportant" || (E(h)?.total ?? 0) > 0) && e(v);
+		}), C(i, g);
+	}), z(W);
+	var K = A(W, 2);
+	v(K, 17, () => a.mail.accounts, (e) => e.name, (i, l) => {
+		let d = U(() => `acct:${E(l).name}`), p = U(() => S(E(l).name));
+		var m = Me(), y = q(m), b = q(y), O = (t) => {
+			var n = ve(), r = X(n), i = V(r, !0), a = A(r);
 			let s;
-			E((e) => {
-				n(a, e), s = m(o, 1, "dot svelte-t2e5ba", null, s, {
-					busy: T(r).syncing,
-					bad: T(r).error || T(r).status?.state === "error",
-					off: T(r).status?.state === "offline"
+			e((e) => {
+				c(i, e), s = o(a, 1, "dot svelte-t2e5ba", null, s, {
+					busy: E(l).syncing,
+					bad: E(l).error || E(l).status?.state === "error",
+					off: E(l).status?.state === "offline"
 				});
-			}, [() => w(T(r).name)]), c(e, t);
-		}, j = (e) => {
-			var t = ye(), i = Z(t);
+			}, [() => k(E(l).name)]), C(t, n);
+		}, M = (i) => {
+			var a = xe(), o = X(a);
 			{
-				let e = X(() => T(f)[T(a)] ? "right" : "down");
-				Q(i, {
+				let e = U(() => E(h)[E(d)] ? "right" : "down");
+				r(o, {
 					get name() {
-						return T(e);
+						return E(e);
 					},
 					size: 12
 				});
 			}
-			var o = Y(i, 2), s = G(o, !0), l = Y(o, 2), u = (e) => {
-				var t = _e();
-				c(e, t);
+			var s = A(o, 2), u = V(s, !0), f = A(s, 2), p = (e) => {
+				var t = ye();
+				C(e, t);
 			};
-			v(l, (e) => {
-				(T(r).syncing || T(r).status?.state === "syncing") && e(u);
+			n(f, (e) => {
+				(E(l).syncing || E(l).status?.state === "syncing") && e(p);
 			});
-			var d = Y(l, 2), p = (e) => {
-				var t = ve();
-				E(() => h(t, "title", T(r).status.error)), c(e, t);
+			var m = A(f, 2), g = (n) => {
+				var r = be();
+				e(() => t(r, "title", E(l).status.error)), C(n, r);
 			};
-			v(d, (e) => {
-				T(r).status?.state === "offline" && e(p);
-			}), E(() => n(s, T(r).name)), c(e, t);
+			n(m, (e) => {
+				E(l).status?.state === "offline" && e(g);
+			}), e(() => c(u, E(l).name)), C(i, a);
 		};
-		v(y, (e) => {
-			i() ? e(k) : e(j, -1);
-		}), q(g);
-		var M = Y(g, 2), I = (e) => {
-			var i = Se(), a = N(i), o = N(a), s = (e) => {
-				var t = be();
-				c(e, t);
+		n(b, (e) => {
+			u() ? e(O) : e(M, -1);
+		}), z(y);
+		var N = A(y, 2), F = (t) => {
+			var r = we(), i = q(r), o = q(i), s = (e) => {
+				var t = Se();
+				C(e, t);
 			};
-			v(o, (e) => {
-				!T(r).error && T(r).status?.trouble === "sign-in" && e(s);
+			n(o, (e) => {
+				!E(l).error && E(l).status?.trouble === "sign-in" && e(s);
 			});
-			var l = Y(o, 1, !0);
-			q(a);
-			var u = Y(a, 2), d = (e) => {
-				var t = xe();
-				J("click", t, () => window.dispatchEvent(new CustomEvent("atlas-email:signin", { detail: T(r).name }))), c(e, t);
+			var u = A(o, 1, !0);
+			z(i);
+			var d = A(i, 2), f = (e) => {
+				var t = Ce();
+				T("click", t, () => window.dispatchEvent(new CustomEvent("atlas-email:signin", { detail: E(l).name }))), C(e, t);
 			};
-			v(u, (e) => {
-				(T(r).outlook || T(r).google) && e(d);
+			n(d, (e) => {
+				(E(l).outlook || E(l).google) && e(f);
 			});
-			var f = Y(u, 2);
-			q(i), E(() => n(l, T(r).error ?? T(r).status?.error)), J("click", f, () => t.mail.atlas.plugin.openSettings()), c(e, i);
+			var p = A(d, 2);
+			z(r), e(() => c(u, E(l).error ?? E(l).status?.error)), T("click", p, () => a.mail.atlas.plugin.openSettings()), C(t, r);
 		};
-		v(M, (e) => {
-			(T(r).error || T(r).status?.state === "error") && e(I);
+		n(N, (e) => {
+			(E(l).error || E(l).status?.state === "error") && e(F);
 		});
-		var L = Y(M, 2), R = (e) => {
-			var t = ke(), d = Z(t);
-			l(d, 17, () => T(s).main, ({ f: e, depth: t, children: n }) => e.path, (e, t) => {
-				let a = () => T(t).f, s = () => T(t).depth, l = () => T(t).children;
-				var d = Te();
-				let g;
-				var y = N(d);
-				let x;
-				var S = N(y), k = (e) => {
-					var t = Ce(), r = G(t, !0);
-					E((e) => n(r, e), [() => w(C(a()))]), c(e, t);
-				}, j = (e) => {
+		var ee = A(N, 2), L = (i) => {
+			var a = je(), m = X(a);
+			v(m, 17, () => E(p).main, ({ f: e, depth: t, children: n }) => e.path, (i, a) => {
+				let s = () => E(a).f, d = () => E(a).depth, p = () => E(a).children;
+				var m = De();
+				let v;
+				var y = q(m);
+				let b;
+				var S = q(y), O = (t) => {
+					var n = Te(), r = V(n, !0);
+					e((e) => c(r, e), [() => k(D(s()))]), C(t, n);
+				}, M = (e) => {
 					{
-						let t = X(() => o[a().role ?? ""] ?? "folder");
-						Q(e, { get name() {
-							return T(t);
+						let t = U(() => f[s().role ?? ""] ?? "folder");
+						r(e, { get name() {
+							return E(t);
 						} });
 					}
 				};
-				v(S, (e) => {
-					i() && !o[a().role ?? ""] ? e(k) : e(j, -1);
+				n(S, (e) => {
+					u() && !f[s().role ?? ""] ? e(O) : e(M, -1);
 				});
-				var M = Y(S, 2), F = (e) => {
-					var t = me(), r = G(t, !0);
-					E((e) => n(r, e), [() => C(a())]), c(e, t);
+				var N = A(S, 2), F = (t) => {
+					var n = he(), r = V(n, !0);
+					e((e) => c(r, e), [() => D(s())]), C(t, n);
 				};
-				v(M, (e) => {
-					i() || e(F);
+				n(N, (e) => {
+					u() || e(F);
 				});
-				var I = Y(M, 2), L = (e) => {
-					var t = $();
+				var ee = A(N, 2), L = (t) => {
+					var n = ge();
 					let r;
-					var i = G(t, !0);
-					E(() => {
-						r = m(t, 1, "n svelte-t2e5ba", null, r, { strong: a().role === "inbox" }), n(i, a().unread);
-					}), c(e, t);
+					var i = V(n, !0);
+					e(() => {
+						r = o(n, 1, "n svelte-t2e5ba", null, r, { strong: s().role === "inbox" }), c(i, s().unread);
+					}), C(t, n);
 				};
-				v(I, (e) => {
-					a().unread && a().role !== "sent" && a().role !== "trash" && a().role !== "junk" && a().role !== "drafts" && e(L);
-				}), q(y);
-				var R = Y(y, 2), z = (e) => {
-					var t = we(), n = N(t);
+				n(ee, (e) => {
+					s().unread && s().role !== "sent" && s().role !== "trash" && s().role !== "junk" && s().role !== "drafts" && e(L);
+				}), z(y);
+				var R = A(y, 2), B = (n) => {
+					var i = Ee(), a = q(i);
 					{
-						let e = X(() => T(f)[`${T(r).name}:${a().path}`] ? "right" : "down");
-						Q(n, {
+						let e = U(() => E(h)[`${E(l).name}:${s().path}`] ? "right" : "down");
+						r(a, {
 							get name() {
-								return T(e);
+								return E(e);
 							},
 							size: 12
 						});
 					}
-					q(t), E(() => h(t, "aria-label", T(f)[`${T(r).name}:${a().path}`] ? "Show the folders in it" : "Hide the folders in it")), J("click", t, () => b(`${T(r).name}:${a().path}`)), c(e, t);
+					z(i), e(() => t(i, "aria-label", E(h)[`${E(l).name}:${s().path}`] ? "Show the folders in it" : "Hide the folders in it")), T("click", i, () => x(`${E(l).name}:${s().path}`)), C(n, i);
 				};
-				v(R, (e) => {
-					l() && !i() && e(z);
-				}), q(d), E((e) => {
-					g = p(d, "", g, { "--depth": i() ? 0 : s() }), x = m(y, 1, "row svelte-t2e5ba", null, x, {
+				n(R, (e) => {
+					p() && !u() && e(B);
+				}), z(m), e((e) => {
+					v = g(m, "", v, { "--depth": u() ? 0 : d() }), b = o(y, 1, "row svelte-t2e5ba", null, b, {
 						on: e,
-						over: T(_) === `${T(r).name}:${a().path}`
-					}), h(y, "title", i() ? `${a().label} · ${T(r).name}` : a().label);
-				}, [() => A(a())]), J("click", y, () => D({
+						over: E(_) === `${E(l).name}:${s().path}`
+					}), t(y, "title", u() ? `${s().label} · ${E(l).name}` : s().label);
+				}, [() => P(s())]), T("click", y, () => j({
 					name: "folder",
-					account: T(r).name,
-					folder: a().path,
-					label: a().label
-				})), u("dragover", y, (e) => {
-					e.preventDefault(), O(_, `${T(r).name}:${a().path}`);
-				}), u("dragleave", y, () => O(_, null)), u("drop", y, (e) => P(e, a())), c(e, d);
+					account: E(l).name,
+					folder: s().path,
+					label: s().label
+				})), w("dragover", y, (e) => {
+					e.preventDefault(), Z(_, `${E(l).name}:${s().path}`);
+				}), w("dragleave", y, () => Z(_, null)), w("drop", y, (e) => I(e, s())), C(i, m);
 			});
-			var g = Y(d, 2), y = (e) => {
-				var t = De(), i = Z(t), o = N(i);
+			var y = A(m, 2), b = (t) => {
+				var i = ke(), a = X(i), u = q(a);
 				{
-					let e = X(() => T(f)[`${T(a)}:other`] ? "down" : "right");
-					Q(o, {
+					let e = U(() => E(h)[`${E(d)}:other`] ? "down" : "right");
+					r(u, {
 						get name() {
-							return T(e);
+							return E(e);
 						},
 						size: 12
 					});
 				}
-				var u = Y(o), d = G(u);
-				q(i);
-				var h = Y(i, 2), g = (e) => {
-					var t = x(), i = Z(t);
-					l(i, 17, () => T(s).other, (e) => e.path, (e, t) => {
-						var i = Ee();
+				var f = A(u), m = V(f);
+				z(a);
+				var _ = A(a, 2), y = (t) => {
+					var n = s(), i = X(n);
+					v(i, 17, () => E(p).other, (e) => e.path, (t, n) => {
+						var i = Oe();
 						let a;
-						p(i, "", {}, { "--depth": 1 });
-						var o = N(i);
-						Q(o, { name: "folder" });
-						var s = Y(o), l = G(s, !0);
-						q(i), E((e) => {
-							a = m(i, 1, "row svelte-t2e5ba", null, a, { on: e }), n(l, T(t).label);
-						}, [() => A(T(t))]), J("click", i, () => D({
+						g(i, "", {}, { "--depth": 1 });
+						var s = q(i);
+						r(s, { name: "folder" });
+						var u = A(s), d = V(u, !0);
+						z(i), e((e) => {
+							a = o(i, 1, "row svelte-t2e5ba", null, a, { on: e }), c(d, E(n).label);
+						}, [() => P(E(n))]), T("click", i, () => j({
 							name: "folder",
-							account: T(r).name,
-							folder: T(t).path,
-							label: T(t).label
-						})), c(e, i);
-					}), c(e, t);
+							account: E(l).name,
+							folder: E(n).path,
+							label: E(n).label
+						})), C(t, i);
+					}), C(t, n);
 				};
-				v(h, (e) => {
-					T(f)[`${T(a)}:other`] && e(g);
-				}), E(() => n(d, `More (${T(s).other.length ?? ""})`)), J("click", i, () => b(`${T(a)}:other`)), c(e, t);
+				n(_, (e) => {
+					E(h)[`${E(d)}:other`] && e(y);
+				}), e(() => c(m, `More (${E(p).other.length ?? ""})`)), T("click", a, () => x(`${E(d)}:other`)), C(t, i);
 			};
-			v(g, (e) => {
-				T(s).other.length && !i() && e(y);
+			n(y, (e) => {
+				E(p).other.length && !u() && e(b);
 			});
-			var S = Y(g, 2), k = (e) => {
-				var t = Oe(), n = N(t);
-				Q(n, {
+			var S = A(y, 2), O = (e) => {
+				var t = Ae(), n = q(t);
+				r(n, {
 					name: "plus",
 					size: 14
-				}), F(), q(t), J("click", t, () => window.dispatchEvent(new CustomEvent("atlas-email:new-folder", { detail: T(r).name }))), c(e, t);
+				}), G(), z(t), T("click", t, () => window.dispatchEvent(new CustomEvent("atlas-email:new-folder", { detail: E(l).name }))), C(e, t);
 			};
-			v(S, (e) => {
-				i() || e(k);
-			}), c(e, t);
+			n(S, (e) => {
+				u() || e(O);
+			}), C(i, a);
 		};
-		v(L, (e) => {
-			!T(f)[T(a)] && !T(r).error && e(R);
-		}), q(d), E(() => {
-			h(g, "aria-expanded", !T(f)[T(a)]), h(g, "title", T(r).user ?? T(r).name);
-		}), J("click", g, () => b(T(a))), c(e, d);
+		n(ee, (e) => {
+			!E(h)[E(d)] && !E(l).error && e(L);
+		}), z(m), e(() => {
+			t(y, "aria-expanded", !E(h)[E(d)]), t(y, "title", E(l).user ?? E(l).name);
+		}), T("click", y, () => x(E(d))), C(i, m);
 	}, (e) => {
-		var n = x(), r = Z(n), a = (e) => {
-			var n = je(), r = Y(N(n), 2);
-			q(n), J("click", r, () => t.mail.atlas.plugin.openSettings()), c(e, n);
+		var t = s(), r = X(t), i = (e) => {
+			var t = Ne(), n = A(q(t), 2), r = A(n, 2);
+			z(t), T("click", n, () => a.mail.atlas.plugin.openSettings()), T("click", r, () => re(a.mail.atlas)), C(e, t);
 		};
-		v(r, (e) => {
-			i() || e(a);
-		}), c(e, n);
-	}), q(I), E(() => L = m(I, 1, "side svelte-t2e5ba", null, L, { rail: i() })), J("click", z, () => t.mail.compose()), c(e, I), ce();
+		n(r, (e) => {
+			u() || e(i);
+		}), C(e, t);
+	}), z(L), e(() => R = o(L, 1, "side svelte-t2e5ba", null, R, { rail: u() })), T("click", B, () => a.mail.compose()), C(i, L), ee();
 }
-d(["click"]);
+u(["click"]);
 // plugins/stable/email/ui/src/MessageList.svelte
-var Fe = C("<div class=\"sect svelte-g4my5v\">Everything else</div>"), Ie = C("<div class=\"sect svelte-g4my5v\"><!> Important<span class=\"faint svelte-g4my5v\"> </span></div> <!>", 1), Le = C("<div> </div>"), Re = C("<span></span>"), ze = C("<span class=\"udot svelte-g4my5v\" aria-label=\"unread\"></span>"), Be = C("<span class=\"count svelte-g4my5v\"> </span>"), Ve = C("<span class=\"draftmark svelte-g4my5v\">· Draft</span>"), He = C("<span class=\"subject svelte-g4my5v\"> <span class=\"snip svelte-g4my5v\"> </span></span>"), Ue = C("<span class=\"star svelte-g4my5v\"><!></span>"), We = C("<span class=\"chip acct svelte-g4my5v\"> </span>"), Ge = C("<span class=\"chip svelte-g4my5v\"> </span>"), Ke = C("<div class=\"line2 svelte-g4my5v\"><span class=\"subject svelte-g4my5v\"> </span></div> <div class=\"line3 svelte-g4my5v\"><!> <!> <span class=\"snip svelte-g4my5v\"> </span></div>", 1), qe = C("<div role=\"option\" tabindex=\"-1\" draggable=\"true\"><!> <button class=\"avatar svelte-g4my5v\"><!></button> <div class=\"main svelte-g4my5v\"><div class=\"line1 svelte-g4my5v\"><!> <span class=\"who svelte-g4my5v\"> <!><!></span> <!> <span class=\"marks svelte-g4my5v\"><!> <!> <!></span> <time class=\"date svelte-g4my5v\"> </time></div> <!></div> <div class=\"hover svelte-g4my5v\" role=\"toolbar\" aria-label=\"Actions\"><button title=\"Archive (e)\" class=\"svelte-g4my5v\"><!></button> <button title=\"Delete (#)\" class=\"svelte-g4my5v\"><!></button> <button class=\"svelte-g4my5v\"><!></button> <button title=\"Snooze (h for when)\" class=\"svelte-g4my5v\"><!></button></div></div>"), Je = C("<div class=\"ghost svelte-g4my5v\"><span class=\"svelte-g4my5v\"></span><span class=\"svelte-g4my5v\"></span></div>"), Ye = C("<div role=\"listbox\" aria-label=\"Conversations\" aria-multiselectable=\"true\" tabindex=\"-1\"><div class=\"pad svelte-g4my5v\"><!> <!></div> <!></div>"), Xe = {
+var Le = d("<div class=\"sect svelte-g4my5v\">Everything else</div>"), Re = d("<div class=\"sect svelte-g4my5v\"><!> Important<span class=\"faint svelte-g4my5v\"> </span></div> <!>", 1), ze = d("<div> </div>"), Be = d("<span></span>"), Ve = d("<span class=\"udot svelte-g4my5v\" aria-label=\"unread\"></span>"), He = d("<span class=\"count svelte-g4my5v\"> </span>"), Ue = d("<span class=\"draftmark svelte-g4my5v\">· Draft</span>"), We = d("<span class=\"subject svelte-g4my5v\"> <span class=\"snip svelte-g4my5v\"> </span></span>"), Ge = d("<span class=\"star svelte-g4my5v\"><!></span>"), Ke = d("<span class=\"chip acct svelte-g4my5v\"> </span>"), qe = d("<span class=\"chip svelte-g4my5v\"> </span>"), Je = d("<div class=\"line2 svelte-g4my5v\"><span class=\"subject svelte-g4my5v\"> </span></div> <div class=\"line3 svelte-g4my5v\"><!> <!> <span class=\"snip svelte-g4my5v\"> </span></div>", 1), Ye = d("<div role=\"option\" tabindex=\"-1\" draggable=\"true\"><!> <button class=\"avatar svelte-g4my5v\"><!></button> <div class=\"main svelte-g4my5v\"><div class=\"line1 svelte-g4my5v\"><!> <span class=\"who svelte-g4my5v\"> <!><!></span> <!> <span class=\"marks svelte-g4my5v\"><!> <!> <!></span> <time class=\"date svelte-g4my5v\"> </time></div> <!></div> <div class=\"hover svelte-g4my5v\" role=\"toolbar\" aria-label=\"Actions\"><button title=\"Archive (e)\" class=\"svelte-g4my5v\"><!></button> <button title=\"Delete (#)\" class=\"svelte-g4my5v\"><!></button> <button class=\"svelte-g4my5v\"><!></button> <button title=\"Snooze (h for when)\" class=\"svelte-g4my5v\"><!></button></div></div>"), Xe = d("<div class=\"ghost svelte-g4my5v\"><span class=\"svelte-g4my5v\"></span><span class=\"svelte-g4my5v\"></span></div>"), Ze = d("<div role=\"listbox\" aria-label=\"Conversations\" aria-multiselectable=\"true\" tabindex=\"-1\"><div class=\"pad svelte-g4my5v\"><!> <!></div> <!></div>"), Qe = {
 	hash: "svelte-g4my5v",
 	code: ".list.svelte-g4my5v {position:relative;overflow-y:auto;height:100%;outline:none;contain:strict;}.pad.svelte-g4my5v {position:relative;}.row.svelte-g4my5v {position:absolute;left:0;right:0;box-sizing:border-box;display:flex;align-items:center;gap:10px;padding:0 12px 0 10px;border-bottom:1px solid var(--border);cursor:default;user-select:none;transition:transform 120ms var(--ease);}.row.svelte-g4my5v:hover {background:var(--bg-hover);}.row.cursor.svelte-g4my5v {box-shadow:inset 3px 0 0 var(--accent);}.row.open.svelte-g4my5v {background:var(--accent-soft);}.row.checked.svelte-g4my5v {background:var(--accent-sel);}.avatar.svelte-g4my5v {all:unset;flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:600;color:#fff;background:hsl(var(--h) 45% 46%);cursor:pointer;}.compact.svelte-g4my5v .avatar:where(.svelte-g4my5v) {width:20px;height:20px;background:transparent;color:var(--text-faint);}.checked.svelte-g4my5v .avatar:where(.svelte-g4my5v) {background:var(--accent);color:var(--accent-fg);}.avatar.svelte-g4my5v:focus-visible {outline:2px solid var(--accent);outline-offset:2px;}.dotonly.svelte-g4my5v {width:8px;height:8px;border-radius:50%;}.dotonly.on.svelte-g4my5v {background:var(--accent);}.main.svelte-g4my5v {flex:1;min-width:0;display:grid;gap:2px;}.line1.svelte-g4my5v, .line2.svelte-g4my5v, .line3.svelte-g4my5v {display:flex;align-items:center;gap:6px;min-width:0;}.udot.svelte-g4my5v {width:7px;height:7px;border-radius:50%;background:var(--accent);flex:none;}.who.svelte-g4my5v {flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text);}.compact.svelte-g4my5v .who:where(.svelte-g4my5v) {flex:0 0 28%;}.unread.svelte-g4my5v .who:where(.svelte-g4my5v), .unread.svelte-g4my5v .subject:where(.svelte-g4my5v) {font-weight:650;color:var(--heading);}.count.svelte-g4my5v {margin-left:5px;color:var(--text-faint);font-size:0.86em;font-weight:400;}.draftmark.svelte-g4my5v {color:var(--red);font-weight:400;}.marks.svelte-g4my5v {margin-left:auto;display:flex;gap:4px;align-items:center;color:var(--text-faint);}.star.svelte-g4my5v {color:var(--yellow);}.date.svelte-g4my5v {flex:none;color:var(--text-muted);font-size:0.85em;font-variant-numeric:tabular-nums;}.unread.svelte-g4my5v .date:where(.svelte-g4my5v) {color:var(--text);font-weight:600;}.subject.svelte-g4my5v {min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text);}.compact.svelte-g4my5v .subject:where(.svelte-g4my5v) {flex:1;}.snip.svelte-g4my5v {min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text-muted);font-size:0.92em;}.chip.svelte-g4my5v {flex:none;font-size:0.78em;padding:0 6px;border-radius:999px;background:hsl(var(--h, 220) 60% 50% / 0.16);color:var(--text);line-height:1.6;}.chip.acct.svelte-g4my5v {background:var(--bg-active);color:var(--text-muted);}\n  /* over the date's line (hidden on hover), not over the subject; centred in a one-line compact row */.hover.svelte-g4my5v {position:absolute;right:8px;top:5px;display:none;gap:0;background:var(--bg-elev);border:1px solid var(--border);border-radius:var(--radius-sm);padding:0 1px;box-shadow:var(--shadow-sm);}.row.svelte-g4my5v:hover .hover:where(.svelte-g4my5v) {display:flex;}.compact.svelte-g4my5v .hover:where(.svelte-g4my5v) {top:50%;transform:translateY(-50%);}.row.svelte-g4my5v:hover .date:where(.svelte-g4my5v), .row.svelte-g4my5v:hover .marks:where(.svelte-g4my5v) {visibility:hidden;}.hover.svelte-g4my5v button:where(.svelte-g4my5v) {all:unset;cursor:pointer;padding:2px 5px;border-radius:var(--radius-sm);color:var(--text-muted);min-width:22px;min-height:20px;display:grid;place-items:center;}.hover.svelte-g4my5v button:where(.svelte-g4my5v):hover {background:var(--bg-hover);color:var(--text);}.swipe.svelte-g4my5v {position:absolute;inset:0;display:flex;align-items:center;justify-content:flex-start;padding:0 20px;color:#fff;background:var(--green);font-weight:600;z-index:-1;}.swipe.left.svelte-g4my5v {justify-content:flex-end;background:var(--accent);}.ghost.svelte-g4my5v {position:absolute;left:0;right:0;padding:14px 16px 0 54px;display:grid;gap:8px;border-bottom:1px solid var(--border);}.ghost.svelte-g4my5v span:where(.svelte-g4my5v) {height:10px;border-radius:4px;background:var(--bg-hover);width:40%;}.ghost.svelte-g4my5v span:where(.svelte-g4my5v) + span:where(.svelte-g4my5v) {width:75%;}\n  @media (prefers-reduced-motion: reduce) {.row.svelte-g4my5v {transition:none;} }.sect.svelte-g4my5v {position:absolute;left:0;right:0;height:28px;display:flex;align-items:center;gap:6px;padding:0 14px;font-size:0.78em;font-weight:600;letter-spacing:0.04em;text-transform:uppercase;color:var(--text-muted);background:var(--bg-secondary, var(--bg));border-bottom:1px solid var(--border);}.sect.svelte-g4my5v .faint:where(.svelte-g4my5v) {font-weight:400;margin-left:2px;}\n  @media (hover: none) {.hover.svelte-g4my5v {display:none !important;} }"
 };
-function Ze(e, t) {
-	M(t, !0), g(e, Xe);
-	let i = r(t, "mail", 7), a = r(t, "compact", 3, !1), o = X(() => a() ? 34 : 76), d = X(() => {
-		if (!i().pinning) return 0;
-		let e = i().rows.findIndex((e) => !e.flagged);
-		return e < 0 ? i().rows.length : e;
-	}), y = (e) => e * T(o) + (T(d) ? e < T(d) ? 28 : 56 : 0), S = K(void 0), C = K(0), D = K(600), k = X(() => Math.max(0, Math.floor(T(C) / T(o)) - 8)), A = X(() => Math.min(i().rows.length, Math.ceil((T(C) + T(D)) / T(o)) + 8)), j = X(() => i().rows.slice(T(k), T(A)));
-	_(() => {
-		i().cursor;
-		let e = w(() => i().index());
-		if (!T(S) || e < 0) return;
-		let t = w(() => y(e));
-		t < T(S).scrollTop ? T(S).scrollTop = Math.max(0, t - (e === 0 || e === T(d) ? 28 : 0)) : t + T(o) > T(S).scrollTop + T(S).clientHeight && (T(S).scrollTop = t + T(o) - T(S).clientHeight);
+function $e(u, d) {
+	ie(d, !0), l(u, Qe);
+	let f = b(d, "mail", 7), p = b(d, "compact", 3, !1), m = U(() => p() ? 34 : 76), h = U(() => {
+		if (!f().pinning) return 0;
+		let e = f().rows.findIndex((e) => !e.flagged);
+		return e < 0 ? f().rows.length : e;
+	}), y = (e) => e * E(m) + (E(h) ? e < E(h) ? 28 : 56 : 0), x = M(void 0), S = M(0), O = M(600), k = U(() => Math.max(0, Math.floor(E(S) / E(m)) - 8)), N = U(() => Math.min(f().rows.length, Math.ceil((E(S) + E(O)) / E(m)) + 8)), P = U(() => f().rows.slice(E(k), E(N)));
+	F(() => {
+		f().cursor;
+		let e = _(() => f().index());
+		if (!E(x) || e < 0) return;
+		let t = _(() => y(e));
+		t < E(x).scrollTop ? E(x).scrollTop = Math.max(0, t - (e === 0 || e === E(h) ? 28 : 0)) : t + E(m) > E(x).scrollTop + E(x).clientHeight && (E(x).scrollTop = t + E(m) - E(x).clientHeight);
 	});
-	let F;
-	_(() => {
-		let e = T(j);
-		return clearTimeout(F), F = setTimeout(() => w(() => i().fillSnippets(e)), 250), () => clearTimeout(F);
+	let I;
+	F(() => {
+		let e = E(P);
+		return clearTimeout(I), I = setTimeout(() => _(() => f().fillSnippets(e)), 250), () => clearTimeout(I);
 	});
-	function I() {
-		T(S) && (O(C, T(S).scrollTop, !0), T(S).scrollTop + T(S).clientHeight > T(S).scrollHeight - T(o) * 10 && i().more());
+	function L() {
+		E(x) && (Z(S, E(x).scrollTop, !0), E(x).scrollTop + E(x).clientHeight > E(x).scrollHeight - E(m) * 10 && f().more());
 	}
-	function R(e, n) {
-		e.shiftKey ? i().extend(n.id) : e.ctrlKey || e.metaKey ? (i().toggle(n.thread), i().cursor = n.id) : t.onopen(n);
+	function B(e, t) {
+		e.shiftKey ? f().extend(t.id) : e.ctrlKey || e.metaKey ? (f().toggle(t.thread), f().cursor = t.id) : d.onopen(t);
 	}
-	function z(e, t) {
-		let n = i().checked.includes(t.thread) ? i().rows.filter((e) => i().checked.includes(e.thread)).map((e) => e.id) : [t.id];
+	function H(e, t) {
+		let n = f().checked.includes(t.thread) ? f().rows.filter((e) => f().checked.includes(e.thread)).map((e) => e.id) : [t.id];
 		e.dataTransfer?.setData("application/x-atlas-mail", JSON.stringify(n)), e.dataTransfer?.setData("text/plain", `${n.length} conversation${n.length === 1 ? "" : "s"}`), e.dataTransfer && (e.dataTransfer.effectAllowed = "move");
 	}
-	let B = K(null);
-	function V(e, t) {
-		e.pointerType === "touch" && O(B, {
+	let te = M(null);
+	function ne(e, t) {
+		e.pointerType === "touch" && Z(te, {
 			id: t.id,
 			x0: e.clientX,
 			dx: 0
 		}, !0);
 	}
-	function ee(e) {
-		T(B) && (T(B).dx = e.clientX - T(B).x0);
+	function G(e) {
+		E(te) && (E(te).dx = e.clientX - E(te).x0);
 	}
-	function H(e, t) {
-		if (!T(B) || T(B).id !== t.id) return;
-		let n = e.currentTarget.clientWidth, r = T(B).dx;
-		O(B, null), r < -n / 3 ? i().archive([t]) : r > n / 3 && i().toggleRead([t]);
+	function K(e, t) {
+		if (!E(te) || E(te).id !== t.id) return;
+		let n = e.currentTarget.clientWidth, r = E(te).dx;
+		Z(te, null), r < -n / 3 ? f().archive([t]) : r > n / 3 && f().toggleRead([t]);
 	}
-	let U = (e) => P(e);
-	var W = Ye();
-	let te;
-	var ne = N(W);
-	let ie;
-	var ae = N(ne), oe = (e) => {
-		var t = Ie(), r = Z(t);
-		p(r, "", {}, { top: "0" });
-		var a = N(r);
-		Q(a, {
+	let re = (e) => W(e);
+	var J = Ze();
+	let Y;
+	var oe = q(J);
+	let se;
+	var ce = q(oe), le = (t) => {
+		var i = Re(), a = X(i);
+		g(a, "", {}, { top: "0" });
+		var o = q(a);
+		r(o, {
 			name: "star",
 			size: 13,
 			filled: !0
 		});
-		var s = Y(a, 2), l = G(s, !0);
-		q(r);
-		var u = Y(r, 2), f = (e) => {
-			var t = Fe();
-			let n;
-			E(() => n = p(t, "", n, { top: `${T(d) * T(o) + 28}px` })), c(e, t);
+		var s = A(o, 2), l = V(s, !0);
+		z(a);
+		var u = A(a, 2), d = (t) => {
+			var n = Le();
+			let r;
+			e(() => r = g(n, "", r, { top: `${E(h) * E(m) + 28}px` })), C(t, n);
 		};
-		v(u, (e) => {
-			T(d) < i().rows.length && e(f);
-		}), E(() => n(l, T(d))), c(e, t);
+		n(u, (e) => {
+			E(h) < f().rows.length && e(d);
+		}), e(() => c(l, E(h))), C(t, i);
 	};
-	v(ae, (e) => {
-		T(d) && e(oe);
+	n(ce, (e) => {
+		E(h) && e(le);
 	});
-	var se = Y(ae, 2);
-	l(se, 19, () => T(j), (e) => e.thread, (e, r, d) => {
-		let f = X(() => T(k) + T(d)), g = X(() => i().checked.includes(T(r).thread)), _ = X(() => T(B)?.id === T(r).id ? T(B).dx : 0);
-		var b = qe();
-		let x, S;
-		var C = N(b), w = (e) => {
-			var t = Le();
-			let i;
-			var a = G(t, !0);
-			E(() => {
-				i = m(t, 1, "swipe svelte-g4my5v", null, i, { left: T(_) < 0 }), n(a, T(_) < 0 ? "Archive" : T(r).unread ? "Read" : "Unread");
-			}), c(e, t);
+	var Q = A(ce, 2);
+	v(Q, 19, () => E(P), (e) => e.thread, (i, a, s) => {
+		let l = U(() => E(k) + E(s)), u = U(() => f().checked.includes(E(a).thread)), h = U(() => E(te)?.id === E(a).id ? E(te).dx : 0);
+		var _ = Ye();
+		let b, x;
+		var S = q(_), O = (t) => {
+			var n = ze();
+			let r;
+			var i = V(n, !0);
+			e(() => {
+				r = o(n, 1, "swipe svelte-g4my5v", null, r, { left: E(h) < 0 }), c(i, E(h) < 0 ? "Archive" : E(a).unread ? "Read" : "Unread");
+			}), C(t, n);
 		};
-		v(C, (e) => {
-			T(_) && e(w);
+		n(S, (e) => {
+			E(h) && e(O);
 		});
-		var D = Y(C, 2);
-		let A;
-		var j = N(D), M = (e) => {
-			Q(e, {
+		var M = A(S, 2);
+		let N;
+		var P = q(M), F = (e) => {
+			r(e, {
 				name: "check",
 				size: 15
 			});
-		}, F = (e) => {
-			var t = Re();
-			let n;
-			E(() => n = m(t, 1, "dotonly svelte-g4my5v", null, n, { on: T(r).unread > 0 })), c(e, t);
-		}, I = (e) => {
-			var t = s();
-			E((e) => n(t, e), [() => re(T(r).from.at(-1))]), c(e, t);
+		}, I = (t) => {
+			var n = Be();
+			let r;
+			e(() => r = o(n, 1, "dotonly svelte-g4my5v", null, r, { on: E(a).unread > 0 })), C(t, n);
+		}, ee = (t) => {
+			var n = ae();
+			e((e) => c(n, e), [() => R(E(a).from.at(-1))]), C(t, n);
 		};
-		v(j, (e) => {
-			T(g) ? e(M) : a() ? e(F, 1) : e(I, -1);
-		}), q(D);
-		var W = Y(D, 2), te = N(W), ne = N(te), K = (e) => {
-			var t = ze();
-			c(e, t);
-		};
-		v(ne, (e) => {
-			T(r).unread > 0 && !a() && e(K);
-		});
-		var ie = Y(ne, 2), ae = N(ie, !0), oe = Y(ae), se = (e) => {
-			var t = Be(), i = G(t, !0);
-			E(() => n(i, T(r).count)), c(e, t);
-		};
-		v(oe, (e) => {
-			T(r).count > 1 && e(se);
-		});
-		var ce = Y(oe), ue = (e) => {
+		n(P, (e) => {
+			E(u) ? e(F) : p() ? e(I, 1) : e(ee, -1);
+		}), z(M);
+		var L = A(M, 2), J = q(L), Y = q(J), ie = (e) => {
 			var t = Ve();
-			c(e, t);
+			C(e, t);
 		};
-		v(ce, (e) => {
-			T(r).draft && T(r).count > 1 && e(ue);
-		}), q(ie);
-		var fe = Y(ie, 2), pe = (e) => {
-			var t = He(), i = N(t, !0), a = Y(i), o = G(a);
-			q(t), E(() => {
-				n(i, T(r).subject || "(no subject)"), n(o, `— ${T(r).snippet ?? ""}`);
-			}), c(e, t);
-		};
-		v(fe, (e) => {
-			a() && e(pe);
+		n(Y, (e) => {
+			E(a).unread > 0 && !p() && e(ie);
 		});
-		var me = Y(fe, 2), $ = N(me), he = (e) => {
-			Q(e, {
+		var oe = A(Y, 2), se = q(oe, !0), ce = A(se), le = (t) => {
+			var n = He(), r = V(n, !0);
+			e(() => c(r, E(a).count)), C(t, n);
+		};
+		n(ce, (e) => {
+			E(a).count > 1 && e(le);
+		});
+		var Q = A(ce), ue = (e) => {
+			var t = Ue();
+			C(e, t);
+		};
+		n(Q, (e) => {
+			E(a).draft && E(a).count > 1 && e(ue);
+		}), z(oe);
+		var de = A(oe, 2), pe = (t) => {
+			var n = We(), r = q(n, !0), i = A(r), o = V(i);
+			z(n), e(() => {
+				c(r, E(a).subject || "(no subject)"), c(o, `— ${E(a).snippet ?? ""}`);
+			}), C(t, n);
+		};
+		n(de, (e) => {
+			p() && e(pe);
+		});
+		var me = A(de, 2), $ = q(me), he = (e) => {
+			r(e, {
 				name: "attach",
 				size: 13,
 				title: "has files"
 			});
 		};
-		v($, (e) => {
-			T(r).has_attachments && e(he);
+		n($, (e) => {
+			E(a).has_attachments && e(he);
 		});
-		var ge = Y($, 2), _e = (e) => {
-			Q(e, {
+		var ge = A($, 2), _e = (e) => {
+			r(e, {
 				name: "note",
 				size: 13,
 				title: "saved as a note"
 			});
 		};
-		v(ge, (e) => {
-			T(r).saved && e(_e);
+		n(ge, (e) => {
+			E(a).saved && e(_e);
 		});
-		var ve = Y(ge, 2), ye = (e) => {
-			var t = Ue(), n = N(t);
-			Q(n, {
+		var ve = A(ge, 2), ye = (e) => {
+			var t = Ge(), n = q(t);
+			r(n, {
 				name: "star",
 				size: 14,
 				filled: !0,
 				title: "starred"
-			}), q(t), c(e, t);
+			}), z(t), C(e, t);
 		};
-		v(ve, (e) => {
-			T(r).flagged && e(ye);
-		}), q(me);
-		var be = Y(me, 2), xe = G(be, !0);
-		q(te);
-		var Se = Y(te, 2), Ce = (e) => {
-			var t = Ke(), a = Z(t), o = N(a), s = G(o, !0);
-			q(a);
-			var u = Y(a, 2), d = N(u), f = (e) => {
-				var t = We(), i = G(t, !0);
-				E(() => n(i, T(r).account)), c(e, t);
+		n(ve, (e) => {
+			E(a).flagged && e(ye);
+		}), z(me);
+		var be = A(me, 2), xe = V(be, !0);
+		z(J);
+		var Se = A(J, 2), Ce = (t) => {
+			var r = Je(), i = X(r), o = q(i), s = V(o, !0);
+			z(i);
+			var l = A(i, 2), u = q(l), d = (t) => {
+				var n = Ke(), r = V(n, !0);
+				e(() => c(r, E(a).account)), C(t, n);
 			};
-			v(d, (e) => {
-				i().view.name !== "folder" && i().view.account === null && i().accounts.length > 1 && e(f);
+			n(u, (e) => {
+				f().view.name !== "folder" && f().view.account === null && f().accounts.length > 1 && e(d);
 			});
-			var m = Y(d, 2);
-			l(m, 16, () => T(r).labels.slice(0, 3), (e) => e, (e, t) => {
-				var r = Ge();
+			var p = A(u, 2);
+			v(p, 16, () => E(a).labels.slice(0, 3), (e) => e, (t, n) => {
+				var r = qe();
 				let i;
-				var a = G(r, !0);
-				E((e, t) => {
-					i = p(r, "", i, { "--h": e }), n(a, t);
-				}, [() => U(t), () => t.replace(/^\$/, "")]), c(e, r);
+				var a = V(r, !0);
+				e((e, t) => {
+					i = g(r, "", i, { "--h": e }), c(a, t);
+				}, [() => re(n), () => n.replace(/^\$/, "")]), C(t, r);
 			});
-			var h = Y(m, 2), g = G(h, !0);
-			q(u), E(() => {
-				n(s, T(r).subject || "(no subject)"), n(g, T(r).snippet_missing ? "…" : T(r).snippet);
-			}), c(e, t);
+			var m = A(p, 2), h = V(m, !0);
+			z(l), e(() => {
+				c(s, E(a).subject || "(no subject)"), c(h, E(a).snippet_missing ? "…" : E(a).snippet);
+			}), C(t, r);
 		};
-		v(Se, (e) => {
-			a() || e(Ce);
-		}), q(W);
-		var we = Y(W, 2), Te = N(we), Ee = N(Te);
-		Q(Ee, { name: "archive" }), q(Te);
-		var De = Y(Te, 2), Oe = N(De);
-		Q(Oe, { name: "trash" }), q(De);
-		var ke = Y(De, 2), Ae = N(ke);
+		n(Se, (e) => {
+			p() || e(Ce);
+		}), z(L);
+		var we = A(L, 2), Te = q(we), Ee = q(Te);
+		r(Ee, { name: "archive" }), z(Te);
+		var De = A(Te, 2), Oe = q(De);
+		r(Oe, { name: "trash" }), z(De);
+		var ke = A(De, 2), Ae = q(ke);
 		{
-			let e = X(() => T(r).unread ? "read" : "unread");
-			Q(Ae, { get name() {
-				return T(e);
+			let e = U(() => E(a).unread ? "read" : "unread");
+			r(Ae, { get name() {
+				return E(e);
 			} });
 		}
-		q(ke);
-		var je = Y(ke, 2), Me = N(je);
-		Q(Me, { name: "clock" }), q(je), q(we), q(b), E((e, t, a, s, c) => {
-			x = m(b, 1, "row svelte-g4my5v", null, x, {
-				unread: T(r).unread > 0,
-				cursor: i().cursor === T(r).id,
-				open: i().openId === T(r).id,
-				checked: T(g)
-			}), h(b, "aria-selected", T(g) || i().openId === T(r).id), S = p(b, "", S, {
+		z(ke);
+		var je = A(ke, 2), Me = q(je);
+		r(Me, { name: "clock" }), z(je), z(we), z(_), e((e, n, r, i, s) => {
+			b = o(_, 1, "row svelte-g4my5v", null, b, {
+				unread: E(a).unread > 0,
+				cursor: f().cursor === E(a).id,
+				open: f().openId === E(a).id,
+				checked: E(u)
+			}), t(_, "aria-selected", E(u) || f().openId === E(a).id), x = g(_, "", x, {
 				top: e,
-				height: `${T(o) ?? ""}px`,
-				transform: T(_) ? `translateX(${T(_)}px)` : void 0
-			}), h(D, "aria-label", T(g) ? "Uncheck" : "Check"), h(D, "aria-pressed", T(g)), A = p(D, "", A, { "--h": t }), n(ae, a), h(be, "datetime", s), n(xe, c), h(ke, "title", T(r).unread ? "Mark read" : "Mark unread");
+				height: `${E(m) ?? ""}px`,
+				transform: E(h) ? `translateX(${E(h)}px)` : void 0
+			}), t(M, "aria-label", E(u) ? "Uncheck" : "Check"), t(M, "aria-pressed", E(u)), N = g(M, "", N, { "--h": n }), c(se, r), t(be, "datetime", i), c(xe, s), t(ke, "title", E(a).unread ? "Mark read" : "Mark unread");
 		}, [
-			() => `${y(T(f)) ?? ""}px`,
-			() => P(T(r).from.at(-1)?.addr ?? T(r).subject),
-			() => T(r).draft && T(r).count === 1 ? "Draft" : L(T(r).from, i().own),
-			() => (/* @__PURE__ */ new Date(T(r).date * 1e3)).toISOString(),
-			() => de(T(r).date)
-		]), J("click", b, (e) => R(e, T(r))), J("contextmenu", b, (e) => t.onmenu?.(e, T(r))), J("keydown", b, () => {}), u("dragstart", b, (e) => z(e, T(r))), J("pointerdown", b, (e) => V(e, T(r))), J("pointermove", b, ee), J("pointerup", b, (e) => H(e, T(r))), u("pointercancel", b, () => O(B, null)), J("click", D, (e) => {
-			e.stopPropagation(), i().toggle(T(r).thread);
-		}), J("click", Te, (e) => {
-			e.stopPropagation(), i().archive([T(r)]);
-		}), J("click", De, (e) => {
-			e.stopPropagation(), i().trash([T(r)]);
-		}), J("click", ke, (e) => {
-			e.stopPropagation(), i().toggleRead([T(r)]);
-		}), J("click", je, (e) => {
-			e.stopPropagation(), i().snooze(le()[0].at, [T(r)]);
-		}), c(e, b);
-	}), q(ne);
-	var fe = Y(ne, 2), pe = (e) => {
-		var t = x(), n = Z(t);
-		l(n, 16, () => Array(8), f, (e, t, n) => {
-			var r = Je();
-			let i;
-			E(() => i = p(r, "", i, {
-				top: `${n * T(o)}px`,
-				height: `${T(o) ?? ""}px`
-			})), c(e, r);
-		}), c(e, t);
+			() => `${y(E(l)) ?? ""}px`,
+			() => W(E(a).from.at(-1)?.addr ?? E(a).subject),
+			() => E(a).draft && E(a).count === 1 ? "Draft" : D(E(a).from, f().own),
+			() => (/* @__PURE__ */ new Date(E(a).date * 1e3)).toISOString(),
+			() => fe(E(a).date)
+		]), T("click", _, (e) => B(e, E(a))), T("contextmenu", _, (e) => d.onmenu?.(e, E(a))), T("keydown", _, () => {}), w("dragstart", _, (e) => H(e, E(a))), T("pointerdown", _, (e) => ne(e, E(a))), T("pointermove", _, G), T("pointerup", _, (e) => K(e, E(a))), w("pointercancel", _, () => Z(te, null)), T("click", M, (e) => {
+			e.stopPropagation(), f().toggle(E(a).thread);
+		}), T("click", Te, (e) => {
+			e.stopPropagation(), f().archive([E(a)]);
+		}), T("click", De, (e) => {
+			e.stopPropagation(), f().trash([E(a)]);
+		}), T("click", ke, (e) => {
+			e.stopPropagation(), f().toggleRead([E(a)]);
+		}), T("click", je, (e) => {
+			e.stopPropagation(), f().snooze(j()[0].at, [E(a)]);
+		}), C(i, _);
+	}), z(oe);
+	var ue = A(oe, 2), de = (t) => {
+		var n = s(), r = X(n);
+		v(r, 16, () => Array(8), me, (t, n, r) => {
+			var i = Xe();
+			let a;
+			e(() => a = g(i, "", a, {
+				top: `${r * E(m)}px`,
+				height: `${E(m) ?? ""}px`
+			})), C(t, i);
+		}), C(t, n);
 	};
-	v(fe, (e) => {
-		i().loading && !i().rows.length && e(pe);
-	}), q(W), ue(W, (e) => O(S, e), () => T(S)), E(() => {
-		te = m(W, 1, "list svelte-g4my5v", null, te, { compact: a() }), ie = p(ne, "", ie, { height: `${i().rows.length * T(o) + (T(d) ? 56 : 0)}px` });
-	}), u("scroll", W, I), b(W, "clientHeight", (e) => O(D, e)), c(e, W), ce();
+	n(ue, (e) => {
+		f().loading && !f().rows.length && e(de);
+	}), z(J), a(J, (e) => Z(x, e), () => E(x)), e(() => {
+		Y = o(J, 1, "list svelte-g4my5v", null, Y, { compact: p() }), se = g(oe, "", se, { height: `${f().rows.length * E(m) + (E(h) ? 56 : 0)}px` });
+	}), w("scroll", J, L), i(J, "clientHeight", (e) => Z(O, e)), C(u, J), ee();
 }
-d([
+u([
 	"click",
 	"contextmenu",
 	"keydown",
@@ -645,48 +645,48 @@ d([
 	"pointerup"
 ]);
 // plugins/stable/email/ui/src/InviteCard.svelte
-var Qe = C("<span class=\"faint svelte-720w0p\"> </span>"), $e = C("<span> </span>"), et = C("<span class=\"ok svelte-720w0p\"><!> In your calendar</span>"), tt = C("<span class=\"clash svelte-720w0p\"> </span>"), nt = C("<span class=\"state svelte-720w0p\"><!> <!></span>"), rt = C("<span class=\"given svelte-720w0p\"> </span>"), it = C("<div class=\"answer svelte-720w0p\" role=\"group\" aria-label=\"Answer the invitation\"><!> <button>Accept</button> <button>Maybe</button> <button>Decline</button></div>"), at = C("<div><!> <div class=\"what svelte-720w0p\"><b class=\"svelte-720w0p\"> </b> <span> <!></span> <!> <!> <!> <!></div> <!></div>"), ot = {
+var et = d("<span class=\"faint svelte-720w0p\"> </span>"), tt = d("<span> </span>"), nt = d("<span class=\"ok svelte-720w0p\"><!> In your calendar</span>"), rt = d("<span class=\"clash svelte-720w0p\"> </span>"), it = d("<span class=\"state svelte-720w0p\"><!> <!></span>"), at = d("<span class=\"given svelte-720w0p\"> </span>"), ot = d("<div class=\"answer svelte-720w0p\" role=\"group\" aria-label=\"Answer the invitation\"><!> <button>Accept</button> <button>Maybe</button> <button>Decline</button></div>"), st = d("<div><!> <div class=\"what svelte-720w0p\"><b class=\"svelte-720w0p\"> </b> <span> <!></span> <!> <!> <!> <!></div> <!></div>"), ct = {
 	hash: "svelte-720w0p",
 	code: ".invite.svelte-720w0p {display:flex;flex-wrap:wrap;gap:10px 12px;align-items:flex-start;padding:10px 12px;margin-bottom:10px;border-radius:var(--radius);border:1px solid var(--border-strong);background:var(--accent-soft);}.invite.cancelled.svelte-720w0p b:where(.svelte-720w0p) {text-decoration:line-through;}.what.svelte-720w0p {display:grid;gap:2px;flex:1 1 220px;min-width:0;}.faint.svelte-720w0p {color:var(--text-muted);}.state.svelte-720w0p {display:flex;flex-wrap:wrap;gap:4px 10px;font-size:0.9em;margin-top:2px;}.ok.svelte-720w0p {display:inline-flex;align-items:center;gap:4px;color:var(--success, var(--text));}.clash.svelte-720w0p {color:var(--warning, var(--text-muted));}.answer.svelte-720w0p {display:flex;align-items:center;gap:6px;flex-wrap:wrap;}.given.svelte-720w0p {color:var(--text-muted);font-size:0.9em;margin-right:4px;}.answer.svelte-720w0p button:where(.svelte-720w0p) {padding:4px 12px;border-radius:var(--radius-sm);border:1px solid var(--border-strong);background:var(--bg);color:var(--text);cursor:pointer;}.answer.svelte-720w0p button:where(.svelte-720w0p):hover:not(:disabled) {border-color:var(--accent);}.answer.svelte-720w0p button.on:where(.svelte-720w0p) {background:var(--accent);color:var(--accent-fg);border-color:transparent;}.answer.svelte-720w0p button:where(.svelte-720w0p):disabled {opacity:0.6;cursor:default;}"
 };
-function st(e, t) {
-	M(t, !0), g(e, ot);
-	let r = K(null), i = K(null), a = K(!1), o = X(() => T(i) ?? t.invite.answer);
-	_(() => {
-		let e = t.id;
-		O(r, null), t.mail.call("invite_status", { id: e }).then((n) => {
-			e === t.id && O(r, n, !0);
+function lt(t, i) {
+	ie(i, !0), l(t, ct);
+	let a = M(null), s = M(null), u = M(!1), d = U(() => E(s) ?? i.invite.answer);
+	F(() => {
+		let e = i.id;
+		Z(a, null), i.mail.call("invite_status", { id: e }).then((t) => {
+			e === i.id && Z(a, t, !0);
 		}).catch(() => {});
 	});
-	let s = (e) => /* @__PURE__ */ new Date(`${e}T00:00:00`), u = (e) => e.length > 10 ? new Date(e) : s(e), d = (e) => e.toLocaleDateString(void 0, {
+	let f = (e) => /* @__PURE__ */ new Date(`${e}T00:00:00`), p = (e) => e.length > 10 ? new Date(e) : f(e), m = (e) => e.toLocaleDateString(void 0, {
 		weekday: "short",
 		day: "numeric",
 		month: "short",
 		year: e.getFullYear() === (/* @__PURE__ */ new Date()).getFullYear() ? void 0 : "numeric"
-	}), f = (e, t) => e.toLocaleTimeString(void 0, {
+	}), h = (e, t) => e.toLocaleTimeString(void 0, {
 		hour: "2-digit",
 		hourCycle: "h23",
 		minute: "2-digit",
 		timeZone: t
-	}), p = (e, t) => e.toDateString() === t.toDateString(), h = X(() => {
-		if (!t.invite.start) return "";
-		let e = u(t.invite.start), n = t.invite.end ? u(t.invite.end) : null;
-		if (t.invite.all_day) {
-			let t = n ? /* @__PURE__ */ new Date(n.getTime() - 864e5) : e;
-			return p(e, t) ? `${d(e)} · all day` : `${d(e)} – ${d(t)}`;
+	}), g = (e, t) => e.toDateString() === t.toDateString(), _ = U(() => {
+		if (!i.invite.start) return "";
+		let e = p(i.invite.start), t = i.invite.end ? p(i.invite.end) : null;
+		if (i.invite.all_day) {
+			let n = t ? /* @__PURE__ */ new Date(t.getTime() - 864e5) : e;
+			return g(e, n) ? `${m(e)} · all day` : `${m(e)} – ${m(n)}`;
 		}
-		let r = n ? p(e, n) ? `${f(e)} – ${f(n)}` : `${f(e)} – ${d(n)} ${f(n)}` : f(e);
-		return `${d(e)} · ${r}`;
-	}), y = X(() => {
-		if (!t.invite.zone || t.invite.all_day || !t.invite.start) return "";
+		let n = t ? g(e, t) ? `${h(e)} – ${h(t)}` : `${h(e)} – ${m(t)} ${h(t)}` : h(e);
+		return `${m(e)} · ${n}`;
+	}), y = U(() => {
+		if (!i.invite.zone || i.invite.all_day || !i.invite.start) return "";
 		try {
-			let e = t.invite.zone.split("/").pop().replace(/_/g, " ");
-			return `${f(u(t.invite.start), t.invite.zone)} in ${e}`;
+			let e = i.invite.zone.split("/").pop().replace(/_/g, " ");
+			return `${h(p(i.invite.start), i.invite.zone)} in ${e}`;
 		} catch {
 			return "";
 		}
-	}), b = X(() => {
-		let e = /FREQ=(\w+)/.exec(t.invite.repeats)?.[1];
+	}), b = U(() => {
+		let e = /FREQ=(\w+)/.exec(i.invite.repeats)?.[1];
 		return e ? {
 			DAILY: "every day",
 			WEEKLY: "every week",
@@ -697,220 +697,220 @@ function st(e, t) {
 		ACCEPTED: "You accepted",
 		TENTATIVE: "You said maybe",
 		DECLINED: "You declined"
-	})[e] ?? "", S = X(() => t.invite.method === "REQUEST" && !t.invite.mine);
-	async function C(e) {
-		O(a, !0);
+	})[e] ?? "", S = U(() => i.invite.method === "REQUEST" && !i.invite.mine);
+	async function w(e) {
+		Z(u, !0);
 		try {
-			let n = await t.mail.call("answer_invite", {
-				id: t.id,
+			let t = await i.mail.call("answer_invite", {
+				id: i.id,
 				partstat: e
 			});
-			O(i, e, !0);
-			let a = n.calendar ? " · in your calendar" : n.calendar_error && e !== "DECLINED" ? " · not filed in a calendar" : "";
-			t.mail.toast(`${x(e)}${a}`, "success"), n.calendar && O(r, {
-				...T(r) ?? { conflicts: [] },
+			Z(s, e, !0);
+			let n = t.calendar ? " · in your calendar" : t.calendar_error && e !== "DECLINED" ? " · not filed in a calendar" : "";
+			i.mail.toast(`${x(e)}${n}`, "success"), t.calendar && Z(a, {
+				...E(a) ?? { conflicts: [] },
 				in_calendar: !0
 			}, !0);
 		} catch (e) {
-			t.mail.toast(`Could not answer: ${e.message}`, "error");
+			i.mail.toast(`Could not answer: ${e.message}`, "error");
 		} finally {
-			O(a, !1);
+			Z(u, !1);
 		}
 	}
-	var w = at();
-	let D;
-	var k = N(w);
-	Q(k, {
+	var D = st();
+	let O;
+	var k = q(D);
+	r(k, {
 		name: "calendar",
 		size: 22
 	});
-	var A = Y(k, 2), j = N(A), P = G(j), I = Y(j, 2), L = N(I, !0), R = Y(L), z = (e) => {
-		var t = Qe(), r = G(t);
-		E(() => n(r, `· ${T(b) ?? ""}`)), c(e, t);
+	var j = A(k, 2), N = q(j), P = V(N), I = A(N, 2), L = q(I, !0), R = A(L), B = (t) => {
+		var n = et(), r = V(n);
+		e(() => c(r, `· ${E(b) ?? ""}`)), C(t, n);
 	};
-	v(R, (e) => {
-		T(b) && e(z);
-	}), q(I);
-	var B = Y(I, 2), V = (e) => {
-		var t = Qe(), r = G(t, !0);
-		E(() => n(r, T(y))), c(e, t);
+	n(R, (e) => {
+		E(b) && e(B);
+	}), z(I);
+	var H = A(I, 2), te = (t) => {
+		var n = et(), r = V(n, !0);
+		e(() => c(r, E(y))), C(t, n);
 	};
-	v(B, (e) => {
-		T(y) && e(V);
+	n(H, (e) => {
+		E(y) && e(te);
 	});
-	var ee = Y(B, 2), H = (e) => {
-		var r = $e(), i = G(r, !0);
-		E(() => n(i, t.invite.location)), c(e, r);
+	var ne = A(H, 2), W = (t) => {
+		var n = tt(), r = V(n, !0);
+		e(() => c(r, i.invite.location)), C(t, n);
 	};
-	v(ee, (e) => {
-		t.invite.location && e(H);
+	n(ne, (e) => {
+		i.invite.location && e(W);
 	});
-	var U = Y(ee, 2), W = (e) => {
-		var r = Qe(), i = G(r);
-		E(() => n(i, `from ${t.invite.organizer ?? ""}${t.invite.attendees.length > 1 ? ` · ${t.invite.attendees.length} invited` : ""}`)), c(e, r);
+	var K = A(ne, 2), re = (t) => {
+		var n = et(), r = V(n);
+		e(() => c(r, `from ${i.invite.organizer ?? ""}${i.invite.attendees.length > 1 ? ` · ${i.invite.attendees.length} invited` : ""}`)), C(t, n);
 	};
-	v(U, (e) => {
-		t.invite.organizer && e(W);
+	n(K, (e) => {
+		i.invite.organizer && e(re);
 	});
-	var te = Y(U, 2), ne = (e) => {
-		var t = nt(), i = N(t), a = (e) => {
-			var t = et(), n = N(t);
-			Q(n, {
+	var J = A(K, 2), Y = (t) => {
+		var i = it(), o = q(i), s = (e) => {
+			var t = nt(), n = q(t);
+			r(n, {
 				name: "check",
 				size: 13
-			}), F(), q(t), c(e, t);
+			}), G(), z(t), C(e, t);
 		};
-		v(i, (e) => {
-			T(r).in_calendar && e(a);
+		n(o, (e) => {
+			E(a).in_calendar && e(s);
 		});
-		var o = Y(i, 2);
-		l(o, 17, () => T(r).conflicts.slice(0, 2), (e) => e.summary + e.start, (e, t) => {
-			var r = tt(), i = G(r);
-			E((e) => n(i, `Overlaps ${T(t).summary ?? ""} (${e ?? ""})`), [() => f(u(T(t).start))]), c(e, r);
-		}), q(t), c(e, t);
+		var l = A(o, 2);
+		v(l, 17, () => E(a).conflicts.slice(0, 2), (e) => e.summary + e.start, (t, n) => {
+			var r = rt(), i = V(r);
+			e((e) => c(i, `Overlaps ${E(n).summary ?? ""} (${e ?? ""})`), [() => h(p(E(n).start))]), C(t, r);
+		}), z(i), C(t, i);
 	};
-	v(te, (e) => {
-		T(r) && e(ne);
-	}), q(A);
-	var re = Y(A, 2), ie = (e) => {
-		var t = it(), r = N(t), i = (e) => {
-			var t = rt(), r = G(t, !0);
-			E((e) => n(r, e), [() => x(T(o))]), c(e, t);
+	n(J, (e) => {
+		E(a) && e(Y);
+	}), z(j);
+	var ae = A(j, 2), oe = (t) => {
+		var r = ot(), i = q(r), a = (t) => {
+			var n = at(), r = V(n, !0);
+			e((e) => c(r, e), [() => x(E(d))]), C(t, n);
 		};
-		v(r, (e) => {
-			T(o) && e(i);
+		n(i, (e) => {
+			E(d) && e(a);
 		});
-		var s = Y(r, 2);
+		var s = A(i, 2);
 		let l;
-		var u = Y(s, 2);
-		let d;
-		var f = Y(u, 2);
+		var f = A(s, 2);
 		let p;
-		q(t), E(() => {
-			s.disabled = T(a), l = m(s, 1, "svelte-720w0p", null, l, { on: T(o) === "ACCEPTED" }), u.disabled = T(a), d = m(u, 1, "svelte-720w0p", null, d, { on: T(o) === "TENTATIVE" }), f.disabled = T(a), p = m(f, 1, "svelte-720w0p", null, p, { on: T(o) === "DECLINED" });
-		}), J("click", s, () => C("ACCEPTED")), J("click", u, () => C("TENTATIVE")), J("click", f, () => C("DECLINED")), c(e, t);
+		var m = A(f, 2);
+		let h;
+		z(r), e(() => {
+			s.disabled = E(u), l = o(s, 1, "svelte-720w0p", null, l, { on: E(d) === "ACCEPTED" }), f.disabled = E(u), p = o(f, 1, "svelte-720w0p", null, p, { on: E(d) === "TENTATIVE" }), m.disabled = E(u), h = o(m, 1, "svelte-720w0p", null, h, { on: E(d) === "DECLINED" });
+		}), T("click", s, () => w("ACCEPTED")), T("click", f, () => w("TENTATIVE")), T("click", m, () => w("DECLINED")), C(t, r);
 	};
-	v(re, (e) => {
-		T(S) && e(ie);
-	}), q(w), E(() => {
-		D = m(w, 1, "invite svelte-720w0p", null, D, { cancelled: t.invite.method === "CANCEL" }), n(P, `${t.invite.method === "CANCEL" ? "Cancelled: " : ""}${(t.invite.summary || "An invitation") ?? ""}`), n(L, T(h));
-	}), c(e, w), ce();
+	n(ae, (e) => {
+		E(S) && e(oe);
+	}), z(D), e(() => {
+		O = o(D, 1, "invite svelte-720w0p", null, O, { cancelled: i.invite.method === "CANCEL" }), c(P, `${i.invite.method === "CANCEL" ? "Cancelled: " : ""}${(i.invite.summary || "An invitation") ?? ""}`), c(L, E(_));
+	}), C(t, D), ee();
 }
-d(["click"]);
+u(["click"]);
 // plugins/stable/email/ui/src/AddressField.svelte
-var ct = C("<span><span class=\"svelte-1y6wl7m\"> </span> <button class=\"svelte-1y6wl7m\">×</button></span>"), lt = C("<span class=\"svelte-1y6wl7m\"> </span>"), ut = C("<li role=\"option\"><button><b> </b><!></button></li>"), dt = C("<ul class=\"offers svelte-1y6wl7m\" role=\"listbox\"></ul>"), ft = C("<div class=\"field svelte-1y6wl7m\"><span class=\"label svelte-1y6wl7m\"> </span> <div class=\"box svelte-1y6wl7m\" role=\"presentation\"><!> <input autocomplete=\"off\" spellcheck=\"false\" class=\"svelte-1y6wl7m\"/></div> <!></div>"), pt = {
+var ut = d("<span><span class=\"svelte-1y6wl7m\"> </span> <button class=\"svelte-1y6wl7m\">×</button></span>"), dt = d("<span class=\"svelte-1y6wl7m\"> </span>"), ft = d("<li role=\"option\"><button><b> </b><!></button></li>"), pt = d("<ul class=\"offers svelte-1y6wl7m\" role=\"listbox\"></ul>"), mt = d("<div class=\"field svelte-1y6wl7m\"><span class=\"label svelte-1y6wl7m\"> </span> <div class=\"box svelte-1y6wl7m\" role=\"presentation\"><!> <input autocomplete=\"off\" spellcheck=\"false\" class=\"svelte-1y6wl7m\"/></div> <!></div>"), ht = {
 	hash: "svelte-1y6wl7m",
 	code: ".field.svelte-1y6wl7m {position:relative;display:flex;align-items:flex-start;gap:8px;border-bottom:1px solid var(--border);padding:4px 0;}.label.svelte-1y6wl7m {flex:none;width:3.2em;color:var(--text-faint);padding-top:5px;font-size:0.9em;}.box.svelte-1y6wl7m {flex:1;display:flex;flex-wrap:wrap;gap:4px;align-items:center;min-height:28px;cursor:text;min-width:0;}.chip.svelte-1y6wl7m {display:inline-flex;align-items:center;gap:2px;padding:1px 2px 1px 8px;border-radius:999px;background:hsl(var(--h) 55% 50% / 0.16);max-width:100%;}.chip.svelte-1y6wl7m span:where(.svelte-1y6wl7m) {overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}.chip.bad.svelte-1y6wl7m {background:color-mix(in srgb, var(--red) 18%, transparent);outline:1px solid var(--red);}.chip.svelte-1y6wl7m button:where(.svelte-1y6wl7m) {all:unset;cursor:pointer;width:18px;height:18px;border-radius:50%;display:grid;place-items:center;color:var(--text-muted);}.chip.svelte-1y6wl7m button:where(.svelte-1y6wl7m):hover {background:var(--bg-active);color:var(--text);}input.svelte-1y6wl7m {all:unset;flex:1;min-width:8em;padding:4px 0;}.offers.svelte-1y6wl7m {position:absolute;z-index:10;left:3.6em;right:0;top:100%;margin:2px 0 0;padding:4px;list-style:none;background:var(--bg-elev);border:1px solid var(--border-strong);border-radius:var(--radius);box-shadow:var(--shadow-md, var(--shadow-sm));}.offers.svelte-1y6wl7m button:where(.svelte-1y6wl7m) {all:unset;box-sizing:border-box;width:100%;display:flex;gap:10px;align-items:baseline;padding:6px 10px;border-radius:var(--radius-sm);cursor:pointer;}.offers.svelte-1y6wl7m button.on:where(.svelte-1y6wl7m), .offers.svelte-1y6wl7m button:where(.svelte-1y6wl7m):hover {background:var(--accent-soft);}.offers.svelte-1y6wl7m span:where(.svelte-1y6wl7m) {color:var(--text-muted);font-size:0.9em;overflow:hidden;text-overflow:ellipsis;}"
 };
-function mt(e, t) {
-	M(t, !0), g(e, pt);
-	let o = r(t, "value", 15), s = r(t, "autofocus", 3, !1), d = K(""), f = K(B([])), y = K(0), b = K(void 0), x;
-	function S(e) {
+function gt(r, i) {
+	ie(i, !0), l(r, ht);
+	let s = b(i, "value", 15), u = b(i, "autofocus", 3, !1), d = M(""), f = M(J([])), p = M(0), m = M(void 0), _;
+	function y(e) {
 		let t = [], n = "", r = !1, i = !1;
 		for (let a of e) a === "\"" && (r = !r), a === "<" && (i = !0), a === ">" && (i = !1), (a === "," || a === ";") && !r && !i ? (n.trim() && t.push(n.trim()), n = "") : n += a;
 		return n.trim() && t.push(n.trim()), t;
 	}
-	let C = X(() => S(o())), w = (e) => (e.match(/<([^>]+)>/)?.[1] ?? e).trim(), D = (e) => e.replace(/<[^>]+>/, "").replace(/"/g, "").trim() || w(e), k = (e) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(w(e));
-	function A(e) {
+	let x = U(() => y(s())), S = (e) => (e.match(/<([^>]+)>/)?.[1] ?? e).trim(), D = (e) => e.replace(/<[^>]+>/, "").replace(/"/g, "").trim() || S(e), O = (e) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(S(e));
+	function k(e) {
 		let t = e.trim().replace(/,$/, "");
-		t && (o([...T(C).filter((e) => w(e).toLowerCase() !== w(t).toLowerCase()), t].join(", ")), O(d, ""), O(f, [], !0));
+		t && (s([...E(x).filter((e) => S(e).toLowerCase() !== S(t).toLowerCase()), t].join(", ")), Z(d, ""), Z(f, [], !0));
 	}
 	function j(e) {
-		o(T(C).filter((t, n) => n !== e).join(", "));
+		s(E(x).filter((t, n) => n !== e).join(", "));
 	}
-	function F() {
-		if (/[,;]/.test(T(d))) {
-			for (let e of S(T(d))) A(e);
+	function P() {
+		if (/[,;]/.test(E(d))) {
+			for (let e of y(E(d))) k(e);
 			return;
 		}
-		clearTimeout(x);
-		let e = T(d).trim();
-		e ? x = setTimeout(async () => {
+		clearTimeout(_);
+		let e = E(d).trim();
+		e ? _ = setTimeout(async () => {
 			try {
-				let n = await H(t.atlas, "contacts", {
+				let t = await N(i.atlas, "contacts", {
 					q: e,
 					limit: 7
 				}, 10);
-				T(d).trim() === e && (O(f, n.contacts.filter((e) => !T(C).some((t) => w(t).toLowerCase() === e.addr)), !0), O(y, 0));
+				E(d).trim() === e && (Z(f, t.contacts.filter((e) => !E(x).some((t) => S(t).toLowerCase() === e.addr)), !0), Z(p, 0));
 			} catch {
-				O(f, [], !0);
+				Z(f, [], !0);
 			}
-		}, 90) : O(f, [], !0);
+		}, 90) : Z(f, [], !0);
 	}
 	let I = (e) => e.name ? `${/[,"<>]/.test(e.name) ? `"${e.name.replace(/"/g, "")}"` : e.name} <${e.addr}>` : e.addr;
 	function L(e) {
-		T(f).length && (e.key === "ArrowDown" || e.key === "ArrowUp") ? (e.preventDefault(), O(y, (T(y) + (e.key === "ArrowDown" ? 1 : T(f).length - 1)) % T(f).length)) : e.key === "Enter" && (e.ctrlKey || e.metaKey) ? T(d).trim() && A(T(d)) : e.key === "Enter" || e.key === "Tab" && T(d).trim() ? T(f).length ? (e.preventDefault(), A(I(T(f)[T(y)]))) : T(d).trim() && (e.preventDefault(), A(T(d))) : e.key === "Backspace" && !T(d) && T(C).length ? (e.preventDefault(), O(d, T(C).at(-1), !0), j(T(C).length - 1)) : e.key === "Escape" && T(f).length && (e.stopPropagation(), O(f, [], !0));
+		E(f).length && (e.key === "ArrowDown" || e.key === "ArrowUp") ? (e.preventDefault(), Z(p, (E(p) + (e.key === "ArrowDown" ? 1 : E(f).length - 1)) % E(f).length)) : e.key === "Enter" && (e.ctrlKey || e.metaKey) ? E(d).trim() && k(E(d)) : e.key === "Enter" || e.key === "Tab" && E(d).trim() ? E(f).length ? (e.preventDefault(), k(I(E(f)[E(p)]))) : E(d).trim() && (e.preventDefault(), k(E(d))) : e.key === "Backspace" && !E(d) && E(x).length ? (e.preventDefault(), Z(d, E(x).at(-1), !0), j(E(x).length - 1)) : e.key === "Escape" && E(f).length && (e.stopPropagation(), Z(f, [], !0));
 	}
-	_(() => {
-		s() && T(b)?.focus();
+	F(() => {
+		u() && E(m)?.focus();
 	});
-	var R = ft(), z = N(R), V = G(z, !0), ee = Y(z, 2), U = N(ee);
-	l(U, 19, () => T(C), (e, t) => e + t, (e, t, r) => {
-		var i = ct();
-		let a, o;
-		var s = N(i), l = G(s, !0), u = Y(s, 2);
-		q(i), E((e, r, s, c) => {
-			a = m(i, 1, "chip svelte-1y6wl7m", null, a, { bad: e }), h(i, "title", T(t)), o = p(i, "", o, { "--h": r }), n(l, s), h(u, "aria-label", c);
+	var R = mt(), B = q(R), H = V(B, !0), ne = A(B, 2), G = q(ne);
+	v(G, 19, () => E(x), (e, t) => e + t, (n, r, i) => {
+		var a = ut();
+		let s, l;
+		var u = q(a), d = V(u, !0), f = A(u, 2);
+		z(a), e((e, n, i, u) => {
+			s = o(a, 1, "chip svelte-1y6wl7m", null, s, { bad: e }), t(a, "title", E(r)), l = g(a, "", l, { "--h": n }), c(d, i), t(f, "aria-label", u);
 		}, [
-			() => !k(T(t)),
-			() => P(w(T(t))),
-			() => D(T(t)),
-			() => `Remove ${w(T(t))}`
-		]), J("click", u, (e) => {
-			e.stopPropagation(), j(T(r));
-		}), c(e, i);
+			() => !O(E(r)),
+			() => W(S(E(r))),
+			() => D(E(r)),
+			() => `Remove ${S(E(r))}`
+		]), T("click", f, (e) => {
+			e.stopPropagation(), j(E(i));
+		}), C(n, a);
 	});
-	var W = Y(U, 2);
-	i(W), ue(W, (e) => O(b, e), () => T(b)), q(ee);
-	var te = Y(ee, 2), ne = (e) => {
-		var t = dt();
-		l(t, 23, () => T(f), (e) => e.addr, (e, t, r) => {
-			var i = ut(), a = N(i);
-			let o;
-			var s = N(a), l = G(s, !0), u = Y(s), d = (e) => {
-				var r = lt(), i = G(r, !0);
-				E(() => n(i, T(t).addr)), c(e, r);
+	var K = A(G, 2);
+	te(K), a(K, (e) => Z(m, e), () => E(m)), z(ne);
+	var re = A(ne, 2), Y = (r) => {
+		var i = pt();
+		v(i, 23, () => E(f), (e) => e.addr, (r, i, a) => {
+			var s = ft(), l = q(s);
+			let u;
+			var d = q(l), f = V(d, !0), m = A(d), h = (t) => {
+				var n = dt(), r = V(n, !0);
+				e(() => c(r, E(i).addr)), C(t, n);
 			};
-			v(u, (e) => {
-				T(t).name && e(d);
-			}), q(a), q(i), E(() => {
-				h(i, "aria-selected", T(r) === T(y)), o = m(a, 1, "svelte-1y6wl7m", null, o, { on: T(r) === T(y) }), n(l, T(t).name || T(t).addr);
-			}), J("mousedown", a, (e) => {
-				e.preventDefault(), A(I(T(t)));
-			}), c(e, i);
-		}), q(t), c(e, t);
+			n(m, (e) => {
+				E(i).name && e(h);
+			}), z(l), z(s), e(() => {
+				t(s, "aria-selected", E(a) === E(p)), u = o(l, 1, "svelte-1y6wl7m", null, u, { on: E(a) === E(p) }), c(f, E(i).name || E(i).addr);
+			}), T("mousedown", l, (e) => {
+				e.preventDefault(), k(I(E(i)));
+			}), C(r, s);
+		}), z(i), C(r, i);
 	};
-	v(te, (e) => {
-		T(f).length && e(ne);
-	}), q(R), E(() => {
-		n(V, t.label), h(W, "aria-label", t.label);
-	}), J("click", ee, () => T(b)?.focus()), J("input", W, F), J("keydown", W, L), u("blur", W, () => {
-		T(d).trim() && A(T(d)), O(f, [], !0);
-	}), a(W, () => T(d), (e) => O(d, e)), c(e, R), ce();
+	n(re, (e) => {
+		E(f).length && e(Y);
+	}), z(R), e(() => {
+		c(H, i.label), t(K, "aria-label", i.label);
+	}), T("click", ne, () => E(m)?.focus()), T("input", K, P), T("keydown", K, L), w("blur", K, () => {
+		E(d).trim() && k(E(d)), Z(f, [], !0);
+	}), h(K, () => E(d), (e) => Z(d, e)), C(r, R), ee();
 }
-d([
+u([
 	"click",
 	"input",
 	"keydown",
 	"mousedown"
 ]);
 // plugins/stable/email/ui/src/Composer.svelte
-var ht = C("<header class=\"bar svelte-zp5xms\"><b class=\"svelte-zp5xms\"> </b> <span class=\"grow svelte-zp5xms\"></span> <button class=\"tool svelte-zp5xms\"><!></button> <button class=\"tool svelte-zp5xms\" title=\"Close (kept in Drafts)\"><!></button></header>"), gt = C("<option> </option>"), _t = C("<div class=\"from svelte-zp5xms\"><span class=\"label svelte-zp5xms\">From</span> <select class=\"svelte-zp5xms\"></select></div>"), vt = C("<button class=\"link svelte-zp5xms\">Cc</button>"), yt = C("<button class=\"link svelte-zp5xms\">Bcc</button>"), bt = C("<input class=\"subject svelte-zp5xms\" placeholder=\"Subject\" aria-label=\"Subject\"/>"), xt = C("<div class=\"preview svelte-zp5xms\"></div>"), St = C("<div></div>"), Ct = C("<textarea aria-label=\"The message\" spellcheck=\"true\" class=\"svelte-zp5xms\"></textarea>"), wt = C("<details class=\"quoted svelte-zp5xms\" open=\"\"><summary class=\"svelte-zp5xms\"> </summary> <blockquote class=\"svelte-zp5xms\"> </blockquote></details>"), Tt = C("<img class=\"thumb svelte-zp5xms\" alt=\"\"/>"), Et = C("<span class=\"faint svelte-zp5xms\">(in the text)</span>"), Dt = C("<span class=\"faint svelte-zp5xms\"> </span>"), Ot = C("<span class=\"faint svelte-zp5xms\">(forwarded)</span>"), kt = C("<span class=\"file svelte-zp5xms\"><!><span class=\"svelte-zp5xms\"> </span><!><!><!><button class=\"svelte-zp5xms\">×</button></span>"), At = C("<span class=\"warn svelte-zp5xms\"> </span>"), jt = C("<div class=\"files svelte-zp5xms\"><!> <!></div>"), Mt = C("<div class=\"error svelte-zp5xms\" role=\"alert\"> </div>"), Nt = C("<div class=\"drop svelte-zp5xms\">Drop to attach</div>"), Pt = C("<button class=\"svelte-zp5xms\"> <span class=\"faint svelte-zp5xms\"> </span></button>"), Ft = C("<div class=\"later svelte-zp5xms\" role=\"dialog\" aria-label=\"Send later\"><!> <div class=\"custom svelte-zp5xms\"><input placeholder=\"tomorrow 9, mon 14:00, 3h…\" class=\"svelte-zp5xms\"/><button class=\"atlas-btn svelte-zp5xms\">Schedule</button></div></div>"), It = C("<button class=\"tool svelte-zp5xms\" title=\"Pop out\"><!></button>"), Lt = C("<div role=\"form\"><!> <div class=\"fields svelte-zp5xms\"><!> <div class=\"torow svelte-zp5xms\"><div class=\"grow svelte-zp5xms\"><!></div> <!> <!></div> <!> <!> <!></div> <div class=\"tb svelte-zp5xms\" role=\"toolbar\" aria-label=\"Formatting\"><button title=\"Bold (Ctrl+B)\" class=\"svelte-zp5xms\"><b>B</b></button> <button title=\"Italic (Ctrl+I)\" class=\"svelte-zp5xms\"><i>I</i></button> <button title=\"Strikethrough\" class=\"svelte-zp5xms\"><span class=\"struck svelte-zp5xms\">S</span></button> <button title=\"Link (Ctrl+K)\" class=\"svelte-zp5xms\"><!></button> <button title=\"List\" class=\"svelte-zp5xms\">•</button> <button title=\"Numbered list\" class=\"svelte-zp5xms\">1.</button> <button title=\"Quote\" class=\"svelte-zp5xms\">\"</button> <button title=\"Code\" class=\"svelte-zp5xms\"><code></code></button> <span class=\"grow svelte-zp5xms\"></span> <span class=\"tsep svelte-zp5xms\" aria-hidden=\"true\"></span> <button title=\"How it will look\"> </button></div> <!> <!> <!> <!> <!> <footer class=\"foot svelte-zp5xms\"><div class=\"send svelte-zp5xms\"><button class=\"atlas-btn primary svelte-zp5xms\" title=\"Send (Ctrl+Enter)\">Send</button> <button class=\"atlas-btn primary more svelte-zp5xms\" title=\"Send later…\"><!></button> <!></div> <button class=\"tool svelte-zp5xms\" title=\"Attach files\"><!></button> <button class=\"tool svelte-zp5xms\" title=\"Attach a file of the vault…\"><!></button> <input type=\"file\" multiple=\"\" hidden=\"\"/> <span class=\"status faint svelte-zp5xms\"> </span> <span class=\"grow svelte-zp5xms\"></span> <!> <button class=\"tool svelte-zp5xms\" title=\"Discard\"><!></button></footer></div>"), Rt = {
+var _t = d("<header class=\"bar svelte-zp5xms\"><b class=\"svelte-zp5xms\"> </b> <span class=\"grow svelte-zp5xms\"></span> <button class=\"tool svelte-zp5xms\"><!></button> <button class=\"tool svelte-zp5xms\" title=\"Close (kept in Drafts)\"><!></button></header>"), vt = d("<option> </option>"), yt = d("<div class=\"from svelte-zp5xms\"><span class=\"label svelte-zp5xms\">From</span> <select class=\"svelte-zp5xms\"></select></div>"), bt = d("<button class=\"link svelte-zp5xms\">Cc</button>"), xt = d("<button class=\"link svelte-zp5xms\">Bcc</button>"), St = d("<input class=\"subject svelte-zp5xms\" placeholder=\"Subject\" aria-label=\"Subject\"/>"), Ct = d("<div class=\"preview svelte-zp5xms\"></div>"), wt = d("<div></div>"), Tt = d("<textarea aria-label=\"The message\" spellcheck=\"true\" class=\"svelte-zp5xms\"></textarea>"), Et = d("<details class=\"quoted svelte-zp5xms\" open=\"\"><summary class=\"svelte-zp5xms\"> </summary> <blockquote class=\"svelte-zp5xms\"> </blockquote></details>"), Dt = d("<img class=\"thumb svelte-zp5xms\" alt=\"\"/>"), Ot = d("<span class=\"faint svelte-zp5xms\">(in the text)</span>"), kt = d("<span class=\"faint svelte-zp5xms\"> </span>"), At = d("<span class=\"faint svelte-zp5xms\">(forwarded)</span>"), jt = d("<span class=\"file svelte-zp5xms\"><!><span class=\"svelte-zp5xms\"> </span><!><!><!><button class=\"svelte-zp5xms\">×</button></span>"), Mt = d("<span class=\"warn svelte-zp5xms\"> </span>"), Nt = d("<div class=\"files svelte-zp5xms\"><!> <!></div>"), Pt = d("<div class=\"error svelte-zp5xms\" role=\"alert\"> </div>"), Ft = d("<div class=\"drop svelte-zp5xms\">Drop to attach</div>"), It = d("<button class=\"svelte-zp5xms\"> <span class=\"faint svelte-zp5xms\"> </span></button>"), Lt = d("<div class=\"later svelte-zp5xms\" role=\"dialog\" aria-label=\"Send later\"><!> <div class=\"custom svelte-zp5xms\"><input placeholder=\"tomorrow 9, mon 14:00, 3h…\" class=\"svelte-zp5xms\"/><button class=\"atlas-btn svelte-zp5xms\">Schedule</button></div></div>"), Rt = d("<button class=\"tool svelte-zp5xms\" title=\"Pop out\"><!></button>"), zt = d("<div role=\"form\"><!> <div class=\"fields svelte-zp5xms\"><!> <div class=\"torow svelte-zp5xms\"><div class=\"grow svelte-zp5xms\"><!></div> <!> <!></div> <!> <!> <!></div> <div class=\"tb svelte-zp5xms\" role=\"toolbar\" aria-label=\"Formatting\"><button title=\"Bold (Ctrl+B)\" class=\"svelte-zp5xms\"><b>B</b></button> <button title=\"Italic (Ctrl+I)\" class=\"svelte-zp5xms\"><i>I</i></button> <button title=\"Strikethrough\" class=\"svelte-zp5xms\"><span class=\"struck svelte-zp5xms\">S</span></button> <button title=\"Link (Ctrl+K)\" class=\"svelte-zp5xms\"><!></button> <button title=\"List\" class=\"svelte-zp5xms\">•</button> <button title=\"Numbered list\" class=\"svelte-zp5xms\">1.</button> <button title=\"Quote\" class=\"svelte-zp5xms\">\"</button> <button title=\"Code\" class=\"svelte-zp5xms\"><code></code></button> <span class=\"grow svelte-zp5xms\"></span> <span class=\"tsep svelte-zp5xms\" aria-hidden=\"true\"></span> <button title=\"How it will look\"> </button></div> <!> <!> <!> <!> <!> <footer class=\"foot svelte-zp5xms\"><div class=\"send svelte-zp5xms\"><button class=\"atlas-btn primary svelte-zp5xms\" title=\"Send (Ctrl+Enter)\">Send</button> <button class=\"atlas-btn primary more svelte-zp5xms\" title=\"Send later…\"><!></button> <!></div> <button class=\"tool svelte-zp5xms\" title=\"Attach files\"><!></button> <button class=\"tool svelte-zp5xms\" title=\"Attach a file of the vault…\"><!></button> <input type=\"file\" multiple=\"\" hidden=\"\"/> <span class=\"status faint svelte-zp5xms\"> </span> <span class=\"grow svelte-zp5xms\"></span> <!> <button class=\"tool svelte-zp5xms\" title=\"Discard\"><!></button></footer></div>"), Bt = {
 	hash: "svelte-zp5xms",
 	code: ".composer.svelte-zp5xms {position:relative;display:flex;flex-direction:column;gap:6px;background:var(--bg);border:1px solid var(--border-strong);border-radius:var(--radius);padding:0 14px 10px;box-shadow:var(--shadow-sm);min-width:0;}.composer.inline.svelte-zp5xms {margin-left:38px;padding-top:6px;}.composer.over.svelte-zp5xms {outline:2px dashed var(--accent);}.bar.svelte-zp5xms {display:flex;align-items:center;gap:6px;margin:0 -14px;padding:8px 10px 8px 14px;background:var(--bg-alt);border-bottom:1px solid var(--border);border-radius:var(--radius) var(--radius) 0 0;}.bar.svelte-zp5xms b:where(.svelte-zp5xms) {overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}.grow.svelte-zp5xms {flex:1;min-width:0;}\n  /* one column that may shrink: a long From, subject or address never widens the window */.fields.svelte-zp5xms {display:grid;grid-template-columns:minmax(0, 1fr);}.composer.svelte-zp5xms:not(.inline) .fields:where(.svelte-zp5xms) {padding-top:6px;}.from.svelte-zp5xms {display:flex;gap:8px;align-items:center;border-bottom:1px solid var(--border);padding:4px 0;}.from.svelte-zp5xms select:where(.svelte-zp5xms) {flex:1;min-width:0;background:transparent;color:var(--text);border:0;padding:4px 0;font:inherit;}.label.svelte-zp5xms {flex:none;width:3.2em;color:var(--text-faint);font-size:0.9em;}.torow.svelte-zp5xms {display:flex;align-items:flex-start;gap:8px;}.torow.svelte-zp5xms .link:where(.svelte-zp5xms) {margin-top:9px;}.link.svelte-zp5xms {all:unset;cursor:pointer;color:var(--text-muted);font-size:0.9em;}.link.svelte-zp5xms:hover {color:var(--accent);}.subject.svelte-zp5xms {all:unset;min-width:0;text-overflow:ellipsis;padding:10px 0;border-bottom:1px solid var(--border);font-weight:600;}.tb.svelte-zp5xms {display:flex;gap:2px;align-items:center;padding-top:4px;}.tb.svelte-zp5xms button:where(.svelte-zp5xms) {all:unset;cursor:pointer;min-width:28px;height:28px;display:grid;place-items:center;border-radius:var(--radius-sm);color:var(--text-muted);font-size:0.92em;padding:0 4px;}.tb.svelte-zp5xms button:where(.svelte-zp5xms):hover, .tb.svelte-zp5xms button.on:where(.svelte-zp5xms) {background:var(--bg-hover);color:var(--text);}.tb.svelte-zp5xms .struck:where(.svelte-zp5xms) {text-decoration:line-through;}.tsep.svelte-zp5xms {width:1px;height:16px;background:var(--border-strong);margin:0 4px;flex:none;}textarea.svelte-zp5xms {all:unset;box-sizing:border-box;width:100%;min-height:120px;resize:none;white-space:pre-wrap;line-height:1.55;font-size:15px;font-family:var(--font-prose, var(--font-ui));overflow-y:auto;}.composer.svelte-zp5xms:not(.inline) textarea:where(.svelte-zp5xms) {min-height:200px;}.body.svelte-zp5xms {min-width:0;}.body.svelte-zp5xms .cm-editor {min-height:120px;max-height:520px;font-size:15px;font-family:var(--font-prose, var(--font-ui));background:transparent;}.composer.svelte-zp5xms:not(.inline) .body:where(.svelte-zp5xms) .cm-editor {min-height:220px;}.body.big.svelte-zp5xms .cm-editor {max-height:2000px;}.body.svelte-zp5xms .cm-scroller {overflow-y:auto;line-height:1.55;font-family:inherit;}.body.svelte-zp5xms .cm-content {padding:0;}.body.svelte-zp5xms .cm-editor.cm-focused {outline:none;}.preview.svelte-zp5xms {min-height:120px;padding:4px 0;line-height:1.55;overflow-wrap:anywhere;}.preview.svelte-zp5xms blockquote {margin:0.4em 0;padding-left:0.9em;border-left:3px solid var(--border-strong);color:var(--text-muted);}.quoted.svelte-zp5xms {color:var(--text-muted);font-size:.92em;}.quoted.svelte-zp5xms summary:where(.svelte-zp5xms) {cursor:pointer;color:var(--text-faint);padding:2px 0;}.quoted.svelte-zp5xms blockquote:where(.svelte-zp5xms) {margin:4px 0 0;padding:2px 0 2px 10px;border-left:2px solid var(--border-strong);white-space:pre-wrap;overflow-wrap:anywhere;max-height:40vh;overflow:auto;}.files.svelte-zp5xms {display:flex;flex-wrap:wrap;gap:6px;align-items:center;}.file.svelte-zp5xms {display:inline-flex;gap:6px;align-items:center;padding:3px 4px 3px 8px;border-radius:var(--radius-sm);background:var(--bg-alt);border:1px solid var(--border);font-size:0.9em;max-width:260px;}.file.svelte-zp5xms span:where(.svelte-zp5xms):not(.faint) {overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}.thumb.svelte-zp5xms {width:22px;height:22px;object-fit:cover;border-radius:3px;flex:none;}.file.svelte-zp5xms button:where(.svelte-zp5xms) {all:unset;cursor:pointer;width:18px;height:18px;display:grid;place-items:center;border-radius:50%;color:var(--text-muted);}.file.svelte-zp5xms button:where(.svelte-zp5xms):hover {background:var(--bg-hover);}.warn.svelte-zp5xms {color:var(--orange);font-size:0.86em;}.faint.svelte-zp5xms {color:var(--text-faint);}.error.svelte-zp5xms {color:var(--red);font-size:0.9em;}.drop.svelte-zp5xms {position:absolute;inset:0;display:grid;place-items:center;background:color-mix(in srgb, var(--accent) 12%, var(--bg));border-radius:var(--radius);font-weight:600;color:var(--accent-strong);pointer-events:none;}.foot.svelte-zp5xms {display:flex;align-items:center;gap:6px;padding-top:4px;}.send.svelte-zp5xms {position:relative;display:flex;}.send.svelte-zp5xms .atlas-btn.primary:where(.svelte-zp5xms) {background:var(--accent);color:var(--accent-fg);border-color:transparent;font-weight:600;}.send.svelte-zp5xms .atlas-btn:where(.svelte-zp5xms):first-child {border-radius:var(--radius-sm) 0 0 var(--radius-sm);padding-inline:18px;}.send.svelte-zp5xms .more:where(.svelte-zp5xms) {border-radius:0 var(--radius-sm) var(--radius-sm) 0;border-left:1px solid color-mix(in srgb, var(--accent-fg) 25%, transparent) !important;padding-inline:6px;display:grid;place-items:center;}.later.svelte-zp5xms {position:absolute;bottom:110%;left:0;z-index:10;width:280px;background:var(--bg-elev);border:1px solid var(--border-strong);border-radius:var(--radius);box-shadow:var(--shadow-md, var(--shadow-sm));padding:6px;display:grid;gap:2px;}.later.svelte-zp5xms > button:where(.svelte-zp5xms) {all:unset;cursor:pointer;display:flex;justify-content:space-between;padding:7px 10px;border-radius:var(--radius-sm);}.later.svelte-zp5xms > button:where(.svelte-zp5xms):hover {background:var(--bg-hover);}.custom.svelte-zp5xms {display:flex;gap:6px;padding:6px 4px 2px;border-top:1px solid var(--border);margin-top:4px;}.custom.svelte-zp5xms input:where(.svelte-zp5xms) {flex:1;min-width:0;background:var(--bg);color:var(--text);border:1px solid var(--border-strong);border-radius:var(--radius-sm);padding:4px 8px;font:inherit;}.tool.svelte-zp5xms {all:unset;cursor:pointer;padding:6px;border-radius:var(--radius-sm);color:var(--text-muted);display:grid;place-items:center;min-width:24px;min-height:24px;}.tool.svelte-zp5xms:hover {background:var(--bg-hover);color:var(--text);}.tool.svelte-zp5xms:focus-visible, .tb.svelte-zp5xms button:where(.svelte-zp5xms):focus-visible, .link.svelte-zp5xms:focus-visible {outline:2px solid var(--accent);outline-offset:-2px;}.status.svelte-zp5xms {font-size:0.85em;}\n  @container (max-width: 560px) {.composer.inline.svelte-zp5xms {margin-left:0;} }"
 };
-function zt(e, s) {
-	M(s, !0), g(e, Rt);
-	let d = r(s, "c", 7), f = r(s, "inline", 3, !1), p = r(s, "big", 15, !1), y = X(() => d().draft), b = K(!!T(y).cc), S = K(!!T(y).bcc), C = K(null), k = K(void 0), j = s.mail.atlas.editor?.prose, P = K(void 0), F = K(null), L = X(() => T(y).forward ? "Add a note (optional)…" : T(y).reply_to ? "Your reply…" : "Write… (Markdown: **bold**, *italic*, - lists, > quotes)");
-	_(() => {
-		if (!T(P) || !j) return;
-		let e = w(() => j(T(P), {
-			text: T(y).body,
+function Vt(i, u) {
+	ie(u, !0), l(i, Bt);
+	let d = b(u, "c", 7), g = b(u, "inline", 3, !1), y = b(u, "big", 15, !1), x = U(() => d().draft), S = M(!!E(x).cc), D = M(!!E(x).bcc), O = M(null), k = M(void 0), j = u.mail.atlas.editor?.prose, N = M(void 0), I = M(null), R = U(() => E(x).forward ? "Add a note (optional)…" : E(x).reply_to ? "Your reply…" : "Write… (Markdown: **bold**, *italic*, - lists, > quotes)");
+	F(() => {
+		if (!E(N) || !j) return;
+		let e = _(() => j(E(N), {
+			text: E(x).body,
 			path: "mail-draft.md",
-			placeholder: T(L),
+			placeholder: E(R),
 			label: "The message",
 			onChange: (e) => {
-				e !== T(y).body && (T(y).body = e, $());
+				e !== E(x).body && (E(x).body = e, $());
 			},
 			keys: [
 				{
@@ -931,37 +931,37 @@ function zt(e, s) {
 				}
 			]
 		}));
-		return O(F, e, !0), () => {
-			e.destroy(), O(F, null);
+		return Z(I, e, !0), () => {
+			e.destroy(), Z(I, null);
 		};
-	}), _(() => {
-		let e = T(y).body;
-		w(() => T(F)?.set(e));
+	}), F(() => {
+		let e = E(x).body;
+		_(() => E(I)?.set(e));
 	});
-	let R = () => !!(T(F) || T(k)), z = () => T(F) ? T(F).focus() : T(k)?.focus(), B = () => {
-		if (T(F)) {
-			let e = T(F).view.state.selection.main;
+	let B = () => !!(E(I) || E(k)), H = () => E(I) ? E(I).focus() : E(k)?.focus(), W = () => {
+		if (E(I)) {
+			let e = E(I).view.state.selection.main;
 			return [e.from, e.to];
 		}
-		return T(k) ? [T(k).selectionStart, T(k).selectionEnd] : [T(y).body.length, T(y).body.length];
-	}, ee = (e, t = e) => requestAnimationFrame(() => {
-		z(), T(F) ? T(F).view.dispatch({
+		return E(k) ? [E(k).selectionStart, E(k).selectionEnd] : [E(x).body.length, E(x).body.length];
+	}, G = (e, t = e) => requestAnimationFrame(() => {
+		H(), E(I) ? E(I).view.dispatch({
 			selection: {
-				anchor: Math.min(e, T(F).view.state.doc.length),
-				head: Math.min(t, T(F).view.state.doc.length)
+				anchor: Math.min(e, E(I).view.state.doc.length),
+				head: Math.min(t, E(I).view.state.doc.length)
 			},
 			scrollIntoView: !0
-		}) : T(k)?.setSelectionRange(e, t);
-	}), H = (e) => e === T(k) || !!T(P) && e instanceof Node && T(P).contains(e), te = K(!1), ne = K(""), re = K(!1), ie = K(void 0), oe, se = X(() => s.mail.accounts.find((e) => e.name === T(y).account)), le = X(() => T(se)?.identities?.filter(Boolean) ?? []), de = X(() => s.mail.accounts.filter((e) => !e.error)), fe = X(() => `${T(y).account}\u0000${T(y).from && T(y).from === T(se)?.from ? "" : T(y).from}`), pe = !!T(y).to, me = !1;
-	_(() => {
-		!me && R() && (me = !0, pe && z());
+		}) : E(k)?.setSelectionRange(e, t);
+	}), K = (e) => e === E(k) || !!E(N) && e instanceof Node && E(N).contains(e), re = M(!1), J = M(""), Y = M(!1), ae = M(void 0), oe, se = U(() => u.mail.accounts.find((e) => e.name === E(x).account)), ce = U(() => E(se)?.identities?.filter(Boolean) ?? []), le = U(() => u.mail.accounts.filter((e) => !e.error)), de = U(() => `${E(x).account}\u0000${E(x).from && E(x).from === E(se)?.from ? "" : E(x).from}`), fe = !!E(x).to, me = !1;
+	F(() => {
+		!me && B() && (me = !0, fe && H());
 	});
 	function $() {
 		d().dirty = !0, clearTimeout(oe), oe = setTimeout(_e, 2e3);
 	}
 	let he = !1;
-	_(() => {
-		T(y).to, T(y).cc, T(y).bcc, he ? w($) : he = !0;
+	F(() => {
+		E(x).to, E(x).cc, E(x).bcc, he ? _($) : he = !0;
 	});
 	let ge = null;
 	function _e() {
@@ -970,11 +970,11 @@ function zt(e, s) {
 		});
 	}
 	async function ve() {
-		if (d().dirty && !d().sending && (T(y).body.trim() || T(y).subject.trim() || T(y).to.trim())) {
+		if (d().dirty && !d().sending && (E(x).body.trim() || E(x).subject.trim() || E(x).to.trim())) {
 			d().saving = !0;
 			try {
-				let e = await s.mail.call("save_draft", { ...T(y) });
-				T(y).draft = e.id, d().savedAt = Date.now(), d().dirty = !1, d().error = "";
+				let e = await u.mail.call("save_draft", { ...E(x) });
+				E(x).draft = e.id, d().savedAt = Date.now(), d().dirty = !1, d().error = "";
 			} catch (e) {
 				d().error = `Not saved: ${e.message}`;
 			} finally {
@@ -983,30 +983,30 @@ function zt(e, s) {
 		}
 	}
 	function ye(e, t = e, n = "text") {
-		if (!R()) return;
-		let [r, i] = B(), a = T(y).body, o = a.slice(r, i) || n;
-		T(y).body = a.slice(0, r) + e + o + t + a.slice(i), $(), ee(r + e.length, r + e.length + o.length);
+		if (!B()) return;
+		let [r, i] = W(), a = E(x).body, o = a.slice(r, i) || n;
+		E(x).body = a.slice(0, r) + e + o + t + a.slice(i), $(), G(r + e.length, r + e.length + o.length);
 	}
 	function be(e) {
-		if (!R()) return;
-		let [t, n] = B(), r = T(y).body, i = r.lastIndexOf("\n", t - 1) + 1, a = r.slice(i, n).split("\n").map((t) => e + t).join("\n");
-		T(y).body = r.slice(0, i) + a + r.slice(n), $();
+		if (!B()) return;
+		let [t, n] = W(), r = E(x).body, i = r.lastIndexOf("\n", t - 1) + 1, a = r.slice(i, n).split("\n").map((t) => e + t).join("\n");
+		E(x).body = r.slice(0, i) + a + r.slice(n), $();
 	}
 	async function xe() {
-		let e = await ae(s.mail.atlas, "Link to (address):", "https://");
+		let e = await ne(u.mail.atlas, "Link to (address):", "https://");
 		e && ye("[", `](${e})`, "link text");
 	}
 	async function Se() {
-		if (T(C) !== null) O(C, null);
+		if (E(O) !== null) Z(O, null);
 		else try {
-			O(C, Ce((await s.mail.call("preview", { body: T(y).body })).html), !0);
+			Z(O, Ce((await u.mail.call("preview", { body: E(x).body })).html), !0);
 		} catch (e) {
 			d().error = e.message;
 		}
 	}
 	function Ce(e) {
 		return e.replace(/src="cid:([^"]+)"/g, (e, t) => {
-			let n = T(y).files.find((e) => e.name === decodeURIComponent(t) && e.data);
+			let n = E(x).files.find((e) => e.name === decodeURIComponent(t) && e.data);
 			return n ? `src="data:${n.mime || "image/png"};base64,${n.data}"` : e;
 		});
 	}
@@ -1015,7 +1015,7 @@ function zt(e, s) {
 		r.onload = () => t(String(r.result).replace(/^data:[^,]*,/, "")), r.onerror = () => n(r.error), r.readAsDataURL(e);
 	});
 	async function Te(e) {
-		for (let t of Array.from(e)) T(y).files = [...T(y).files, {
+		for (let t of Array.from(e)) E(x).files = [...E(x).files, {
 			name: t.name,
 			mime: t.type,
 			size: t.size,
@@ -1024,25 +1024,25 @@ function zt(e, s) {
 		$();
 	}
 	function Ee(e) {
-		for (let t = 1;; t++) if (!T(y).files.some((n) => n.name === `pasted-${t}.${e}`)) return `pasted-${t}.${e}`;
+		for (let t = 1;; t++) if (!E(x).files.some((n) => n.name === `pasted-${t}.${e}`)) return `pasted-${t}.${e}`;
 	}
 	async function De(e) {
 		let t = e.clipboardData, n = Array.from(t?.files ?? []), r = !!t && !n.length && [...t.types].every((e) => e === "text/plain") && !t.getData("text/plain");
-		if (!n.length && !r || !R()) return;
+		if (!n.length && !r || !B()) return;
 		if (e.preventDefault(), r) {
 			let e = await fetch("/api/clipboard/image", { headers: { "x-atlas": "1" } }).catch(() => null);
 			if (e?.status !== 200) return;
 			let t = await e.blob();
 			n = [new File([t], "image.png", { type: t.type || "image/png" })];
 		}
-		let [i, a] = B(), o = "";
+		let [i, a] = W(), o = "";
 		for (let e of n) {
 			if (!e.type.startsWith("image/")) {
 				await Te([e]);
 				continue;
 			}
 			let t = Ee(e.type.split("/")[1]?.replace("jpeg", "jpg").replace(/\W.*$/, "") || "png");
-			T(y).files = [...T(y).files, {
+			E(x).files = [...E(x).files, {
 				name: t,
 				mime: e.type,
 				size: e.size,
@@ -1050,13 +1050,13 @@ function zt(e, s) {
 			}], o += `![](cid:${t})`;
 		}
 		if (o) {
-			let e = T(y).body, t = `${((e) => e && !e.endsWith("\n") ? "\n" : "")(e.slice(0, i))}${o}\n`;
-			T(y).body = e.slice(0, i) + t + e.slice(a), ee(i + t.length);
+			let e = E(x).body, t = `${((e) => e && !e.endsWith("\n") ? "\n" : "")(e.slice(0, i))}${o}\n`;
+			E(x).body = e.slice(0, i) + t + e.slice(a), G(i + t.length);
 		}
 		$();
 	}
 	function Oe() {
-		s.mail.atlas.pick({
+		u.mail.atlas.pick({
 			placeholder: "A file of the vault to attach…",
 			tag: "Attach",
 			items: async () => {
@@ -1072,7 +1072,7 @@ function zt(e, s) {
 			},
 			typed: (e) => `Attach “${e}”`,
 			onpick: (e) => {
-				T(y).files = [...T(y).files, {
+				E(x).files = [...E(x).files, {
 					name: e.split("/").at(-1) ?? e,
 					path: e
 				}], $();
@@ -1084,57 +1084,57 @@ function zt(e, s) {
 		return t.includes("Files") || ke.some((e) => t.includes(e));
 	};
 	function je(e) {
-		if (O(re, !1), !Ae(e)) return;
+		if (Z(Y, !1), !Ae(e)) return;
 		e.preventDefault(), e.stopPropagation();
 		let t = e.dataTransfer?.getData("application/x-atlas-path") || e.dataTransfer?.getData("text/x-atlas-path") || "";
-		t ? (T(y).files = [...T(y).files, {
+		t ? (E(x).files = [...E(x).files, {
 			name: t.split("/").at(-1) ?? t,
 			path: t
 		}], $()) : e.dataTransfer?.files.length && Te(e.dataTransfer.files);
 	}
 	let Me = (e) => RegExp(`!\\[[^\\]]*\\]\\(<?cid:${e.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}>?\\)\\n?`, "g"), Ne = (e) => {
-		T(y).files = T(y).files.filter((t) => t !== e), T(y).body = T(y).body.replace(Me(e.name), ""), $();
-	}, Pe = (e) => Me(e.name).test(T(y).body), Fe = X(() => T(y).files.reduce((e, t) => e + (t.size ?? 0), 0)), Ie = /\b(attached|attachment|attaching|enclosed|ci-joint|pi[eè]ce jointe|adjunto|te adjunto|anexo|allegato|anhang|angeh[aä]ngt)\b/i;
+		E(x).files = E(x).files.filter((t) => t !== e), E(x).body = E(x).body.replace(Me(e.name), ""), $();
+	}, Pe = (e) => Me(e.name).test(E(x).body), Fe = U(() => E(x).files.reduce((e, t) => e + (t.size ?? 0), 0)), Ie = /\b(attached|attachment|attaching|enclosed|ci-joint|pi[eè]ce jointe|adjunto|te adjunto|anexo|allegato|anhang|angeh[aä]ngt)\b/i;
 	async function Le() {
-		if (!T(y).to.trim() && !T(y).cc.trim() && !T(y).bcc.trim()) return d().error = "Who is it for? Fill in To.", !1;
-		if (!T(y).subject.trim() && !await A(s.mail.atlas, "Send it without a subject?", { ok: "Send" })) return !1;
-		let e = T(y).body.split(/\n\s*>|\nOn .* wrote:/)[0];
-		return !(Ie.test(e) && !T(y).files.length && !T(y).forward && !await A(s.mail.atlas, "The text mentions an attachment, but nothing is attached. Send anyway?", { ok: "Send anyway" }));
+		if (!E(x).to.trim() && !E(x).cc.trim() && !E(x).bcc.trim()) return d().error = "Who is it for? Fill in To.", !1;
+		if (!E(x).subject.trim() && !await Q(u.mail.atlas, "Send it without a subject?", { ok: "Send" })) return !1;
+		let e = E(x).body.split(/\n\s*>|\nOn .* wrote:/)[0];
+		return !(Ie.test(e) && !E(x).files.length && !E(x).forward && !await Q(u.mail.atlas, "The text mentions an attachment, but nothing is attached. Send anyway?", { ok: "Send anyway" }));
 	}
 	async function Re(e = null) {
 		if (!await Le()) return;
 		clearTimeout(oe), d().sending = !0, await ge;
 		let t = {
-			...T(y),
+			...E(x),
 			send_at: e
 		}, n = d().inline;
-		if (s.mail.closeComposer(d().key), e) {
+		if (u.mail.closeComposer(d().key), e) {
 			try {
-				await s.mail.call("send", t), s.mail.toast(`Will be sent ${(/* @__PURE__ */ new Date(e * 1e3)).toLocaleString(void 0, {
+				await u.mail.call("send", t), u.mail.toast(`Will be sent ${(/* @__PURE__ */ new Date(e * 1e3)).toLocaleString(void 0, {
 					weekday: "short",
 					day: "numeric",
 					month: "short",
 					hour: "2-digit",
 					hourCycle: "h23",
 					minute: "2-digit"
-				})}`, "success"), s.mail.later();
+				})}`, "success"), u.mail.later();
 			} catch (e) {
 				ze(e, t, n);
 			}
 			return;
 		}
-		let r = Number(I(s.mail.atlas, "undo_send", 10)) * 1e3, i = !1, a = setTimeout(async () => {
+		let r = Number(ue(u.mail.atlas, "undo_send", 10)) * 1e3, i = !1, a = setTimeout(async () => {
 			if (!i) try {
-				let e = await s.mail.call("send", t, 300);
-				e.refused?.length ? s.mail.toast(`Sent, but refused for ${e.refused.map((e) => e.address).join(", ")}`, "error") : s.mail.toast("Sent", "success"), s.mail.later();
+				let e = await u.mail.call("send", t, 300);
+				e.refused?.length ? u.mail.toast(`Sent, but refused for ${e.refused.map((e) => e.address).join(", ")}`, "error") : u.mail.toast("Sent", "success"), u.mail.later();
 			} catch (e) {
 				ze(e, t, n);
 			}
 		}, r);
-		s.mail.toast("Sending…", "info", {
+		u.mail.toast("Sending…", "info", {
 			until: Date.now() + r,
 			undo: async () => {
-				i = !0, clearTimeout(a), s.mail.compose({
+				i = !0, clearTimeout(a), u.mail.compose({
 					...t,
 					send_at: null
 				}, n);
@@ -1142,15 +1142,15 @@ function zt(e, s) {
 		});
 	}
 	function ze(e, t, n) {
-		let r = s.mail.compose({
+		let r = u.mail.compose({
 			...t,
 			send_at: null
 		}, n);
-		r.error = `Not sent: ${e.message}`, s.mail.toast(`Not sent: ${e.message}`, "error");
+		r.error = `Not sent: ${e.message}`, u.mail.toast(`Not sent: ${e.message}`, "error");
 	}
 	function Be() {
-		let e = W(T(ne));
-		!e || e * 1e3 < Date.now() ? d().error = "When? e.g. tomorrow 8, mon 14:00, 2026-11-02 09:00, 3h" : (O(te, !1), Re(e));
+		let e = L(E(J));
+		!e || e * 1e3 < Date.now() ? d().error = "When? e.g. tomorrow 8, mon 14:00, 2026-11-02 09:00, 3h" : (Z(re, !1), Re(e));
 	}
 	let Ve = () => {
 		let e = (e) => {
@@ -1166,326 +1166,326 @@ function zt(e, s) {
 		}];
 	};
 	async function He() {
-		if ((d().dirty || T(y).draft) && (T(y).body.trim() || T(y).subject.trim()) && !await A(s.mail.atlas, "Discard this message?", {
+		if ((d().dirty || E(x).draft) && (E(x).body.trim() || E(x).subject.trim()) && !await Q(u.mail.atlas, "Discard this message?", {
 			ok: "Discard",
 			danger: !0
 		})) return;
 		clearTimeout(oe);
-		let e = T(y).draft;
-		if (s.mail.closeComposer(d().key), e) try {
-			await s.mail.call("discard_draft", { id: e }), s.mail.later();
+		let e = E(x).draft;
+		if (u.mail.closeComposer(d().key), e) try {
+			await u.mail.call("discard_draft", { id: e }), u.mail.later();
 		} catch {}
 	}
 	function Ue(e) {
 		if (e.stopPropagation(), e.defaultPrevented) return;
 		let t = e.ctrlKey || e.metaKey;
-		t && e.key === "Enter" ? (e.preventDefault(), Re()) : t && e.key.toLowerCase() === "s" ? (e.preventDefault(), d().dirty = !0, _e()) : t && e.key.toLowerCase() === "b" && H(e.target) ? (e.preventDefault(), ye("**")) : t && e.key.toLowerCase() === "i" && H(e.target) ? (e.preventDefault(), ye("*")) : t && e.key.toLowerCase() === "k" && H(e.target) ? (e.preventDefault(), xe()) : t && e.shiftKey && e.key.toLowerCase() === "c" ? (e.preventDefault(), O(b, !0)) : t && e.shiftKey && e.key.toLowerCase() === "b" ? (e.preventDefault(), O(S, !0)) : e.key === "Escape" && !f() && (e.preventDefault(), _e(), s.mail.closeComposer(d().key));
+		t && e.key === "Enter" ? (e.preventDefault(), Re()) : t && e.key.toLowerCase() === "s" ? (e.preventDefault(), d().dirty = !0, _e()) : t && e.key.toLowerCase() === "b" && K(e.target) ? (e.preventDefault(), ye("**")) : t && e.key.toLowerCase() === "i" && K(e.target) ? (e.preventDefault(), ye("*")) : t && e.key.toLowerCase() === "k" && K(e.target) ? (e.preventDefault(), xe()) : t && e.shiftKey && e.key.toLowerCase() === "c" ? (e.preventDefault(), Z(S, !0)) : t && e.shiftKey && e.key.toLowerCase() === "b" ? (e.preventDefault(), Z(D, !0)) : e.key === "Escape" && !g() && (e.preventDefault(), _e(), u.mail.closeComposer(d().key));
 	}
 	function We() {
-		T(k) && (T(k).style.height = "auto", T(k).style.height = `${Math.min(Math.max(T(k).scrollHeight, f() ? 120 : 220), p() ? 2e3 : 520)}px`);
+		E(k) && (E(k).style.height = "auto", E(k).style.height = `${Math.min(Math.max(E(k).scrollHeight, g() ? 120 : 220), y() ? 2e3 : 520)}px`);
 	}
-	_(() => {
-		T(y).body, We();
+	F(() => {
+		E(x).body, We();
 	});
-	var Ge = Lt();
+	var Ge = zt();
 	let Ke;
-	var qe = N(Ge), Je = (e) => {
-		var t = ht(), r = N(t), i = G(r, !0), a = Y(r, 4), o = N(a);
-		Q(o, {
+	var qe = q(Ge), Je = (n) => {
+		var i = _t(), a = q(i), o = V(a, !0), s = A(a, 4), l = q(s);
+		r(l, {
 			name: "layout",
 			size: 15
-		}), q(a);
-		var l = Y(a, 2), u = N(l);
-		Q(u, {
+		}), z(s);
+		var f = A(s, 2), p = q(f);
+		r(p, {
 			name: "x",
 			size: 15
-		}), q(l), q(t), E(() => {
-			n(i, T(y).subject || (T(y).reply_to ? "Reply" : T(y).forward ? "Forward" : "New message")), h(a, "title", p() ? "Smaller" : "Full size");
-		}), J("click", a, () => p(!p())), J("click", l, () => {
-			_e(), s.mail.closeComposer(d().key);
-		}), c(e, t);
+		}), z(f), z(i), e(() => {
+			c(o, E(x).subject || (E(x).reply_to ? "Reply" : E(x).forward ? "Forward" : "New message")), t(s, "title", y() ? "Smaller" : "Full size");
+		}), T("click", s, () => y(!y())), T("click", f, () => {
+			_e(), u.mail.closeComposer(d().key);
+		}), C(n, i);
 	};
-	v(qe, (e) => {
-		f() || e(Je);
+	n(qe, (e) => {
+		g() || e(Je);
 	});
-	var Ye = Y(qe, 2), Xe = N(Ye), Ze = (e) => {
-		var r = _t(), i = Y(N(r), 2);
-		l(i, 21, () => T(de), (e) => e.name, (e, t) => {
-			var r = x(), i = Z(r);
-			l(i, 16, () => T(t).identities?.length ? T(t).identities : [T(t).from ?? T(t).user ?? T(t).name], (e) => e, (e, r) => {
-				var i = gt(), a = G(i), o = {};
-				E(() => {
-					n(a, `${r ?? ""}${T(de).length > 1 ? ` · ${T(t).name}` : ""}`), o !== (o = `${T(t).name}\u0000${r === T(t).from ? "" : r}`) && (i.value = i.__value = o);
-				}), c(e, i);
-			}), c(e, r);
-		}), q(i);
-		var a;
-		t(i), q(r), E(() => {
-			a !== (a = T(fe)) && (i.value = (i.__value = a) ?? "", V(i, a));
-		}), J("change", i, (e) => {
+	var Ye = A(qe, 2), Xe = q(Ye), Ze = (t) => {
+		var n = yt(), r = A(q(n), 2);
+		v(r, 21, () => E(le), (e) => e.name, (t, n) => {
+			var r = s(), i = X(r);
+			v(i, 16, () => E(n).identities?.length ? E(n).identities : [E(n).from ?? E(n).user ?? E(n).name], (e) => e, (t, r) => {
+				var i = vt(), a = V(i), o = {};
+				e(() => {
+					c(a, `${r ?? ""}${E(le).length > 1 ? ` · ${E(n).name}` : ""}`), o !== (o = `${E(n).name}\u0000${r === E(n).from ? "" : r}`) && (i.value = i.__value = o);
+				}), C(t, i);
+			}), C(t, r);
+		}), z(r);
+		var i;
+		p(r), z(n), e(() => {
+			i !== (i = E(de)) && (r.value = (r.__value = i) ?? "", m(r, i));
+		}), T("change", r, (e) => {
 			let [t, n] = e.currentTarget.value.split("\0");
-			T(y).account = t, T(y).from = n, $();
-		}), c(e, r);
+			E(x).account = t, E(x).from = n, $();
+		}), C(t, n);
 	};
-	v(Xe, (e) => {
-		(T(de).length > 1 || T(le).length > 1) && e(Ze);
+	n(Xe, (e) => {
+		(E(le).length > 1 || E(ce).length > 1) && e(Ze);
 	});
-	var Qe = Y(Xe, 2), $e = N(Qe), et = N($e);
+	var Qe = A(Xe, 2), $e = q(Qe), et = q($e);
 	{
-		let e = X(() => !T(y).to && !f());
-		mt(et, {
+		let e = U(() => !E(x).to && !g());
+		gt(et, {
 			get atlas() {
-				return s.mail.atlas;
+				return u.mail.atlas;
 			},
 			label: "To",
 			get autofocus() {
-				return T(e);
+				return E(e);
 			},
 			get value() {
-				return T(y).to;
+				return E(x).to;
 			},
 			set value(e) {
-				T(y).to = e;
+				E(x).to = e;
 			}
 		});
 	}
-	q($e);
-	var tt = Y($e, 2), nt = (e) => {
-		var t = vt();
-		J("click", t, () => O(b, !0)), c(e, t);
+	z($e);
+	var tt = A($e, 2), nt = (e) => {
+		var t = bt();
+		T("click", t, () => Z(S, !0)), C(e, t);
 	};
-	v(tt, (e) => {
-		T(b) || e(nt);
+	n(tt, (e) => {
+		E(S) || e(nt);
 	});
-	var rt = Y(tt, 2), it = (e) => {
-		var t = yt();
-		J("click", t, () => O(S, !0)), c(e, t);
+	var rt = A(tt, 2), it = (e) => {
+		var t = xt();
+		T("click", t, () => Z(D, !0)), C(e, t);
 	};
-	v(rt, (e) => {
-		T(S) || e(it);
-	}), q(Qe);
-	var at = Y(Qe, 2), ot = (e) => {
-		mt(e, {
+	n(rt, (e) => {
+		E(D) || e(it);
+	}), z(Qe);
+	var at = A(Qe, 2), ot = (e) => {
+		gt(e, {
 			get atlas() {
-				return s.mail.atlas;
+				return u.mail.atlas;
 			},
 			label: "Cc",
 			get value() {
-				return T(y).cc;
+				return E(x).cc;
 			},
 			set value(e) {
-				T(y).cc = e;
+				E(x).cc = e;
 			}
 		});
 	};
-	v(at, (e) => {
-		T(b) && e(ot);
+	n(at, (e) => {
+		E(S) && e(ot);
 	});
-	var st = Y(at, 2), ct = (e) => {
-		mt(e, {
+	var st = A(at, 2), ct = (e) => {
+		gt(e, {
 			get atlas() {
-				return s.mail.atlas;
+				return u.mail.atlas;
 			},
 			label: "Bcc",
 			get value() {
-				return T(y).bcc;
+				return E(x).bcc;
 			},
 			set value(e) {
-				T(y).bcc = e;
+				E(x).bcc = e;
 			}
 		});
 	};
-	v(st, (e) => {
-		T(S) && e(ct);
+	n(st, (e) => {
+		E(D) && e(ct);
 	});
-	var lt = Y(st, 2), ut = (e) => {
-		var t = bt();
-		i(t), J("input", t, $), a(t, () => T(y).subject, (e) => T(y).subject = e), c(e, t);
+	var lt = A(st, 2), ut = (e) => {
+		var t = St();
+		te(t), T("input", t, $), h(t, () => E(x).subject, (e) => E(x).subject = e), C(e, t);
 	};
-	v(lt, (e) => {
-		f() && T(y).reply_to || e(ut);
-	}), q(Ye);
-	var dt = Y(Ye, 2), ft = N(dt), pt = Y(ft, 2), zt = Y(pt, 2), Bt = Y(zt, 2), Vt = N(Bt);
-	Q(Vt, {
+	n(lt, (e) => {
+		g() && E(x).reply_to || e(ut);
+	}), z(Ye);
+	var dt = A(Ye, 2), ft = q(dt), pt = A(ft, 2), mt = A(pt, 2), ht = A(mt, 2), Vt = q(ht);
+	r(Vt, {
 		name: "open",
 		size: 14
-	}), q(Bt);
-	var Ht = Y(Bt, 2), Ut = Y(Ht, 2), Wt = Y(Ut, 2), Gt = Y(Wt, 2), Kt = N(Gt);
-	Kt.textContent = "<>", q(Gt);
-	var qt = Y(Gt, 6);
+	}), z(ht);
+	var Ht = A(ht, 2), Ut = A(Ht, 2), Wt = A(Ut, 2), Gt = A(Wt, 2), Kt = q(Gt);
+	Kt.textContent = "<>", z(Gt);
+	var qt = A(Gt, 6);
 	let Jt;
-	var Yt = G(qt, !0);
-	q(dt);
-	var Xt = Y(dt, 2), Zt = (e) => {
-		var t = xt();
-		o(t, () => T(C), !0), q(t), c(e, t);
-	}, Qt = (e) => {
-		var t = St();
-		let n;
-		ue(t, (e) => O(P, e), () => T(P)), E(() => n = m(t, 1, "body svelte-zp5xms", null, n, { big: p() })), u("paste", t, De, !0), c(e, t);
-	}, $t = (e) => {
+	var Yt = V(qt, !0);
+	z(dt);
+	var Xt = A(dt, 2), Zt = (e) => {
 		var t = Ct();
-		U(t), ue(t, (e) => O(k, e), () => T(k)), E(() => h(t, "placeholder", T(L))), J("input", t, $), u("paste", t, De), a(t, () => T(y).body, (e) => T(y).body = e), c(e, t);
+		f(t, () => E(O), !0), z(t), C(e, t);
+	}, Qt = (t) => {
+		var n = wt();
+		let r;
+		a(n, (e) => Z(N, e), () => E(N)), e(() => r = o(n, 1, "body svelte-zp5xms", null, r, { big: y() })), w("paste", n, De, !0), C(t, n);
+	}, $t = (n) => {
+		var r = Tt();
+		P(r), a(r, (e) => Z(k, e), () => E(k)), e(() => t(r, "placeholder", E(R))), T("input", r, $), w("paste", r, De), h(r, () => E(x).body, (e) => E(x).body = e), C(n, r);
 	};
-	v(Xt, (e) => {
-		T(C) === null ? j ? e(Qt, 1) : e($t, -1) : e(Zt);
+	n(Xt, (e) => {
+		E(O) === null ? j ? e(Qt, 1) : e($t, -1) : e(Zt);
 	});
-	var en = Y(Xt, 2), tn = (e) => {
-		var t = wt(), r = N(t), i = G(r), a = Y(r, 2), o = G(a, !0);
-		q(t), E((e, t) => {
-			n(i, `${T(y).forward ? "Forwarded" : "Replying to"} ${T(y).quote.from ?? ""}, ${e ?? ""}`), n(o, t);
-		}, [() => (/* @__PURE__ */ new Date(T(y).quote.date * 1e3)).toLocaleString(void 0, {
+	var en = A(Xt, 2), tn = (t) => {
+		var n = Et(), r = q(n), i = V(r), a = A(r, 2), o = V(a, !0);
+		z(n), e((e, t) => {
+			c(i, `${E(x).forward ? "Forwarded" : "Replying to"} ${E(x).quote.from ?? ""}, ${e ?? ""}`), c(o, t);
+		}, [() => (/* @__PURE__ */ new Date(E(x).quote.date * 1e3)).toLocaleString(void 0, {
 			weekday: "short",
 			day: "numeric",
 			month: "short",
 			hour: "2-digit",
 			minute: "2-digit"
-		}), () => T(y).quote.text.trim()]), c(e, t);
+		}), () => E(x).quote.text.trim()]), C(t, n);
 	};
-	v(en, (e) => {
-		T(y).quote && e(tn);
+	n(en, (e) => {
+		E(x).quote && e(tn);
 	});
-	var nn = Y(en, 2), rn = (e) => {
-		var t = jt(), r = N(t);
-		l(r, 19, () => T(y).files, (e, t) => t + ":" + e.name + (e.path ?? "") + (e.from?.join() ?? ""), (e, t) => {
-			var r = kt(), i = N(r), a = (e) => {
-				var n = Tt();
-				E(() => h(n, "src", `data:${T(t).mime};base64,${T(t).data}`)), c(e, n);
-			}, o = X(() => T(t).data && T(t).mime?.startsWith("image/")), s = (e) => {
-				Q(e, {
+	var nn = A(en, 2), rn = (i) => {
+		var a = Nt(), o = q(a);
+		v(o, 19, () => E(x).files, (e, t) => t + ":" + e.name + (e.path ?? "") + (e.from?.join() ?? ""), (i, a) => {
+			var o = jt(), s = q(o), l = (n) => {
+				var r = Dt();
+				e(() => t(r, "src", `data:${E(a).mime};base64,${E(a).data}`)), C(n, r);
+			}, u = U(() => E(a).data && E(a).mime?.startsWith("image/")), d = (e) => {
+				r(e, {
 					name: "attach",
 					size: 13
 				});
 			};
-			v(i, (e) => {
-				T(o) ? e(a) : e(s, -1);
+			n(s, (e) => {
+				E(u) ? e(l) : e(d, -1);
 			});
-			var l = Y(i), u = G(l, !0), d = Y(l), f = (e) => {
-				var t = Et();
-				c(e, t);
-			}, p = X(() => Pe(T(t)));
-			v(d, (e) => {
-				T(p) && e(f);
-			});
-			var m = Y(d), g = (e) => {
-				var r = Dt(), i = G(r, !0);
-				E((e) => n(i, e), [() => D(T(t).size)]), c(e, r);
-			};
-			v(m, (e) => {
-				T(t).size && e(g);
-			});
-			var _ = Y(m), y = (e) => {
+			var f = A(s), p = V(f, !0), m = A(f), h = (e) => {
 				var t = Ot();
-				c(e, t);
-			};
-			v(_, (e) => {
-				T(t).from && e(y);
+				C(e, t);
+			}, g = U(() => Pe(E(a)));
+			n(m, (e) => {
+				E(g) && e(h);
 			});
-			var b = Y(_);
-			q(r), E(() => {
-				n(u, T(t).name), h(b, "aria-label", `Remove ${T(t).name}`);
-			}), J("click", b, () => Ne(T(t))), c(e, r);
+			var _ = A(m), v = (t) => {
+				var n = kt(), r = V(n, !0);
+				e((e) => c(r, e), [() => pe(E(a).size)]), C(t, n);
+			};
+			n(_, (e) => {
+				E(a).size && e(v);
+			});
+			var y = A(_), b = (e) => {
+				var t = At();
+				C(e, t);
+			};
+			n(y, (e) => {
+				E(a).from && e(b);
+			});
+			var x = A(y);
+			z(o), e(() => {
+				c(p, E(a).name), t(x, "aria-label", `Remove ${E(a).name}`);
+			}), T("click", x, () => Ne(E(a))), C(i, o);
 		});
-		var i = Y(r, 2), a = (e) => {
-			var t = At(), r = G(t);
-			E((e) => n(r, `${e ?? ""}: most servers take about 25 MB`), [() => D(T(Fe))]), c(e, t);
+		var s = A(o, 2), l = (t) => {
+			var n = Mt(), r = V(n);
+			e((e) => c(r, `${e ?? ""}: most servers take about 25 MB`), [() => pe(E(Fe))]), C(t, n);
 		};
-		v(i, (e) => {
-			T(Fe) > 20971520 && e(a);
-		}), q(t), c(e, t);
+		n(s, (e) => {
+			E(Fe) > 20971520 && e(l);
+		}), z(a), C(i, a);
 	};
-	v(nn, (e) => {
-		T(y).files.length && e(rn);
+	n(nn, (e) => {
+		E(x).files.length && e(rn);
 	});
-	var an = Y(nn, 2), on = (e) => {
-		var t = Mt(), r = G(t, !0);
-		E(() => n(r, d().error)), c(e, t);
+	var an = A(nn, 2), on = (t) => {
+		var n = Pt(), r = V(n, !0);
+		e(() => c(r, d().error)), C(t, n);
 	};
-	v(an, (e) => {
+	n(an, (e) => {
 		d().error && e(on);
 	});
-	var sn = Y(an, 2), cn = (e) => {
-		var t = Nt();
-		c(e, t);
+	var sn = A(an, 2), cn = (e) => {
+		var t = Ft();
+		C(e, t);
 	};
-	v(sn, (e) => {
-		T(re) && e(cn);
+	n(sn, (e) => {
+		E(Y) && e(cn);
 	});
-	var ln = Y(sn, 2), un = N(ln), dn = N(un), fn = Y(dn, 2), pn = N(fn);
-	Q(pn, {
+	var ln = A(sn, 2), un = q(ln), dn = q(un), fn = A(dn, 2), pn = q(fn);
+	r(pn, {
 		name: "down",
 		size: 14
-	}), q(fn);
-	var mn = Y(fn, 2), hn = (e) => {
-		var t = Ft(), r = N(t);
-		l(r, 17, Ve, (e) => e.label, (e, t) => {
-			var r = Pt(), i = N(r, !0), a = Y(i), o = G(a, !0);
-			q(r), E((e) => {
-				n(i, T(t).label), n(o, e);
-			}, [() => (/* @__PURE__ */ new Date(T(t).at * 1e3)).toLocaleString(void 0, {
+	}), z(fn);
+	var mn = A(fn, 2), hn = (t) => {
+		var n = Lt(), r = q(n);
+		v(r, 17, Ve, (e) => e.label, (t, n) => {
+			var r = It(), i = q(r, !0), a = A(i), o = V(a, !0);
+			z(r), e((e) => {
+				c(i, E(n).label), c(o, e);
+			}, [() => (/* @__PURE__ */ new Date(E(n).at * 1e3)).toLocaleString(void 0, {
 				weekday: "short",
 				hour: "2-digit",
 				hourCycle: "h23",
 				minute: "2-digit"
-			})]), J("click", r, () => {
-				O(te, !1), Re(T(t).at);
-			}), c(e, r);
+			})]), T("click", r, () => {
+				Z(re, !1), Re(E(n).at);
+			}), C(t, r);
 		});
-		var o = Y(r, 2), s = N(o);
-		i(s);
-		var u = Y(s);
-		q(o), q(t), J("keydown", s, (e) => {
+		var i = A(r, 2), a = q(i);
+		te(a);
+		var o = A(a);
+		z(i), z(n), T("keydown", a, (e) => {
 			e.key === "Enter" && (e.preventDefault(), Be());
-		}), a(s, () => T(ne), (e) => O(ne, e)), J("click", u, Be), c(e, t);
+		}), h(a, () => E(J), (e) => Z(J, e)), T("click", o, Be), C(t, n);
 	};
-	v(mn, (e) => {
-		T(te) && e(hn);
-	}), q(un);
-	var gn = Y(un, 2), _n = N(gn);
-	Q(_n, { name: "attach" }), q(gn);
-	var vn = Y(gn, 2), yn = N(vn);
-	Q(yn, { name: "note" }), q(vn);
-	var bn = Y(vn, 2);
-	ue(bn, (e) => O(ie, e), () => T(ie));
-	var xn = Y(bn, 2), Sn = G(xn, !0), Cn = Y(xn, 4), wn = (e) => {
-		var t = It(), n = N(t);
-		Q(n, {
+	n(mn, (e) => {
+		E(re) && e(hn);
+	}), z(un);
+	var gn = A(un, 2), _n = q(gn);
+	r(_n, { name: "attach" }), z(gn);
+	var vn = A(gn, 2), yn = q(vn);
+	r(yn, { name: "note" }), z(vn);
+	var bn = A(vn, 2);
+	a(bn, (e) => Z(ae, e), () => E(ae));
+	var xn = A(bn, 2), Sn = V(xn, !0), Cn = A(xn, 4), wn = (e) => {
+		var t = Rt(), n = q(t);
+		r(n, {
 			name: "open",
 			size: 15
-		}), q(t), J("click", t, () => {
+		}), z(t), T("click", t, () => {
 			d().inline = !1;
-		}), c(e, t);
+		}), C(e, t);
 	};
-	v(Cn, (e) => {
-		f() && e(wn);
+	n(Cn, (e) => {
+		g() && e(wn);
 	});
-	var Tn = Y(Cn, 2), En = N(Tn);
-	Q(En, { name: "trash" }), q(Tn), q(ln), q(Ge), E((e) => {
-		Ke = m(Ge, 1, "composer svelte-zp5xms", null, Ke, {
-			inline: f(),
-			over: T(re)
-		}), h(Ge, "aria-label", T(y).reply_to ? "Reply" : T(y).forward ? "Forward" : "New message"), Jt = m(qt, 1, "svelte-zp5xms", null, Jt, { on: T(C) !== null }), n(Yt, T(C) === null ? "Preview" : "Edit"), dn.disabled = d().sending, h(fn, "aria-expanded", T(te)), n(Sn, e);
+	var Tn = A(Cn, 2), En = q(Tn);
+	r(En, { name: "trash" }), z(Tn), z(ln), z(Ge), e((e) => {
+		Ke = o(Ge, 1, "composer svelte-zp5xms", null, Ke, {
+			inline: g(),
+			over: E(Y)
+		}), t(Ge, "aria-label", E(x).reply_to ? "Reply" : E(x).forward ? "Forward" : "New message"), Jt = o(qt, 1, "svelte-zp5xms", null, Jt, { on: E(O) !== null }), c(Yt, E(O) === null ? "Preview" : "Edit"), dn.disabled = d().sending, t(fn, "aria-expanded", E(re)), c(Sn, e);
 	}, [() => d().saving ? "Saving…" : d().savedAt ? `Draft saved ${new Date(d().savedAt).toLocaleTimeString(void 0, {
 		hour: "2-digit",
 		hourCycle: "h23",
 		minute: "2-digit"
-	})}` : ""]), J("keydown", Ge, Ue), u("dragover", Ge, (e) => {
-		Ae(e) && (e.preventDefault(), e.stopPropagation(), O(re, !0));
-	}, !0), u("dragleave", Ge, (e) => {
-		e.currentTarget === e.target && O(re, !1);
-	}), u("drop", Ge, je, !0), J("click", ft, () => ye("**")), J("click", pt, () => ye("*")), J("click", zt, () => ye("~~")), J("click", Bt, xe), J("click", Ht, () => be("- ")), J("click", Ut, () => be("1. ")), J("click", Wt, () => be("> ")), J("click", Gt, () => ye("`")), J("click", qt, Se), J("click", dn, () => Re()), J("click", fn, () => O(te, !T(te))), J("click", gn, () => T(ie)?.click()), J("click", vn, Oe), J("change", bn, (e) => {
+	})}` : ""]), T("keydown", Ge, Ue), w("dragover", Ge, (e) => {
+		Ae(e) && (e.preventDefault(), e.stopPropagation(), Z(Y, !0));
+	}, !0), w("dragleave", Ge, (e) => {
+		e.currentTarget === e.target && Z(Y, !1);
+	}), w("drop", Ge, je, !0), T("click", ft, () => ye("**")), T("click", pt, () => ye("*")), T("click", mt, () => ye("~~")), T("click", ht, xe), T("click", Ht, () => be("- ")), T("click", Ut, () => be("1. ")), T("click", Wt, () => be("> ")), T("click", Gt, () => ye("`")), T("click", qt, Se), T("click", dn, () => Re()), T("click", fn, () => Z(re, !E(re))), T("click", gn, () => E(ae)?.click()), T("click", vn, Oe), T("change", bn, (e) => {
 		e.currentTarget.files && Te(e.currentTarget.files), e.currentTarget.value = "";
-	}), J("click", Tn, He), c(e, Ge), ce();
+	}), T("click", Tn, He), C(i, Ge), ee();
 }
-d([
+u([
 	"keydown",
 	"click",
 	"change",
 	"input"
 ]);
 // plugins/stable/email/ui/src/find.ts
-var Bt = "atlas-find";
-function Vt(e) {
+var Ht = "atlas-find";
+function Ut(e) {
 	let t = "", n = [];
 	for (let r = 0; r < e.length; r++) {
 		let i = e[r].toLowerCase().normalize("NFD").replace(/\p{M}/gu, "");
@@ -1496,7 +1496,7 @@ function Vt(e) {
 		at: n
 	};
 }
-var Ht = class {
+var Wt = class {
 	marks = [];
 	at = -1;
 	clear() {
@@ -1510,21 +1510,21 @@ var Ht = class {
 	}
 	run(e, t) {
 		this.clear();
-		let n = Vt(t.trim()).s;
+		let n = Ut(t.trim()).s;
 		if (!n) return 0;
 		for (let t of e) {
 			if (!t.body) continue;
 			let e = t.createTreeWalker(t.body, NodeFilter.SHOW_TEXT, { acceptNode: (e) => e.parentElement?.closest("style, script, summary") ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT }), r = [];
 			for (let t = e.nextNode(); t; t = e.nextNode()) r.push(t);
 			for (let e of r) {
-				let { s: r, at: i } = Vt(e.data), a = [];
+				let { s: r, at: i } = Ut(e.data), a = [];
 				for (let e = r.indexOf(n); e >= 0; e = r.indexOf(n, e + n.length)) a.push([i[e], i[e + n.length]]);
 				let o = [];
 				for (let [n, r] of a.reverse()) {
 					let i = t.createRange();
 					i.setStart(e, n), i.setEnd(e, r);
 					let a = t.createElement("mark");
-					a.className = Bt, i.surroundContents(a), o.unshift(a);
+					a.className = Ht, i.surroundContents(a), o.unshift(a);
 				}
 				this.marks.push(...o);
 			}
@@ -1540,7 +1540,7 @@ var Ht = class {
 		return t;
 	}
 };
-function Ut(e, t) {
+function Gt(e, t) {
 	let n = t.ownerDocument.defaultView?.frameElement;
 	if (!n) return;
 	let r = e.getBoundingClientRect(), i = n.getBoundingClientRect().top + t.getBoundingClientRect().top - r.top + e.scrollTop;
@@ -1550,597 +1550,597 @@ function Ut(e, t) {
 	});
 }
 // plugins/stable/email/ui/src/Reader.svelte
-var Wt = C("<div class=\"loading svelte-j5oobt\"><div class=\"bar svelte-j5oobt\"></div><div class=\"bar short svelte-j5oobt\"></div><div class=\"bar svelte-j5oobt\"></div></div>"), Gt = C("<div class=\"atlas-empty\"><p> </p><button class=\"atlas-btn\">Try again</button></div>"), Kt = C("<button class=\"tool svelte-j5oobt\" title=\"Back to the list (u)\"><!></button>"), qt = C("<div class=\"menu svelte-j5oobt\" role=\"menu\" tabindex=\"-1\"><button role=\"menuitem\" class=\"svelte-j5oobt\"><!> To a note or a mail…</button> <button role=\"menuitem\" class=\"svelte-j5oobt\"><!> To an event…</button> <button role=\"menuitem\" class=\"svelte-j5oobt\"><!> Copy the link to paste</button></div>"), Jt = C("<button role=\"menuitem\" class=\"svelte-j5oobt\">Open the note</button>"), Yt = C("<button role=\"menuitem\" class=\"svelte-j5oobt\">Unsubscribe</button>"), Xt = C("<div class=\"menu svelte-j5oobt\" role=\"menu\" tabindex=\"-1\"><!> <button role=\"menuitem\" class=\"svelte-j5oobt\">Mark important</button> <button role=\"menuitem\" class=\"svelte-j5oobt\">Not important…</button> <!> <button role=\"menuitem\" class=\"svelte-j5oobt\">Make a task</button> <button role=\"menuitem\" class=\"svelte-j5oobt\">Expand all (;)</button></div>"), Zt = C("<span class=\"chip svelte-j5oobt\"> </span>"), Qt = C("<button class=\"link svelte-j5oobt\">Unsubscribe</button>"), $t = C("<button><!> </button>"), en = C("<div class=\"linked svelte-j5oobt\" aria-label=\"Linked\"><span class=\"faint svelte-j5oobt\"><!> Linked</span> <!></div>"), tn = C("<div class=\"find svelte-j5oobt\" role=\"search\"><!> <input placeholder=\"Find in this conversation\" aria-label=\"Find in this conversation\" class=\"svelte-j5oobt\"/> <span class=\"faint count svelte-j5oobt\"> </span> <button class=\"tool svelte-j5oobt\" title=\"Previous (⇧Enter)\"><!></button> <button class=\"tool svelte-j5oobt\" title=\"Next (Enter)\"><!></button> <button class=\"tool svelte-j5oobt\" title=\"Close (Esc)\"><!></button></div>"), nn = C("<span class=\"addr svelte-j5oobt\"> </span>"), rn = C("<span class=\"snip svelte-j5oobt\"> </span>"), an = C("<span> </span>"), on = C("<button class=\"atlas-btn\">Edit the draft</button>"), sn = C("<button class=\"mini svelte-j5oobt\" title=\"Reply (r)\"><!></button> <button class=\"mini svelte-j5oobt\" title=\"Reply all (a)\"><!></button> <button class=\"mini svelte-j5oobt\" title=\"Forward (f)\"><!></button>", 1), cn = C("<div class=\"atlas-notice error\"> </div>"), ln = C("<div class=\"remote svelte-j5oobt\" role=\"status\"><!> <span> </span> <button class=\"link svelte-j5oobt\">Show</button> <button class=\"link svelte-j5oobt\"> </button></div>"), un = C("<div class=\"fwd svelte-j5oobt\"><div class=\"fwdhead svelte-j5oobt\"><b>Forwarded:</b> </div> <!></div>"), dn = C("<div class=\"file svelte-j5oobt\"><button class=\"fopen svelte-j5oobt\" title=\"Open in Atlas\"><!><span class=\"fname svelte-j5oobt\"> </span><span class=\"faint svelte-j5oobt\"> </span></button> <button class=\"mini svelte-j5oobt\" title=\"Save into the vault…\"><!></button></div>"), fn = C("<div class=\"files svelte-j5oobt\"></div>"), pn = C("<!> <!> <!> <!> <!>", 1), mn = C("<div class=\"loading svelte-j5oobt\"><div class=\"bar svelte-j5oobt\"></div></div>"), hn = C("<div class=\"detail svelte-j5oobt\"><div class=\"to svelte-j5oobt\" role=\"presentation\"><!> <!> <span class=\"faint svelte-j5oobt\"> </span> <span class=\"grow svelte-j5oobt\"></span> <span class=\"acts svelte-j5oobt\"><!> <button class=\"mini svelte-j5oobt\"><!></button></span></div> <!></div>"), gn = C("<article><button class=\"head svelte-j5oobt\"><span class=\"avatar svelte-j5oobt\"> </span> <span class=\"from svelte-j5oobt\"><b class=\"svelte-j5oobt\"> </b><!></span> <!> <span class=\"when svelte-j5oobt\"><!> </span></button> <!></article>"), _n = C("<div class=\"quick svelte-j5oobt\"><button class=\"atlas-btn svelte-j5oobt\"><!> Reply</button> <button class=\"atlas-btn svelte-j5oobt\"><!> Reply all</button> <button class=\"atlas-btn svelte-j5oobt\"><!> Forward</button> <button class=\"atlas-btn svelte-j5oobt\" title=\"A meeting with everyone in this conversation (the Calendar's editor)\"><!> Meeting</button></div>"), vn = C("<header class=\"top svelte-j5oobt\"><div class=\"tools svelte-j5oobt\" role=\"toolbar\" aria-label=\"Conversation actions\"><!> <button class=\"tool svelte-j5oobt\" title=\"Archive (e)\"><!></button> <button class=\"tool svelte-j5oobt\"><!></button> <button class=\"tool svelte-j5oobt\"><!></button> <span class=\"sep svelte-j5oobt\"></span> <button class=\"tool svelte-j5oobt\" title=\"Mark unread (⇧U)\"><!></button> <button class=\"tool svelte-j5oobt\" title=\"Snooze (h)\"><!></button> <button class=\"tool svelte-j5oobt\" title=\"Move to (v)\"><!></button> <button class=\"tool svelte-j5oobt\" title=\"Label (l)\"><!></button> <span class=\"grow svelte-j5oobt\"></span> <button><!></button> <div class=\"menu-wrap svelte-j5oobt\"><button class=\"tool labelled svelte-j5oobt\" title=\"Link this conversation to a note or an event\"><!><span class=\"svelte-j5oobt\">Link</span></button> <!></div> <div class=\"menu-wrap svelte-j5oobt\"><button class=\"tool svelte-j5oobt\" title=\"More\"><!></button> <!></div></div> <h2 class=\"subject svelte-j5oobt\"> <button><!></button></h2> <div class=\"meta svelte-j5oobt\"><!> <span class=\"faint svelte-j5oobt\"> </span> <!></div> <!> <!></header> <div class=\"cards svelte-j5oobt\"></div> <div class=\"answer svelte-j5oobt\"><!></div>", 1), yn = C("<div class=\"atlas-empty nothing svelte-j5oobt\"><!> <p class=\"svelte-j5oobt\"> </p> <p class=\"faint svelte-j5oobt\">j / k to move, Enter to open, c to write, ? for every key.</p></div>"), bn = C("<section class=\"reader svelte-j5oobt\" aria-label=\"The conversation\"><!></section>"), xn = {
+var Kt = d("<div class=\"loading svelte-j5oobt\"><div class=\"bar svelte-j5oobt\"></div><div class=\"bar short svelte-j5oobt\"></div><div class=\"bar svelte-j5oobt\"></div></div>"), qt = d("<div class=\"atlas-empty\"><p> </p><button class=\"atlas-btn\">Try again</button></div>"), Jt = d("<button class=\"tool svelte-j5oobt\" title=\"Back to the list (u)\"><!></button>"), Yt = d("<div class=\"menu svelte-j5oobt\" role=\"menu\" tabindex=\"-1\"><button role=\"menuitem\" class=\"svelte-j5oobt\"><!> To a note or a mail…</button> <button role=\"menuitem\" class=\"svelte-j5oobt\"><!> To an event…</button> <button role=\"menuitem\" class=\"svelte-j5oobt\"><!> Copy the link to paste</button></div>"), Xt = d("<button role=\"menuitem\" class=\"svelte-j5oobt\">Open the note</button>"), Zt = d("<button role=\"menuitem\" class=\"svelte-j5oobt\">Unsubscribe</button>"), Qt = d("<div class=\"menu svelte-j5oobt\" role=\"menu\" tabindex=\"-1\"><!> <button role=\"menuitem\" class=\"svelte-j5oobt\">Mark important</button> <button role=\"menuitem\" class=\"svelte-j5oobt\">Not important…</button> <!> <button role=\"menuitem\" class=\"svelte-j5oobt\">Make a task</button> <button role=\"menuitem\" class=\"svelte-j5oobt\">Expand all (;)</button></div>"), $t = d("<span class=\"chip svelte-j5oobt\"> </span>"), en = d("<button class=\"link svelte-j5oobt\">Unsubscribe</button>"), tn = d("<button><!> </button>"), nn = d("<div class=\"linked svelte-j5oobt\" aria-label=\"Linked\"><span class=\"faint svelte-j5oobt\"><!> Linked</span> <!></div>"), rn = d("<div class=\"find svelte-j5oobt\" role=\"search\"><!> <input placeholder=\"Find in this conversation\" aria-label=\"Find in this conversation\" class=\"svelte-j5oobt\"/> <span class=\"faint count svelte-j5oobt\"> </span> <button class=\"tool svelte-j5oobt\" title=\"Previous (⇧Enter)\"><!></button> <button class=\"tool svelte-j5oobt\" title=\"Next (Enter)\"><!></button> <button class=\"tool svelte-j5oobt\" title=\"Close (Esc)\"><!></button></div>"), an = d("<span class=\"addr svelte-j5oobt\"> </span>"), on = d("<span class=\"snip svelte-j5oobt\"> </span>"), sn = d("<span> </span>"), cn = d("<button class=\"atlas-btn\">Edit the draft</button>"), ln = d("<button class=\"mini svelte-j5oobt\" title=\"Reply (r)\"><!></button> <button class=\"mini svelte-j5oobt\" title=\"Reply all (a)\"><!></button> <button class=\"mini svelte-j5oobt\" title=\"Forward (f)\"><!></button>", 1), un = d("<div class=\"atlas-notice error\"> </div>"), dn = d("<div class=\"remote svelte-j5oobt\" role=\"status\"><!> <span> </span> <button class=\"link svelte-j5oobt\">Show</button> <button class=\"link svelte-j5oobt\"> </button></div>"), fn = d("<div class=\"fwd svelte-j5oobt\"><div class=\"fwdhead svelte-j5oobt\"><b>Forwarded:</b> </div> <!></div>"), pn = d("<div class=\"file svelte-j5oobt\"><button class=\"fopen svelte-j5oobt\" title=\"Open in Atlas\"><!><span class=\"fname svelte-j5oobt\"> </span><span class=\"faint svelte-j5oobt\"> </span></button> <button class=\"mini svelte-j5oobt\" title=\"Save into the vault…\"><!></button></div>"), mn = d("<div class=\"files svelte-j5oobt\"></div>"), hn = d("<!> <!> <!> <!> <!>", 1), gn = d("<div class=\"loading svelte-j5oobt\"><div class=\"bar svelte-j5oobt\"></div></div>"), _n = d("<div class=\"detail svelte-j5oobt\"><div class=\"to svelte-j5oobt\" role=\"presentation\"><!> <!> <span class=\"faint svelte-j5oobt\"> </span> <span class=\"grow svelte-j5oobt\"></span> <span class=\"acts svelte-j5oobt\"><!> <button class=\"mini svelte-j5oobt\"><!></button></span></div> <!></div>"), vn = d("<article><button class=\"head svelte-j5oobt\"><span class=\"avatar svelte-j5oobt\"> </span> <span class=\"from svelte-j5oobt\"><b class=\"svelte-j5oobt\"> </b><!></span> <!> <span class=\"when svelte-j5oobt\"><!> </span></button> <!></article>"), yn = d("<div class=\"quick svelte-j5oobt\"><button class=\"atlas-btn svelte-j5oobt\"><!> Reply</button> <button class=\"atlas-btn svelte-j5oobt\"><!> Reply all</button> <button class=\"atlas-btn svelte-j5oobt\"><!> Forward</button> <button class=\"atlas-btn svelte-j5oobt\" title=\"A meeting with everyone in this conversation (the Calendar's editor)\"><!> Meeting</button></div>"), bn = d("<header class=\"top svelte-j5oobt\"><div class=\"tools svelte-j5oobt\" role=\"toolbar\" aria-label=\"Conversation actions\"><!> <button class=\"tool svelte-j5oobt\" title=\"Archive (e)\"><!></button> <button class=\"tool svelte-j5oobt\"><!></button> <button class=\"tool svelte-j5oobt\"><!></button> <span class=\"sep svelte-j5oobt\"></span> <button class=\"tool svelte-j5oobt\" title=\"Mark unread (⇧U)\"><!></button> <button class=\"tool svelte-j5oobt\" title=\"Snooze (h)\"><!></button> <button class=\"tool svelte-j5oobt\" title=\"Move to (v)\"><!></button> <button class=\"tool svelte-j5oobt\" title=\"Label (l)\"><!></button> <span class=\"grow svelte-j5oobt\"></span> <button><!></button> <div class=\"menu-wrap svelte-j5oobt\"><button class=\"tool labelled svelte-j5oobt\" title=\"Link this conversation to a note or an event\"><!><span class=\"svelte-j5oobt\">Link</span></button> <!></div> <div class=\"menu-wrap svelte-j5oobt\"><button class=\"tool svelte-j5oobt\" title=\"More\"><!></button> <!></div></div> <h2 class=\"subject svelte-j5oobt\"> <button><!></button></h2> <div class=\"meta svelte-j5oobt\"><!> <span class=\"faint svelte-j5oobt\"> </span> <!></div> <!> <!></header> <div class=\"cards svelte-j5oobt\"></div> <div class=\"answer svelte-j5oobt\"><!></div>", 1), xn = d("<div class=\"atlas-empty nothing svelte-j5oobt\"><!> <p class=\"svelte-j5oobt\"> </p> <p class=\"faint svelte-j5oobt\">j / k to move, Enter to open, c to write, ? for every key.</p></div>"), Sn = d("<section class=\"reader svelte-j5oobt\" aria-label=\"The conversation\"><!></section>"), Cn = {
 	hash: "svelte-j5oobt",
 	code: ".reader.svelte-j5oobt {height:100%;overflow-y:auto;display:flex;flex-direction:column;box-sizing:border-box;}.top.svelte-j5oobt {position:sticky;top:0;z-index:2;background:var(--bg);padding:8px 20px 10px;border-bottom:1px solid var(--border);display:grid;gap:6px;}.tools.svelte-j5oobt {display:flex;align-items:center;gap:2px;margin-left:-6px;}.tool.svelte-j5oobt {all:unset;cursor:pointer;padding:6px;border-radius:var(--radius-sm);color:var(--text-muted);min-width:24px;min-height:24px;display:grid;place-items:center;}.tool.svelte-j5oobt:hover {background:var(--bg-hover);color:var(--text);}.tool.on.svelte-j5oobt {color:var(--accent);}.tool.svelte-j5oobt:focus-visible, .head.svelte-j5oobt:focus-visible, .mini.svelte-j5oobt:focus-visible, .fopen.svelte-j5oobt:focus-visible, .star.svelte-j5oobt:focus-visible {outline:2px solid var(--accent);outline-offset:-2px;}.sep.svelte-j5oobt {width:1px;height:18px;background:var(--border-strong);margin:0 4px;}.grow.svelte-j5oobt {flex:1;}.subject.svelte-j5oobt {margin:0;font-size:1.32em;line-height:1.3;font-weight:600;color:var(--heading);display:flex;gap:8px;align-items:flex-start;overflow-wrap:anywhere;}.star.svelte-j5oobt {all:unset;cursor:pointer;color:var(--text-faint);padding:3px;border-radius:var(--radius-sm);margin-top:1px;}.star.on.svelte-j5oobt {color:var(--yellow);}.meta.svelte-j5oobt {display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:0.88em;}.chip.svelte-j5oobt {font-size:0.9em;padding:0 7px;border-radius:999px;background:hsl(var(--h) 60% 50% / 0.16);}.faint.svelte-j5oobt {color:var(--text-faint);}.link.svelte-j5oobt {all:unset;cursor:pointer;color:var(--accent);}.link.svelte-j5oobt:hover {text-decoration:underline;}.find.svelte-j5oobt {display:flex;align-items:center;gap:4px;padding:3px 4px 3px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--bg-alt);color:var(--text-muted);}.find.svelte-j5oobt input:where(.svelte-j5oobt) {all:unset;flex:1;min-width:0;padding:4px 4px;color:var(--text);}.find.svelte-j5oobt .count:where(.svelte-j5oobt) {font-size:0.85em;white-space:nowrap;}.find.svelte-j5oobt .tool:where(.svelte-j5oobt):disabled {opacity:0.4;cursor:default;}.menu-wrap.svelte-j5oobt {position:relative;}.tool.labelled.svelte-j5oobt {display:inline-flex;gap:5px;padding:5px 9px;border:1px solid var(--border);color:var(--text);}.tool.labelled.svelte-j5oobt span:where(.svelte-j5oobt) {font-size:0.88em;}.linked.svelte-j5oobt {display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px;font-size:0.86em;}.linked.svelte-j5oobt .faint:where(.svelte-j5oobt) {display:inline-flex;gap:4px;align-items:center;}.lchip.svelte-j5oobt {all:unset;cursor:pointer;display:inline-flex;gap:5px;align-items:center;padding:2px 9px;border-radius:999px;border:1px solid var(--border);color:var(--text);max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}.lchip.svelte-j5oobt:hover {background:var(--bg-hover);}.lchip.event.svelte-j5oobt {border-color:color-mix(in srgb, var(--accent) 50%, var(--border));}.menu.svelte-j5oobt {position:absolute;right:0;top:100%;z-index:5;min-width:200px;background:var(--bg-elev);border:1px solid var(--border-strong);border-radius:var(--radius);box-shadow:var(--shadow-md, var(--shadow-sm));padding:4px;display:grid;}.menu.svelte-j5oobt button:where(.svelte-j5oobt) {all:unset;cursor:pointer;padding:7px 10px;border-radius:var(--radius-sm);}.menu.svelte-j5oobt button:where(.svelte-j5oobt):hover {background:var(--bg-hover);}.menu.svelte-j5oobt button:where(.svelte-j5oobt) {display:flex;align-items:center;gap:8px;}.cards.svelte-j5oobt {padding:12px 16px;display:grid;gap:8px;}.card.svelte-j5oobt {border:1px solid var(--border);border-radius:var(--radius);background:var(--bg-alt);overflow:hidden;}.card.open.svelte-j5oobt {background:var(--bg);box-shadow:var(--shadow-sm);}.card.draft.svelte-j5oobt {border-color:color-mix(in srgb, var(--red) 40%, transparent);}.head.svelte-j5oobt {all:unset;box-sizing:border-box;width:100%;display:flex;align-items:center;gap:10px;padding:9px 14px;cursor:pointer;min-width:0;}.head.svelte-j5oobt:hover {background:var(--bg-hover);}.avatar.svelte-j5oobt {flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:600;color:#fff;background:hsl(var(--h) 45% 46%);}.from.svelte-j5oobt {display:flex;gap:8px;align-items:baseline;min-width:0;flex:0 1 auto;white-space:nowrap;}.unread.svelte-j5oobt .from:where(.svelte-j5oobt) b:where(.svelte-j5oobt) {color:var(--heading);}.addr.svelte-j5oobt {color:var(--text-faint);font-size:0.86em;overflow:hidden;text-overflow:ellipsis;}.snip.svelte-j5oobt {flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text-muted);}.when.svelte-j5oobt {margin-left:auto;flex:none;color:var(--text-muted);font-size:0.85em;display:flex;gap:5px;align-items:center;}.detail.svelte-j5oobt {padding:0 16px 14px 54px;display:grid;gap:10px;}\n  /* a message's buttons stay one group (Delete beside Edit the draft), the row wrapping before them, never inside */.acts.svelte-j5oobt {display:inline-flex;align-items:center;gap:4px;flex-shrink:0;margin-left:auto;}.to.svelte-j5oobt {display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;font-size:0.86em;color:var(--text-muted);}.mini.svelte-j5oobt {all:unset;cursor:pointer;padding:5px;border-radius:var(--radius-sm);color:var(--text-muted);display:grid;place-items:center;min-width:24px;min-height:24px;}.mini.svelte-j5oobt:hover {background:var(--bg-hover);color:var(--text);}.remote.svelte-j5oobt {display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;padding:7px 10px;border-radius:var(--radius-sm);background:var(--bg-hover);font-size:0.86em;color:var(--text-muted);}.fwd.svelte-j5oobt {border-left:3px solid var(--border-strong);padding-left:12px;display:grid;gap:6px;}.fwdhead.svelte-j5oobt {font-size:0.86em;color:var(--text-muted);}.files.svelte-j5oobt {display:flex;flex-wrap:wrap;gap:8px;}.file.svelte-j5oobt {display:flex;align-items:center;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--bg-alt);}.fopen.svelte-j5oobt {all:unset;cursor:pointer;display:flex;gap:8px;align-items:center;padding:7px 10px;max-width:280px;}.fopen.svelte-j5oobt:hover {color:var(--accent);}.fname.svelte-j5oobt {overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;}.fopen.svelte-j5oobt .faint:where(.svelte-j5oobt) {white-space:nowrap;flex:none;font-size:0.86em;}.answer.svelte-j5oobt {padding:4px 16px 24px 16px;}.quick.svelte-j5oobt {display:flex;gap:8px;flex-wrap:wrap;padding-left:38px;}.quick.svelte-j5oobt .atlas-btn:where(.svelte-j5oobt) {display:inline-flex;gap:6px;align-items:center;}.nothing.svelte-j5oobt {margin:auto;display:grid;justify-items:center;gap:6px;color:var(--text-faint);text-align:center;padding:40px;}.nothing.svelte-j5oobt p:where(.svelte-j5oobt) {margin:0;}.loading.svelte-j5oobt {padding:24px;display:grid;gap:12px;}.bar.svelte-j5oobt {height:12px;border-radius:4px;background:var(--bg-hover);}.bar.short.svelte-j5oobt {width:40%;}\n  @container (max-width: 560px) {.detail.svelte-j5oobt {padding-left:14px;}.quick.svelte-j5oobt {padding-left:0;}.top.svelte-j5oobt {padding:6px 12px 8px;}.cards.svelte-j5oobt {padding:8px;} }"
 };
-function Sn(e, t) {
-	M(t, !0), g(e, xn);
-	let o = r(t, "narrow", 3, !1), s = X(() => t.mail.open), d = K(B([])), y = K(B([])), b = K(!1), S = -1;
-	_(() => {
-		if (!T(s) || T(s).thread === S) return;
-		S = T(s).thread;
-		let e = T(s).messages.at(-1);
-		O(d, T(s).messages.filter((t) => !t.seen || t.draft || t === e).map((e) => e.id), !0), O(y, [], !0);
-	}), _(() => {
-		T(s)?.thread, T(s)?.saved, t.mail.loadLinked();
-	}), _(() => {
-		let e, n = t.mail.atlas.onFilesChanged((n) => {
-			n.some((e) => e.endsWith(".md")) && (clearTimeout(e), e = setTimeout(() => void t.mail.loadLinked(), 400));
+function wn(i, u) {
+	ie(u, !0), l(i, Cn);
+	let d = b(u, "narrow", 3, !1), f = U(() => u.mail.open), p = M(J([])), m = M(J([])), _ = M(!1), x = -1;
+	F(() => {
+		if (!E(f) || E(f).thread === x) return;
+		x = E(f).thread;
+		let e = E(f).messages.at(-1);
+		Z(p, E(f).messages.filter((t) => !t.seen || t.draft || t === e).map((e) => e.id), !0), Z(m, [], !0);
+	}), F(() => {
+		E(f)?.thread, E(f)?.saved, u.mail.loadLinked();
+	}), F(() => {
+		let e, t = u.mail.atlas.onFilesChanged((t) => {
+			t.some((e) => e.endsWith(".md")) && (clearTimeout(e), e = setTimeout(() => void u.mail.loadLinked(), 400));
 		});
 		return () => {
-			clearTimeout(e), n();
+			clearTimeout(e), t();
 		};
 	});
-	let C = K(!1), w = (e) => e.split("/").pop()?.replace(/\.md$/i, "") ?? e, I = K(void 0), L = K(!1), R = K(""), z = K(void 0), V = K(0), ee = K(0), H = new Ht(), U;
-	function W() {
-		T(s) && (pe(!0), O(L, !0), requestAnimationFrame(() => {
-			T(z)?.focus(), T(z)?.select();
-		}), T(R) && setTimeout(ie, 300));
+	let S = M(!1), D = (e) => e.split("/").pop()?.replace(/\.md$/i, "") ?? e, O = M(void 0), k = M(!1), j = M(""), N = M(void 0), P = M(0), L = M(0), B = new Wt(), H;
+	function K() {
+		E(f) && (ue(!0), Z(k, !0), requestAnimationFrame(() => {
+			E(N)?.focus(), E(N)?.select();
+		}), E(j) && setTimeout(ae, 300));
 	}
-	function te() {
-		return Array.from(T(I)?.querySelectorAll("iframe") ?? []).map((e) => e.contentDocument).filter((e) => !!e);
+	function re() {
+		return Array.from(E(O)?.querySelectorAll("iframe") ?? []).map((e) => e.contentDocument).filter((e) => !!e);
 	}
-	function ie() {
-		O(V, H.run(te(), T(R)), !0), O(ee, 0), T(V) && oe(1);
+	function ae() {
+		Z(P, B.run(re(), E(j)), !0), Z(L, 0), E(P) && se(1);
 	}
-	function oe(e) {
-		let t = H.step(e);
-		t && T(I) && (O(ee, H.at + 1), Ut(T(I), t));
+	function se(e) {
+		let t = B.step(e);
+		t && E(O) && (Z(L, B.at + 1), Gt(E(O), t));
 	}
-	function le() {
-		H.clear(), O(L, !1), O(V, 0);
+	function ce() {
+		B.clear(), Z(k, !1), Z(P, 0);
 	}
-	function fe(e) {
-		e.stopPropagation(), e.key === "Enter" ? (e.preventDefault(), clearTimeout(U), !T(V) || H.marks[0]?.isConnected === !1 ? ie() : oe(e.shiftKey ? -1 : 1)) : e.key === "Escape" ? (e.preventDefault(), le()) : (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "f" && (e.preventDefault(), T(z)?.select());
+	function le(e) {
+		e.stopPropagation(), e.key === "Enter" ? (e.preventDefault(), clearTimeout(H), !E(P) || B.marks[0]?.isConnected === !1 ? ae() : se(e.shiftKey ? -1 : 1)) : e.key === "Escape" ? (e.preventDefault(), ce()) : (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "f" && (e.preventDefault(), E(N)?.select());
 	}
-	_(() => (T(s)?.thread, () => {
-		T(L) && le();
+	F(() => (E(f)?.thread, () => {
+		E(k) && ce();
 	}));
-	function pe(e) {
-		T(s) && O(d, e ? T(s).messages.map((e) => e.id) : [T(s).messages.at(-1).id], !0);
+	function ue(e) {
+		E(f) && Z(p, e ? E(f).messages.map((e) => e.id) : [E(f).messages.at(-1).id], !0);
 	}
-	let me = (e) => O(d, T(d).includes(e) ? T(d).filter((t) => t !== e) : [...T(d), e], !0), $ = X(() => t.mail.own), he = (e) => e.map((e) => T($).includes(e.addr.toLowerCase()) ? "me" : e.name || e.addr).join(", "), ge = K(B([]));
+	let de = (e) => Z(p, E(p).includes(e) ? E(p).filter((t) => t !== e) : [...E(p), e], !0), $ = U(() => u.mail.own), he = (e) => e.map((e) => E($).includes(e.addr.toLowerCase()) ? "me" : e.name || e.addr).join(", "), ge = M(J([]));
 	function _e(e, t, n) {
 		let r = `${t}:${n}`;
-		return e.length <= 4 || T(ge).includes(r) ? he(e) : `${he(e.slice(0, 3))} and ${e.length - 3} more`;
+		return e.length <= 4 || E(ge).includes(r) ? he(e) : `${he(e.slice(0, 3))} and ${e.length - 3} more`;
 	}
-	let ve = X(() => t.mail.composers.find((e) => e.inline)), ye = X(() => T(s) ? t.mail.rows.find((e) => e.thread === T(s).thread) : void 0), be = X(() => !!T(s)?.messages.some((e) => e.flagged)), xe = X(() => T(s)?.messages.findLast((e) => e.unsubscribe)?.unsubscribe ? T(s)?.messages.findLast((e) => e.unsubscribe) : void 0), Se = X(() => T(s)?.messages.at(-1)?.folder_role ?? null);
-	async function Ce(e, n, r = !0) {
+	let ve = U(() => u.mail.composers.find((e) => e.inline)), ye = U(() => E(f) ? u.mail.rows.find((e) => e.thread === E(f).thread) : void 0), be = U(() => !!E(f)?.messages.some((e) => e.flagged)), xe = U(() => E(f)?.messages.findLast((e) => e.unsubscribe)?.unsubscribe ? E(f)?.messages.findLast((e) => e.unsubscribe) : void 0), Se = U(() => E(f)?.messages.at(-1)?.folder_role ?? null);
+	async function Ce(e, t, n = !0) {
 		try {
-			let i = await t.mail.call("attachment", {
+			let r = await u.mail.call("attachment", {
 				id: e.id,
-				part: n.part,
-				name: n.name
+				part: t.part,
+				name: t.name
 			});
-			t.mail.atlas.open(i.path, void 0, { beside: r });
+			u.mail.atlas.open(r.path, void 0, { beside: n });
 		} catch (e) {
-			t.mail.toast(`Cannot open ${n.name}: ${e.message}`, "error");
+			u.mail.toast(`Cannot open ${t.name}: ${e.message}`, "error");
 		}
 	}
-	async function we(e, n) {
-		let r = await ae(t.mail.atlas, `Save ${n.name} into which vault folder?`, "attachments");
-		if (r) try {
-			let i = await t.mail.call("attachment", {
+	async function we(e, t) {
+		let n = await ne(u.mail.atlas, `Save ${t.name} into which vault folder?`, "attachments");
+		if (n) try {
+			let r = await u.mail.call("attachment", {
 				id: e.id,
-				part: n.part,
-				name: n.name,
-				to: r
+				part: t.part,
+				name: t.name,
+				to: n
 			});
-			t.mail.toast(`Saved ${i.path}`, "success", { action: {
+			u.mail.toast(`Saved ${r.path}`, "success", { action: {
 				label: "Open",
-				run: () => t.mail.atlas.open(i.path, void 0, { beside: !0 })
+				run: () => u.mail.atlas.open(r.path, void 0, { beside: !0 })
 			} });
 		} catch (e) {
-			t.mail.toast(`Cannot save ${n.name}: ${e.message}`, "error");
+			u.mail.toast(`Cannot save ${t.name}: ${e.message}`, "error");
 		}
 	}
 	async function Te(e) {
-		let n = e.from[0]?.addr;
-		if (!n) return;
-		let r = T(s);
+		let t = e.from[0]?.addr;
+		if (!t) return;
+		let n = E(f);
 		try {
-			await t.mail.call("allow_remote", { sender: n });
+			await u.mail.call("allow_remote", { sender: t });
 		} catch (e) {
-			t.mail.toast(`Pictures from ${n} could not be allowed: ${e.message}`, "error");
+			u.mail.toast(`Pictures from ${t} could not be allowed: ${e.message}`, "error");
 			return;
 		}
-		r && T(s) === r && (O(y, [...T(y), ...r.messages.filter((e) => e.from[0]?.addr === n).map((e) => e.id)], !0), t.mail.toast(`Pictures from ${n} are shown from now on`));
+		n && E(f) === n && (Z(m, [...E(m), ...n.messages.filter((e) => e.from[0]?.addr === t).map((e) => e.id)], !0), u.mail.toast(`Pictures from ${t} are shown from now on`));
 	}
 	async function Ee() {
-		if (T(xe) && await A(t.mail.atlas, `Unsubscribe from ${T(xe).from[0]?.name || T(xe).from[0]?.addr}?`, { ok: "Unsubscribe" })) try {
-			let e = await t.mail.call("unsubscribe", { id: T(xe).id });
-			e.open ? t.mail.atlas.openLink ? t.mail.atlas.openLink(e.open) : window.open(e.open, "_blank") : t.mail.toast(e.done === "mail" ? "Unsubscribe mail sent" : "Unsubscribed", "success");
+		if (E(xe) && await Q(u.mail.atlas, `Unsubscribe from ${E(xe).from[0]?.name || E(xe).from[0]?.addr}?`, { ok: "Unsubscribe" })) try {
+			let e = await u.mail.call("unsubscribe", { id: E(xe).id });
+			e.open ? u.mail.atlas.openLink ? u.mail.atlas.openLink(e.open) : window.open(e.open, "_blank") : u.mail.toast(e.done === "mail" ? "Unsubscribe mail sent" : "Unsubscribed", "success");
 		} catch (e) {
-			t.mail.toast(`Could not unsubscribe: ${e.message}`, "error");
+			u.mail.toast(`Could not unsubscribe: ${e.message}`, "error");
 		}
 	}
 	let De = (e) => e.startsWith("image/") ? "image" : e === "text/calendar" ? "calendar" : "attach";
 	var Oe = {
-		find: W,
-		expandAll: pe
-	}, ke = bn(), Ae = N(ke), je = (e) => {
-		var t = Wt();
-		c(e, t);
-	}, Me = (e) => {
-		var r = Gt(), i = N(r), a = G(i, !0), o = Y(i);
-		q(r), E(() => n(a, t.mail.readError)), J("click", o, () => t.mail.openId && t.mail.read(t.mail.openId)), c(e, r);
-	}, Ne = (e) => {
-		var r = vn(), g = Z(r), _ = N(g), S = N(_), A = (e) => {
-			var n = Kt(), r = N(n);
-			Q(r, { name: "back" }), q(n), J("click", n, function(...e) {
-				t.onback?.apply(this, e);
-			}), c(e, n);
+		find: K,
+		expandAll: ue
+	}, ke = Sn(), Ae = q(ke), je = (e) => {
+		var t = Kt();
+		C(e, t);
+	}, Me = (t) => {
+		var n = qt(), r = q(n), i = V(r, !0), a = A(r);
+		z(n), e(() => c(i, u.mail.readError)), T("click", a, () => u.mail.openId && u.mail.read(u.mail.openId)), C(t, n);
+	}, Ne = (i) => {
+		var l = bn(), b = X(l), x = q(b), O = q(x), M = (e) => {
+			var t = Jt(), n = q(t);
+			r(n, { name: "back" }), z(t), T("click", t, function(...e) {
+				u.onback?.apply(this, e);
+			}), C(e, t);
 		};
-		v(S, (e) => {
-			o() && e(A);
+		n(O, (e) => {
+			d() && e(M);
 		});
-		var M = Y(S, 2), I = N(M);
-		Q(I, { name: "archive" }), q(M);
-		var B = Y(M, 2), H = N(B);
-		Q(H, { name: "trash" }), q(B);
-		var W = Y(B, 2), te = N(W);
-		Q(te, { name: "spam" }), q(W);
-		var K = Y(W, 4), ae = N(K);
-		Q(ae, { name: "unread" }), q(K);
-		var ce = Y(K, 2), he = N(ce);
-		Q(he, { name: "clock" }), q(ce);
-		var Oe = Y(ce, 2), ke = N(Oe);
-		Q(ke, { name: "folder" }), q(Oe);
-		var Ae = Y(Oe, 2), je = N(Ae);
-		Q(je, { name: "label" }), q(Ae);
-		var Me = Y(Ae, 4);
+		var F = A(O, 2), ee = q(F);
+		r(ee, { name: "archive" }), z(F);
+		var B = A(F, 2), ne = q(B);
+		r(ne, { name: "trash" }), z(B);
+		var K = A(B, 2), re = q(K);
+		r(re, { name: "spam" }), z(K);
+		var J = A(K, 4), ie = q(J);
+		r(ie, { name: "unread" }), z(J);
+		var Q = A(J, 2), he = q(Q);
+		r(he, { name: "clock" }), z(Q);
+		var Oe = A(Q, 2), ke = q(Oe);
+		r(ke, { name: "folder" }), z(Oe);
+		var Ae = A(Oe, 2), je = q(Ae);
+		r(je, { name: "label" }), z(Ae);
+		var Me = A(Ae, 4);
 		let Ne;
-		var Pe = N(Me);
-		Q(Pe, { name: "note" }), q(Me);
-		var Fe = Y(Me, 2), Ie = N(Fe), Le = N(Ie);
-		Q(Le, { name: "link" }), F(), q(Ie);
-		var Re = Y(Ie, 2), ze = (e) => {
-			var n = qt(), r = N(n), i = N(r);
-			Q(i, {
+		var Pe = q(Me);
+		r(Pe, { name: "note" }), z(Me);
+		var Fe = A(Me, 2), Ie = q(Fe), Le = q(Ie);
+		r(Le, { name: "link" }), G(), z(Ie);
+		var Re = A(Ie, 2), ze = (e) => {
+			var t = Yt(), n = q(t), i = q(n);
+			r(i, {
 				name: "note",
 				size: 14
-			}), F(), q(r);
-			var a = Y(r, 2), o = N(a);
-			Q(o, {
+			}), G(), z(n);
+			var a = A(n, 2), o = q(a);
+			r(o, {
 				name: "calendar",
 				size: 14
-			}), F(), q(a);
-			var s = Y(a, 2), l = N(s);
-			Q(l, {
+			}), G(), z(a);
+			var s = A(a, 2), c = q(s);
+			r(c, {
 				name: "attach",
 				size: 14
-			}), F(), q(s), q(n), u("mouseleave", n, () => O(C, !1)), J("click", r, () => {
-				O(C, !1), t.mail.linkToNote();
-			}), J("click", a, () => {
-				O(C, !1), t.mail.linkToEvent();
-			}), J("click", s, () => {
-				O(C, !1), t.mail.copyLink();
-			}), c(e, n);
+			}), G(), z(s), z(t), w("mouseleave", t, () => Z(S, !1)), T("click", n, () => {
+				Z(S, !1), u.mail.linkToNote();
+			}), T("click", a, () => {
+				Z(S, !1), u.mail.linkToEvent();
+			}), T("click", s, () => {
+				Z(S, !1), u.mail.copyLink();
+			}), C(e, t);
 		};
-		v(Re, (e) => {
-			T(C) && e(ze);
-		}), q(Fe);
-		var Be = Y(Fe, 2), Ve = N(Be), He = N(Ve);
-		Q(He, { name: "more" }), q(Ve);
-		var Ue = Y(Ve, 2), We = (e) => {
-			var n = Xt(), r = N(n), i = (e) => {
-				var n = Jt();
-				J("click", n, () => {
-					O(b, !1), t.mail.atlas.open(T(s).saved, void 0, { beside: !0 });
-				}), c(e, n);
+		n(Re, (e) => {
+			E(S) && e(ze);
+		}), z(Fe);
+		var Be = A(Fe, 2), Ve = q(Be), He = q(Ve);
+		r(He, { name: "more" }), z(Ve);
+		var Ue = A(Ve, 2), We = (e) => {
+			var t = Qt(), r = q(t), i = (e) => {
+				var t = Xt();
+				T("click", t, () => {
+					Z(_, !1), u.mail.atlas.open(E(f).saved, void 0, { beside: !0 });
+				}), C(e, t);
 			};
-			v(r, (e) => {
-				T(s).saved && e(i);
+			n(r, (e) => {
+				E(f).saved && e(i);
 			});
-			var a = Y(r, 2), o = Y(a, 2), l = Y(o, 2), d = (e) => {
-				var t = Yt();
-				J("click", t, () => {
-					O(b, !1), Ee();
-				}), c(e, t);
+			var a = A(r, 2), o = A(a, 2), s = A(o, 2), c = (e) => {
+				var t = Zt();
+				T("click", t, () => {
+					Z(_, !1), Ee();
+				}), C(e, t);
 			};
-			v(l, (e) => {
-				T(xe) && e(d);
+			n(s, (e) => {
+				E(xe) && e(c);
 			});
-			var f = Y(l, 2), p = Y(f, 2);
-			q(n), u("mouseleave", n, () => O(b, !1)), J("click", a, () => {
-				O(b, !1), t.mail.importance(!0);
-			}), J("click", o, () => {
-				O(b, !1), t.mail.importance(!1);
-			}), J("click", f, () => {
-				O(b, !1), t.mail.atlas.capture(`- [ ] ${T(s).subject} (mail from ${k(T(s).messages.at(-1)?.from[0], T($))})`), t.mail.toast("Added a task to today's log");
-			}), J("click", p, () => {
-				O(b, !1), pe(!0);
-			}), c(e, n);
+			var l = A(s, 2), d = A(l, 2);
+			z(t), w("mouseleave", t, () => Z(_, !1)), T("click", a, () => {
+				Z(_, !1), u.mail.importance(!0);
+			}), T("click", o, () => {
+				Z(_, !1), u.mail.importance(!1);
+			}), T("click", l, () => {
+				Z(_, !1), u.mail.atlas.capture(`- [ ] ${E(f).subject} (mail from ${y(E(f).messages.at(-1)?.from[0], E($))})`), u.mail.toast("Added a task to today's log");
+			}), T("click", d, () => {
+				Z(_, !1), ue(!0);
+			}), C(e, t);
 		};
-		v(Ue, (e) => {
-			T(b) && e(We);
-		}), q(Be), q(_);
-		var Ge = Y(_, 2), Ke = N(Ge), qe = Y(Ke);
+		n(Ue, (e) => {
+			E(_) && e(We);
+		}), z(Be), z(x);
+		var Ge = A(x, 2), Ke = q(Ge), qe = A(Ke);
 		let Je;
-		var Ye = N(qe);
-		Q(Ye, {
+		var Ye = q(qe);
+		r(Ye, {
 			name: "star",
 			size: 18,
 			get filled() {
-				return T(be);
+				return E(be);
 			}
-		}), q(qe), q(Ge);
-		var Xe = Y(Ge, 2), Ze = N(Xe), Qe = (e) => {
-			var t = x(), r = Z(t);
-			l(r, 16, () => T(ye).labels, (e) => e, (e, t) => {
-				var r = Zt();
+		}), z(qe), z(Ge);
+		var Xe = A(Ge, 2), Ze = q(Xe), Qe = (t) => {
+			var n = s(), r = X(n);
+			v(r, 16, () => E(ye).labels, (e) => e, (t, n) => {
+				var r = $t();
 				let i;
-				var a = G(r, !0);
-				E((e, t) => {
-					i = p(r, "", i, { "--h": e }), n(a, t);
-				}, [() => P(t), () => t.replace(/^\$/, "")]), c(e, r);
-			}), c(e, t);
+				var a = V(r, !0);
+				e((e, t) => {
+					i = g(r, "", i, { "--h": e }), c(a, t);
+				}, [() => W(n), () => n.replace(/^\$/, "")]), C(t, r);
+			}), C(t, n);
 		};
-		v(Ze, (e) => {
-			T(ye) && e(Qe);
+		n(Ze, (e) => {
+			E(ye) && e(Qe);
 		});
-		var $e = Y(Ze, 2), et = G($e, !0), tt = Y($e, 2), nt = (e) => {
-			var t = Qt();
-			J("click", t, Ee), c(e, t);
+		var $e = A(Ze, 2), et = V($e, !0), tt = A($e, 2), nt = (e) => {
+			var t = en();
+			T("click", t, Ee), C(e, t);
 		};
-		v(tt, (e) => {
-			T(xe) && e(nt);
-		}), q(Xe);
-		var rt = Y(Xe, 2), it = (e) => {
-			var r = en(), i = N(r), a = N(i);
-			Q(a, {
+		n(tt, (e) => {
+			E(xe) && e(nt);
+		}), z(Xe);
+		var rt = A(Xe, 2), it = (n) => {
+			var i = nn(), a = q(i), s = q(a);
+			r(s, {
 				name: "link",
 				size: 13
-			}), F(), q(i);
-			var o = Y(i, 2);
-			l(o, 17, () => t.mail.linked, (e) => e.source, (e, r) => {
-				var i = $t();
-				let a;
-				var o = N(i);
+			}), G(), z(a);
+			var l = A(a, 2);
+			v(l, 17, () => u.mail.linked, (e) => e.source, (n, i) => {
+				var a = tn();
+				let s;
+				var l = q(a);
 				{
-					let e = X(() => T(r).kind === "event" ? "calendar" : T(r).kind === "mail" ? "inbox" : "note");
-					Q(o, {
+					let e = U(() => E(i).kind === "event" ? "calendar" : E(i).kind === "mail" ? "inbox" : "note");
+					r(l, {
 						get name() {
-							return T(e);
+							return E(e);
 						},
 						size: 13
 					});
 				}
-				var s = Y(o, 1, !0);
-				q(i), E((e) => {
-					a = m(i, 1, "lchip svelte-j5oobt", null, a, { event: T(r).kind === "event" }), h(i, "title", T(r).context || T(r).source), n(s, e);
-				}, [() => w(T(r).source)]), J("click", i, () => void t.mail.openLinked(T(r).source, T(r).line || void 0)), c(e, i);
-			}), q(r), c(e, r);
+				var d = A(l, 1, !0);
+				z(a), e((e) => {
+					s = o(a, 1, "lchip svelte-j5oobt", null, s, { event: E(i).kind === "event" }), t(a, "title", E(i).context || E(i).source), c(d, e);
+				}, [() => D(E(i).source)]), T("click", a, () => void u.mail.openLinked(E(i).source, E(i).line || void 0)), C(n, a);
+			}), z(i), C(n, i);
 		};
-		v(rt, (e) => {
-			t.mail.linked.length && e(it);
+		n(rt, (e) => {
+			u.mail.linked.length && e(it);
 		});
-		var at = Y(rt, 2), ot = (e) => {
-			var t = tn(), r = N(t);
-			Q(r, {
+		var at = A(rt, 2), ot = (t) => {
+			var n = rn(), i = q(n);
+			r(i, {
 				name: "search",
 				size: 14
 			});
-			var o = Y(r, 2);
-			i(o), ue(o, (e) => O(z, e), () => T(z));
-			var s = Y(o, 2), l = G(s, !0), u = Y(s, 2), d = N(u);
-			Q(d, {
+			var o = A(i, 2);
+			te(o), a(o, (e) => Z(N, e), () => E(N));
+			var s = A(o, 2), l = V(s, !0), u = A(s, 2), d = q(u);
+			r(d, {
 				name: "up",
 				size: 14
-			}), q(u);
-			var f = Y(u, 2), p = N(f);
-			Q(p, {
+			}), z(u);
+			var f = A(u, 2), p = q(f);
+			r(p, {
 				name: "down",
 				size: 14
-			}), q(f);
-			var m = Y(f, 2), h = N(m);
-			Q(h, {
+			}), z(f);
+			var m = A(f, 2), g = q(m);
+			r(g, {
 				name: "x",
 				size: 14
-			}), q(m), q(t), E((e) => {
-				n(l, e), u.disabled = !T(V), f.disabled = !T(V);
-			}, [() => T(R).trim() ? T(V) ? `${T(ee)} of ${T(V)}` : "No match" : ""]), J("input", o, () => {
-				clearTimeout(U), U = setTimeout(ie, 150);
-			}), J("keydown", o, fe), a(o, () => T(R), (e) => O(R, e)), J("click", u, () => oe(-1)), J("click", f, () => oe(1)), J("click", m, le), c(e, t);
+			}), z(m), z(n), e((e) => {
+				c(l, e), u.disabled = !E(P), f.disabled = !E(P);
+			}, [() => E(j).trim() ? E(P) ? `${E(L)} of ${E(P)}` : "No match" : ""]), T("input", o, () => {
+				clearTimeout(H), H = setTimeout(ae, 150);
+			}), T("keydown", o, le), h(o, () => E(j), (e) => Z(j, e)), T("click", u, () => se(-1)), T("click", f, () => se(1)), T("click", m, ce), C(t, n);
 		};
-		v(at, (e) => {
-			T(L) && e(ot);
-		}), q(g);
-		var ct = Y(g, 2);
-		l(ct, 21, () => T(s).messages, (e) => e.id, (e, r) => {
-			let i = X(() => T(d).includes(T(r).id)), a = X(() => !!T(r).body?.remote_allowed || T(y).includes(T(r).id));
-			var o = gn();
-			let s;
-			var u = N(o), g = N(u);
-			let _;
-			var b = G(g, !0), x = Y(g, 2), S = N(x), C = G(S, !0), w = Y(S), A = (e) => {
-				var t = nn(), i = G(t, !0);
-				E(() => n(i, T(r).from[0]?.addr)), c(e, t);
+		n(at, (e) => {
+			E(k) && e(ot);
+		}), z(b);
+		var st = A(b, 2);
+		v(st, 21, () => E(f).messages, (e) => e.id, (i, a) => {
+			let s = U(() => E(p).includes(E(a).id)), l = U(() => !!E(a).body?.remote_allowed || E(m).includes(E(a).id));
+			var d = vn();
+			let f;
+			var h = q(d), _ = q(h);
+			let b;
+			var x = V(_, !0), S = A(_, 2), w = q(S), D = V(w, !0), O = A(w), k = (t) => {
+				var n = an(), r = V(n, !0);
+				e(() => c(r, E(a).from[0]?.addr)), C(t, n);
 			};
-			v(w, (e) => {
-				T(i) && !T(r).draft && e(A);
-			}), q(x);
-			var M = Y(x, 2), F = (e) => {
-				var t = rn(), i = G(t, !0);
-				E((e) => n(i, e), [() => T(r).snippet || T(r).body?.text?.slice(0, 160)]), c(e, t);
+			n(O, (e) => {
+				E(s) && !E(a).draft && e(k);
+			}), z(S);
+			var j = A(S, 2), M = (t) => {
+				var n = on(), r = V(n, !0);
+				e((e) => c(r, e), [() => E(a).snippet || E(a).body?.text?.slice(0, 160)]), C(t, n);
 			};
-			v(M, (e) => {
-				T(i) || e(F);
+			n(j, (e) => {
+				E(s) || e(M);
 			});
-			var I = Y(M, 2), L = N(I), R = (e) => {
-				Q(e, {
+			var N = A(j, 2), P = q(N), F = (e) => {
+				r(e, {
 					name: "attach",
 					size: 13
 				});
 			};
-			v(L, (e) => {
-				T(r).has_attachments && e(R);
+			n(P, (e) => {
+				E(a).has_attachments && e(F);
 			});
-			var z = Y(L, 1, !0);
-			q(I), q(u);
-			var B = Y(u, 2), V = (e) => {
-				var i = hn(), o = N(i), s = N(o), u = (e) => {
-					var t = an(), i = G(t);
-					E((e) => n(i, `to ${e ?? ""}`), [() => _e(T(r).to, T(r).id, "to")]), c(e, t);
+			var ee = A(P, 1, !0);
+			z(N), z(h);
+			var L = A(h, 2), B = (i) => {
+				var o = _n(), s = q(o), d = q(s), f = (t) => {
+					var n = sn(), r = V(n);
+					e((e) => c(r, `to ${e ?? ""}`), [() => _e(E(a).to, E(a).id, "to")]), C(t, n);
 				};
-				v(s, (e) => {
-					T(r).to.length && e(u);
+				n(d, (e) => {
+					E(a).to.length && e(f);
 				});
-				var d = Y(s, 2), p = (e) => {
-					var t = an(), i = G(t);
-					E((e) => n(i, `cc ${e ?? ""}`), [() => _e(T(r).cc, T(r).id, "cc")]), c(e, t);
+				var p = A(d, 2), h = (t) => {
+					var n = sn(), r = V(n);
+					e((e) => c(r, `cc ${e ?? ""}`), [() => _e(E(a).cc, E(a).id, "cc")]), C(t, n);
 				};
-				v(d, (e) => {
-					T(r).cc.length && e(p);
+				n(p, (e) => {
+					E(a).cc.length && e(h);
 				});
-				var m = Y(d, 2), g = G(m, !0), _ = Y(m, 4), b = N(_), x = (e) => {
-					var n = on();
-					J("click", n, () => t.mail.editDraft(T(r).id)), c(e, n);
+				var g = A(p, 2), _ = V(g, !0), y = A(g, 4), b = q(y), x = (e) => {
+					var t = cn();
+					T("click", t, () => u.mail.editDraft(E(a).id)), C(e, t);
 				}, S = (e) => {
-					var n = sn(), i = Z(n), a = N(i);
-					Q(a, {
+					var t = ln(), n = X(t), i = q(n);
+					r(i, {
 						name: "reply",
 						size: 15
-					}), q(i);
-					var o = Y(i, 2), s = N(o);
-					Q(s, {
+					}), z(n);
+					var o = A(n, 2), s = q(o);
+					r(s, {
 						name: "replyall",
 						size: 15
-					}), q(o);
-					var l = Y(o, 2), u = N(l);
-					Q(u, {
+					}), z(o);
+					var c = A(o, 2), l = q(c);
+					r(l, {
 						name: "forward",
 						size: 15
-					}), q(l), J("click", i, () => t.mail.reply("reply", T(r).id)), J("click", o, () => t.mail.reply("all", T(r).id)), J("click", l, () => t.mail.reply("forward", T(r).id)), c(e, n);
+					}), z(c), T("click", n, () => u.mail.reply("reply", E(a).id)), T("click", o, () => u.mail.reply("all", E(a).id)), T("click", c, () => u.mail.reply("forward", E(a).id)), C(e, t);
 				};
-				v(b, (e) => {
-					T(r).draft ? e(x) : e(S, -1);
+				n(b, (e) => {
+					E(a).draft ? e(x) : e(S, -1);
 				});
-				var C = Y(b, 2), w = N(C);
-				Q(w, {
+				var w = A(b, 2), D = q(w);
+				r(D, {
 					name: "trash",
 					size: 15
-				}), q(C), q(_), q(o);
-				var k = Y(o, 2), A = (e) => {
-					var t = cn(), i = G(t, !0);
-					E(() => n(i, T(r).error)), c(e, t);
-				}, M = (e) => {
-					var i = pn(), o = Z(i), s = (e) => {
-						var t = ln(), i = N(t);
-						Q(i, {
+				}), z(w), z(y), z(s);
+				var O = A(s, 2), k = (t) => {
+					var n = un(), r = V(n, !0);
+					e(() => c(r, E(a).error)), C(t, n);
+				}, j = (t) => {
+					var i = hn(), o = X(i), s = (t) => {
+						var n = dn(), i = q(n);
+						r(i, {
 							name: "lock",
 							size: 14
 						});
-						var a = Y(i, 2), o = G(a), s = Y(a, 2), l = Y(s, 2), u = G(l);
-						q(t), E(() => {
-							n(o, `${T(r).body.remote ?? ""} remote picture${T(r).body.remote === 1 ? "" : "s"} blocked (they can tell the sender you read it).`), n(u, `Always from ${T(r).from[0]?.addr ?? ""}`);
-						}), J("click", s, () => O(y, [...T(y), T(r).id], !0)), J("click", l, () => Te(T(r))), c(e, t);
+						var o = A(i, 2), s = V(o), l = A(o, 2), u = A(l, 2), d = V(u);
+						z(n), e(() => {
+							c(s, `${E(a).body.remote ?? ""} remote picture${E(a).body.remote === 1 ? "" : "s"} blocked (they can tell the sender you read it).`), c(d, `Always from ${E(a).from[0]?.addr ?? ""}`);
+						}), T("click", l, () => Z(m, [...E(m), E(a).id], !0)), T("click", u, () => Te(E(a))), C(t, n);
 					};
-					v(o, (e) => {
-						T(r).body.remote && !T(a) && e(s);
+					n(o, (e) => {
+						E(a).body.remote && !E(l) && e(s);
 					});
-					var u = Y(o, 2), d = (e) => {
-						st(e, {
+					var d = A(o, 2), f = (e) => {
+						lt(e, {
 							get mail() {
-								return t.mail;
+								return u.mail;
 							},
 							get id() {
-								return T(r).id;
+								return E(a).id;
 							},
 							get invite() {
-								return T(r).body.invite;
+								return E(a).body.invite;
 							}
 						});
 					};
-					v(u, (e) => {
-						T(r).body.invite && e(d);
+					n(d, (e) => {
+						E(a).body.invite && e(f);
 					});
-					var p = Y(u, 2);
-					ne(p, {
+					var p = A(d, 2);
+					oe(p, {
 						get html() {
-							return T(r).body.html;
+							return E(a).body.html;
 						},
 						get plain() {
-							return T(r).body.plain;
+							return E(a).body.plain;
 						},
 						get remote() {
-							return T(a);
+							return E(l);
 						},
 						get atlas() {
-							return t.mail.atlas;
+							return u.mail.atlas;
 						}
 					});
-					var m = Y(p, 2);
-					l(m, 17, () => T(r).body.forwarded, f, (e, r) => {
-						var i = un(), o = N(i), s = Y(N(o));
-						q(o);
-						var l = Y(o, 2);
-						ne(l, {
+					var h = A(p, 2);
+					v(h, 17, () => E(a).body.forwarded, me, (t, n) => {
+						var r = fn(), i = q(r), a = A(q(i));
+						z(i);
+						var o = A(i, 2);
+						oe(o, {
 							get html() {
-								return T(r).html;
+								return E(n).html;
 							},
 							get plain() {
-								return T(r).plain;
+								return E(n).plain;
 							},
 							get remote() {
-								return T(a);
+								return E(l);
 							},
 							get atlas() {
-								return t.mail.atlas;
+								return u.mail.atlas;
 							}
-						}), q(i), E((e, t) => n(s, ` ${T(r).subject ?? ""} · ${e ?? ""} · ${t ?? ""}`), [() => T(r).from.map(se).join(", "), () => de(T(r).date)]), c(e, i);
+						}), z(r), e((e, t) => c(a, ` ${E(n).subject ?? ""} · ${e ?? ""} · ${t ?? ""}`), [() => E(n).from.map(I).join(", "), () => fe(E(n).date)]), C(t, r);
 					});
-					var h = Y(m, 2), g = (e) => {
-						var t = fn();
-						l(t, 21, () => T(r).body.attachments, (e) => e.part, (e, t) => {
-							var i = dn(), a = N(i), o = N(a);
+					var g = A(h, 2), _ = (t) => {
+						var n = mn();
+						v(n, 21, () => E(a).body.attachments, (e) => e.part, (t, n) => {
+							var i = pn(), o = q(i), s = q(o);
 							{
-								let e = X(() => De(T(t).mime));
-								Q(o, { get name() {
-									return T(e);
+								let e = U(() => De(E(n).mime));
+								r(s, { get name() {
+									return E(e);
 								} });
 							}
-							var s = Y(o), l = G(s, !0), u = Y(s), d = G(u, !0);
-							q(a);
-							var f = Y(a, 2), p = N(f);
-							Q(p, {
+							var l = A(s), u = V(l, !0), d = A(l), f = V(d, !0);
+							z(o);
+							var p = A(o, 2), m = q(p);
+							r(m, {
 								name: "save",
 								size: 14
-							}), q(f), q(i), E((e) => {
-								n(l, T(t).name), n(d, e);
-							}, [() => D(T(t).size)]), J("click", a, () => Ce(T(r), T(t))), J("click", f, () => we(T(r), T(t))), c(e, i);
-						}), q(t), c(e, t);
+							}), z(p), z(i), e((e) => {
+								c(u, E(n).name), c(f, e);
+							}, [() => pe(E(n).size)]), T("click", o, () => Ce(E(a), E(n))), T("click", p, () => we(E(a), E(n))), C(t, i);
+						}), z(n), C(t, n);
 					};
-					v(h, (e) => {
-						T(r).body.attachments.length && e(g);
-					}), c(e, i);
-				}, P = (e) => {
-					var t = mn();
-					c(e, t);
+					n(g, (e) => {
+						E(a).body.attachments.length && e(_);
+					}), C(t, i);
+				}, M = (e) => {
+					var t = gn();
+					C(e, t);
 				};
-				v(k, (e) => {
-					T(r).error ? e(A) : T(r).body ? e(M, 1) : e(P, -1);
-				}), q(i), E((e) => {
-					n(g, e), h(C, "title", T(r).draft ? "Delete this draft" : "Delete this message only");
-				}, [() => j(T(r).date)]), J("click", o, () => O(ge, [
-					...T(ge),
-					`${T(r).id}:to`,
-					`${T(r).id}:cc`
-				], !0)), J("click", C, () => t.mail.trashMessage(T(r).id)), c(e, i);
+				n(O, (e) => {
+					E(a).error ? e(k) : E(a).body ? e(j, 1) : e(M, -1);
+				}), z(o), e((e) => {
+					c(_, e), t(w, "title", E(a).draft ? "Delete this draft" : "Delete this message only");
+				}, [() => Y(E(a).date)]), T("click", s, () => Z(ge, [
+					...E(ge),
+					`${E(a).id}:to`,
+					`${E(a).id}:cc`
+				], !0)), T("click", w, () => u.mail.trashMessage(E(a).id)), C(i, o);
 			};
-			v(B, (e) => {
-				T(i) && e(V);
-			}), q(o), E((e, t, a, c, l) => {
-				s = m(o, 1, "card svelte-j5oobt", null, s, {
-					open: T(i),
-					unread: !T(r).seen,
-					draft: T(r).draft
-				}), h(u, "aria-expanded", T(i)), _ = p(g, "", _, { "--h": e }), n(b, t), n(C, a), h(I, "title", c), n(z, l);
+			n(L, (e) => {
+				E(s) && e(B);
+			}), z(d), e((e, n, r, i, l) => {
+				f = o(d, 1, "card svelte-j5oobt", null, f, {
+					open: E(s),
+					unread: !E(a).seen,
+					draft: E(a).draft
+				}), t(h, "aria-expanded", E(s)), b = g(_, "", b, { "--h": e }), c(x, n), c(D, r), t(N, "title", i), c(ee, l);
 			}, [
-				() => P(T(r).from[0]?.addr ?? ""),
-				() => re(T(r).from[0]),
-				() => T(r).draft ? "Draft" : k(T(r).from[0], T($)),
-				() => j(T(r).date),
-				() => de(T(r).date)
-			]), J("click", u, () => me(T(r).id)), c(e, o);
-		}), q(ct);
-		var lt = Y(ct, 2), ut = N(lt), dt = (e) => {
-			zt(e, {
+				() => W(E(a).from[0]?.addr ?? ""),
+				() => R(E(a).from[0]),
+				() => E(a).draft ? "Draft" : y(E(a).from[0], E($)),
+				() => Y(E(a).date),
+				() => fe(E(a).date)
+			]), T("click", h, () => de(E(a).id)), C(i, d);
+		}), z(st);
+		var ct = A(st, 2), ut = q(ct), dt = (e) => {
+			Vt(e, {
 				get mail() {
-					return t.mail;
+					return u.mail;
 				},
 				get c() {
-					return T(ve);
+					return E(ve);
 				},
 				inline: !0
 			});
 		}, ft = (e) => {
-			var n = _n(), r = N(n), i = N(r);
-			Q(i, {
+			var t = yn(), n = q(t), i = q(n);
+			r(i, {
 				name: "reply",
 				size: 15
-			}), F(), q(r);
-			var a = Y(r, 2), o = N(a);
-			Q(o, {
+			}), G(), z(n);
+			var a = A(n, 2), o = q(a);
+			r(o, {
 				name: "replyall",
 				size: 15
-			}), F(), q(a);
-			var s = Y(a, 2), l = N(s);
-			Q(l, {
+			}), G(), z(a);
+			var s = A(a, 2), c = q(s);
+			r(c, {
 				name: "forward",
 				size: 15
-			}), F(), q(s);
-			var u = Y(s, 2), d = N(u);
-			Q(d, {
+			}), G(), z(s);
+			var l = A(s, 2), d = q(l);
+			r(d, {
 				name: "calendar",
 				size: 15
-			}), F(), q(u), q(n), J("click", r, () => t.mail.reply("reply")), J("click", a, () => t.mail.reply("all")), J("click", s, () => t.mail.reply("forward")), J("click", u, () => t.mail.meeting()), c(e, n);
+			}), G(), z(l), z(t), T("click", n, () => u.mail.reply("reply")), T("click", a, () => u.mail.reply("all")), T("click", s, () => u.mail.reply("forward")), T("click", l, () => u.mail.meeting()), C(e, t);
 		};
-		v(ut, (e) => {
-			T(ve) ? e(dt) : e(ft, -1);
-		}), q(lt), E((e) => {
-			h(B, "title", T(Se) === "trash" ? "Delete for good" : "Delete (#)"), h(W, "title", T(Se) === "junk" ? "Not spam" : "Spam (!)"), Ne = m(Me, 1, "tool svelte-j5oobt", null, Ne, { on: !!T(s).saved }), h(Me, "title", T(s).saved ? `Saved as ${T(s).saved} — save again to add new messages` : "Save as note (⇧N)"), h(Ie, "aria-expanded", T(C)), h(Ve, "aria-expanded", T(b)), n(Ke, `${(T(s).subject || "(no subject)") ?? ""} `), Je = m(qe, 1, "star svelte-j5oobt", null, Je, { on: T(be) }), h(qe, "title", T(be) ? "Unstar (s)" : "Star (s)"), h(qe, "aria-pressed", T(be)), n(et, e);
-		}, [() => `${T(s).messages.length} message${T(s).messages.length === 1 ? "" : "s"}${T(s).messages.at(-1)?.folder_label ? ` · ${T(s).messages.at(-1)?.folder_label}` : ""}`]), J("click", M, () => t.mail.archive()), J("click", B, () => t.mail.trash()), J("click", W, () => t.mail.spam()), J("click", K, () => t.mail.toggleRead()), J("click", ce, () => t.onpick("snooze")), J("click", Oe, () => t.onpick("move")), J("click", Ae, () => t.onpick("label")), J("click", Me, () => t.mail.saveNote()), J("click", Ie, () => O(C, !T(C))), J("click", Ve, () => O(b, !T(b))), J("click", qe, () => t.mail.toggleStar()), c(e, r);
-	}, Pe = (e) => {
-		var r = yn(), i = N(r);
-		Q(i, {
+		n(ut, (e) => {
+			E(ve) ? e(dt) : e(ft, -1);
+		}), z(ct), e((e) => {
+			t(B, "title", E(Se) === "trash" ? "Delete for good" : "Delete (#)"), t(K, "title", E(Se) === "junk" ? "Not spam" : "Spam (!)"), Ne = o(Me, 1, "tool svelte-j5oobt", null, Ne, { on: !!E(f).saved }), t(Me, "title", E(f).saved ? `Saved as ${E(f).saved} — save again to add new messages` : "Save as note (⇧N)"), t(Ie, "aria-expanded", E(S)), t(Ve, "aria-expanded", E(_)), c(Ke, `${(E(f).subject || "(no subject)") ?? ""} `), Je = o(qe, 1, "star svelte-j5oobt", null, Je, { on: E(be) }), t(qe, "title", E(be) ? "Unstar (s)" : "Star (s)"), t(qe, "aria-pressed", E(be)), c(et, e);
+		}, [() => `${E(f).messages.length} message${E(f).messages.length === 1 ? "" : "s"}${E(f).messages.at(-1)?.folder_label ? ` · ${E(f).messages.at(-1)?.folder_label}` : ""}`]), T("click", F, () => u.mail.archive()), T("click", B, () => u.mail.trash()), T("click", K, () => u.mail.spam()), T("click", J, () => u.mail.toggleRead()), T("click", Q, () => u.onpick("snooze")), T("click", Oe, () => u.onpick("move")), T("click", Ae, () => u.onpick("label")), T("click", Me, () => u.mail.saveNote()), T("click", Ie, () => Z(S, !E(S))), T("click", Ve, () => Z(_, !E(_))), T("click", qe, () => u.mail.toggleStar()), C(i, l);
+	}, Pe = (t) => {
+		var n = xn(), i = q(n);
+		r(i, {
 			name: "inbox",
 			size: 40
 		});
-		var a = Y(i, 2), o = G(a, !0);
-		F(2), q(r), E(() => n(o, t.mail.rows.length ? "Choose a conversation to read it." : "Nothing here.")), c(e, r);
+		var a = A(i, 2), o = V(a, !0);
+		G(2), z(n), e(() => c(o, u.mail.rows.length ? "Choose a conversation to read it." : "Nothing here.")), C(t, n);
 	};
-	return v(Ae, (e) => {
-		t.mail.reading && !T(s) ? e(je) : t.mail.readError ? e(Me, 1) : T(s) ? e(Ne, 2) : e(Pe, -1);
-	}), q(ke), ue(ke, (e) => O(I, e), () => T(I)), c(e, ke), ce(Oe);
+	return n(Ae, (e) => {
+		u.mail.reading && !E(f) ? e(je) : u.mail.readError ? e(Me, 1) : E(f) ? e(Ne, 2) : e(Pe, -1);
+	}), z(ke), a(ke, (e) => Z(O, e), () => E(O)), C(i, ke), ee(Oe);
 }
-d([
+u([
 	"click",
 	"input",
 	"keydown"
 ]);
 // plugins/stable/email/ui/src/Toasts.svelte
-var Cn = C("<button class=\"svelte-1rm31ba\">Undo</button>"), wn = C("<button class=\"svelte-1rm31ba\"> </button>"), Tn = C("<div><span class=\"text svelte-1rm31ba\"> </span> <!> <!> <button class=\"x svelte-1rm31ba\" aria-label=\"Close\">×</button></div>"), En = C("<div class=\"toasts svelte-1rm31ba\" aria-live=\"polite\"></div>"), Dn = {
+var Tn = d("<button class=\"svelte-1rm31ba\">Undo</button>"), En = d("<button class=\"svelte-1rm31ba\"> </button>"), Dn = d("<div><span class=\"text svelte-1rm31ba\"> </span> <!> <!> <button class=\"x svelte-1rm31ba\" aria-label=\"Close\">×</button></div>"), On = d("<div class=\"toasts svelte-1rm31ba\" aria-live=\"polite\"></div>"), kn = {
 	hash: "svelte-1rm31ba",
 	code: ".toasts.svelte-1rm31ba {position:absolute;left:50%;bottom:16px;transform:translateX(-50%);z-index:50;display:grid;gap:8px;justify-items:center;pointer-events:none;width:min(560px, calc(100% - 32px));}.toast.svelte-1rm31ba {pointer-events:auto;display:flex;align-items:center;gap:12px;padding:9px 10px 9px 14px;border-radius:var(--radius);background:var(--heading);color:var(--bg);box-shadow:var(--shadow-md, var(--shadow-sm));max-width:100%; animation: svelte-1rm31ba-in 120ms var(--ease);}.toast.error.svelte-1rm31ba {background:var(--red);color:#fff;}.text.svelte-1rm31ba {min-width:0;overflow-wrap:anywhere;}button.svelte-1rm31ba {all:unset;cursor:pointer;font-weight:700;color:var(--accent);padding:2px 6px;border-radius:var(--radius-sm);}.error.svelte-1rm31ba button:where(.svelte-1rm31ba) {color:#fff;text-decoration:underline;}button.svelte-1rm31ba:hover {background:color-mix(in srgb, currentColor 14%, transparent);}button.svelte-1rm31ba:focus-visible {outline:2px solid currentColor;}.x.svelte-1rm31ba {color:inherit;opacity:0.7;font-weight:400;}\n  @keyframes svelte-1rm31ba-in { from { opacity: 0; transform: translateY(6px); } }\n  @media (prefers-reduced-motion: reduce) {.toast.svelte-1rm31ba { animation: none;} }"
 };
-function On(e, t) {
-	M(t, !0), g(e, Dn);
-	var r = En();
-	l(r, 21, () => t.mail.toasts, (e) => e.id, (e, r) => {
-		var i = Tn();
-		let a;
-		var o = N(i), s = G(o, !0), l = Y(o, 2), u = (e) => {
-			var n = Cn();
-			J("click", n, async () => {
-				t.mail.dismiss(T(r).id), await T(r).undo?.();
-			}), c(e, n);
+function An(r, i) {
+	ie(i, !0), l(r, kn);
+	var a = On();
+	v(a, 21, () => i.mail.toasts, (e) => e.id, (r, a) => {
+		var s = Dn();
+		let l;
+		var u = q(s), d = V(u, !0), f = A(u, 2), p = (e) => {
+			var t = Tn();
+			T("click", t, async () => {
+				i.mail.dismiss(E(a).id), await E(a).undo?.();
+			}), C(e, t);
 		};
-		v(l, (e) => {
-			T(r).undo && e(u);
+		n(f, (e) => {
+			E(a).undo && e(p);
 		});
-		var d = Y(l, 2), f = (e) => {
-			var i = wn(), a = G(i, !0);
-			E(() => n(a, T(r).action.label)), J("click", i, () => {
-				t.mail.dismiss(T(r).id), T(r).action?.run();
-			}), c(e, i);
+		var m = A(f, 2), h = (t) => {
+			var n = En(), r = V(n, !0);
+			e(() => c(r, E(a).action.label)), T("click", n, () => {
+				i.mail.dismiss(E(a).id), E(a).action?.run();
+			}), C(t, n);
 		};
-		v(d, (e) => {
-			T(r).action && e(f);
+		n(m, (e) => {
+			E(a).action && e(h);
 		});
-		var p = Y(d, 2);
-		q(i), E(() => {
-			a = m(i, 1, "toast svelte-1rm31ba", null, a, {
-				error: T(r).kind === "error",
-				success: T(r).kind === "success"
-			}), h(i, "role", T(r).kind === "error" ? "alert" : "status"), n(s, T(r).text);
-		}), J("click", p, () => t.mail.dismiss(T(r).id)), c(e, i);
-	}), q(r), c(e, r), ce();
+		var g = A(m, 2);
+		z(s), e(() => {
+			l = o(s, 1, "toast svelte-1rm31ba", null, l, {
+				error: E(a).kind === "error",
+				success: E(a).kind === "success"
+			}), t(s, "role", E(a).kind === "error" ? "alert" : "status"), c(d, E(a).text);
+		}), T("click", g, () => i.mail.dismiss(E(a).id)), C(r, s);
+	}), z(a), C(r, a), ee();
 }
-d(["click"]);
+u(["click"]);
 // plugins/stable/email/ui/src/keys.ts
-var kn = (e) => e.targets().length > 0, An = [
+var jn = (e) => e.targets().length > 0, Mn = [
 	{
 		id: "down",
 		title: "Next conversation",
@@ -2224,7 +2224,7 @@ var kn = (e) => e.targets().length > 0, An = [
 		title: "Archive",
 		group: "Act",
 		keys: "e",
-		when: kn,
+		when: jn,
 		run: (e) => e.archive()
 	},
 	{
@@ -2232,7 +2232,7 @@ var kn = (e) => e.targets().length > 0, An = [
 		title: "Delete (to Trash)",
 		group: "Act",
 		keys: "#, delete",
-		when: kn,
+		when: jn,
 		run: (e) => e.trash()
 	},
 	{
@@ -2240,7 +2240,7 @@ var kn = (e) => e.targets().length > 0, An = [
 		title: "Spam / not spam",
 		group: "Act",
 		keys: "!",
-		when: kn,
+		when: jn,
 		run: (e) => e.spam()
 	},
 	{
@@ -2248,7 +2248,7 @@ var kn = (e) => e.targets().length > 0, An = [
 		title: "Star / unstar",
 		group: "Act",
 		keys: "s",
-		when: kn,
+		when: jn,
 		run: (e) => e.toggleStar()
 	},
 	{
@@ -2256,7 +2256,7 @@ var kn = (e) => e.targets().length > 0, An = [
 		title: "Mark read",
 		group: "Act",
 		keys: "shift+i",
-		when: kn,
+		when: jn,
 		run: (e) => e.mark("read", !0)
 	},
 	{
@@ -2264,7 +2264,7 @@ var kn = (e) => e.targets().length > 0, An = [
 		title: "Mark unread",
 		group: "Act",
 		keys: "shift+u",
-		when: kn,
+		when: jn,
 		run: (e) => e.mark("read", !1)
 	},
 	{
@@ -2272,7 +2272,7 @@ var kn = (e) => e.targets().length > 0, An = [
 		title: "Read / unread",
 		group: "Act",
 		keys: "m",
-		when: kn,
+		when: jn,
 		run: (e) => e.toggleRead()
 	},
 	{
@@ -2280,14 +2280,14 @@ var kn = (e) => e.targets().length > 0, An = [
 		title: "Snooze…",
 		group: "Act",
 		keys: "h, b",
-		when: kn,
+		when: jn,
 		run: (e, t) => t.pick("snooze")
 	},
 	{
 		id: "unsnooze",
 		title: "Back to the inbox now (unsnooze)",
 		group: "Act",
-		when: (e) => e.view.name === "snoozed" && kn(e),
+		when: (e) => e.view.name === "snoozed" && jn(e),
 		run: (e) => e.unsnooze()
 	},
 	{
@@ -2295,7 +2295,7 @@ var kn = (e) => e.targets().length > 0, An = [
 		title: "Move to…",
 		group: "Act",
 		keys: "v",
-		when: kn,
+		when: jn,
 		run: (e, t) => t.pick("move")
 	},
 	{
@@ -2303,7 +2303,7 @@ var kn = (e) => e.targets().length > 0, An = [
 		title: "Label…",
 		group: "Act",
 		keys: "l",
-		when: kn,
+		when: jn,
 		run: (e, t) => t.pick("label")
 	},
 	{
@@ -2311,7 +2311,7 @@ var kn = (e) => e.targets().length > 0, An = [
 		title: "Important",
 		group: "Act",
 		keys: "i",
-		when: kn,
+		when: jn,
 		run: (e) => e.importance(!0)
 	},
 	{
@@ -2319,7 +2319,7 @@ var kn = (e) => e.targets().length > 0, An = [
 		title: "Not important (moves it out of the inbox)",
 		group: "Act",
 		keys: "n",
-		when: kn,
+		when: jn,
 		run: (e) => e.importance(!1)
 	},
 	{
@@ -2327,7 +2327,7 @@ var kn = (e) => e.targets().length > 0, An = [
 		title: "Save as note",
 		group: "Act",
 		keys: "shift+n",
-		when: kn,
+		when: jn,
 		run: (e) => e.saveNote()
 	},
 	{
@@ -2603,7 +2603,7 @@ var kn = (e) => e.targets().length > 0, An = [
 		run: (e) => e.atlas.plugin.openSettings()
 	}
 ];
-function jn(e) {
+function Nn(e) {
 	let t = (e.key.length, e.key.toLowerCase()), n = e.key.length === 1 && !/[a-z0-9]/i.test(e.key);
 	return [...[
 		e.ctrlKey || e.metaKey ? "ctrl" : "",
@@ -2611,58 +2611,123 @@ function jn(e) {
 		e.shiftKey && !n ? "shift" : ""
 	].filter(Boolean), t].join("+");
 }
-var Mn = new Map(An.flatMap((e) => (e.keys ?? "").split(",").map((e) => e.trim()).filter(Boolean).map((t) => [t, e]))), Nn = new Set([...Mn.keys()].filter((e) => e.includes(" ")).map((e) => e.split(" ")[0]));
-function Pn(e) {
+var Pn = new Map(Mn.flatMap((e) => (e.keys ?? "").split(",").map((e) => e.trim()).filter(Boolean).map((t) => [t, e]))), Fn = new Set([...Pn.keys()].filter((e) => e.includes(" ")).map((e) => e.split(" ")[0]));
+function In(e) {
 	return e ? e.split(",").map((e) => e.trim()).filter(Boolean).slice(0, 2).map((e) => e.split(" ").map((e) => e.replace("ctrl+", "Ctrl+").replace("shift+", "⇧").replace("arrowdown", "↓").replace("arrowup", "↑").replace("escape", "Esc").replace("enter", "Enter").replace("delete", "Del").replace("home", "Home").replace("end", "End").replace(/^(⇧)?([a-z])$/, (e, t, n) => t ? `⇧${n.toUpperCase()}` : n)).join(" then ")) : [];
 }
 // plugins/stable/email/ui/src/Shortcuts.svelte
-var Fn = C("<span class=\"or svelte-8ls7cr\">or</span>"), In = C("<!><kbd class=\"svelte-8ls7cr\"> </kbd>", 1), Ln = C("<div class=\"line svelte-8ls7cr\"><span> </span><span class=\"keys svelte-8ls7cr\"></span></div>"), Rn = C("<section class=\"svelte-8ls7cr\"><h3 class=\"svelte-8ls7cr\"> </h3> <!></section>"), zn = C("<div class=\"scrim svelte-8ls7cr\" role=\"presentation\"><div class=\"sheet svelte-8ls7cr\" role=\"dialog\" aria-modal=\"true\" aria-label=\"Keyboard shortcuts\" tabindex=\"-1\"><header class=\"svelte-8ls7cr\"><h2 class=\"svelte-8ls7cr\">Keyboard shortcuts</h2><span class=\"faint svelte-8ls7cr\">Ctrl+K finds any command by name</span><button class=\"x svelte-8ls7cr\" aria-label=\"Close\">×</button></header> <div class=\"cols svelte-8ls7cr\"></div></div></div>"), Bn = {
+var Ln = d("<span class=\"or svelte-8ls7cr\">or</span>"), Rn = d("<!><kbd class=\"svelte-8ls7cr\"> </kbd>", 1), zn = d("<div class=\"line svelte-8ls7cr\"><span> </span><span class=\"keys svelte-8ls7cr\"></span></div>"), Bn = d("<section class=\"svelte-8ls7cr\"><h3 class=\"svelte-8ls7cr\"> </h3> <!></section>"), Vn = d("<div class=\"scrim svelte-8ls7cr\" role=\"presentation\"><div class=\"sheet svelte-8ls7cr\" role=\"dialog\" aria-modal=\"true\" aria-label=\"Keyboard shortcuts\" tabindex=\"-1\"><header class=\"svelte-8ls7cr\"><h2 class=\"svelte-8ls7cr\">Keyboard shortcuts</h2><span class=\"faint svelte-8ls7cr\">Ctrl+K finds any command by name</span><button class=\"x svelte-8ls7cr\" aria-label=\"Close\">×</button></header> <div class=\"cols svelte-8ls7cr\"></div></div></div>"), Hn = {
 	hash: "svelte-8ls7cr",
 	code: ".scrim.svelte-8ls7cr {position:absolute;inset:0;z-index:60;background:rgba(0, 0, 0, 0.35);display:grid;place-items:center;padding:16px;}.sheet.svelte-8ls7cr {background:var(--bg-elev);border:1px solid var(--border-strong);border-radius:var(--radius-lg);box-shadow:var(--shadow-md, var(--shadow-sm));width:min(980px, 100%);max-height:90%;overflow:auto;padding:18px 22px 22px;}header.svelte-8ls7cr {display:flex;gap:14px;align-items:baseline;margin-bottom:12px;}h2.svelte-8ls7cr {margin:0;font-size:1.15em;}.faint.svelte-8ls7cr {color:var(--text-faint);font-size:0.9em;}.x.svelte-8ls7cr {all:unset;cursor:pointer;margin-left:auto;font-size:1.4em;color:var(--text-muted);padding:0 6px;}.cols.svelte-8ls7cr {columns:3 260px;column-gap:28px;}section.svelte-8ls7cr {break-inside:avoid;margin-bottom:16px;}h3.svelte-8ls7cr {margin:0 0 6px;font-size:0.75em;text-transform:uppercase;letter-spacing:0.06em;color:var(--text-faint);}.line.svelte-8ls7cr {display:flex;justify-content:space-between;gap:10px;padding:3px 0;font-size:0.92em;}.keys.svelte-8ls7cr {display:flex;gap:4px;align-items:center;flex:none;}.or.svelte-8ls7cr {color:var(--text-faint);font-size:0.8em;}kbd.svelte-8ls7cr {font:600 0.85em var(--font-mono);padding:1px 6px;border-radius:5px;border:1px solid var(--border-strong);border-bottom-width:2px;background:var(--bg);}"
 };
-function Vn(e, t) {
-	M(t, !0), g(e, Bn);
-	let r = [...new Set(An.map((e) => e.group))];
-	var i = zn(), a = N(i), o = N(a), s = Y(N(o), 2);
-	q(o);
-	var u = Y(o, 2);
-	l(u, 20, () => r, (e) => e, (e, t) => {
-		var r = Rn(), i = N(r), a = G(i, !0), o = Y(i, 2);
-		l(o, 17, () => An.filter((e) => e.group === t && e.keys), (e) => e.id, (e, t) => {
-			var r = Ln(), i = N(r), a = G(i, !0), o = Y(i);
-			l(o, 22, () => Pn(T(t).keys), (e) => e, (e, t, r) => {
-				var i = In(), a = Z(i), o = (e) => {
-					var t = Fn();
-					c(e, t);
+function Un(t, r) {
+	ie(r, !0), l(t, Hn);
+	let i = [...new Set(Mn.map((e) => e.group))];
+	var a = Vn(), o = q(a), s = q(o), u = A(q(s), 2);
+	z(s);
+	var d = A(s, 2);
+	v(d, 20, () => i, (e) => e, (t, r) => {
+		var i = Bn(), a = q(i), o = V(a, !0), s = A(a, 2);
+		v(s, 17, () => Mn.filter((e) => e.group === r && e.keys), (e) => e.id, (t, r) => {
+			var i = zn(), a = q(i), o = V(a, !0), s = A(a);
+			v(s, 22, () => In(E(r).keys), (e) => e, (t, r, i) => {
+				var a = Rn(), o = X(a), s = (e) => {
+					var t = Ln();
+					C(e, t);
 				};
-				v(a, (e) => {
-					T(r) && e(o);
+				n(o, (e) => {
+					E(i) && e(s);
 				});
-				var s = Y(a), l = G(s, !0);
-				E(() => n(l, t)), c(e, i);
-			}), q(o), q(r), E(() => n(a, T(t).title)), c(e, r);
-		}), q(r), E(() => n(a, t)), c(e, r);
-	}), q(u), q(a), q(i), J("click", i, function(...e) {
-		t.onclose?.apply(this, e);
-	}), J("keydown", i, (e) => e.key === "Escape" && t.onclose()), J("click", a, (e) => e.stopPropagation()), J("keydown", a, () => {}), J("click", s, function(...e) {
-		t.onclose?.apply(this, e);
-	}), c(e, i), ce();
+				var l = A(o), u = V(l, !0);
+				e(() => c(u, r)), C(t, a);
+			}), z(s), z(i), e(() => c(o, E(r).title)), C(t, i);
+		}), z(i), e(() => c(o, r)), C(t, i);
+	}), z(d), z(o), z(a), T("click", a, function(...e) {
+		r.onclose?.apply(this, e);
+	}), T("keydown", a, (e) => e.key === "Escape" && r.onclose()), T("click", o, (e) => e.stopPropagation()), T("keydown", o, () => {}), T("click", u, function(...e) {
+		r.onclose?.apply(this, e);
+	}), C(t, a), ee();
 }
-d(["click", "keydown"]);
+u(["click", "keydown"]);
+// plugins/stable/email/ui/src/Start.svelte
+var Wn = d("<button class=\"atlas-btn primary big svelte-1n8tfhm\" data-testid=\"email-import-thunderbird\"> </button> <p class=\"faint svelte-1n8tfhm\"> </p>", 1), Gn = d("<button class=\"atlas-btn\">From Thunderbird…</button>"), Kn = d("<p class=\"error svelte-1n8tfhm\"> </p>"), qn = d("<p class=\"faint svelte-1n8tfhm\">Looking for Thunderbird…</p>"), Jn = d("<div class=\"start svelte-1n8tfhm\" data-testid=\"email-start\"><!> <h2 class=\"svelte-1n8tfhm\">Add your mail</h2> <!> <div class=\"ways svelte-1n8tfhm\"><button class=\"atlas-btn\">Sign in with Google</button> <button class=\"atlas-btn\">Sign in with Microsoft</button> <button class=\"atlas-btn\">Another server (IMAP)…</button> <!></div> <!> <!> <p class=\"faint svelte-1n8tfhm\">Mail stays on your servers; a conversation becomes a note only when you keep it.</p></div>"), Yn = {
+	hash: "svelte-1n8tfhm",
+	code: ".start.svelte-1n8tfhm {flex:1;display:grid;align-content:center;justify-items:center;gap:10px;padding:30px;text-align:center;color:var(--text-muted);}h2.svelte-1n8tfhm {margin:0;font-size:1.15em;font-weight:600;color:var(--text);}p.svelte-1n8tfhm {margin:0;max-width:46ch;}.faint.svelte-1n8tfhm {color:var(--text-faint);font-size:.92em;}.error.svelte-1n8tfhm {color:var(--red);}.ways.svelte-1n8tfhm {display:flex;flex-wrap:wrap;justify-content:center;gap:6px;}.big.svelte-1n8tfhm {padding:0 16px;min-height:34px;font-weight:600;}"
+};
+function Xn(t, i) {
+	ie(i, !0), l(t, Yn);
+	let a = M(null);
+	de(() => {
+		N(i.atlas, "thunderbird").then((e) => Z(a, e.accounts ?? [], !0), () => Z(a, [], !0));
+	});
+	let o = () => re(i.atlas), s = () => i.atlas.plugin.openSettings(), u = M("");
+	async function d(e, t) {
+		Z(u, "");
+		let n = (i.atlas.plugin.settings.accounts ?? []).filter((e) => e?.name), r = e;
+		for (let t = 2; n.some((e) => e.name === r); t++) r = `${e} ${t}`;
+		try {
+			let e = {
+				name: r,
+				auth: t,
+				flow: "automatic"
+			};
+			await i.atlas.plugin.saveSettings({ accounts: [...n, e] }), K(i.atlas, e);
+		} catch (e) {
+			Z(u, String(e.message ?? e), !0);
+		}
+	}
+	let f = (e) => e.slice(0, 3).map((e) => e.user || e.name).join(", ") + (e.length > 3 ? ` and ${e.length - 3} more` : "");
+	var p = Jn(), m = q(p);
+	r(m, {
+		name: "mail",
+		size: 28
+	});
+	var h = A(m, 4), g = (t) => {
+		var n = Wn(), r = X(n), i = V(r), s = A(r, 2), l = V(s);
+		e((e) => {
+			c(i, `Import ${E(a).length ?? ""} account${E(a).length === 1 ? "" : "s"} from Thunderbird`), c(l, `${e ?? ""}: servers and sign-in kind come over; you then sign in or type the password once.`);
+		}, [() => f(E(a))]), T("click", r, o), C(t, n);
+	};
+	n(h, (e) => {
+		E(a)?.length && e(g);
+	});
+	var _ = A(h, 2), v = q(_), y = A(v, 2), b = A(y, 2), x = A(b, 2), S = (e) => {
+		var t = Gn();
+		T("click", t, o), C(e, t);
+	};
+	n(x, (e) => {
+		E(a) && !E(a).length && e(S);
+	}), z(_);
+	var w = A(_, 2), D = (t) => {
+		var n = Kn(), r = V(n, !0);
+		e(() => c(r, E(u))), C(t, n);
+	};
+	n(w, (e) => {
+		E(u) && e(D);
+	});
+	var O = A(w, 2), k = (e) => {
+		var t = qn();
+		C(e, t);
+	};
+	n(O, (e) => {
+		E(a) === null && e(k);
+	}), G(2), z(p), T("click", v, () => void d("Gmail", "google")), T("click", y, () => void d("Outlook", "outlook")), T("click", b, s), C(t, p), ee();
+}
+u(["click"]);
 // ui/src/lib/pane-nav.ts
-var Hn = globalThis.atlasPaneNav ??= [];
-function Un(e, t, n) {
+var Zn = globalThis.atlasPaneNav ??= [];
+function Qn(e, t, n) {
 	let r = {
 		el: e,
 		step: t,
 		can: n
 	};
-	return Hn.push(r), () => {
-		let e = Hn.indexOf(r);
-		e >= 0 && Hn.splice(e, 1);
+	return Zn.push(r), () => {
+		let e = Zn.indexOf(r);
+		e >= 0 && Zn.splice(e, 1);
 	};
 }
-var Wn = class {
+var $n = class {
 	here;
 	apply;
 	same;
@@ -2695,184 +2760,185 @@ var Wn = class {
 		}
 	}
 	attach(e) {
-		return Un(e, (e) => this.step(e), (e) => this.can(e));
+		return Qn(e, (e) => this.step(e), (e) => this.can(e));
 	}
-}, Gn = 100, Kn = class {
+}, er = 100, tr = class {
 	atlas;
-	#e = K(B([]));
+	#e = M(J([]));
 	get accounts() {
-		return T(this.#e);
+		return E(this.#e);
 	}
 	set accounts(e) {
-		O(this.#e, e, !0);
+		Z(this.#e, e, !0);
 	}
-	#t = K(B([]));
+	#t = M(J([]));
 	get own() {
-		return T(this.#t);
+		return E(this.#t);
 	}
 	set own(e) {
-		O(this.#t, e, !0);
+		Z(this.#t, e, !0);
 	}
-	#n = K(B([]));
+	#n = M(J([]));
 	get folders() {
-		return T(this.#n);
+		return E(this.#n);
 	}
 	set folders(e) {
-		O(this.#n, e, !0);
+		Z(this.#n, e, !0);
 	}
-	#r = K(B({}));
+	#r = M(J({}));
 	get counts() {
-		return T(this.#r);
+		return E(this.#r);
 	}
 	set counts(e) {
-		O(this.#r, e, !0);
+		Z(this.#r, e, !0);
 	}
-	#i = K(B({
+	#i = M(J({
 		name: "inbox",
 		account: null,
 		folder: null,
 		label: "Inbox"
 	}));
 	get view() {
-		return T(this.#i);
+		return E(this.#i);
 	}
 	set view(e) {
-		O(this.#i, e, !0);
+		Z(this.#i, e, !0);
 	}
-	#a = K("");
+	#a = M("");
 	get query() {
-		return T(this.#a);
+		return E(this.#a);
 	}
 	set query(e) {
-		O(this.#a, e, !0);
+		Z(this.#a, e, !0);
 	}
-	#o = K("");
+	#o = M("");
 	get quick() {
-		return T(this.#o);
+		return E(this.#o);
 	}
 	set quick(e) {
-		O(this.#o, e, !0);
+		Z(this.#o, e, !0);
 	}
-	#s = K("");
+	#s = M("");
 	get kind() {
-		return T(this.#s);
+		return E(this.#s);
 	}
 	set kind(e) {
-		O(this.#s, e, !0);
+		Z(this.#s, e, !0);
 	}
-	#c = K(B([]));
+	#c = M(J([]));
 	get rows() {
-		return T(this.#c);
+		return E(this.#c);
 	}
 	set rows(e) {
-		O(this.#c, e, !0);
+		Z(this.#c, e, !0);
 	}
-	#l = K(0);
+	#l = M(0);
 	get total() {
-		return T(this.#l);
+		return E(this.#l);
 	}
 	set total(e) {
-		O(this.#l, e, !0);
+		Z(this.#l, e, !0);
 	}
-	#u = K(0);
+	#u = M(0);
 	get unread() {
-		return T(this.#u);
+		return E(this.#u);
 	}
 	set unread(e) {
-		O(this.#u, e, !0);
+		Z(this.#u, e, !0);
 	}
-	#d = K(B([]));
+	#d = M(J([]));
 	get chips() {
-		return T(this.#d);
+		return E(this.#d);
 	}
 	set chips(e) {
-		O(this.#d, e, !0);
+		Z(this.#d, e, !0);
 	}
-	#f = K(!1);
+	#f = M(!1);
 	get byDate() {
-		return T(this.#f);
+		return E(this.#f);
 	}
 	set byDate(e) {
-		O(this.#f, e, !0);
+		Z(this.#f, e, !0);
 	}
-	#p = K(!1);
+	#p = M(!1);
 	get loading() {
-		return T(this.#p);
+		return E(this.#p);
 	}
 	set loading(e) {
-		O(this.#p, e, !0);
+		Z(this.#p, e, !0);
 	}
-	#m = K("");
+	#m = M("");
 	get error() {
-		return T(this.#m);
+		return E(this.#m);
 	}
 	set error(e) {
-		O(this.#m, e, !0);
+		Z(this.#m, e, !0);
 	}
-	#h = K(null);
+	#h = M(null);
 	get cursor() {
-		return T(this.#h);
+		return E(this.#h);
 	}
 	set cursor(e) {
-		O(this.#h, e, !0);
+		Z(this.#h, e, !0);
 	}
-	#g = K(B([]));
+	#g = M(J([]));
 	get checked() {
-		return T(this.#g);
+		return E(this.#g);
 	}
 	set checked(e) {
-		O(this.#g, e, !0);
+		Z(this.#g, e, !0);
 	}
-	#_ = K(null);
+	#_ = M(null);
 	get open() {
-		return T(this.#_);
+		return E(this.#_);
 	}
 	set open(e) {
-		O(this.#_, e, !0);
+		Z(this.#_, e, !0);
 	}
-	#v = K(null);
+	#v = M(null);
 	get openId() {
-		return T(this.#v);
+		return E(this.#v);
 	}
 	set openId(e) {
-		O(this.#v, e, !0);
+		Z(this.#v, e, !0);
 	}
-	#y = K(!1);
+	#y = M(!1);
 	get reading() {
-		return T(this.#y);
+		return E(this.#y);
 	}
 	set reading(e) {
-		O(this.#y, e, !0);
+		Z(this.#y, e, !0);
 	}
-	#b = K("");
+	#b = M("");
 	get readError() {
-		return T(this.#b);
+		return E(this.#b);
 	}
 	set readError(e) {
-		O(this.#b, e, !0);
+		Z(this.#b, e, !0);
 	}
-	#x = K(B([]));
+	#x = M(J([]));
 	get composers() {
-		return T(this.#x);
+		return E(this.#x);
 	}
 	set composers(e) {
-		O(this.#x, e, !0);
+		Z(this.#x, e, !0);
 	}
-	#S = K(B([]));
+	#S = M(J([]));
 	get toasts() {
-		return T(this.#S);
+		return E(this.#S);
 	}
 	set toasts(e) {
-		O(this.#S, e, !0);
+		Z(this.#S, e, !0);
 	}
 	undos = [];
 	seq = 1;
 	loadSeq = 0;
 	ended = !1;
 	fetchingMore = !1;
+	moreWanted = !1;
 	asking = /* @__PURE__ */ new Set();
 	timer;
-	steps = new Wn(() => this.place(), (e) => this.goTo(e));
+	steps = new $n(() => this.place(), (e) => this.goTo(e));
 	stepped = () => {};
 	constructor(e) {
 		this.atlas = e;
@@ -2895,10 +2961,10 @@ var Wn = class {
 		}), this.load()), e.open === null ? this.close() : this.read(e.open), this.stepped(e);
 	}
 	call(e, t = {}, n = 120) {
-		return H(this.atlas, e, t, n);
+		return N(this.atlas, e, t, n);
 	}
 	get split() {
-		return I(this.atlas, "split_inbox", !1) && this.view.name === "inbox";
+		return ue(this.atlas, "split_inbox", !1) && this.view.name === "inbox";
 	}
 	async start() {
 		try {
@@ -2946,29 +3012,33 @@ var Wn = class {
 		let t = ++this.loadSeq;
 		this.loading = !0;
 		try {
-			let n = e ? Math.max(Gn, this.rows.length) : Gn, r = await this.call("list", this.params({ limit: n }));
+			let n = e ? Math.max(er, this.rows.length) : er, r = await this.call("list", this.params({ limit: n }));
 			if (t !== this.loadSeq) return;
 			this.rows = r.rows, this.ended = r.rows.length < n, this.total = r.total, this.unread = r.unread, this.chips = r.chips, this.error = "", this.cursor !== null && this.rows.some((e) => e.id === this.cursor) || (this.cursor = this.rows[0]?.id ?? null), this.checked = this.checked.filter((e) => this.rows.some((t) => t.thread === e)), this.fillSnippets();
 		} catch (e) {
 			t === this.loadSeq && (this.error = e.message);
 		} finally {
-			t === this.loadSeq && (this.loading = !1);
+			t === this.loadSeq && (this.loading = !1, this.moreWanted && (this.moreWanted = !1, this.more()));
 		}
 	}
 	async more() {
-		if (this.loading || this.fetchingMore || this.ended || this.rows.length >= this.total) return;
+		if (this.loading || this.fetchingMore) {
+			this.moreWanted = !0;
+			return;
+		}
+		if (this.ended || this.rows.length >= this.total) return;
 		this.fetchingMore = !0;
 		let e = this.loadSeq;
 		try {
 			let t = await this.call("list", this.params({
-				limit: Gn,
+				limit: er,
 				offset: this.rows.length
 			}));
 			if (e !== this.loadSeq) return;
 			let n = new Set(this.rows.map((e) => e.thread)), r = t.rows.filter((e) => !n.has(e.thread));
-			(t.rows.length < Gn || !r.length) && (this.ended = !0), r.length && (this.rows = [...this.rows, ...r], this.fillSnippets());
+			(t.rows.length < er || !r.length) && (this.ended = !0), r.length && (this.rows = [...this.rows, ...r], this.fillSnippets());
 		} finally {
-			this.fetchingMore = !1;
+			this.fetchingMore = !1, this.moreWanted && (this.moreWanted = !1, this.more());
 		}
 	}
 	async fillSnippets(e = this.rows) {
@@ -3097,7 +3167,7 @@ var Wn = class {
 		this.rows = this.rows.filter((e) => !i.has(e.thread)), this.total = Math.max(0, this.total - e.length), this.checked = [];
 		let c = this.rows[Math.min(o, this.rows.length - 1)] ?? null;
 		this.cursor = c?.id ?? null, s && this.steps.unrecorded(() => {
-			c && I(this.atlas, "after_action", "next") === "next" ? this.read(c.id) : this.close();
+			c && ue(this.atlas, "after_action", "next") === "next" ? this.read(c.id) : this.close();
 		});
 		try {
 			let i = (await n(r)).moved ?? [], a = e.length, o = async () => {
@@ -3118,7 +3188,7 @@ var Wn = class {
 	}
 	async trash(e = this.targets()) {
 		let t = e.every((e) => e.folder_role === "trash");
-		if (!t || await A(this.atlas, `Delete ${e.length === 1 ? "this conversation" : `${e.length} conversations`} for good? This cannot be undone.`, {
+		if (!t || await Q(this.atlas, `Delete ${e.length === 1 ? "this conversation" : `${e.length} conversations`} for good? This cannot be undone.`, {
 			ok: "Delete for good",
 			danger: !0
 		})) return this.leave(e, t ? "Deleted" : "Moved to Trash", (e) => this.call("trash", { ids: e }));
@@ -3187,7 +3257,7 @@ var Wn = class {
 		return this.leave(e, "Back in the inbox:", (e) => this.call("unsnooze", { ids: e }));
 	}
 	snoozeDefault() {
-		return this.snooze(le()[0].at);
+		return this.snooze(j()[0].at);
 	}
 	async mark(e, t, n = this.targets()) {
 		if (!n.length) return;
@@ -3323,7 +3393,7 @@ var Wn = class {
 	}
 	async openLinked(e, t) {
 		let n = await this.atlas.noteProps(e).catch(() => ({}));
-		if (qn(n)) try {
+		if (nr(n)) try {
 			let e = await this.call("find", {
 				message_id: n.message_id,
 				account: n.account
@@ -3335,12 +3405,12 @@ var Wn = class {
 		} catch {}
 		this.atlas.open(e, t, { beside: !0 });
 	}
-	#C = K(B([]));
+	#C = M(J([]));
 	get linked() {
-		return T(this.#C);
+		return E(this.#C);
 	}
 	set linked(e) {
-		O(this.#C, e, !0);
+		Z(this.#C, e, !0);
 	}
 	async loadLinked() {
 		let e = this.open, t = e?.saved;
@@ -3355,7 +3425,7 @@ var Wn = class {
 				...e,
 				to: !1
 			}))].filter((e) => !a.has(e.source) && a.add(e.source)).slice(0, 16), s = await Promise.all(o.map(async (e) => {
-				let t = await this.atlas.noteProps(e.source).catch(() => ({})), n = t.type === "event" ? "event" : qn(t) ? "mail" : "note";
+				let t = await this.atlas.noteProps(e.source).catch(() => ({})), n = t.type === "event" ? "event" : nr(t) ? "mail" : "note";
 				return {
 					...e,
 					kind: n
@@ -3447,43 +3517,43 @@ var Wn = class {
 		this.composers = this.composers.filter((t) => t.key !== e);
 	}
 };
-function qn(e) {
+function nr(e) {
 	return (e.type === "email-thread" || e.type === "email") && typeof e.message_id == "string";
 }
 // plugins/stable/email/ui/src/App.svelte
-var Jn = C("<div class=\"grip v svelte-7si10b\" role=\"separator\" aria-orientation=\"vertical\" aria-label=\"Resize the folders\"></div>"), Yn = C("<aside class=\"side svelte-7si10b\" aria-label=\"Folders\"><!> <!></aside>"), Xn = C("<button class=\"tool svelte-7si10b\" title=\"Folders\"><!></button>"), Zn = C("<button class=\"tool svelte-7si10b\" aria-label=\"Clear the search\"><!></button>"), Qn = C("<span class=\"chip svelte-7si10b\"><b class=\"svelte-7si10b\"> </b> </span>"), $n = C("<button class=\"link svelte-7si10b\" title=\"Best matches first (the words in the subject or the people weigh most, newer above older), or the newest first\"> </button><button class=\"link svelte-7si10b\">Search the servers too ↵</button>", 1), er = C("<div class=\"chips svelte-7si10b\"><!><!></div>"), tr = C("<div class=\"selbar svelte-7si10b\" role=\"toolbar\" aria-label=\"Checked conversations\"><button class=\"tool svelte-7si10b\" title=\"Uncheck all (Esc)\"><!></button> <b> </b> <span class=\"grow svelte-7si10b\"></span> <button class=\"tool svelte-7si10b\" title=\"Archive (e)\"><!></button> <button class=\"tool svelte-7si10b\" title=\"Delete (#)\"><!></button> <button class=\"tool svelte-7si10b\" title=\"Mark read (⇧I)\"><!></button> <button class=\"tool svelte-7si10b\" title=\"Mark unread (⇧U)\"><!></button> <button class=\"tool svelte-7si10b\" title=\"Star (s)\"><!></button> <button class=\"tool svelte-7si10b\" title=\"Snooze (h)\"><!></button> <button class=\"tool svelte-7si10b\" title=\"Move (v)\"><!></button> <button class=\"tool svelte-7si10b\" title=\"Label (l)\"><!></button></div>"), nr = C("<span class=\"n svelte-7si10b\"> </span>"), rr = C("<button role=\"tab\"><!> <!></button>"), ir = C("<div class=\"tabs svelte-7si10b\" role=\"tablist\"></div>"), ar = C("<div class=\"row2 svelte-7si10b\"><h1 class=\"svelte-7si10b\"> </h1> <span class=\"faint svelte-7si10b\"> </span> <span class=\"grow svelte-7si10b\"></span> <div class=\"seg svelte-7si10b\" role=\"group\" aria-label=\"Show only\"><button>Unread</button> <button>Starred</button> <button>Files</button> <button title=\"Mail where I am on To\">To me</button></div></div> <!>", 1), or = C("<div class=\"atlas-notice error\"> <div class=\"actions\"><button class=\"atlas-btn\">Try again</button><button class=\"atlas-btn\">Settings…</button></div></div>"), sr = C("<p class=\"svelte-7si10b\">Nothing in the index matches.</p><button class=\"atlas-btn\">Search the servers too</button>", 1), cr = C("<p class=\"svelte-7si10b\">No mail account yet.</p><button class=\"atlas-btn\">Add an account…</button>", 1), lr = C("<p class=\"zero svelte-7si10b\">Inbox zero.</p><p class=\"faint svelte-7si10b\">Nothing to answer. c writes a new message.</p>", 1), ur = C("<p class=\"faint svelte-7si10b\"> </p>"), dr = C("<div class=\"empty svelte-7si10b\"><!></div>"), fr = C("<section class=\"listpane svelte-7si10b\"><header class=\"lhead svelte-7si10b\"><div class=\"row1 svelte-7si10b\"><!> <div class=\"search svelte-7si10b\"><!> <input placeholder=\"Search mail…\" aria-label=\"Search mail\" title=\"Words, or from: to: subject: has:attachment is:unread before: after:\" class=\"svelte-7si10b\"/> <!></div> <button class=\"tool svelte-7si10b\" title=\"Check for new mail (⇧G)\"><!></button> <button class=\"tool svelte-7si10b\" title=\"Layout and density\"><!></button> <button class=\"tool svelte-7si10b\" title=\"All commands (Ctrl+K)\"><!></button></div> <!> <!></header> <!></section>"), pr = C("<div role=\"separator\" aria-label=\"Resize the list\"></div>"), mr = C("<div class=\"readerpane svelte-7si10b\"><!></div>"), hr = C("<div><!> <!> <!></div>"), gr = C("<div class=\"win svelte-7si10b\"><!></div>"), _r = C("<div></div>"), vr = C("<div class=\"pending svelte-7si10b\"> </div>"), yr = C("<div><!> <!> <!> <!> <!> <!></div>"), br = {
+var rr = d("<div class=\"grip v svelte-7si10b\" role=\"separator\" aria-orientation=\"vertical\" aria-label=\"Resize the folders\"></div>"), ir = d("<aside class=\"side svelte-7si10b\" aria-label=\"Folders\"><!> <!></aside>"), ar = d("<button class=\"tool svelte-7si10b\" title=\"Folders\"><!></button>"), or = d("<button class=\"tool svelte-7si10b\" aria-label=\"Clear the search\"><!></button>"), sr = d("<span class=\"chip svelte-7si10b\"><b class=\"svelte-7si10b\"> </b> </span>"), cr = d("<button class=\"link svelte-7si10b\" title=\"Best matches first (the words in the subject or the people weigh most, newer above older), or the newest first\"> </button><button class=\"link svelte-7si10b\">Search the servers too ↵</button>", 1), lr = d("<div class=\"chips svelte-7si10b\"><!><!></div>"), ur = d("<div class=\"selbar svelte-7si10b\" role=\"toolbar\" aria-label=\"Checked conversations\"><button class=\"tool svelte-7si10b\" title=\"Uncheck all (Esc)\"><!></button> <b> </b> <span class=\"grow svelte-7si10b\"></span> <button class=\"tool svelte-7si10b\" title=\"Archive (e)\"><!></button> <button class=\"tool svelte-7si10b\" title=\"Delete (#)\"><!></button> <button class=\"tool svelte-7si10b\" title=\"Mark read (⇧I)\"><!></button> <button class=\"tool svelte-7si10b\" title=\"Mark unread (⇧U)\"><!></button> <button class=\"tool svelte-7si10b\" title=\"Star (s)\"><!></button> <button class=\"tool svelte-7si10b\" title=\"Snooze (h)\"><!></button> <button class=\"tool svelte-7si10b\" title=\"Move (v)\"><!></button> <button class=\"tool svelte-7si10b\" title=\"Label (l)\"><!></button></div>"), dr = d("<span class=\"n svelte-7si10b\"> </span>"), fr = d("<button role=\"tab\"><!> <!></button>"), pr = d("<div class=\"tabs svelte-7si10b\" role=\"tablist\"></div>"), mr = d("<div class=\"row2 svelte-7si10b\"><h1 class=\"svelte-7si10b\"> </h1> <span class=\"faint svelte-7si10b\"> </span> <span class=\"grow svelte-7si10b\"></span> <div class=\"seg svelte-7si10b\" role=\"group\" aria-label=\"Show only\"><button>Unread</button> <button>Starred</button> <button>Files</button> <button title=\"Mail where I am on To\">To me</button></div></div> <!>", 1), hr = d("<div class=\"atlas-notice error\"> <div class=\"actions\"><button class=\"atlas-btn\">Try again</button><button class=\"atlas-btn\">Settings…</button></div></div>"), gr = d("<p class=\"svelte-7si10b\">Nothing in the index matches.</p><button class=\"atlas-btn\">Search the servers too</button>", 1), _r = d("<p class=\"zero svelte-7si10b\">Inbox zero.</p><p class=\"faint svelte-7si10b\">Nothing to answer. c writes a new message.</p>", 1), vr = d("<p class=\"faint svelte-7si10b\"> </p>"), yr = d("<div class=\"empty svelte-7si10b\"><!></div>"), br = d("<section class=\"listpane svelte-7si10b\"><header class=\"lhead svelte-7si10b\"><div class=\"row1 svelte-7si10b\"><!> <div class=\"search svelte-7si10b\"><!> <input placeholder=\"Search mail…\" aria-label=\"Search mail\" title=\"Words, or from: to: subject: has:attachment is:unread before: after:\" class=\"svelte-7si10b\"/> <!></div> <button class=\"tool svelte-7si10b\" title=\"Check for new mail (⇧G)\"><!></button> <button class=\"tool svelte-7si10b\" title=\"Layout and density\"><!></button> <button class=\"tool svelte-7si10b\" title=\"All commands (Ctrl+K)\"><!></button></div> <!> <!></header> <!></section>"), xr = d("<div role=\"separator\" aria-label=\"Resize the list\"></div>"), Sr = d("<div class=\"readerpane svelte-7si10b\"><!></div>"), Cr = d("<div><!> <!> <!></div>"), wr = d("<div class=\"win svelte-7si10b\"><!></div>"), Tr = d("<div></div>"), Er = d("<div class=\"pending svelte-7si10b\"> </div>"), Dr = d("<div><!> <!> <!> <!> <!> <!></div>"), Or = {
 	hash: "svelte-7si10b",
 	code: ".mail.svelte-7si10b {position:relative;height:100%;display:flex;color:var(--text);background:var(--bg);font-size:calc(14px * var(--ui-scale, 1));container-type:inline-size;overflow:hidden;}.side.svelte-7si10b {position:relative;flex:none;width:var(--side-w);border-right:1px solid var(--border);background:var(--bg-alt);min-height:0;}.narrow.svelte-7si10b .side:where(.svelte-7si10b) {width:100%;}.work.svelte-7si10b {flex:1;min-width:0;display:flex;min-height:0;}.work.below.svelte-7si10b {flex-direction:column;}.listpane.svelte-7si10b {flex:none;width:var(--list-w);display:flex;flex-direction:column;min-height:0;min-width:0;border-right:1px solid var(--border);}.below.svelte-7si10b .listpane:where(.svelte-7si10b) {width:auto;height:var(--list-h);border-right:0;border-bottom:1px solid var(--border);}.full.svelte-7si10b .listpane:where(.svelte-7si10b) {flex:1;width:auto;border-right:0;}.readerpane.svelte-7si10b {flex:1;min-width:0;min-height:0;container-type:inline-size;}.grip.svelte-7si10b {flex:none;background:transparent;position:relative;z-index:3;}.grip.v.svelte-7si10b {width:5px;margin:0 -3px;cursor:col-resize;}.grip.h.svelte-7si10b {height:5px;margin:-3px 0;cursor:row-resize;}.side.svelte-7si10b .grip.v:where(.svelte-7si10b) {position:absolute;top:0;bottom:0;right:-3px;margin:0;}.grip.svelte-7si10b:hover {background:var(--accent-soft);}.lhead.svelte-7si10b {flex:none;padding:8px 10px 6px;display:grid;gap:6px;border-bottom:1px solid var(--border);}.row1.svelte-7si10b, .row2.svelte-7si10b, .selbar.svelte-7si10b, .chips.svelte-7si10b {display:flex;align-items:center;gap:6px;min-width:0;}.search.svelte-7si10b {flex:1;min-width:0;display:flex;align-items:center;gap:6px;background:var(--bg-hover);border:1px solid transparent;border-radius:var(--radius);padding:0 6px 0 10px;color:var(--text-faint);}.search.svelte-7si10b:focus-within {border-color:var(--accent);background:var(--bg);color:var(--text);}.search.svelte-7si10b input:where(.svelte-7si10b) {all:unset;flex:1;min-width:0;padding:7px 0;color:var(--text);}.search.svelte-7si10b input:where(.svelte-7si10b)::placeholder {color:var(--text-faint);}h1.svelte-7si10b {margin:0;font-size:1.05em;font-weight:650;color:var(--heading);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:0 1 auto;min-width:4.5em;}.row2.svelte-7si10b {flex-wrap:wrap;row-gap:4px;}.faint.svelte-7si10b {color:var(--text-faint);font-size:0.86em;white-space:nowrap;}.grow.svelte-7si10b {flex:1;}.seg.svelte-7si10b {display:flex;border:1px solid var(--border-strong);border-radius:var(--radius-sm);overflow:hidden;flex:none;}.seg.svelte-7si10b button:where(.svelte-7si10b) {all:unset;cursor:pointer;padding:3px 8px;font-size:0.82em;color:var(--text-muted);}.seg.svelte-7si10b button:where(.svelte-7si10b) + button:where(.svelte-7si10b) {border-left:1px solid var(--border);}.seg.svelte-7si10b button:where(.svelte-7si10b):hover {background:var(--bg-hover);color:var(--text);}.seg.svelte-7si10b button.on:where(.svelte-7si10b) {background:var(--accent-soft);color:var(--accent-strong);font-weight:600;}.seg.svelte-7si10b button:where(.svelte-7si10b):focus-visible, .tabs.svelte-7si10b button:where(.svelte-7si10b):focus-visible, .tool.svelte-7si10b:focus-visible {outline:2px solid var(--accent);outline-offset:-2px;}.tabs.svelte-7si10b {display:flex;gap:2px;margin-bottom:-7px;}.tabs.svelte-7si10b button:where(.svelte-7si10b) {all:unset;cursor:pointer;display:flex;align-items:center;gap:6px;padding:6px 12px 7px;color:var(--text-muted);border-bottom:2px solid transparent;font-size:0.92em;}.tabs.svelte-7si10b button:where(.svelte-7si10b):hover {color:var(--text);}.tabs.svelte-7si10b button.on:where(.svelte-7si10b) {color:var(--accent-strong);border-bottom-color:var(--accent);font-weight:600;}.n.svelte-7si10b {font-size:0.8em;padding:0 6px;border-radius:999px;background:var(--accent);color:var(--accent-fg);}.chips.svelte-7si10b {flex-wrap:wrap;}.chip.svelte-7si10b {font-size:0.82em;padding:1px 8px;border-radius:999px;background:var(--accent-soft);color:var(--accent-strong);}.chip.svelte-7si10b b:where(.svelte-7si10b) {font-weight:600;margin-right:2px;}.link.svelte-7si10b {all:unset;cursor:pointer;color:var(--accent);font-size:0.85em;}.selbar.svelte-7si10b {background:var(--accent-soft);border-radius:var(--radius-sm);padding:2px 4px;}.tool.svelte-7si10b {all:unset;cursor:pointer;padding:6px;border-radius:var(--radius-sm);color:var(--text-muted);display:grid;place-items:center;min-width:24px;min-height:24px;flex:none;}.tool.svelte-7si10b:hover {background:var(--bg-hover);color:var(--text);}.empty.svelte-7si10b {flex:1;display:grid;align-content:center;justify-items:center;gap:8px;padding:30px;text-align:center;color:var(--text-muted);}.empty.svelte-7si10b p:where(.svelte-7si10b) {margin:0;}.zero.svelte-7si10b {font-size:1.3em;font-weight:600;color:var(--heading);}.windows.svelte-7si10b {position:absolute;right:16px;bottom:0;z-index:40;display:flex;gap:12px;align-items:flex-end;max-width:calc(100% - 32px);}.win.svelte-7si10b {width:min(560px, calc(100vw - 32px));max-height:85%;overflow:auto;border-radius:var(--radius) var(--radius) 0 0;box-shadow:var(--shadow-md, 0 8px 30px rgba(0, 0, 0, 0.3));}.windows.big.svelte-7si10b {inset:12px;right:12px;bottom:12px;}.windows.big.svelte-7si10b .win:where(.svelte-7si10b) {width:100%;height:100%;max-height:none;border-radius:var(--radius);}.pending.svelte-7si10b {position:absolute;right:16px;top:12px;z-index:30;font:600 0.9em var(--font-mono);padding:4px 10px;border-radius:var(--radius-sm);background:var(--bg-elev);border:1px solid var(--border-strong);}\n  @container (max-width: 900px) {.seg.svelte-7si10b {display:none;} }"
 };
-function xr(t, r) {
-	M(r, !0), g(t, br);
-	let o = new Kn(r.atlas), s = (e, t) => {
+function kr(s, u) {
+	ie(u, !0), l(s, Or);
+	let d = new tr(u.atlas), f = (e, t) => {
 		try {
 			return localStorage.getItem(`atlas-email-${e}`) ?? t;
 		} catch {
 			return t;
 		}
-	}, d = (e, t) => {
+	}, p = (e, t) => {
 		try {
 			localStorage.setItem(`atlas-email-${e}`, t);
 		} catch {}
-	}, f = K(B(s("layout", String(r.atlas.plugin.settings.layout ?? "three")))), x = K(s("density", String(r.atlas.plugin.settings.density ?? "comfortable")) === "compact"), S = K(B(Number(s("side-w", "232")))), C = K(B(Number(s("list-w", "420")))), w = K(B(Number(s("list-h", "320")))), D = K(1200), k = K("list"), A = K(!1), j = K(document.documentElement.dataset.theme !== "light"), P = K(void 0), I = K(void 0), L = K(""), z = K(!1), V = X(() => T(D) < 700), ee = X(() => !T(V) && T(D) < 1100), H = X(() => T(D) - (T(ee) ? 56 : T(S)) - T(C) >= 460), U = X(() => T(V) || T(f) === "three" && !T(H) ? "full" : T(f)), ne = X(() => T(U) !== "full" || o.openId !== null || o.reading), re = X(() => o.composers.filter((e) => !e.inline));
-	function ie() {
-		T(A) ? O(A, !1) : o.checked.length ? o.checked = [] : o.openId === null ? o.query && (O(L, ""), o.search("")) : (o.close(), O(k, "list"));
+	}, m = M(J(f("layout", String(u.atlas.plugin.settings.layout ?? "three")))), _ = M(f("density", String(u.atlas.plugin.settings.density ?? "comfortable")) === "compact"), y = M(J(Number(f("side-w", "232")))), b = M(J(Number(f("list-w", "420")))), x = M(J(Number(f("list-h", "320")))), S = M(1200), D = M("list"), k = M(!1), N = M(document.documentElement.dataset.theme !== "light"), P = M(void 0), I = M(void 0), R = M(""), H = M(!1), W = U(() => E(S) < 700), K = U(() => !E(W) && E(S) < 1100), re = U(() => E(S) - (E(K) ? 56 : E(y)) - E(b) >= 460), Y = U(() => E(W) || E(m) === "three" && !E(re) ? "full" : E(m)), ae = U(() => E(Y) !== "full" || d.openId !== null || d.reading), oe = U(() => d.composers.filter((e) => !e.inline));
+	function se() {
+		E(k) ? Z(k, !1) : d.checked.length ? d.checked = [] : d.openId === null ? d.query && (Z(R, ""), d.search("")) : (d.close(), Z(D, "list"));
 	}
-	function oe(e) {
-		e.draft && e.count === 1 ? o.editDraft(e.id) : (o.read(e.id), T(V) && O(k, "reader"));
+	function ce(e) {
+		e.draft && e.count === 1 ? d.editDraft(e.id) : (d.read(e.id), E(W) && Z(D, "reader"));
 	}
-	function se(e, t = o.targets()) {
-		if (e === "snooze") r.atlas.pick({
+	function Q(e, t = d.targets()) {
+		if (e === "snooze") u.atlas.pick({
 			placeholder: "Snooze until… (tomorrow 9, mon 14:00, 3h, 2026-11-02 08:00)",
 			tag: "Snooze",
-			items: le().map((e) => ({
+			items: j().map((e) => ({
 				value: String(e.at),
 				title: e.label
 			})),
 			typed: (e) => {
-				let t = W(e);
+				let t = L(e);
 				return t ? `Until ${(/* @__PURE__ */ new Date(t * 1e3)).toLocaleString(void 0, {
 					weekday: "short",
 					day: "numeric",
@@ -3494,47 +3564,47 @@ function xr(t, r) {
 				})}` : "Type a time: tomorrow 9, mon 14:00, 3h";
 			},
 			onpick: (e, n) => {
-				let r = n ? W(e) : Number(e);
-				r && o.snooze(r, t);
+				let r = n ? L(e) : Number(e);
+				r && d.snooze(r, t);
 			}
 		});
 		else if (e === "move" || e === "go") {
-			let n = e === "move" ? t[0]?.account ?? o.view.account ?? o.accounts[0]?.name : null, i = o.folders.filter((e) => (!n || e.account === n) && e.role !== "other" && e.role !== "view" && e.role !== "all");
-			r.atlas.pick({
+			let n = e === "move" ? t[0]?.account ?? d.view.account ?? d.accounts[0]?.name : null, r = d.folders.filter((e) => (!n || e.account === n) && e.role !== "other" && e.role !== "view" && e.role !== "all");
+			u.atlas.pick({
 				placeholder: e === "move" ? "Move to which folder?" : "Go to which folder?",
 				tag: e === "move" ? "Move" : "Go to",
-				items: i.map((e) => ({
+				items: r.map((e) => ({
 					value: `${e.account}\u0000${e.path}`,
 					title: e.label,
-					detail: o.accounts.length > 1 ? e.account : e.role ?? void 0,
-					section: o.accounts.length > 1 ? e.account : void 0
+					detail: d.accounts.length > 1 ? e.account : e.role ?? void 0,
+					section: d.accounts.length > 1 ? e.account : void 0
 				})),
 				typed: e === "move" ? (e) => `New folder “${e}”` : void 0,
 				onpick: async (r, i) => {
 					if (i && e === "move") {
 						try {
-							let e = await o.call("folder_create", {
+							let e = await d.call("folder_create", {
 								account: n,
 								name: r
 							});
-							await o.loadFolders(), o.moveTo(e.path, r, t);
+							await d.loadFolders(), d.moveTo(e.path, r, t);
 						} catch (e) {
-							o.toast(`No folder made: ${e.message}`, "error");
+							d.toast(`No folder made: ${e.message}`, "error");
 						}
 						return;
 					}
-					let [a, s] = r.split("\0"), c = o.folders.find((e) => e.account === a && e.path === s);
-					e === "move" ? o.moveTo(s, c?.label ?? s, t) : o.go({
+					let [a, o] = r.split("\0"), s = d.folders.find((e) => e.account === a && e.path === o);
+					e === "move" ? d.moveTo(o, s?.label ?? o, t) : d.go({
 						name: "folder",
 						account: a,
-						folder: s,
-						label: c?.label ?? s
+						folder: o,
+						label: s?.label ?? o
 					});
 				}
 			});
 		} else if (e === "label") {
-			let e = new Set(o.rows.flatMap((e) => e.labels)), n = new Set(t.flatMap((e) => e.labels));
-			r.atlas.pick({
+			let e = new Set(d.rows.flatMap((e) => e.labels)), n = new Set(t.flatMap((e) => e.labels));
+			u.atlas.pick({
 				placeholder: "Label… (a label it has is taken off)",
 				tag: "Label",
 				items: [...e].sort().map((e) => ({
@@ -3543,19 +3613,19 @@ function xr(t, r) {
 					detail: n.has(e) ? "on it — pick to take it off" : void 0
 				})),
 				typed: (e) => `New label “${e}”`,
-				onpick: (e) => n.has(e) ? o.label([], [e], t) : o.label([e], [], t)
+				onpick: (e) => n.has(e) ? d.label([], [e], t) : d.label([e], [], t)
 			});
-		} else r.atlas.pick({
+		} else u.atlas.pick({
 			placeholder: "Write from a template… (notes in mail/templates/)",
 			tag: "Template",
-			items: async () => (await o.call("templates")).templates.map((e) => ({
+			items: async () => (await d.call("templates")).templates.map((e) => ({
 				value: JSON.stringify(e),
 				title: e.name,
 				detail: e.subject
 			})),
 			onpick: (e) => {
 				let t = JSON.parse(e);
-				o.compose({
+				d.compose({
 					subject: t.subject ?? "",
 					to: t.to ?? "",
 					cc: t.cc ?? "",
@@ -3564,34 +3634,34 @@ function xr(t, r) {
 			}
 		});
 	}
-	function de(e, t) {
-		if (typeof r.atlas.shell.popMenu != "function") return;
-		let n = o.checked.includes(t.thread) ? o.targets() : [t], i = (e, t, n = {}) => {
-			let r = An.find((t) => t.id === e);
+	function ue(e, t) {
+		if (typeof u.atlas.shell.popMenu != "function") return;
+		let n = d.checked.includes(t.thread) ? d.targets() : [t], r = (e, t, n = {}) => {
+			let r = Mn.find((t) => t.id === e);
 			return r ? {
 				label: n.label ?? r.title,
-				hint: Pn(r.keys)[0],
+				hint: In(r.keys)[0],
 				danger: n.danger,
 				run: () => void t()
 			} : null;
-		}, a = n.every((e) => e.folder_role === "trash");
-		r.atlas.shell.popMenu(e, [
-			i("reply", () => o.reply("reply", t.id)),
-			i("reply-all", () => o.reply("all", t.id)),
-			i("forward", () => o.reply("forward", t.id)),
+		}, i = n.every((e) => e.folder_role === "trash");
+		u.atlas.shell.popMenu(e, [
+			r("reply", () => d.reply("reply", t.id)),
+			r("reply-all", () => d.reply("all", t.id)),
+			r("forward", () => d.reply("forward", t.id)),
 			null,
-			i("archive", () => o.archive(n)),
-			i("toggle-read", () => o.toggleRead(n), { label: n.some((e) => e.unread > 0) ? "Mark read" : "Mark unread" }),
-			i("star", () => o.toggleStar(n), { label: n.some((e) => e.flagged) ? "Unstar" : "Star" }),
-			o.view.name === "snoozed" ? i("unsnooze", () => o.unsnooze(n)) : i("snooze", () => se("snooze", n)),
-			i("move", () => se("move", n)),
-			i("label", () => se("label", n)),
-			i("note", () => o.saveNote(t.thread), { label: t.saved ? "Save as note again" : "Save as note" }),
+			r("archive", () => d.archive(n)),
+			r("toggle-read", () => d.toggleRead(n), { label: n.some((e) => e.unread > 0) ? "Mark read" : "Mark unread" }),
+			r("star", () => d.toggleStar(n), { label: n.some((e) => e.flagged) ? "Unstar" : "Star" }),
+			d.view.name === "snoozed" ? r("unsnooze", () => d.unsnooze(n)) : r("snooze", () => Q("snooze", n)),
+			r("move", () => Q("move", n)),
+			r("label", () => Q("label", n)),
+			r("note", () => d.saveNote(t.thread), { label: t.saved ? "Save as note again" : "Save as note" }),
 			null,
-			i("spam", () => o.spam(n)),
-			i("trash", () => o.trash(n), {
+			r("spam", () => d.spam(n)),
+			r("trash", () => d.trash(n), {
 				danger: !0,
-				label: a ? "Delete for good" : "Delete"
+				label: i ? "Delete for good" : "Delete"
 			})
 		], {
 			path: t.saved ?? void 0,
@@ -3599,20 +3669,20 @@ function xr(t, r) {
 		});
 	}
 	function fe() {
-		r.atlas.pick({
+		u.atlas.pick({
 			placeholder: "Do what? (every command of the Email pane)",
 			tag: "Email",
-			items: An.filter((e) => e.id !== "palette" && (!e.when || e.when(o))).map((e) => ({
+			items: Mn.filter((e) => e.id !== "palette" && (!e.when || e.when(d))).map((e) => ({
 				value: e.id,
 				title: e.title,
-				detail: Pn(e.keys).join("  ·  ") || void 0,
+				detail: In(e.keys).join("  ·  ") || void 0,
 				section: e.group
 			})),
-			onpick: (e) => An.find((t) => t.id === e)?.run(o, me)
+			onpick: (e) => Mn.find((t) => t.id === e)?.run(d, me)
 		});
 	}
 	function pe() {
-		r.atlas.pick({
+		u.atlas.pick({
 			placeholder: "Layout of the Email pane",
 			tag: "Layout",
 			items: [
@@ -3632,142 +3702,142 @@ function xr(t, r) {
 					detail: "the message opens over the list; u goes back"
 				},
 				{
-					value: T(x) ? "comfortable" : "compact",
-					title: T(x) ? "Comfortable rows" : "Compact rows",
-					detail: T(x) ? "two lines with a preview" : "one line each, more on screen"
+					value: E(_) ? "comfortable" : "compact",
+					title: E(_) ? "Comfortable rows" : "Compact rows",
+					detail: E(_) ? "two lines with a preview" : "one line each, more on screen"
 				}
 			],
 			onpick: (e) => {
-				e === "compact" || e === "comfortable" ? (O(x, e === "compact"), d("density", e)) : (O(f, e, !0), d("layout", e));
+				e === "compact" || e === "comfortable" ? (Z(_, e === "compact"), p("density", e)) : (Z(m, e, !0), p("layout", e));
 			}
 		});
 	}
 	let me = {
-		pick: se,
+		pick: Q,
 		palette: fe,
-		back: ie,
+		back: se,
 		focusSearch: () => {
-			T(P)?.focus(), T(P)?.select();
+			E(P)?.focus(), E(P)?.select();
 		},
-		help: () => O(A, !T(A)),
-		expandAll: (e) => T(I)?.expandAll(e),
-		find: () => T(I)?.find(),
-		rules: () => typeof r.atlas.openDialog == "function" ? void r.atlas.openDialog(te, {
+		help: () => Z(k, !E(k)),
+		expandAll: (e) => E(I)?.expandAll(e),
+		find: () => E(I)?.find(),
+		rules: () => typeof u.atlas.openDialog == "function" ? void u.atlas.openDialog(B, {
 			title: "Rules",
 			width: 860,
 			height: 640
-		}) : r.atlas.openView(te, {
+		}) : u.atlas.openView(B, {
 			title: "Email rules",
 			icon: "mail"
 		}),
 		layout: pe
-	}, $ = K(""), he, ge = !1, _e = (e) => {
-		ge = !!T(Te)?.contains(e.target);
+	}, $ = M(""), he, ge = !1, _e = (e) => {
+		ge = !!E(Te)?.contains(e.target);
 	};
 	function ve(e) {
 		let t = e.target;
 		if (t.closest("input, textarea, select, [contenteditable=true], [role=dialog] input")) {
-			e.key === "Escape" && t === T(P) && T(P)?.blur();
+			e.key === "Escape" && t === E(P) && E(P)?.blur();
 			return;
 		}
-		if (!T(Te)?.contains(t) && !(t === document.body && ge) || (e.key === "Enter" || e.key === " ") && t.closest("button, a, [role=menuitem]")) return;
-		let n = jn(e);
+		if (!E(Te)?.contains(t) && !(t === document.body && ge) || (e.key === "Enter" || e.key === " ") && t.closest("button, a, [role=menuitem]")) return;
+		let n = Nn(e);
 		if ([
 			"shift",
 			"control",
 			"alt",
 			"meta"
 		].includes(e.key.toLowerCase())) return;
-		let r = T($) ? `${T($)} ${n}` : n;
-		if (clearTimeout(he), !T($) && Nn.has(n)) {
-			O($, n, !0), he = setTimeout(() => O($, ""), 1200), e.preventDefault();
+		let r = E($) ? `${E($)} ${n}` : n;
+		if (clearTimeout(he), !E($) && Fn.has(n)) {
+			Z($, n, !0), he = setTimeout(() => Z($, ""), 1200), e.preventDefault();
 			return;
 		}
-		O($, "");
-		let i = Mn.get(r);
-		!i || i.when && !i.when(o) || (e.preventDefault(), e.stopPropagation(), i.run(o, me));
+		Z($, "");
+		let i = Pn.get(r);
+		!i || i.when && !i.when(d) || (e.preventDefault(), e.stopPropagation(), i.run(d, me));
 	}
 	let ye;
 	function be() {
-		clearTimeout(ye), ye = setTimeout(() => o.search(T(L)), 140);
+		clearTimeout(ye), ye = setTimeout(() => d.search(E(R)), 140);
 	}
 	async function xe() {
-		if (o.search(T(L)), T(L).trim()) try {
-			let e = await o.call("search_server", { query: T(L) }, 300);
-			e.added && (o.toast(`${e.added} more from the server`), o.load());
+		if (d.search(E(R)), E(R).trim()) try {
+			let e = await d.call("search_server", { query: E(R) }, 300);
+			e.added && (d.toast(`${e.added} more from the server`), d.load());
 		} catch (e) {
-			o.toast(`The server search failed: ${e.message}`, "error");
+			d.toast(`The server search failed: ${e.message}`, "error");
 		}
 	}
 	function Se(e) {
-		o.quick = o.quick === e ? "" : e, o.load();
+		d.quick = d.quick === e ? "" : e, d.load();
 	}
 	function Ce(e) {
-		o.kind = e, o.load();
+		d.kind = e, d.load();
 	}
 	function we(e, t) {
 		e.preventDefault();
-		let n = e.clientX, r = e.clientY, i = T(S), a = T(C), o = T(w), s = (e) => {
-			t === "side" ? O(S, Math.max(170, Math.min(420, i + e.clientX - n)), !0) : t === "list" ? O(C, Math.max(300, Math.min(900, a + e.clientX - n)), !0) : O(w, Math.max(160, Math.min(900, o + e.clientY - r)), !0);
+		let n = e.clientX, r = e.clientY, i = E(y), a = E(b), o = E(x), s = (e) => {
+			t === "side" ? Z(y, Math.max(170, Math.min(420, i + e.clientX - n)), !0) : t === "list" ? Z(b, Math.max(300, Math.min(900, a + e.clientX - n)), !0) : Z(x, Math.max(160, Math.min(900, o + e.clientY - r)), !0);
 		}, c = () => {
-			window.removeEventListener("pointermove", s), window.removeEventListener("pointerup", c), d("side-w", String(T(S))), d("list-w", String(T(C))), d("list-h", String(T(w))), document.body.style.userSelect = "";
+			window.removeEventListener("pointermove", s), window.removeEventListener("pointerup", c), p("side-w", String(E(y))), p("list-w", String(E(b))), p("list-h", String(E(x))), document.body.style.userSelect = "";
 		};
 		document.body.style.userSelect = "none", window.addEventListener("pointermove", s), window.addEventListener("pointerup", c);
 	}
-	let Te = K(void 0);
-	_(() => T(Te) ? o.steps.attach(T(Te)) : void 0), o.stepped = (e) => {
-		O(L, e.query, !0), T(V) && O(k, e.open === null ? "list" : "reader", !0);
-	}, y(() => {
-		o.start();
+	let Te = M(void 0);
+	F(() => E(Te) ? d.steps.attach(E(Te)) : void 0), d.stepped = (e) => {
+		Z(R, e.query, !0), E(W) && Z(D, e.open === null ? "list" : "reader", !0);
+	}, de(() => {
+		d.start();
 		let e = [
-			r.atlas.helper.on("changed", () => o.later()),
-			r.atlas.helper.on("bodies", () => o.later("list")),
-			r.atlas.helper.on("status", (e) => {
-				let t = e, n = o.accounts.find((e) => e.name === t.account);
+			u.atlas.helper.on("changed", () => d.later()),
+			u.atlas.helper.on("bodies", () => d.later("list")),
+			u.atlas.helper.on("status", (e) => {
+				let t = e, n = d.accounts.find((e) => e.name === t.account);
 				n && (n.status = t, n.syncing = t.state === "syncing");
 			}),
-			r.atlas.helper.on("woke", () => {
-				o.toast("Snoozed mail is back in the inbox"), o.later();
+			u.atlas.helper.on("woke", () => {
+				d.toast("Snoozed mail is back in the inbox"), d.later();
 			}),
-			r.atlas.helper.on("rule", (e) => {
+			u.atlas.helper.on("rule", (e) => {
 				let t = e;
-				o.toast(`Rule “${t.rule}”: ${t.count} message${t.count === 1 ? "" : "s"}`);
+				d.toast(`Rule “${t.rule}”: ${t.count} message${t.count === 1 ? "" : "s"}`);
 			})
-		], t = new MutationObserver(() => O(j, document.documentElement.dataset.theme !== "light"));
+		], t = new MutationObserver(() => Z(N, document.documentElement.dataset.theme !== "light"));
 		t.observe(document.documentElement, {
 			attributes: !0,
 			attributeFilter: ["data-theme"]
 		});
 		let n = async (e) => {
-			let t = e.detail, n = await ae(o.atlas, `A new folder in ${t}:`);
+			let t = e.detail, n = await ne(d.atlas, `A new folder in ${t}:`);
 			if (n) try {
-				await o.call("folder_create", {
+				await d.call("folder_create", {
 					account: t,
 					name: n
-				}), await o.loadFolders(), o.toast(`Folder “${n}” made`, "success");
+				}), await d.loadFolders(), d.toast(`Folder “${n}” made`, "success");
 			} catch (e) {
-				o.toast(`No folder made: ${e.message}`, "error");
+				d.toast(`No folder made: ${e.message}`, "error");
 			}
-		}, i = () => {
-			o.loadAccounts(), o.later();
+		}, r = () => {
+			d.loadAccounts(), d.later();
 		};
-		window.addEventListener("atlas-email:new-folder", n), window.addEventListener("atlas-email:signed-in", i);
-		let a = (e) => {
+		window.addEventListener("atlas-email:new-folder", n), window.addEventListener("atlas-email:signed-in", r);
+		let i = (e) => {
 			let t = e.detail ?? {};
-			(t.account || t.view === "inbox") && o.go({
+			(t.account || t.view === "inbox") && d.go({
 				name: "inbox",
 				account: t.account ?? null,
 				folder: null,
 				label: "Inbox"
-			}), t.kind && (o.split ? (o.kind = t.kind, o.load()) : o.search(`in:inbox is:${t.kind}`)), t.search && (O(L, t.search, !0), o.search(t.search)), t.id && (o.read(t.id), T(V) && O(k, "reader")), t.compose && o.compose(t.compose), t.reply && o.reply(t.reply.mode, t.reply.id, !1);
+			}), t.kind && (d.split ? (d.kind = t.kind, d.load()) : d.search(`in:inbox is:${t.kind}`)), t.search && (Z(R, t.search, !0), d.search(t.search)), t.id && (d.read(t.id), E(W) && Z(D, "reader")), t.compose && d.compose(t.compose), t.reply && d.reply(t.reply.mode, t.reply.id, !1);
 		};
-		window.addEventListener("atlas-email:open", a);
-		let s = window.__atlasEmailOpen;
-		return s && (a(new CustomEvent("x", { detail: s })), window.__atlasEmailOpen = void 0), () => {
-			e.forEach((e) => e()), t.disconnect(), window.removeEventListener("atlas-email:new-folder", n), window.removeEventListener("atlas-email:signed-in", i), window.removeEventListener("atlas-email:open", a);
+		window.addEventListener("atlas-email:open", i);
+		let a = window.__atlasEmailOpen;
+		return a && (i(new CustomEvent("x", { detail: a })), window.__atlasEmailOpen = void 0), () => {
+			e.forEach((e) => e()), t.disconnect(), window.removeEventListener("atlas-email:new-folder", n), window.removeEventListener("atlas-email:signed-in", r), window.removeEventListener("atlas-email:open", i);
 		};
 	});
-	let Ee = X(() => o.query ? "Search" : o.view.label), De = [
+	let Ee = U(() => d.query ? "Search" : d.view.label), De = [
 		[
 			"person",
 			"People",
@@ -3784,322 +3854,323 @@ function xr(t, r) {
 			"bell"
 		]
 	];
-	var Oe = yr();
-	u("keydown", e, ve), u("pointerdown", e, _e, !0);
+	var Oe = Dr();
+	w("keydown", le, ve), w("pointerdown", le, _e, !0);
 	let ke, Ae;
-	var je = N(Oe), Me = (e) => {
-		var t = Yn(), n = N(t);
-		Pe(n, {
+	var je = q(Oe), Me = (e) => {
+		var t = ir(), r = q(t);
+		Ie(r, {
 			get mail() {
-				return o;
+				return d;
 			},
 			get rail() {
-				return T(ee);
+				return E(K);
 			},
 			onpicked: () => {
-				T(V) && O(k, "list");
+				E(W) && Z(D, "list");
 			}
 		});
-		var r = Y(n, 2), i = (e) => {
-			var t = Jn();
-			J("pointerdown", t, (e) => we(e, "side")), c(e, t);
+		var i = A(r, 2), a = (e) => {
+			var t = rr();
+			T("pointerdown", t, (e) => we(e, "side")), C(e, t);
 		};
-		v(r, (e) => {
-			!T(ee) && !T(V) && e(i);
-		}), q(t), c(e, t);
+		n(i, (e) => {
+			!E(K) && !E(W) && e(a);
+		}), z(t), C(e, t);
 	};
-	v(je, (e) => {
-		T(V) && T(k) !== "side" || e(Me);
+	n(je, (e) => {
+		E(W) && E(D) !== "side" || e(Me);
 	});
-	var Ne = Y(je, 2), Fe = (e) => {
-		var t = hr();
-		let s;
-		var u = N(t), d = (e) => {
-			var t = fr(), s = N(t), u = N(s), d = N(u), f = (e) => {
-				var t = Xn(), n = N(t);
-				Q(n, { name: "menu" }), q(t), J("click", t, () => O(k, "side")), c(e, t);
+	var Ne = A(je, 2), Pe = (i) => {
+		var s = Cr();
+		let l;
+		var f = q(s), p = (i) => {
+			var s = br(), l = q(s), f = q(l), p = q(f), m = (e) => {
+				var t = ar(), n = q(t);
+				r(n, { name: "menu" }), z(t), T("click", t, () => Z(D, "side")), C(e, t);
 			};
-			v(d, (e) => {
-				T(V) && e(f);
+			n(p, (e) => {
+				E(W) && e(m);
 			});
-			var p = Y(d, 2), g = N(p);
-			Q(g, {
+			var g = A(p, 2), y = q(g);
+			r(y, {
 				name: "search",
 				size: 15
 			});
-			var _ = Y(g, 2);
-			i(_), ue(_, (e) => O(P, e), () => T(P));
-			var y = Y(_, 2), b = (e) => {
-				var t = Zn(), n = N(t);
-				Q(n, {
+			var b = A(y, 2);
+			te(b), a(b, (e) => Z(P, e), () => E(P));
+			var x = A(b, 2), S = (e) => {
+				var t = or(), n = q(t);
+				r(n, {
 					name: "x",
 					size: 14
-				}), q(t), J("click", t, () => {
-					O(L, ""), o.search("");
-				}), c(e, t);
+				}), z(t), T("click", t, () => {
+					Z(R, ""), d.search("");
+				}), C(e, t);
 			};
-			v(y, (e) => {
-				T(L) && e(b);
-			}), q(p);
-			var S = Y(p, 2), C = N(S);
-			Q(C, { name: "refresh" }), q(S);
-			var w = Y(S, 2), D = N(w);
-			Q(D, { name: "layout" }), q(w);
-			var A = Y(w, 2), j = N(A);
-			Q(j, { name: "keyboard" }), q(A), q(u);
-			var M = Y(u, 2), I = (e) => {
-				var t = er(), r = N(t);
-				l(r, 17, () => o.chips, ([e, t]) => e + t, (e, t) => {
-					var r = X(() => R(T(t), 2));
-					let i = () => T(r)[0], a = () => T(r)[1];
-					var o = Qn(), s = N(o), l = G(s), u = Y(s, 1, !0);
-					q(o), E(() => {
-						n(l, `${i() ?? ""}:`), n(u, a());
-					}), c(e, o);
+			n(x, (e) => {
+				E(R) && e(S);
+			}), z(g);
+			var w = A(g, 2), k = q(w);
+			r(k, { name: "refresh" }), z(w);
+			var j = A(w, 2), M = q(j);
+			r(M, { name: "layout" }), z(j);
+			var N = A(j, 2), F = q(N);
+			r(F, { name: "keyboard" }), z(N), z(f);
+			var I = A(f, 2), ee = (t) => {
+				var r = lr(), i = q(r);
+				v(i, 17, () => d.chips, ([e, t]) => e + t, (t, n) => {
+					var r = U(() => O(E(n), 2));
+					let i = () => E(r)[0], a = () => E(r)[1];
+					var o = sr(), s = q(o), l = V(s), u = A(s, 1, !0);
+					z(o), e(() => {
+						c(l, `${i() ?? ""}:`), c(u, a());
+					}), C(t, o);
 				});
-				var i = Y(r), a = (e) => {
-					var t = $n(), r = Z(t), i = G(r, !0), a = Y(r);
-					E(() => n(i, o.byDate ? "Newest first" : "Best match")), J("click", r, () => {
-						o.byDate = !o.byDate, o.load();
-					}), J("click", a, xe), c(e, t);
+				var a = A(i), o = (t) => {
+					var n = cr(), r = X(n), i = V(r, !0), a = A(r);
+					e(() => c(i, d.byDate ? "Newest first" : "Best match")), T("click", r, () => {
+						d.byDate = !d.byDate, d.load();
+					}), T("click", a, xe), C(t, n);
 				};
-				v(i, (e) => {
-					o.query && e(a);
-				}), q(t), c(e, t);
+				n(a, (e) => {
+					d.query && e(o);
+				}), z(r), C(t, r);
 			};
-			v(M, (e) => {
-				(o.chips.length || o.query) && e(I);
+			n(I, (e) => {
+				(d.chips.length || d.query) && e(ee);
 			});
-			var z = Y(M, 2), B = (e) => {
-				var t = tr(), r = N(t), i = N(r);
-				Q(i, { name: "x" }), q(r);
-				var a = Y(r, 2), s = G(a), l = Y(a, 4), u = N(l);
-				Q(u, { name: "archive" }), q(l);
-				var d = Y(l, 2), f = N(d);
-				Q(f, { name: "trash" }), q(d);
-				var p = Y(d, 2), m = N(p);
-				Q(m, { name: "read" }), q(p);
-				var h = Y(p, 2), g = N(h);
-				Q(g, { name: "unread" }), q(h);
-				var _ = Y(h, 2), v = N(_);
-				Q(v, { name: "star" }), q(_);
-				var y = Y(_, 2), b = N(y);
-				Q(b, { name: "clock" }), q(y);
-				var x = Y(y, 2), S = N(x);
-				Q(S, { name: "folder" }), q(x);
-				var C = Y(x, 2), w = N(C);
-				Q(w, { name: "label" }), q(C), q(t), E(() => n(s, `${o.checked.length ?? ""} checked`)), J("click", r, () => o.selectWhere("none")), J("click", l, () => o.archive()), J("click", d, () => o.trash()), J("click", p, () => o.mark("read", !0)), J("click", h, () => o.mark("read", !1)), J("click", _, () => o.toggleStar()), J("click", y, () => se("snooze")), J("click", x, () => se("move")), J("click", C, () => se("label")), c(e, t);
-			}, ee = (e) => {
-				var t = ar(), r = Z(t), i = N(r), a = G(i, !0), s = Y(i, 2), u = G(s), d = Y(s, 4), f = N(d);
-				let p;
-				var g = Y(f, 2);
-				let _;
-				var y = Y(g, 2);
-				let b;
-				var x = Y(y, 2);
-				let S;
-				q(d), q(r);
-				var C = Y(r, 2), w = (e) => {
-					var t = ir();
-					l(t, 21, () => De, ([e, t, n]) => e, (e, t) => {
-						var r = X(() => R(T(t), 3));
-						let i = () => T(r)[0], a = () => T(r)[1], s = () => T(r)[2], l = X(() => o.counts[i()]);
-						var u = rr();
-						let d;
-						var f = N(u);
-						Q(f, {
+			var L = A(I, 2), B = (t) => {
+				var n = ur(), i = q(n), a = q(i);
+				r(a, { name: "x" }), z(i);
+				var o = A(i, 2), s = V(o), l = A(o, 4), u = q(l);
+				r(u, { name: "archive" }), z(l);
+				var f = A(l, 2), p = q(f);
+				r(p, { name: "trash" }), z(f);
+				var m = A(f, 2), h = q(m);
+				r(h, { name: "read" }), z(m);
+				var g = A(m, 2), _ = q(g);
+				r(_, { name: "unread" }), z(g);
+				var v = A(g, 2), y = q(v);
+				r(y, { name: "star" }), z(v);
+				var b = A(v, 2), x = q(b);
+				r(x, { name: "clock" }), z(b);
+				var S = A(b, 2), w = q(S);
+				r(w, { name: "folder" }), z(S);
+				var E = A(S, 2), D = q(E);
+				r(D, { name: "label" }), z(E), z(n), e(() => c(s, `${d.checked.length ?? ""} checked`)), T("click", i, () => d.selectWhere("none")), T("click", l, () => d.archive()), T("click", f, () => d.trash()), T("click", m, () => d.mark("read", !0)), T("click", g, () => d.mark("read", !1)), T("click", v, () => d.toggleStar()), T("click", b, () => Q("snooze")), T("click", S, () => Q("move")), T("click", E, () => Q("label")), C(t, n);
+			}, H = (i) => {
+				var a = mr(), s = X(a), l = q(s), u = V(l, !0), f = A(l, 2), p = V(f), m = A(f, 4), h = q(m);
+				let g;
+				var _ = A(h, 2);
+				let y;
+				var b = A(_, 2);
+				let x;
+				var S = A(b, 2);
+				let w;
+				z(m), z(s);
+				var D = A(s, 2), k = (i) => {
+					var a = pr();
+					v(a, 21, () => De, ([e, t, n]) => e, (i, a) => {
+						var s = U(() => O(E(a), 3));
+						let l = () => E(s)[0], u = () => E(s)[1], f = () => E(s)[2], p = U(() => d.counts[l()]);
+						var m = fr();
+						let h;
+						var g = q(m);
+						r(g, {
 							get name() {
-								return s();
+								return f();
 							},
 							size: 14
 						});
-						var p = Y(f, 1, !0), g = Y(p), _ = (e) => {
-							var t = nr(), r = G(t, !0);
-							E(() => n(r, T(l).unread)), c(e, t);
+						var _ = A(g, 1, !0), v = A(_), y = (t) => {
+							var n = dr(), r = V(n, !0);
+							e(() => c(r, E(p).unread)), C(t, n);
 						};
-						v(g, (e) => {
-							T(l)?.unread && e(_);
-						}), q(u), E(() => {
-							h(u, "aria-selected", (o.kind || "person") === i()), d = m(u, 1, "svelte-7si10b", null, d, { on: (o.kind || "person") === i() }), n(p, a());
-						}), J("click", u, () => Ce(i())), c(e, u);
-					}), q(t), c(e, t);
+						n(v, (e) => {
+							E(p)?.unread && e(y);
+						}), z(m), e(() => {
+							t(m, "aria-selected", (d.kind || "person") === l()), h = o(m, 1, "svelte-7si10b", null, h, { on: (d.kind || "person") === l() }), c(_, u());
+						}), T("click", m, () => Ce(l())), C(i, m);
+					}), z(a), C(i, a);
 				};
-				v(C, (e) => {
-					o.split && !o.query && e(w);
-				}), E(() => {
-					n(a, T(Ee)), n(u, `${o.total ? `${o.total} conversation${o.total === 1 ? "" : "s"}` : ""}${o.unread ? ` · ${o.unread} unread` : ""}`), p = m(f, 1, "svelte-7si10b", null, p, { on: o.quick === "unread" }), _ = m(g, 1, "svelte-7si10b", null, _, { on: o.quick === "starred" }), b = m(y, 1, "svelte-7si10b", null, b, { on: o.quick === "attachments" }), S = m(x, 1, "svelte-7si10b", null, S, { on: o.quick === "mentions" });
-				}), J("click", f, () => Se("unread")), J("click", g, () => Se("starred")), J("click", y, () => Se("attachments")), J("click", x, () => Se("mentions")), c(e, t);
+				n(D, (e) => {
+					d.split && !d.query && e(k);
+				}), e(() => {
+					c(u, E(Ee)), c(p, `${d.total ? `${d.total} conversation${d.total === 1 ? "" : "s"}` : ""}${d.unread ? ` · ${d.unread} unread` : ""}`), g = o(h, 1, "svelte-7si10b", null, g, { on: d.quick === "unread" }), y = o(_, 1, "svelte-7si10b", null, y, { on: d.quick === "starred" }), x = o(b, 1, "svelte-7si10b", null, x, { on: d.quick === "attachments" }), w = o(S, 1, "svelte-7si10b", null, w, { on: d.quick === "mentions" });
+				}), T("click", h, () => Se("unread")), T("click", _, () => Se("starred")), T("click", b, () => Se("attachments")), T("click", S, () => Se("mentions")), C(i, a);
 			};
-			v(z, (e) => {
-				o.checked.length ? e(B) : e(ee, -1);
-			}), q(s);
-			var H = Y(s, 2), U = (e) => {
-				var t = or(), i = N(t, !0), a = Y(i), s = N(a), l = Y(s);
-				q(a), q(t), E(() => n(i, o.error)), J("click", s, () => o.load()), J("click", l, () => r.atlas.plugin.openSettings()), c(e, t);
-			}, W = (e) => {
-				var t = dr(), i = N(t), a = (e) => {
-					var t = sr(), n = Y(Z(t));
-					J("click", n, xe), c(e, t);
+			n(L, (e) => {
+				d.checked.length ? e(B) : e(H, -1);
+			}), z(l);
+			var ne = A(l, 2), K = (t) => {
+				var n = hr(), r = q(n, !0), i = A(r), a = q(i), o = A(a);
+				z(i), z(n), e(() => c(r, d.error)), T("click", a, () => d.load()), T("click", o, () => u.atlas.plugin.openSettings()), C(t, n);
+			}, re = (t) => {
+				var r = yr(), i = q(r), a = (e) => {
+					var t = gr(), n = A(X(t));
+					T("click", n, xe), C(e, t);
+				}, o = (e) => {
+					Xn(e, { get atlas() {
+						return u.atlas;
+					} });
 				}, s = (e) => {
-					var t = cr(), n = Y(Z(t));
-					J("click", n, () => r.atlas.plugin.openSettings()), c(e, t);
-				}, l = (e) => {
-					var t = lr();
-					F(), c(e, t);
-				}, u = (e) => {
-					var t = ur(), r = G(t);
-					E(() => n(r, `Nothing here${o.quick ? " with that filter" : ""}.`)), c(e, t);
+					var t = _r();
+					G(), C(e, t);
+				}, l = (t) => {
+					var n = vr(), r = V(n);
+					e(() => c(r, `Nothing here${d.quick ? " with that filter" : ""}.`)), C(t, n);
 				};
-				v(i, (e) => {
-					o.query ? e(a) : o.accounts.length ? o.view.name === "inbox" && !o.quick ? e(l, 2) : e(u, -1) : e(s, 1);
-				}), q(t), c(e, t);
-			}, te = (e) => {
-				Ze(e, {
+				n(i, (e) => {
+					d.query ? e(a) : d.accounts.length ? d.view.name === "inbox" && !d.quick ? e(s, 2) : e(l, -1) : e(o, 1);
+				}), z(r), C(t, r);
+			}, J = (e) => {
+				$e(e, {
 					get mail() {
-						return o;
+						return d;
 					},
 					get compact() {
-						return T(x);
+						return E(_);
 					},
-					onopen: oe,
-					onmenu: de
+					onopen: ce,
+					onmenu: ue
 				});
 			};
-			v(H, (e) => {
-				o.error ? e(U) : !o.loading && !o.rows.length ? e(W, 1) : e(te, -1);
-			}), q(t), E(() => h(t, "aria-label", T(Ee))), J("input", _, be), J("keydown", _, (e) => {
-				e.key === "Enter" ? (e.preventDefault(), xe()) : e.key === "Escape" ? (O(L, ""), o.search(""), T(P)?.blur()) : e.key === "ArrowDown" && T(P)?.blur();
-			}), a(_, () => T(L), (e) => O(L, e)), J("click", S, () => An.find((e) => e.id === "refresh")?.run(o, me)), J("click", w, pe), J("click", A, fe), c(e, t);
+			n(ne, (e) => {
+				d.error ? e(K) : !d.loading && !d.rows.length ? e(re, 1) : e(J, -1);
+			}), z(s), e(() => t(s, "aria-label", E(Ee))), T("input", b, be), T("keydown", b, (e) => {
+				e.key === "Enter" ? (e.preventDefault(), xe()) : e.key === "Escape" ? (Z(R, ""), d.search(""), E(P)?.blur()) : e.key === "ArrowDown" && E(P)?.blur();
+			}), h(b, () => E(R), (e) => Z(R, e)), T("click", w, () => Mn.find((e) => e.id === "refresh")?.run(d, me)), T("click", j, pe), T("click", N, fe), C(i, s);
 		};
-		v(u, (e) => {
-			(T(U) !== "full" || !T(ne) || T(V) && T(k) !== "reader") && e(d);
+		n(f, (e) => {
+			(E(Y) !== "full" || !E(ae) || E(W) && E(D) !== "reader") && e(p);
 		});
-		var f = Y(u, 2), p = (e) => {
-			var t = pr();
-			let n;
-			E(() => n = m(t, 1, "grip svelte-7si10b", null, n, {
-				h: T(U) === "below",
-				v: T(U) === "three"
-			})), J("pointerdown", t, (e) => we(e, T(U) === "below" ? "listH" : "list")), c(e, t);
+		var m = A(f, 2), g = (t) => {
+			var n = xr();
+			let r;
+			e(() => r = o(n, 1, "grip svelte-7si10b", null, r, {
+				h: E(Y) === "below",
+				v: E(Y) === "three"
+			})), T("pointerdown", n, (e) => we(e, E(Y) === "below" ? "listH" : "list")), C(t, n);
 		};
-		v(f, (e) => {
-			T(U) !== "full" && e(p);
+		n(m, (e) => {
+			E(Y) !== "full" && e(g);
 		});
-		var g = Y(f, 2), _ = (e) => {
-			var t = mr(), n = N(t);
+		var y = A(m, 2), b = (e) => {
+			var t = Sr(), n = q(t);
 			{
-				let e = X(() => T(U) === "full");
-				ue(Sn(n, {
+				let e = U(() => E(Y) === "full");
+				a(wn(n, {
 					get mail() {
-						return o;
+						return d;
 					},
 					get narrow() {
-						return T(e);
+						return E(e);
 					},
 					onback: () => {
-						o.close(), O(k, "list");
+						d.close(), Z(D, "list");
 					},
-					onpick: se
-				}), (e) => O(I, e, !0), () => T(I));
+					onpick: Q
+				}), (e) => Z(I, e, !0), () => E(I));
 			}
-			q(t), c(e, t);
+			z(t), C(e, t);
 		};
-		v(g, (e) => {
-			T(ne) && (!T(V) || T(k) === "reader") && e(_);
-		}), q(t), E(() => s = m(t, 1, "work svelte-7si10b", null, s, {
-			below: T(U) === "below",
-			full: T(U) === "full"
-		})), c(e, t);
+		n(y, (e) => {
+			E(ae) && (!E(W) || E(D) === "reader") && e(b);
+		}), z(s), e(() => l = o(s, 1, "work svelte-7si10b", null, l, {
+			below: E(Y) === "below",
+			full: E(Y) === "full"
+		})), C(i, s);
 	};
-	v(Ne, (e) => {
-		T(V) && T(k) === "side" || e(Fe);
+	n(Ne, (e) => {
+		E(W) && E(D) === "side" || e(Pe);
 	});
-	var Ie = Y(Ne, 2), Le = (e) => {
-		var t = _r();
-		let n;
-		l(t, 21, () => T(re), (e) => e.key, (e, t) => {
-			var n = gr();
-			zt(N(n), {
+	var Fe = A(Ne, 2), Le = (t) => {
+		var n = Tr();
+		let r;
+		v(n, 21, () => E(oe), (e) => e.key, (e, t) => {
+			var n = wr();
+			Vt(q(n), {
 				get mail() {
-					return o;
+					return d;
 				},
 				get c() {
-					return T(t);
+					return E(t);
 				},
 				get big() {
-					return T(z);
+					return E(H);
 				},
 				set big(e) {
-					O(z, e, !0);
+					Z(H, e, !0);
 				}
-			}), q(n), c(e, n);
-		}), q(t), E(() => n = m(t, 1, "windows svelte-7si10b", null, n, { big: T(z) || T(V) })), c(e, t);
+			}), z(n), C(e, n);
+		}), z(n), e(() => r = o(n, 1, "windows svelte-7si10b", null, r, { big: E(H) || E(W) })), C(t, n);
 	};
-	v(Ie, (e) => {
-		T(re).length && e(Le);
+	n(Fe, (e) => {
+		E(oe).length && e(Le);
 	});
-	var Re = Y(Ie, 2), ze = (e) => {
-		Vn(e, { onclose: () => O(A, !1) });
+	var Re = A(Fe, 2), ze = (e) => {
+		Un(e, { onclose: () => Z(k, !1) });
 	};
-	v(Re, (e) => {
-		T(A) && e(ze);
+	n(Re, (e) => {
+		E(k) && e(ze);
 	});
-	var Be = Y(Re, 2);
-	On(Be, { get mail() {
-		return o;
+	var Be = A(Re, 2);
+	An(Be, { get mail() {
+		return d;
 	} });
-	var Ve = Y(Be, 2), He = (e) => {
-		var t = vr(), r = G(t);
-		E(() => n(r, `${T($) ?? ""} …`)), c(e, t);
+	var Ve = A(Be, 2), He = (t) => {
+		var n = Er(), r = V(n);
+		e(() => c(r, `${E($) ?? ""} …`)), C(t, n);
 	};
-	v(Ve, (e) => {
-		T($) && e(He);
-	}), q(Oe), ue(Oe, (e) => O(Te, e), () => T(Te)), E(() => {
-		ke = m(Oe, 1, "mail svelte-7si10b", null, ke, {
-			narrow: T(V),
-			dark: T(j)
-		}), Ae = p(Oe, "", Ae, {
-			"--side-w": `${(T(ee) ? 56 : T(S)) ?? ""}px`,
-			"--list-w": `${T(C) ?? ""}px`,
-			"--list-h": `${T(w) ?? ""}px`
+	n(Ve, (e) => {
+		E($) && e(He);
+	}), z(Oe), a(Oe, (e) => Z(Te, e), () => E(Te)), e(() => {
+		ke = o(Oe, 1, "mail svelte-7si10b", null, ke, {
+			narrow: E(W),
+			dark: E(N)
+		}), Ae = g(Oe, "", Ae, {
+			"--side-w": `${(E(K) ? 56 : E(y)) ?? ""}px`,
+			"--list-w": `${E(b) ?? ""}px`,
+			"--list-h": `${E(x) ?? ""}px`
 		});
-	}), b(Oe, "clientWidth", (e) => O(D, e)), c(t, Oe), ce();
+	}), i(Oe, "clientWidth", (e) => Z(S, e)), C(s, Oe), ee();
 }
-d([
+u([
 	"pointerdown",
 	"click",
 	"input",
 	"keydown"
 ]);
 // plugins/stable/email/ui/src/Thunderbird.svelte
-var Sr = C("<p class=\"err svelte-h2hvl1\"> </p>"), Cr = C("<p class=\"hint svelte-h2hvl1\">Reading Thunderbird's profiles…</p>"), wr = C("<p class=\"hint svelte-h2hvl1\">No account found in a Thunderbird profile.</p>"), Tr = C("<small> </small>"), Er = C("<button class=\"svelte-h2hvl1\">Open its card</button>"), Dr = C("<button> </button>"), Or = C("<li class=\"svelte-h2hvl1\"><div class=\"who svelte-h2hvl1\"><b> </b><small class=\"svelte-h2hvl1\"> </small> <!></div> <!></li>"), kr = C("<ul class=\"svelte-h2hvl1\"></ul>"), Ar = C("<p class=\"hint svelte-h2hvl1\">Add the account above first.</p>"), jr = C("<option> </option>"), Mr = C("<p class=\"hint svelte-h2hvl1\"> </p>"), Nr = C("<li class=\"svelte-h2hvl1\"><span> </span><span> </span></li>"), Pr = C("<p class=\"svelte-h2hvl1\"> </p> <ul class=\"counts svelte-h2hvl1\"></ul> <div class=\"row svelte-h2hvl1\"><button class=\"primary svelte-h2hvl1\">Put them on the server</button></div>", 1), Fr = C("<p> </p>"), Ir = C("<div class=\"row svelte-h2hvl1\"><select aria-label=\"Account\" class=\"svelte-h2hvl1\"></select> <button class=\"svelte-h2hvl1\">Check</button></div> <!>", 1), Lr = C("<div class=\"tb svelte-h2hvl1\"><section><h3 class=\"svelte-h2hvl1\">Accounts in Thunderbird</h3> <p class=\"hint svelte-h2hvl1\">Each becomes a card in Email's settings; its password or sign-in is given there.</p> <!></section> <section><h3 class=\"svelte-h2hvl1\">Local mail</h3> <p class=\"hint svelte-h2hvl1\">What Thunderbird keeps on this computer only (a POP account's mail, gone from the server), put back on the server: into the folder of the same kind (Inbox, Sent, Trash…), read or starred as it was, each message once.</p> <!></section> <div class=\"go svelte-h2hvl1\"><button class=\"svelte-h2hvl1\">Close</button></div></div>"), Rr = {
+var Ar = d("<p class=\"err svelte-h2hvl1\"> </p>"), jr = d("<p class=\"hint svelte-h2hvl1\">Reading Thunderbird's profiles…</p>"), Mr = d("<p class=\"hint svelte-h2hvl1\">No account found in a Thunderbird profile.</p>"), Nr = d("<small> </small>"), Pr = d("<button class=\"svelte-h2hvl1\">Open its card</button>"), Fr = d("<button> </button>"), Ir = d("<li class=\"svelte-h2hvl1\"><div class=\"who svelte-h2hvl1\"><b> </b><small class=\"svelte-h2hvl1\"> </small> <!></div> <!></li>"), Lr = d("<ul class=\"svelte-h2hvl1\"></ul>"), Rr = d("<p class=\"hint svelte-h2hvl1\">Add the account above first.</p>"), zr = d("<option> </option>"), Br = d("<p class=\"hint svelte-h2hvl1\"> </p>"), Vr = d("<li class=\"svelte-h2hvl1\"><span> </span><span> </span></li>"), Hr = d("<p class=\"svelte-h2hvl1\"> </p> <ul class=\"counts svelte-h2hvl1\"></ul> <div class=\"row svelte-h2hvl1\"><button class=\"primary svelte-h2hvl1\">Put them on the server</button></div>", 1), Ur = d("<p> </p>"), Wr = d("<div class=\"row svelte-h2hvl1\"><select aria-label=\"Account\" class=\"svelte-h2hvl1\"></select> <button class=\"svelte-h2hvl1\">Check</button></div> <!>", 1), Gr = d("<div class=\"tb svelte-h2hvl1\"><section><h3 class=\"svelte-h2hvl1\">Accounts in Thunderbird</h3> <p class=\"hint svelte-h2hvl1\">Each becomes a card in Email's settings; its password or sign-in is given there.</p> <!></section> <section><h3 class=\"svelte-h2hvl1\">Local mail</h3> <p class=\"hint svelte-h2hvl1\">What Thunderbird keeps on this computer only (a POP account's mail, gone from the server), put back on the server: into the folder of the same kind (Inbox, Sent, Trash…), read or starred as it was, each message once.</p> <!></section> <div class=\"go svelte-h2hvl1\"><button class=\"svelte-h2hvl1\">Close</button></div></div>"), Kr = {
 	hash: "svelte-h2hvl1",
 	code: ".tb.svelte-h2hvl1 {display:flex;flex-direction:column;gap:18px;height:100%;min-height:0;overflow:auto;padding:16px;box-sizing:border-box;background:var(--bg);color:var(--text);}h3.svelte-h2hvl1 {margin:0 0 2px;font-size:1em;}p.svelte-h2hvl1 {margin:4px 0;}.hint.svelte-h2hvl1, small.svelte-h2hvl1 {color:var(--text-muted);font-size:.9em;}.err.svelte-h2hvl1 {color:var(--danger, #c33);}ul.svelte-h2hvl1 {margin:6px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px;}li.svelte-h2hvl1 {display:flex;align-items:center;gap:10px;padding:6px 8px;border:1px solid var(--border);border-radius:6px;}.who.svelte-h2hvl1 {flex:1;min-width:0;display:flex;flex-direction:column;overflow-wrap:anywhere;}.counts.svelte-h2hvl1 li:where(.svelte-h2hvl1) {justify-content:space-between;padding:3px 8px;font-size:.9em;}.row.svelte-h2hvl1 {display:flex;gap:8px;margin-top:6px;}select.svelte-h2hvl1 {flex:1;min-width:0;font:inherit;color:var(--text);background:var(--bg);border:1px solid var(--border);border-radius:6px;padding:5px 7px;}button.svelte-h2hvl1 {padding:5px 12px;border-radius:6px;border:1px solid var(--border);background:var(--bg);color:var(--text);cursor:pointer;white-space:nowrap;font:inherit;}button.primary.svelte-h2hvl1 {background:var(--accent);border-color:var(--accent);color:var(--accent-text, #fff);}button.svelte-h2hvl1:disabled {opacity:.5;cursor:default;}.go.svelte-h2hvl1 {display:flex;justify-content:flex-end;margin-top:auto;}"
 };
-function zr(e, r) {
-	M(r, !0), g(e, Rr);
-	let i = K(B(w(() => (r.atlas.plugin.settings.accounts ?? []).filter((e) => e?.name)))), a = K(null), o = K(""), s = B({});
-	w(() => H(r.atlas, "thunderbird")).then((e) => O(a, e.accounts, !0), (e) => O(o, String(e.message ?? e), !0));
-	let u = (e) => T(i).some((t) => t.name === e.record.name || t.user && t.user === e.record.user);
-	async function d(e, t) {
+function qr(t, r) {
+	ie(r, !0), l(t, Kr);
+	let i = M(J(_(() => (r.atlas.plugin.settings.accounts ?? []).filter((e) => e?.name)))), a = M(null), s = M(""), u = J({});
+	_(() => N(r.atlas, "thunderbird")).then((e) => Z(a, e.accounts, !0), (e) => Z(s, String(e.message ?? e), !0));
+	let d = (e) => E(i).some((t) => t.name === e.record.name || t.user && t.user === e.record.user);
+	async function f(e, t) {
 		try {
-			O(i, [...T(i), t.record], !0), await r.atlas.plugin.saveSettings({ accounts: T(i) }), s[e] = t.record.auth === "outlook" ? "Added: now its card's Sign in button." : "Added: now type its password on its card (an app password for Gmail).";
+			Z(i, [...E(i), t.record], !0), await r.atlas.plugin.saveSettings({ accounts: E(i) }), u[e] = t.record.auth === "outlook" ? "Added: now its card's Sign in button." : "Added: now type its password on its card (an app password for Gmail).";
 		} catch (n) {
-			O(i, T(i).filter((e) => e !== t.record), !0), s[e] = `Not added: ${n.message ?? n}`;
+			Z(i, E(i).filter((e) => e !== t.record), !0), u[e] = `Not added: ${n.message ?? n}`;
 		}
 	}
-	let p = K(B(w(() => T(i)[0]?.name ?? ""))), h = K(B({ kind: "idle" }));
-	async function _() {
-		O(h, {
+	let m = M(J(_(() => E(i)[0]?.name ?? ""))), h = M(J({ kind: "idle" }));
+	async function g() {
+		Z(h, {
 			kind: "busy",
-			text: `Comparing ${T(p)}'s local mail with its server…`
+			text: `Comparing ${E(m)}'s local mail with its server…`
 		}, !0);
 		try {
-			let e = await H(r.atlas, "thunderbird_mail", {
-				account: T(p),
+			let e = await N(r.atlas, "thunderbird_mail", {
+				account: E(m),
 				dry: !0
 			}, 600), t = Object.entries(e.missing ?? {}), n = t.reduce((e, [, t]) => e + t, 0);
-			O(h, n ? {
+			Z(h, n ? {
 				kind: "missing",
 				n,
 				by: t
@@ -4108,7 +4179,7 @@ function zr(e, r) {
 				text: e.note ?? "The server already has every local message."
 			}, !0);
 		} catch (e) {
-			O(h, {
+			Z(h, {
 				kind: "done",
 				text: String(e.message ?? e),
 				error: !0
@@ -4116,278 +4187,278 @@ function zr(e, r) {
 		}
 	}
 	async function y(e) {
-		O(h, {
+		Z(h, {
 			kind: "busy",
 			text: `Putting ${e} messages on the server…`
 		}, !0);
 		try {
-			let e = await H(r.atlas, "thunderbird_mail", {
-				account: T(p),
+			let e = await N(r.atlas, "thunderbird_mail", {
+				account: E(m),
 				dry: !1
 			}, 1800);
-			O(h, {
+			Z(h, {
 				kind: "done",
 				text: `${e.uploaded} put on the server; the list has them now${e.failed.length ? `; ${e.failed.length} failed: ${e.failed.slice(0, 3).join("; ")}` : "."}`,
 				error: e.failed.length > 0
 			}, !0);
 		} catch (e) {
-			O(h, {
+			Z(h, {
 				kind: "done",
 				text: String(e.message ?? e),
 				error: !0
 			}, !0);
 		}
 	}
-	var b = Lr(), x = N(b), S = Y(N(x), 4), C = (e) => {
-		var t = Sr(), r = G(t, !0);
-		E(() => n(r, T(o))), c(e, t);
+	var b = Gr(), x = q(b), S = A(q(x), 4), w = (t) => {
+		var n = Ar(), r = V(n, !0);
+		e(() => c(r, E(s))), C(t, n);
 	}, D = (e) => {
-		var t = Cr();
-		c(e, t);
+		var t = jr();
+		C(e, t);
 	}, k = (e) => {
-		var t = wr();
-		c(e, t);
-	}, A = (e) => {
-		var t = kr();
-		l(t, 21, () => T(a), f, (e, t, i) => {
-			var a = Or(), o = N(a), l = N(o), f = G(l, !0), p = Y(l), h = G(p), g = Y(p, 2), _ = (e) => {
-				var t = Tr();
+		var t = Mr();
+		C(e, t);
+	}, j = (t) => {
+		var i = Lr();
+		v(i, 21, () => E(a), me, (t, i, a) => {
+			var s = Ir(), l = q(s), p = q(l), m = V(p, !0), h = A(p), g = V(h), _ = A(h, 2), v = (t) => {
+				var n = Nr();
 				let r;
-				var a = G(t, !0);
-				E((e) => {
-					r = m(t, 1, "svelte-h2hvl1", null, r, { err: e }), n(a, s[i]);
-				}, [() => s[i].startsWith("Not")]), c(e, t);
+				var i = V(n, !0);
+				e((e) => {
+					r = o(n, 1, "svelte-h2hvl1", null, r, { err: e }), c(i, u[a]);
+				}, [() => u[a].startsWith("Not")]), C(t, n);
 			};
-			v(g, (e) => {
-				s[i] && e(_);
-			}), q(o);
-			var y = Y(o, 2), b = (e) => {
-				var t = Er();
-				J("click", t, () => r.atlas.plugin.openSettings()), c(e, t);
-			}, x = X(() => s[i] && !s[i].startsWith("Not")), S = (e) => {
-				var r = Dr();
-				let a;
-				var o = G(r, !0);
-				E((e, t, i) => {
-					r.disabled = e, a = m(r, 1, "svelte-h2hvl1", null, a, { primary: t }), n(o, i);
+			n(_, (e) => {
+				u[a] && e(v);
+			}), z(l);
+			var y = A(l, 2), b = (e) => {
+				var t = Pr();
+				T("click", t, () => r.atlas.plugin.openSettings()), C(e, t);
+			}, x = U(() => u[a] && !u[a].startsWith("Not")), S = (t) => {
+				var n = Fr();
+				let r;
+				var s = V(n, !0);
+				e((e, t, i) => {
+					n.disabled = e, r = o(n, 1, "svelte-h2hvl1", null, r, { primary: t }), c(s, i);
 				}, [
-					() => u(T(t)),
-					() => !u(T(t)),
-					() => u(T(t)) ? "Already a card" : "Add"
-				]), J("click", r, () => d(i, T(t))), c(e, r);
+					() => d(E(i)),
+					() => !d(E(i)),
+					() => d(E(i)) ? "Already a card" : "Add"
+				]), T("click", n, () => f(a, E(i))), C(t, n);
 			};
-			v(y, (e) => {
-				T(x) ? e(b) : e(S, -1);
-			}), q(a), E(() => {
-				n(f, T(t).user || T(t).name), n(h, `${T(t).imap_host ?? ""} · ${T(t).auth ?? ""} · ${T(t).profile ?? ""}`);
-			}), c(e, a);
-		}), q(t), c(e, t);
+			n(y, (e) => {
+				E(x) ? e(b) : e(S, -1);
+			}), z(s), e(() => {
+				c(m, E(i).user || E(i).name), c(g, `${E(i).imap_host ?? ""} · ${E(i).auth ?? ""} · ${E(i).profile ?? ""}`);
+			}), C(t, s);
+		}), z(i), C(t, i);
 	};
-	v(S, (e) => {
-		T(o) ? e(C) : T(a) ? T(a).length ? e(A, -1) : e(k, 2) : e(D, 1);
-	}), q(x);
-	var j = Y(x, 2), P = Y(N(j), 4), F = (e) => {
-		var t = Ar();
-		c(e, t);
-	}, I = (e) => {
-		var r = Ir(), a = Z(r), o = N(a);
-		l(o, 21, () => T(i), (e) => e.name, (e, t) => {
-			var r = jr(), i = G(r), a = {};
-			E(() => {
-				n(i, `${T(t).name ?? ""}${T(t).user ? ` — ${T(t).user}` : ""}`), a !== (a = T(t).name) && (r.value = (r.__value = a) ?? "");
-			}), c(e, r);
-		}), q(o), t(o);
-		var s = Y(o, 2);
-		q(a);
-		var u = Y(a, 2), d = (e) => {
-			var t = Mr(), r = G(t, !0);
-			E(() => n(r, T(h).text)), c(e, t);
-		}, f = (e) => {
-			let t = X(() => T(h).n);
-			var r = Pr(), i = Z(r), a = G(i), o = Y(i, 2);
-			l(o, 21, () => T(h).by, ([e, t]) => e, (e, t) => {
-				var r = X(() => R(T(t), 2));
-				let i = () => T(r)[0], a = () => T(r)[1];
-				var o = Nr(), s = N(o), l = G(s, !0), u = Y(s), d = G(u, !0);
-				q(o), E(() => {
-					n(l, i()), n(d, a());
-				}), c(e, o);
-			}), q(o);
-			var s = Y(o, 2), u = G(s);
-			E(() => n(a, `${T(t) ?? ""} message${T(t) === 1 ? "" : "s"} Thunderbird keeps for ${T(p) ?? ""} ${T(t) === 1 ? "is" : "are"} not on the server:`)), J("click", u, () => y(T(t))), c(e, r);
-		}, g = (e) => {
-			var t = Fr();
+	n(S, (e) => {
+		E(s) ? e(w) : E(a) ? E(a).length ? e(j, -1) : e(k, 2) : e(D, 1);
+	}), z(x);
+	var P = A(x, 2), F = A(q(P), 4), I = (e) => {
+		var t = Rr();
+		C(e, t);
+	}, L = (t) => {
+		var r = Wr(), a = X(r), s = q(a);
+		v(s, 21, () => E(i), (e) => e.name, (t, n) => {
+			var r = zr(), i = V(r), a = {};
+			e(() => {
+				c(i, `${E(n).name ?? ""}${E(n).user ? ` — ${E(n).user}` : ""}`), a !== (a = E(n).name) && (r.value = (r.__value = a) ?? "");
+			}), C(t, r);
+		}), z(s), p(s);
+		var l = A(s, 2);
+		z(a);
+		var u = A(a, 2), d = (t) => {
+			var n = Br(), r = V(n, !0);
+			e(() => c(r, E(h).text)), C(t, n);
+		}, f = (t) => {
+			let n = U(() => E(h).n);
+			var r = Hr(), i = X(r), a = V(i), o = A(i, 2);
+			v(o, 21, () => E(h).by, ([e, t]) => e, (t, n) => {
+				var r = U(() => O(E(n), 2));
+				let i = () => E(r)[0], a = () => E(r)[1];
+				var o = Vr(), s = q(o), l = V(s, !0), u = A(s), d = V(u, !0);
+				z(o), e(() => {
+					c(l, i()), c(d, a());
+				}), C(t, o);
+			}), z(o);
+			var s = A(o, 2), l = V(s);
+			e(() => c(a, `${E(n) ?? ""} message${E(n) === 1 ? "" : "s"} Thunderbird keeps for ${E(m) ?? ""} ${E(n) === 1 ? "is" : "are"} not on the server:`)), T("click", l, () => y(E(n))), C(t, r);
+		}, _ = (t) => {
+			var n = Ur();
 			let r;
-			var i = G(t, !0);
-			E(() => {
-				r = m(t, 1, "svelte-h2hvl1", null, r, { err: T(h).error }), n(i, T(h).text);
-			}), c(e, t);
+			var i = V(n, !0);
+			e(() => {
+				r = o(n, 1, "svelte-h2hvl1", null, r, { err: E(h).error }), c(i, E(h).text);
+			}), C(t, n);
 		};
-		v(u, (e) => {
-			T(h).kind === "busy" ? e(d) : T(h).kind === "missing" ? e(f, 1) : T(h).kind === "done" && e(g, 2);
-		}), E(() => {
-			o.disabled = T(h).kind === "busy", s.disabled = !T(p) || T(h).kind === "busy";
-		}), J("change", o, () => O(h, { kind: "idle" }, !0)), ee(o, () => T(p), (e) => O(p, e)), J("click", s, _), c(e, r);
+		n(u, (e) => {
+			E(h).kind === "busy" ? e(d) : E(h).kind === "missing" ? e(f, 1) : E(h).kind === "done" && e(_, 2);
+		}), e(() => {
+			s.disabled = E(h).kind === "busy", l.disabled = !E(m) || E(h).kind === "busy";
+		}), T("change", s, () => Z(h, { kind: "idle" }, !0)), H(s, () => E(m), (e) => Z(m, e)), T("click", l, g), C(t, r);
 	};
-	v(P, (e) => {
-		T(i).length ? e(I, -1) : e(F);
-	}), q(j);
-	var L = Y(j, 2), z = G(L);
-	q(b), J("click", z, function(...e) {
+	n(F, (e) => {
+		E(i).length ? e(L, -1) : e(I);
+	}), z(P);
+	var R = A(P, 2), B = V(R);
+	z(b), T("click", B, function(...e) {
 		r.onclose?.apply(this, e);
-	}), c(e, b), ce();
+	}), C(t, b), ee();
 }
-d(["click", "change"]);
+u(["click", "change"]);
 // plugins/stable/email/ui/src/SignIn.svelte
-var Br = C("<p class=\"svelte-1gsd9hw\">No account signs in on a provider's page: set one's Sign-in to <b class=\"svelte-1gsd9hw\">outlook</b> or <b class=\"svelte-1gsd9hw\">google</b> in Email's settings.</p> <div class=\"go svelte-1gsd9hw\"><button class=\"svelte-1gsd9hw\">Open Email's settings</button></div>", 1), Vr = C("<small class=\"svelte-1gsd9hw\"> </small>"), Hr = C("<li class=\"svelte-1gsd9hw\"><button class=\"pick svelte-1gsd9hw\"><b class=\"svelte-1gsd9hw\"> </b><!></button></li>"), Ur = C("<p class=\"svelte-1gsd9hw\">Which account?</p> <ul class=\"svelte-1gsd9hw\"></ul>", 1), Wr = C("<p class=\"hint svelte-1gsd9hw\"> </p>"), Gr = C("<p class=\"svelte-1gsd9hw\">On the Microsoft page, type this code and sign in as <b class=\"svelte-1gsd9hw\"> </b>:</p> <div class=\"code svelte-1gsd9hw\"><span class=\"svelte-1gsd9hw\"> </span><button class=\"svelte-1gsd9hw\"> </button></div>", 1), Kr = C("<p class=\"svelte-1gsd9hw\">Sign in as <b class=\"svelte-1gsd9hw\"> </b> </p>"), qr = C("<p class=\"svelte-1gsd9hw\">Sign in as <b class=\"svelte-1gsd9hw\"> </b> in the window that opened.</p>"), Jr = C("<form class=\"row svelte-1gsd9hw\"><input aria-label=\"Return address\" placeholder=\"If it ends on a page that does not load: its https://localhost/… address\" class=\"svelte-1gsd9hw\"/> <button type=\"submit\" class=\"svelte-1gsd9hw\">Finish</button></form>"), Yr = C("<p class=\"hint svelte-1gsd9hw\"><span class=\"dot svelte-1gsd9hw\"></span> </p> <div class=\"go svelte-1gsd9hw\"><button class=\"svelte-1gsd9hw\"> </button></div>", 1), Xr = C("<!> <!>", 1), Zr = C("<p class=\"ok svelte-1gsd9hw\"> </p>"), Qr = C("<p class=\"err svelte-1gsd9hw\"> </p> <div class=\"go svelte-1gsd9hw\"><button class=\"primary svelte-1gsd9hw\">Try again</button></div>", 1), $r = C("<div class=\"si svelte-1gsd9hw\"><!> <div class=\"go end svelte-1gsd9hw\"><button> </button></div></div>"), ei = {
+var Jr = d("<p class=\"svelte-1gsd9hw\">No account signs in on a provider's page: set one's Sign-in to <b class=\"svelte-1gsd9hw\">outlook</b> or <b class=\"svelte-1gsd9hw\">google</b> in Email's settings.</p> <div class=\"go svelte-1gsd9hw\"><button class=\"svelte-1gsd9hw\">Open Email's settings</button></div>", 1), Yr = d("<small class=\"svelte-1gsd9hw\"> </small>"), Xr = d("<li class=\"svelte-1gsd9hw\"><button class=\"pick svelte-1gsd9hw\"><b class=\"svelte-1gsd9hw\"> </b><!></button></li>"), Zr = d("<p class=\"svelte-1gsd9hw\">Which account?</p> <ul class=\"svelte-1gsd9hw\"></ul>", 1), Qr = d("<p class=\"hint svelte-1gsd9hw\"> </p>"), $r = d("<p class=\"svelte-1gsd9hw\">On the Microsoft page, type this code and sign in as <b class=\"svelte-1gsd9hw\"> </b>:</p> <div class=\"code svelte-1gsd9hw\"><span class=\"svelte-1gsd9hw\"> </span><button class=\"svelte-1gsd9hw\"> </button></div>", 1), ei = d("<p class=\"svelte-1gsd9hw\">Sign in as <b class=\"svelte-1gsd9hw\"> </b> </p>"), ti = d("<p class=\"svelte-1gsd9hw\">Sign in as <b class=\"svelte-1gsd9hw\"> </b> in the window that opened.</p>"), ni = d("<form class=\"row svelte-1gsd9hw\"><input aria-label=\"Return address\" placeholder=\"If it ends on a page that does not load: its https://localhost/… address\" class=\"svelte-1gsd9hw\"/> <button type=\"submit\" class=\"svelte-1gsd9hw\">Finish</button></form>"), ri = d("<p class=\"hint svelte-1gsd9hw\"><span class=\"dot svelte-1gsd9hw\"></span> </p> <div class=\"go svelte-1gsd9hw\"><button class=\"svelte-1gsd9hw\"> </button></div>", 1), ii = d("<!> <!>", 1), ai = d("<p class=\"ok svelte-1gsd9hw\"> </p>"), oi = d("<p class=\"err svelte-1gsd9hw\"> </p> <div class=\"go svelte-1gsd9hw\"><button class=\"primary svelte-1gsd9hw\">Try again</button></div>", 1), si = d("<div class=\"si svelte-1gsd9hw\"><!> <div class=\"go end svelte-1gsd9hw\"><button> </button></div></div>"), ci = {
 	hash: "svelte-1gsd9hw",
 	code: ".si.svelte-1gsd9hw {display:flex;flex-direction:column;gap:10px;height:100%;min-height:0;overflow:auto;padding:16px;box-sizing:border-box;background:var(--bg);color:var(--text);}p.svelte-1gsd9hw {margin:0;}.hint.svelte-1gsd9hw, small.svelte-1gsd9hw {color:var(--text-muted);font-size:.9em;}.ok.svelte-1gsd9hw {color:var(--success, #2a7);}.err.svelte-1gsd9hw {color:var(--danger, #c33);overflow-wrap:anywhere;}ul.svelte-1gsd9hw {margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px;}.pick.svelte-1gsd9hw {width:100%;display:flex;flex-direction:column;align-items:flex-start;text-align:left;}.code.svelte-1gsd9hw {display:flex;align-items:center;gap:12px;}.code.svelte-1gsd9hw span:where(.svelte-1gsd9hw) {font:600 1.6em var(--font-mono, monospace);letter-spacing:.12em;padding:6px 12px;border:1px solid var(--border);border-radius:8px;user-select:all;}.row.svelte-1gsd9hw {display:flex;gap:8px;}input.svelte-1gsd9hw {flex:1;min-width:0;font:inherit;color:var(--text);background:var(--bg);border:1px solid var(--border);border-radius:6px;padding:5px 7px;}.go.svelte-1gsd9hw {display:flex;gap:8px;}.go.end.svelte-1gsd9hw {justify-content:flex-end;margin-top:auto;}button.svelte-1gsd9hw {padding:5px 12px;border-radius:6px;border:1px solid var(--border);background:var(--bg);color:var(--text);cursor:pointer;font:inherit;}button.primary.svelte-1gsd9hw {background:var(--accent);border-color:var(--accent);color:var(--accent-text, #fff);}button.svelte-1gsd9hw:disabled {opacity:.5;cursor:default;}.dot.svelte-1gsd9hw {display:inline-block;width:8px;height:8px;margin-right:6px;border-radius:50%;background:var(--accent); animation: svelte-1gsd9hw-pulse 1.2s ease-in-out infinite;}\n  @keyframes svelte-1gsd9hw-pulse { 50% { opacity: .25; } }"
 };
-function ti(e, t) {
-	M(t, !0), g(e, ei);
-	let r = w(() => (t.atlas.plugin.settings.accounts ?? []).filter((e) => e?.name && (e.auth === "outlook" || e.auth === "google"))), o = K(B(w(() => t.account ?? t.record?.name ?? (r.length === 1 ? r[0].name : "")))), s = X(() => (t.record?.name === T(o) ? t.record : r.find((e) => e.name === T(o)))?.auth === "google" ? "Google" : "Microsoft"), d = K(B(w(() => T(o) ? { kind: "starting" } : { kind: "choose" }))), f = K(""), p = !1, h = (e) => void H(t.atlas, "signin_reopen", { url: e }).catch(() => window.open(e, "_blank")), y = () => {
-		p || (O(d, { kind: "done" }, !0), window.dispatchEvent(new CustomEvent("atlas-email:signed-in", { detail: { account: T(o) } })), H(t.atlas, "watch", {}, 30).catch(() => {}));
-	}, b = (e) => {
-		p || O(d, {
+function li(t, r) {
+	ie(r, !0), l(t, ci);
+	let i = _(() => (r.atlas.plugin.settings.accounts ?? []).filter((e) => e?.name && (e.auth === "outlook" || e.auth === "google"))), a = M(J(_(() => r.account ?? r.record?.name ?? (i.length === 1 ? i[0].name : "")))), u = U(() => (r.record?.name === E(a) ? r.record : i.find((e) => e.name === E(a)))?.auth === "google" ? "Google" : "Microsoft"), d = M(J(_(() => E(a) ? { kind: "starting" } : { kind: "choose" }))), f = M(""), p = !1, m = (e) => void N(r.atlas, "signin_reopen", { url: e }).catch(() => window.open(e, "_blank")), g = () => {
+		p || (Z(d, { kind: "done" }, !0), window.dispatchEvent(new CustomEvent("atlas-email:signed-in", { detail: { account: E(a) } })), N(r.atlas, "watch", {}, 30).catch(() => {}));
+	}, y = (e) => {
+		p || Z(d, {
 			kind: "failed",
 			why: String(e?.message ?? e)
 		}, !0);
-	}, S = !1;
-	function C(e) {
-		!S && e.trim() && (S = !0, H(t.atlas, "signin_finish", {
+	}, b = !1;
+	function x(e) {
+		!b && e.trim() && (b = !0, N(r.atlas, "signin_finish", {
 			redirect: e.trim(),
-			account: T(o)
-		}, 60).then(y, (e) => {
-			S = !1, b(e);
+			account: E(a)
+		}, 60).then(g, (e) => {
+			b = !1, y(e);
 		}));
 	}
-	async function D() {
-		O(d, { kind: "starting" }, !0), S = !1;
+	async function S() {
+		Z(d, { kind: "starting" }, !0), b = !1;
 		try {
-			let e = await H(t.atlas, "signin_start", t.record && t.record.name === T(o) ? { record: t.record } : { account: T(o) }, 60);
+			let e = await N(r.atlas, "signin_start", r.record && r.record.name === E(a) ? { record: r.record } : { account: E(a) }, 60);
 			if (p) return;
 			if (e.flow === "automatic" || e.flow === "code") {
-				let n = !1;
-				return e.code && (n = await navigator.clipboard?.writeText(e.code).then(() => !0, () => !1) ?? !1), e.opened || h(e.url), O(d, {
+				let t = !1;
+				return e.code && (t = await navigator.clipboard?.writeText(e.code).then(() => !0, () => !1) ?? !1), e.opened || m(e.url), Z(d, {
 					kind: "waiting",
 					flow: e.flow,
 					url: e.url,
 					code: e.code,
-					copied: n
-				}, !0), await H(t.atlas, "signin_finish", { account: T(o) }, e.flow === "code" ? 900 : 660), y();
+					copied: t
+				}, !0), await N(r.atlas, "signin_finish", { account: E(a) }, e.flow === "code" ? 900 : 660), g();
 			}
-			O(d, {
+			Z(d, {
 				kind: "waiting",
 				flow: "window",
 				url: e.url
-			}, !0), (t.atlas.signIn ? t.atlas.signIn(e.url, e.redirect ?? "https://localhost") : (window.open(e.url, "_blank"), null))?.then(C, () => {});
+			}, !0), (r.atlas.signIn ? r.atlas.signIn(e.url, e.redirect ?? "https://localhost") : (window.open(e.url, "_blank"), null))?.then(x, () => {});
 		} catch (e) {
-			b(e);
+			y(e);
 		}
 	}
-	w(() => T(d).kind === "starting") && D(), _(() => () => {
+	_(() => E(d).kind === "starting") && S(), F(() => () => {
 		p = !0;
 	});
-	let k = (e) => navigator.clipboard?.writeText(e).then(() => {
-		T(d).kind === "waiting" && O(d, {
-			...T(d),
+	let D = (e) => navigator.clipboard?.writeText(e).then(() => {
+		E(d).kind === "waiting" && Z(d, {
+			...E(d),
 			copied: !0
 		}, !0);
 	}, () => {});
-	var A = $r(), j = N(A), P = (e) => {
-		var i = x(), a = Z(i), s = (e) => {
-			var n = Br(), r = Y(Z(n), 2), i = G(r);
-			J("click", i, () => t.atlas.plugin.openSettings()), c(e, n);
-		}, u = (e) => {
-			var t = Ur(), i = Y(Z(t), 2);
-			l(i, 21, () => r, (e) => e.name, (e, t) => {
-				var r = Hr(), i = N(r), a = N(i), s = G(a, !0), l = Y(a), u = (e) => {
-					var r = Vr(), i = G(r, !0);
-					E(() => n(i, T(t).user)), c(e, r);
+	var O = si(), k = q(O), j = (t) => {
+		var o = s(), l = X(o), u = (e) => {
+			var t = Jr(), n = A(X(t), 2), i = V(n);
+			T("click", i, () => r.atlas.plugin.openSettings()), C(e, t);
+		}, d = (t) => {
+			var r = Zr(), o = A(X(r), 2);
+			v(o, 21, () => i, (e) => e.name, (t, r) => {
+				var i = Xr(), o = q(i), s = q(o), l = V(s, !0), u = A(s), d = (t) => {
+					var n = Yr(), i = V(n, !0);
+					e(() => c(i, E(r).user)), C(t, n);
 				};
-				v(l, (e) => {
-					T(t).user && e(u);
-				}), q(i), q(r), E(() => n(s, T(t).name)), J("click", i, () => {
-					O(o, T(t).name, !0), D();
-				}), c(e, r);
-			}), q(i), c(e, t);
+				n(u, (e) => {
+					E(r).user && e(d);
+				}), z(o), z(i), e(() => c(l, E(r).name)), T("click", o, () => {
+					Z(a, E(r).name, !0), S();
+				}), C(t, i);
+			}), z(o), C(t, r);
 		};
-		v(a, (e) => {
-			r.length ? e(u, -1) : e(s);
-		}), c(e, i);
-	}, I = (e) => {
-		var t = Wr(), r = G(t);
-		E(() => n(r, `Asking ${T(s) ?? ""} for a sign-in for ${T(o) ?? ""}…`)), c(e, t);
-	}, L = (e) => {
-		var t = Xr(), r = Z(t), l = (e) => {
-			var t = Gr(), r = Z(t), i = Y(N(r)), a = G(i, !0);
-			F(), q(r);
-			var s = Y(r, 2), l = N(s), u = G(l, !0), f = Y(l), p = G(f, !0);
-			q(s), E(() => {
-				n(a, T(o)), n(u, T(d).code), n(p, T(d).copied ? "Copied" : "Copy");
-			}), J("click", f, () => k(T(d).kind === "waiting" ? T(d).code ?? "" : "")), c(e, t);
-		}, p = (e) => {
-			var t = Kr(), r = Y(N(t)), i = G(r, !0), a = Y(r);
-			q(t), E(() => {
-				n(i, T(o)), n(a, ` on the ${T(s) ?? ""} page in your browser.`);
-			}), c(e, t);
-		}, m = (e) => {
-			var t = qr(), r = Y(N(t)), i = G(r, !0);
-			F(), q(t), E(() => n(i, T(o))), c(e, t);
+		n(l, (e) => {
+			i.length ? e(d, -1) : e(u);
+		}), C(t, o);
+	}, P = (t) => {
+		var n = Qr(), r = V(n);
+		e(() => c(r, `Asking ${E(u) ?? ""} for a sign-in for ${E(a) ?? ""}…`)), C(t, n);
+	}, I = (t) => {
+		var r = ii(), i = X(r), o = (t) => {
+			var n = $r(), r = X(n), i = A(q(r)), o = V(i, !0);
+			G(), z(r);
+			var s = A(r, 2), l = q(s), u = V(l, !0), f = A(l), p = V(f, !0);
+			z(s), e(() => {
+				c(o, E(a)), c(u, E(d).code), c(p, E(d).copied ? "Copied" : "Copy");
+			}), T("click", f, () => D(E(d).kind === "waiting" ? E(d).code ?? "" : "")), C(t, n);
+		}, s = (t) => {
+			var n = ei(), r = A(q(n)), i = V(r, !0), o = A(r);
+			z(n), e(() => {
+				c(i, E(a)), c(o, ` on the ${E(u) ?? ""} page in your browser.`);
+			}), C(t, n);
+		}, l = (t) => {
+			var n = ti(), r = A(q(n)), i = V(r, !0);
+			G(), z(n), e(() => c(i, E(a))), C(t, n);
 		};
-		v(r, (e) => {
-			T(d).flow === "code" ? e(l) : T(d).flow === "automatic" ? e(p, 1) : e(m, -1);
+		n(i, (e) => {
+			E(d).flow === "code" ? e(o) : E(d).flow === "automatic" ? e(s, 1) : e(l, -1);
 		});
-		var g = Y(r, 2), _ = (e) => {
-			var t = Jr(), n = N(t);
-			i(n);
-			var r = Y(n, 2);
-			q(t), E((e) => r.disabled = e, [() => !T(f).trim()]), u("submit", t, (e) => {
-				e.preventDefault(), C(T(f));
-			}), a(n, () => T(f), (e) => O(f, e)), c(e, t);
-		}, y = (e) => {
-			var t = Yr(), r = Z(t), i = Y(N(r));
-			q(r);
-			var a = Y(r, 2), o = N(a), l = G(o);
-			q(a), E(() => {
-				n(i, `Atlas finishes by itself when ${T(s) ?? ""} sends you back.`), n(l, `Open the ${T(s) ?? ""} page again`);
-			}), J("click", o, () => T(d).kind === "waiting" && h(T(d).url)), c(e, t);
+		var p = A(i, 2), g = (t) => {
+			var n = ni(), r = q(n);
+			te(r);
+			var i = A(r, 2);
+			z(n), e((e) => i.disabled = e, [() => !E(f).trim()]), w("submit", n, (e) => {
+				e.preventDefault(), x(E(f));
+			}), h(r, () => E(f), (e) => Z(f, e)), C(t, n);
+		}, _ = (t) => {
+			var n = ri(), r = X(n), i = A(q(r));
+			z(r);
+			var a = A(r, 2), o = q(a), s = V(o);
+			z(a), e(() => {
+				c(i, `Atlas finishes by itself when ${E(u) ?? ""} sends you back.`), c(s, `Open the ${E(u) ?? ""} page again`);
+			}), T("click", o, () => E(d).kind === "waiting" && m(E(d).url)), C(t, n);
 		};
-		v(g, (e) => {
-			T(d).flow === "window" ? e(_) : e(y, -1);
-		}), c(e, t);
-	}, R = (e) => {
-		var t = Zr(), r = G(t);
-		E(() => n(r, `Signed in: ${T(o) ?? ""}'s mail can be read now.`)), c(e, t);
-	}, z = (e) => {
-		var t = Qr(), r = Z(t), i = G(r, !0), a = Y(r, 2), o = G(a);
-		E(() => n(i, T(d).why)), J("click", o, D), c(e, t);
+		n(p, (e) => {
+			E(d).flow === "window" ? e(g) : e(_, -1);
+		}), C(t, r);
+	}, L = (t) => {
+		var n = ai(), r = V(n);
+		e(() => c(r, `Signed in: ${E(a) ?? ""}'s mail can be read now.`)), C(t, n);
+	}, R = (t) => {
+		var n = oi(), r = X(n), i = V(r, !0), a = A(r, 2), o = V(a);
+		e(() => c(i, E(d).why)), T("click", o, S), C(t, n);
 	};
-	v(j, (e) => {
-		T(d).kind === "choose" ? e(P) : T(d).kind === "starting" ? e(I, 1) : T(d).kind === "waiting" ? e(L, 2) : T(d).kind === "done" ? e(R, 3) : e(z, -1);
+	n(k, (e) => {
+		E(d).kind === "choose" ? e(j) : E(d).kind === "starting" ? e(P, 1) : E(d).kind === "waiting" ? e(I, 2) : E(d).kind === "done" ? e(L, 3) : e(R, -1);
 	});
-	var V = Y(j, 2), ee = N(V);
-	let U;
-	var W = G(ee, !0);
-	q(V), q(A), E(() => {
-		U = m(ee, 1, "svelte-1gsd9hw", null, U, { primary: T(d).kind === "done" }), n(W, T(d).kind === "done" ? "Done" : "Close");
-	}), J("click", ee, function(...e) {
-		t.onclose?.apply(this, e);
-	}), c(e, A), ce();
+	var B = A(k, 2), H = q(B);
+	let ne;
+	var W = V(H, !0);
+	z(B), z(O), e(() => {
+		ne = o(H, 1, "svelte-1gsd9hw", null, ne, { primary: E(d).kind === "done" }), c(W, E(d).kind === "done" ? "Done" : "Close");
+	}), T("click", H, function(...e) {
+		r.onclose?.apply(this, e);
+	}), C(t, O), ee();
 }
-d(["click"]);
+u(["click"]);
 // plugins/stable/email/ui/src/view.ts
-function ni(e, t) {
-	if (t.arg === te) {
-		let n = fe(oe, {
+function ui(e, t) {
+	if (t.arg === B) {
+		let n = S(ce, {
 			target: e,
 			props: {
 				frame: "dialog",
-				mail: z(t),
+				mail: se(t),
 				onclose: () => t.pane?.close?.()
 			}
 		});
-		return () => S(n);
+		return () => x(n);
 	}
 	let n = (() => {
 		try {
@@ -4397,7 +4468,7 @@ function ni(e, t) {
 		}
 	})();
 	if (n.dialog === "signin") {
-		let r = fe(ti, {
+		let r = S(li, {
 			target: e,
 			props: {
 				atlas: t,
@@ -4406,23 +4477,23 @@ function ni(e, t) {
 				onclose: () => t.pane?.close?.()
 			}
 		});
-		return () => S(r);
+		return () => x(r);
 	}
-	if (t.arg === ie) {
-		let n = fe(zr, {
+	if (t.arg === k) {
+		let n = S(qr, {
 			target: e,
 			props: {
 				atlas: t,
 				onclose: () => t.pane?.close?.()
 			}
 		});
-		return () => S(n);
+		return () => x(n);
 	}
 	e.style.height = "100%";
-	let r = fe(xr, {
+	let r = S(kr, {
 		target: e,
 		props: { atlas: t }
 	});
-	return () => S(r);
+	return () => x(r);
 }
-export { ni as default };
+export { ui as default };

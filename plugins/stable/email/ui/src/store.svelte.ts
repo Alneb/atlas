@@ -49,6 +49,8 @@ export class Mail {
   /** the list's end was reached (the total can count a Gmail conversation twice: it never says when to stop) */
   private ended = false;
   private fetchingMore = false;
+  /** a next page asked for while a load was running: fetched once it is done (`more`) */
+  private moreWanted = false;
   private asking = new Set<number>();
   private timer: ReturnType<typeof setTimeout> | undefined;
 
@@ -137,13 +139,19 @@ export class Mail {
     } catch (e) {
       if (n === this.loadSeq) this.error = (e as Error).message;
     } finally {
-      if (n === this.loadSeq) this.loading = false;
+      if (n === this.loadSeq) {
+        this.loading = false;
+        if (this.moreWanted) { this.moreWanted = false; void this.more(); }
+      }
     }
   }
 
   /** The next page, appended behind the scroll (no loading state shown: the rows already drawn stay as they are). */
   async more() {
-    if (this.loading || this.fetchingMore || this.ended || this.rows.length >= this.total) return;
+    // asked while the list reloads (every batch of a first sync reloads it): done right after, or a list scrolled to its
+    // end would stay at its first page — at the bottom no further scroll asks again
+    if (this.loading || this.fetchingMore) { this.moreWanted = true; return; }
+    if (this.ended || this.rows.length >= this.total) return;
     this.fetchingMore = true;
     const n = this.loadSeq;
     try {
@@ -156,7 +164,10 @@ export class Mail {
         this.rows = [...this.rows, ...fresh];
         this.fillSnippets();
       }
-    } finally { this.fetchingMore = false; }
+    } finally {
+      this.fetchingMore = false;
+      if (this.moreWanted) { this.moreWanted = false; void this.more(); }
+    }
   }
 
   /** Rows whose message was never fetched get their snippet (the visible ones: the first page). */

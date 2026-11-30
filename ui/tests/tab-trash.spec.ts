@@ -19,3 +19,25 @@ test("a note's tab moves it to the Trash, after a yes, and closes", async ({ pag
   await expect(tab).toHaveCount(0);
   await expect.poll(async () => (await request.get("/api/file?path=notes/to-trash-from-tab.md", { headers: H })).status()).toBe(404);
 });
+
+// The vault's trash (`.atlas/trash/<stamp>/<path>`; the tests' deletes go there, ATLAS_VAULT_TRASH): the Trash view
+// lists what went there by its old path and Restore puts it back.
+test("the Trash view lists a deleted note by its old path and restores it there", async ({ page, request }) => {
+  const path = "notes/restore-me-from-trash.md";
+  await request.put("/api/file", { headers: H, data: { path, text: "# Back\n" } });
+  expect((await request.post(`/api/fs/trash?path=${encodeURIComponent(path)}`, { headers: H })).ok()).toBe(true);
+  await page.goto("/");
+  await page.getByText("Finish the GW notes.").waitFor();
+  await page.keyboard.press("Control+p");
+  await page.keyboard.type(">Trash: show");
+  await page.keyboard.press("Enter");
+  const view = page.getByTestId("trash-view");
+  await view.getByLabel("Filter the trash").fill("restore-me");
+  const row = view.locator(".row", { hasText: path });
+  await expect(row).toHaveCount(1);
+  await row.hover();
+  await row.getByRole("button", { name: "Restore" }).click();
+  await expect.poll(async () => (await request.get(`/api/file?path=${encodeURIComponent(path)}`, { headers: H })).status()).toBe(200);
+  await expect(row).toHaveCount(0);
+  await request.post(`/api/fs/trash?path=${encodeURIComponent(path)}`, { headers: H });
+});

@@ -5,7 +5,7 @@ import { shownName } from "../src/lib/paths";
 // note as Obsidian does, or edited in a panel at the right of the note with a control per kind (the
 // vault's spec, templates/properties.yaml in the fixture).
 const H = { "x-atlas": "1" };
-type Mode = "hidden" | "inline" | "panel";
+type Mode = "hidden" | "inline" | "editable" | "panel";
 const PANEL = "---\n# a comment that stays\ndate: 2026-10-01 09:00\ntype: Talk\ntags:\n  - physics\nrating: 3\nsomething_else: kept as it is\n---\n# Panel\n\nThe body, untouched by the panel.\n";
 const text = (page: Page) => page.evaluate(() => (window as unknown as { __atlas: { editor(): { text: string } | null } }).__atlas.editor()?.text ?? "");
 const read = async (page: Page, path: string) => ((await (await page.request.get(`/api/file?path=${encodeURIComponent(path)}`, { headers: H })).json()) as { text: string }).text;
@@ -35,7 +35,7 @@ async function note(page: Page, path: string, mode?: Mode) {
 // the notes these tests write go again: other specs count the vault's links (known-c ends linking [[hubbard]] —
 // side-graph's Local graph of hubbard found it in the same shard)
 test.afterAll(async ({ request }) => {
-  for (const p of ["panel", "choice", "rename", "known-a", "known-b", "known-c"]) await request.post(`/api/fs/trash?path=${encodeURIComponent(`props/${p}.md`)}`, { headers: H });
+  for (const p of ["panel", "choice", "editable", "rename", "known-a", "known-b", "known-c"]) await request.post(`/api/fs/trash?path=${encodeURIComponent(`props/${p}.md`)}`, { headers: H });
 });
 
 test("by default a note's properties are hidden behind one line that opens the panel on a click", async ({ page }) => {
@@ -148,6 +148,26 @@ test("panel: a choice, a number and removing a property", async ({ page, request
   await panel.getByLabel("Add a property").press("Enter");
   await expect(panel.locator('.row[data-key="tags"]')).toBeVisible();
   await expect.poll(() => text(page)).toContain("tags:\n---");
+});
+
+test("editable: the panel's rows in the note, a value typed in place keeps its focus and only the frontmatter changes", async ({ page, request }) => {
+  await request.put("/api/file", { headers: H, data: { path: "props/editable.md", text: "---\ntype: Concept\nrating: 2\n---\nBody.\n" } });
+  const ed = await note(page, "props/editable.md", "editable");
+  const rows = ed.getByTestId("properties-inline");
+  await expect(rows).toBeVisible();
+  await expect(page.getByTestId("properties-panel")).toHaveCount(0);
+  await expect(ed.locator(".cm-content")).not.toContainText("type: Concept");
+  const rating = rows.getByLabel("rating: number");
+  await rating.fill("4");
+  await rating.press("Enter");
+  await expect.poll(() => text(page)).toBe("---\ntype: Concept\nrating: 4\n---\nBody.\n");
+  // the rows were not drawn again for the new value: the field still has the keys
+  await expect(rating).toBeFocused();
+  await rows.getByLabel("Add a property").fill("tags");
+  await rows.getByLabel("Add a property").press("Enter");
+  await expect.poll(() => text(page)).toContain("tags:\n---");
+  await page.keyboard.press("Control+z");
+  await expect.poll(() => text(page)).not.toContain("tags:");
 });
 
 test("panel: a property renamed in place keeps its value and its place; a name already used is refused", async ({ page, request }) => {

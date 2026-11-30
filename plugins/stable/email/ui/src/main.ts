@@ -7,7 +7,7 @@ import Rules from "./Rules.svelte";
 import NoteView from "./NoteView.svelte";
 import { call, type PluginApi } from "./api";
 import { openMail as openPane } from "./open-mail";
-import { THUNDERBIRD_DIALOG, standIn } from "./rules-host";
+import { openThunderbird, standIn } from "./rules-host";
 import { signin } from "./signin";
 
 type Card = { name: string; auth?: string; user?: string; claude?: string };
@@ -77,10 +77,8 @@ export function register(atlas: PluginApi) {
   });
   atlas.registerCommand({ id: "accounts", title: "Email: accounts…", run: () => atlas.plugin.openSettings() });
   atlas.registerCommand({ id: "signin", title: "Email: sign in to Outlook or Gmail…", run: (arg?: unknown) => void signin(atlas, (arg as { record?: Card })?.record) });
-  // Thunderbird's accounts and local mail: one dialog over the app (API 20); a tab of its own on an older one
-  const thunderbird = () => (typeof atlas.openDialog === "function"
-    ? void atlas.openDialog(THUNDERBIRD_DIALOG, { title: "Import from Thunderbird", width: 640, height: 560 })
-    : atlas.openView(THUNDERBIRD_DIALOG, { title: "Thunderbird", icon: "mail" }));
+  // Thunderbird's accounts and local mail: one dialog over the app (rules-host.ts)
+  const thunderbird = () => openThunderbird(atlas);
   atlas.registerCommand({ id: "thunderbird", title: "Email: import an account from Thunderbird…", run: thunderbird });
   atlas.registerCommand({ id: "thunderbird-mail", title: "Email: put Thunderbird's local mail on the server…", run: thunderbird });
   // one listener however often the plugin is loaded again (a stale one would start a second sign-in)

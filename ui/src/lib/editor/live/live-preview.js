@@ -428,9 +428,14 @@ class CalloutLabelWidget extends KeyedWidget {
  * document, so the one way to change them from edit mode is to edit them.
  */
 class PropertiesWidget extends KeyedWidget {
-  constructor(key, render) {
+  constructor(key, render, release) {
     super(key);
     this.render = render;
+    /** the app's teardown of what `render` mounted (the editable rows), once the element is gone for good */
+    this.release = release;
+  }
+  destroy(dom) {
+    this.release?.(dom);
   }
   toDOM(view) {
     const host = (this.render && this.render()) || chip("cm-properties", "Properties");
@@ -1093,7 +1098,7 @@ export function buildDecorations(state, ranges, options = {}) {
         // the first line of the body should not drop you into raw YAML. The
         // widget is still reachable, by clicking it.
         Decoration.replace({
-          widget: new PropertiesWidget(spec ? "properties:" + spec.key : "properties", spec?.render),
+          widget: new PropertiesWidget(spec ? "properties:" + spec.key : "properties", spec?.render, spec?.release),
           block: true,
           skipEntry: true,
         })

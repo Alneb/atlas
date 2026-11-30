@@ -20,7 +20,10 @@
   import { closable as onBack } from "../lib/back";
   import type { FrontmatterEdit } from "../lib/types";
 
-  let { text, view, onopen, closable = false }: { text: string; view: () => EditorView | null; onopen: (target: string) => void; closable?: boolean } = $props();
+  // `inline`: the same rows inside the note, at its frontmatter (`[editor] properties = editable`, inline-properties.svelte.ts)
+  let { text, view, onopen, closable = false, inline = false }: { text: string; view: () => EditorView | null; onopen: (target: string) => void; closable?: boolean; inline?: boolean } = $props();
+  // one id per panel: two notes open side by side each have their list of keys
+  const listId = `prop-keys-${Math.random().toString(36).slice(2, 8)}`;
   // on a phone the panel covers the note (a third of the width cut every value off): Back closes it, as a sheet
   $effect(() => (phone.on && closable ? onBack(() => toggleProperties(false)) : undefined));
   // the YAML itself, for what the controls do not cover: the caret at the start of the frontmatter
@@ -78,16 +81,16 @@
   const focusSelect = (el: HTMLInputElement) => { el.focus(); el.select(); };
 </script>
 
-<aside class="props-panel" bind:this={panel} data-testid="properties-panel" aria-label="Properties">
-  <div class="side-head">
+<svelte:element this={inline ? "section" : "aside"} class="props-panel" class:inline bind:this={panel} data-testid={inline ? "properties-inline" : "properties-panel"} aria-label="Properties">
+  {#if !inline}<div class="side-head">
     <span class="side-title">Properties</span>
     <span class="grow"></span>
     <button class="icon-btn" onclick={asText} title="Edit the properties as YAML text" aria-label="Edit as text"><Icon name="file-code" size={13} /></button>
     {#if closable}<button class="icon-btn" onclick={() => toggleProperties(false)} title="Hide the panel (the “Properties” line opens it again)" aria-label="Hide properties"><Icon name="close" size={13} /></button>{/if}
-  </div>
+  </div>{/if}
   <div class="body">
     {#if !data}
-      <p class="note warn">The properties are not valid YAML. Click the “Properties” line in the note to fix them there.</p>
+      <p class="note warn prop-error">The properties are not valid YAML. {inline ? "Click here" : "Click the “Properties” line in the note"} to fix them as text.</p>
     {:else}
       {#if !rows.length}<p class="note">No properties yet. Add one below.</p>{/if}
       {#each rows as r (r.key)}
@@ -110,19 +113,28 @@
       {/each}
       <form class="add" onsubmit={(e) => { e.preventDefault(); void addKey(); }}>
         <Icon name="plus" size={13} />
-        <input aria-label="Add a property" placeholder="Add a property…" list={offered.length ? "prop-keys" : undefined} bind:value={newKey} />
-        {#if offered.length}<datalist id="prop-keys">{#each offered as k (k)}<option value={k}>{describe(k)}</option>{/each}</datalist>{/if}
+        <input aria-label="Add a property" placeholder="Add a property…" list={offered.length ? listId : undefined} bind:value={newKey} />
+        {#if offered.length}<datalist id={listId}>{#each offered as k (k)}<option value={k}>{describe(k)}</option>{/each}</datalist>{/if}
       </form>
-      {#if spec}<p class="src" title="[editor] properties_spec">Kinds from {spec.path}</p>{/if}
+      {#if spec && !inline}<p class="src" title="[editor] properties_spec">Kinds from {spec.path}</p>{/if}
     {/if}
   </div>
-</aside>
+</svelte:element>
 
 <style>
   .props-panel { flex: none; width: min(calc(300px * var(--ui-scale, 1)), 42%); min-width: 0; display: flex; flex-direction: column; border-left: 1px solid var(--border); background: var(--bg-alt); }
   /* beside the note it sits in the editor's grid (Editor.svelte .editor-row): its heading shares the format bar's row */
   :global(html:not(.phone)) .props-panel { grid-column: 2; grid-row: 1 / -1; display: grid; grid-template-rows: subgrid; width: min(calc(300px * var(--ui-scale, 1)), 42cqi); }
   :global(html.phone) .props-panel { position: absolute; inset: 0; width: auto; z-index: 5; border-left: 0; }
+  /* in the note (editable mode): no panel chrome, the rows at the text's width as Obsidian's Properties block, a rule under */
+  .props-panel.inline { width: auto; min-width: 0; border-left: 0; background: transparent; margin: 0 0 .6em; padding-bottom: .5em; border-bottom: 1px solid var(--border); font-family: var(--font-ui); }
+  :global(html:not(.phone)) .props-panel.inline { display: block; grid-column: auto; grid-row: auto; width: auto; }
+  :global(html.phone) .props-panel.inline { position: static; }
+  .inline .body { overflow: visible; padding: 2px 0 0; }
+  .inline .row { grid-template-columns: calc(140px * var(--ui-scale, 1)) minmax(0, 1fr); }
+  .inline .row > .key :global(.rm) { background: var(--bg-hover); }
+  .inline .add { border-color: transparent; max-width: calc(260px * var(--ui-scale, 1)); }
+  .inline .add:focus-within { border-color: var(--accent); }
   .grow { flex: 1; }
   .side-head { flex: none; display: flex; align-items: center; gap: 8px; height: auto; min-height: calc(36px * var(--ui-scale, 1)); box-sizing: border-box; padding: 0 10px 0 14px; border-bottom: 1px solid var(--border); }
   .side-title { font-size: calc(11px * var(--ui-scale, 1)); font-weight: 600; text-transform: uppercase; letter-spacing: .08em; color: var(--text-muted); }

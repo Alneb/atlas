@@ -5,6 +5,8 @@ and versions follow [Semantic Versioning](https://semver.org/) once 1.0 is out.
 
 ## [Unreleased]
 
+## [0.5.2] - 2026-11-30
+
 ### Security
 
 - A plugin's requests (`atlas.fetch`, media) can no longer reach the vault's own Atlas nor send its headers
@@ -16,6 +18,16 @@ and versions follow [Semantic Versioning](https://semver.org/) once 1.0 is out.
 - Settings → Overview links the source of the running version (its release tag); the desktop packages and the Flatpak
   carry the licence texts (Atlas's, the third-party notice, the vendored code's).
 - The first paint is the theme's background with "Opening Atlas…" on a slow start, never a white or empty window.
+- Properties can be edited in the note itself, as in Obsidian and Notion: Settings → Editor → Properties →
+  `editable` (or the palette's "Properties: edit them in the note"). The read-only table, the side panel and the
+  hidden line stay as they were.
+- A Trash view ("Trash: show the vault's trash" in the palette, or a `trash` block): what went to the vault's own
+  trash, by its old path and time, with Restore (back to its place, or beside it when taken) and a filter.
+- Email 1.13.0: with no account yet the mail pane says how to add one, the easiest first: Thunderbird's accounts found
+  on this computer come over with one button, "Sign in with Google" / "Sign in with Microsoft" make the account and
+  open the sign-in at once, another server opens Settings. The side panel offers "From Thunderbird…" too.
+- Email 1.13.1: the mail list no longer stops at its first 100 conversations when you reach the bottom while it is
+  reloading (every batch of a first sync reloads it): the next page is fetched right after.
 
 ### Fixed
 

@@ -3,6 +3,7 @@
   // Scheduled), then each account with its folders as a tree (roles first; Exchange's other stores and Gmail's views
   // folded away). Unread counts on the right; a row is a drop target for dragged conversations. `rail`: icons only.
   import Icon from "./Icon.svelte";
+  import { openThunderbird } from "./rules-host";
   import type { Folder } from "./api";
   import type { Mail, View, ViewName } from "./store.svelte";
 
@@ -132,6 +133,7 @@
       <div class="empty">
         <p>No mail account yet.</p>
         <button class="atlas-btn" onclick={() => mail.atlas.plugin.openSettings()}>Add an account…</button>
+        <button class="link" onclick={() => openThunderbird(mail.atlas)}>From Thunderbird…</button>
       </div>
     {/if}
   {/each}

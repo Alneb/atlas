@@ -28,6 +28,7 @@ import { highlightCode } from "../highlight";
 import { blockHtml, inlineHtml } from "../markdown";
 import { resolveLink, resolveOrBeside, vaultReady } from "../vault";
 import { propertiesChip, propertiesElement } from "../properties";
+import { inlineProperties } from "./inline-properties.svelte";
 import { propertySpec, watchPropertySpec } from "../property-spec.svelte";
 import { blobUrlNow, warm, PLACEHOLDER } from "../raw";
 import { hydrateRendered } from "../hydrate";
@@ -91,6 +92,7 @@ export function noteExtensions(path: string, viewRef: { view: EditorView | null 
     return eqs.of;
   };
   const unmount = new WeakMap<HTMLElement, () => void>(); // a rendered block's views, per widget host
+  const editableProps = inlineProperties(() => viewRef.view ?? null, (t) => onOpenLink?.(t)); // `[editor] properties = editable`
   const [liveField, liveKeys] = livePreview({
     renderMath: renderMathInto,
     highlightCode,
@@ -106,10 +108,15 @@ export function noteExtensions(path: string, viewRef: { view: EditorView | null 
     },
     inlineHtml: (source: string) => inlineHtml(source, dir) || null,
     toggleTask: tickTaskLine, // a box ticks as on Home: done date, next occurrence
-    // the YAML between the fences: Obsidian's Properties table in the note (`inline`), else one faint
-    // "Properties" line (`hidden`; `panel` edits them beside the note). Keyed by mode + text.
+    // the YAML between the fences: Obsidian's Properties table in the note (`inline`), the same rows as the panel
+    // edited in place (`editable`), else one faint "Properties" line (`hidden`; `panel` edits them beside the note).
+    // Keyed by mode + text, except the editable rows: never drawn again for a value (inline-properties.svelte.ts).
     noteProperties: (fm: string) => {
       const mode = settings.config?.editor.properties ?? "hidden";
+      if (mode === "editable") {
+        editableProps.update(fm);
+        return { key: `editable:${propertySpec.version}`, render: () => editableProps.render(fm), release: editableProps.release };
+      }
       const yaml = fm.replace(/^---\r?\n/, "").replace(/\r?\n(---|\.\.\.)\s*$/, "");
       return mode === "inline"
         ? { key: `inline:${propertySpec.version}:${fm}`, render: () => propertiesElement(yaml, dir, (t) => onOpenLink?.(t)) }

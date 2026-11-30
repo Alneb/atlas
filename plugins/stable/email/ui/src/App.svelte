@@ -12,6 +12,7 @@
   import Shortcuts from "./Shortcuts.svelte";
   import { RULES_DIALOG } from "./rules-host";
   import Icon from "./Icon.svelte";
+  import Start from "./Start.svelte";
   import { Mail, type Kind, type Quick } from "./store.svelte";
   import { BY_KEY, COMMANDS, PREFIXES, keyOf, shown, type Ui } from "./keys";
   import { askLine, parseWhen, snoozeTimes, type Folder, type PluginApi, type Row, type Template } from "./api";
@@ -371,7 +372,7 @@
           {:else if !mail.loading && !mail.rows.length}
             <div class="empty">
               {#if mail.query}<p>Nothing in the index matches.</p><button class="atlas-btn" onclick={searchServer}>Search the servers too</button>
-              {:else if !mail.accounts.length}<p>No mail account yet.</p><button class="atlas-btn" onclick={() => atlas.plugin.openSettings()}>Add an account…</button>
+              {:else if !mail.accounts.length}<Start {atlas} />
               {:else if mail.view.name === "inbox" && !mail.quick}<p class="zero">Inbox zero.</p><p class="faint">Nothing to answer. c writes a new message.</p>
               {:else}<p class="faint">Nothing here{mail.quick ? " with that filter" : ""}.</p>{/if}
             </div>
