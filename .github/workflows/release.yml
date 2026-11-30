@@ -1,4 +1,6 @@
-# A tag `v*`: every package (packages.yml), attached to a draft GitHub release for the maintainer to review and publish.
+# A tag `v*`: every package (packages.yml), published as the GitHub release (the tag is the maintainer's go-ahead), then
+# the Flatpak repository rebuilt from it (flatpak-repo.yml: called here, as a release published by this workflow's token
+# starts no other workflow).
 name: Release
 
 on:
@@ -18,7 +20,7 @@ jobs:
     # a missing desktop package still fails below. Tests are not run here: a release never waits for them.
     if: ${{ always() }}
     runs-on: ubuntu-24.04
-    # the only job that writes (the draft release)
+    # the job that writes the release
     permissions:
       contents: write
     steps:
@@ -57,7 +59,8 @@ jobs:
         uses: softprops/action-gh-release@v3
         with:
           fail_on_unmatched_files: true
-          draft: true
+          draft: false
+          make_latest: true
           body_path: ${{ steps.notes.outputs.path }}
           generate_release_notes: ${{ steps.notes.outputs.path == '' }}
           files: |
@@ -73,3 +76,14 @@ jobs:
             artifacts/android-apks/**/*.apk
             artifacts/plugins/*.tar.gz
             artifacts/plugins/plugins.json
+
+  flatpak-repo:
+    needs: publish
+    uses: ./.github/workflows/flatpak-repo.yml
+    with:
+      tag: ${{ github.ref_name }}
+    secrets: inherit
+    permissions:
+      contents: read
+      pages: write
+      id-token: write

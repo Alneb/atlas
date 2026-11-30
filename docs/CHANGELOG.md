@@ -5,6 +5,8 @@ and versions follow [Semantic Versioning](https://semver.org/) once 1.0 is out.
 
 ## [Unreleased]
 
+## [0.5.1] - 2026-11-30
+
 ### Added
 
 - Local calendars (Calendar 1.16.0): an account of kind "Local (files in the vault)" keeps its calendars as `.ics`
@@ -59,6 +61,7 @@ and versions follow [Semantic Versioning](https://semver.org/) once 1.0 is out.
 
 ### Changed
 
+- Releases are published as soon as their packages are built, and the Flatpak repository follows each one.
 - Tasks on the Calendar look like events with a tick box (they were transparent with a dotted outline), in their own
   colour.
 - A to-do captured with a date (`[] pay rent @fri`) is written with the Obsidian Tasks syntax, `📅 YYYY-MM-DD`, the

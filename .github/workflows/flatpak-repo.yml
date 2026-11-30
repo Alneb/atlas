@@ -1,7 +1,8 @@
 # The Flatpak repository on GitHub Pages: `flatpak install --user <pages>/flatpak/atlas.flatpakref` installs Atlas (and the
 # GNOME runtime from Flathub), and `flatpak update` brings each new release. Built from the release's own
 # `atlas.flatpak` (packages.yml), so the repository carries exactly what the release does — and only once the
-# maintainer published that release (a draft never reaches anyone's `flatpak update`). Can be run by hand for a tag.
+# maintainer published that release (a draft never reaches anyone's `flatpak update`). release.yml calls it right after
+# publishing; it can be run by hand for a tag.
 #
 # Needs, once (docs/guides/FLATPAK-REPO.md):
 #   - the secret FLATPAK_GPG_PRIVATE_KEY (an armored private key with no passphrase; packaging/flatpak/repo-key.sh
@@ -10,8 +11,14 @@
 name: Flatpak repository
 
 on:
+  # release.yml calls it after publishing (its own release fires no `published` event); a release published by hand does
   release:
     types: [published]
+  workflow_call:
+    inputs:
+      tag:
+        type: string
+        required: false
   workflow_dispatch:
     inputs:
       tag:
