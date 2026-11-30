@@ -158,7 +158,15 @@
       };
     };
 
-    const copySel = () => { const sel = cleanTerminalCopy(term.getSelection()); if (sel) void navigator.clipboard.writeText(sel); };
+    // one copy per press: a key held a moment repeats its keydown, and each repeat wrote the clipboard again (a clipboard
+    // manager listed the same text twice or more); the same text again within half a second is that same press
+    let lastCopy = { text: "", at: 0 };
+    const copySel = () => {
+      const sel = cleanTerminalCopy(term.getSelection());
+      if (!sel || (sel === lastCopy.text && Date.now() - lastCopy.at < 500)) return;
+      lastCopy = { text: sel, at: Date.now() };
+      void navigator.clipboard.writeText(sel);
+    };
     const pasteIn = () => void navigator.clipboard.readText().then((t) => term.paste(t), () => {});
     // Konsole's keys: Ctrl+Shift+C copies the selection, Ctrl+Shift+V pastes (plain Ctrl+C / V stay the shell's)
     term.attachCustomKeyEventHandler((e) => {
@@ -168,7 +176,7 @@
       if (e.type !== "keydown" || !e.ctrlKey || !e.shiftKey || e.altKey) return true;
       // cancelled as well as kept from xterm (`false` only does the latter): left alone, the browser's own Ctrl+Shift+V
       // pastes into xterm's textarea too, and the text arrived twice
-      if (e.code === "KeyC") { e.preventDefault(); copySel(); return false; }
+      if (e.code === "KeyC") { e.preventDefault(); if (!e.repeat) copySel(); return false; }
       if (e.code === "KeyV") { e.preventDefault(); pasteIn(); return false; }
       return true;
     });

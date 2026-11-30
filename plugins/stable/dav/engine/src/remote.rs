@@ -1,14 +1,18 @@
-//! An account's server, whatever it speaks: CalDAV (`caldav::Client`) or Exchange (`ews::Client`). Both offer the
+//! An account's server, whatever it speaks: CalDAV (`caldav::Client`), Exchange (`ews::Client`) or none at all, `.ics`
+//! files in the vault (`local::Client`). Both offer the
 //! same calls, so pulling (`pull`), editing (`api`) and the vault's dates (`sync`) are written once; address books
 //! and WebDAV Push are CalDAV's only (`dav()`).
 use crate::caldav::{Calendar, Client, CollectionState, Delta, Existing, Outcome, Result};
 use crate::conf::{Card, Server};
 use crate::ews;
+use crate::local;
 use url::Url;
 
 pub enum Remote {
     Dav(Client),
     Ews(ews::Client),
+    /// `.ics` files in the vault (local.rs)
+    File(local::Client),
 }
 
 /// The same call on either client.
@@ -17,6 +21,7 @@ macro_rules! either {
         match $self {
             Remote::Dav($c) => $e,
             Remote::Ews($c) => $e,
+            Remote::File($c) => $e,
         }
     };
 }
@@ -28,6 +33,7 @@ impl Remote {
             Server::Caldav => Client::new(&card.account).map(Remote::Dav),
             Server::Exchange => ews::Client::new(&card.account.user).map(Remote::Ews),
             Server::Google => Client::google(&card.account.user).map(Remote::Dav),
+            Server::Local => local::Client::new(&card.account.url, &card.name).map(Remote::File),
         }
     }
 
@@ -35,7 +41,7 @@ impl Remote {
     pub fn dav(&self) -> Option<&Client> {
         match self {
             Remote::Dav(c) => Some(c),
-            Remote::Ews(_) => None,
+            Remote::Ews(_) | Remote::File(_) => None,
         }
     }
 

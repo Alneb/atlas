@@ -5,7 +5,7 @@
 import { renameFile } from "./rename-file";
 import { errText } from "./text";
 import { atPointer, type MenuAt } from "./menu";
-import { shownName } from "./paths";
+import { dirOf, shownName, wikilinkFor } from "./paths";
 import { revealItems } from "./reveal-items";
 import { fullscreen } from "./fullscreen.svelte";
 import { tick } from "svelte";
@@ -21,12 +21,12 @@ import { pluginMenu } from "./plugin-menus";
 import { parsePage, type PageBlock } from "./page-doc";
 import { paneBlockType } from "./blocks";
 import { getDock } from "./dock-instance";
-import { embedOptions, paneIcon, type PaneSpec } from "./panes";
+import { embedOptions, fileIcon, paneIcon, type PaneSpec } from "./panes";
 import { editors, lastEditorId } from "./registry";
 import { toast } from "./state.svelte";
 import {
   tabs, pinId, isPinned, activate, closeTab, pin, unpin, togglePin, closeOthers, closeAllTabs, moveTabBeside, moveTabToEnd, canSplit, splitRight,
-  revealInTree, copyPath, renameTab, startDrag, endDrag, type TabItem, type TabGroup,
+  revealInTree, copyPath, renameTab, startDrag, endDrag, markTabDrag, type TabItem, type TabGroup,
 } from "./tabs.svelte";
 import { toolItems, type ToolEntry } from "./toolbar";
 import { readText } from "./vault-files";
@@ -197,21 +197,24 @@ export function trashFile(path: string): void {
 export function openMenu(e: MouseEvent, t: { id: string; path?: string; kind?: string }): void {
   e.preventDefault();
   const isOpen = tabs.open.includes(t.id), pinned = isPinned(t.id);
+  const title = tabs.groups.flatMap((g) => g.tabs).find((x) => x.id === t.id)?.title ?? (t.path ? shownName(t.path) : "Tab");
+  const folder = t.path ? dirOf(t.path) : "";
   side.menu = atPointer(e, [
     { label: pinned ? "Unpin" : "Pin", icon: "pin" as const, hint: keysOf("ui.tabs.pin"), run: () => (pinned ? unpin(t.id) : pin(t.id)) },
     ...(isOpen && canSplit(t.id) ? [{ label: "Split right", icon: "panel-right" as const, run: () => splitRight(t.id) }] : []),
     ...(t.path ? [
       { label: "Reveal in file tree", icon: "files" as const, run: () => revealInTree(t.path!) },
       ...revealItems(t.path),
+      { label: "Copy link", icon: "link" as const, detail: wikilinkFor(t.path), run: () => void navigator.clipboard.writeText(wikilinkFor(t.path!)).catch(() => {}) },
       { label: "Copy path", icon: "copy" as const, run: () => void copyPath(t.path!) },
     ] : []),
     ...(t.kind === "terminal" ? [{ label: "Rename…", icon: "edit" as const, run: () => startRename(t.id) }] : []),
     ...(t.path ? [{ label: "Rename file…", icon: "edit" as const, run: () => renameFile(t.path!) }] : []),
     ...embedItem(t.id),
-    ...(isOpen ? ["sep" as const, { label: "Close", icon: "close" as const, hint: keysOf("ui.close"), run: () => closeTab(t.id) }, { label: "Close others in this group", run: () => closeOthers(t.id) }, { label: "Close all tabs", run: closeAllTabs }] : []),
-    ...(t.path ? ["sep" as const, { label: "Move to Trash…", icon: "close" as const, danger: true, run: () => trashFile(t.path!) }] : []),
+    ...(isOpen ? ["sep" as const, { label: "Close", icon: "close" as const, hint: keysOf("ui.close"), run: () => closeTab(t.id) }, { label: "Close others in this group", icon: "minus" as const, run: () => closeOthers(t.id) }, { label: "Close all tabs", icon: "close" as const, run: closeAllTabs }] : []),
+    ...(t.path ? ["sep" as const, { label: "Move to Trash…", icon: "trash" as const, danger: true, run: () => trashFile(t.path!) }] : []),
     ...pluginMenu("tab", { path: t.path, kind: t.kind }),
-  ]);
+  ], { title, detail: t.path ? (folder ? `${folder}/` : "the vault's top folder") : t.kind === "terminal" ? "a terminal" : undefined, icon: t.path ? fileIcon(t.path) : t.kind === "terminal" ? "terminal" : "file" });
 }
 
 // terminals; double-click. The double-click also activates the terminal, which takes the focus a frame
@@ -235,7 +238,7 @@ export function finishRename(keep: boolean, fromBlur = false): void {
 
 export function dragStart(e: DragEvent, id: string): void {
   side.dragId = id;
-  if (tabs.open.includes(id)) startDrag(e, id); else e.dataTransfer?.setData("text/plain", id); // a resting pin: reorder only
+  if (tabs.open.includes(id)) startDrag(e, id); else if (e.dataTransfer) markTabDrag(e.dataTransfer, id); // a resting pin: reorder only
 }
 /** The rows glide to their new places only after a tab was dropped somewhere (a reorder the eye follows). Every
  *  other change — a tab closed, opened, retitled — moves them at once: a sliding row put the next close button under

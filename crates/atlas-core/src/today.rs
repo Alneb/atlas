@@ -118,6 +118,68 @@ pub fn tick_ref(ws: &crate::Workspace, t: &crate::api::TaskRef) -> Result<String
     Ok(was)
 }
 
+/// Removes the task `t` points at from its note, asked by the person (the Calendar's Delete on a task): its line and
+/// the lines indented under it (its description, its subtasks), which belong to it. Answers where they were (1-based)
+/// and what they said, so [`restore_lines`] can put them back (the undo). An open or a done task only: any other line
+/// is a conflict, never removed.
+pub fn delete_ref(ws: &crate::Workspace, t: &crate::api::TaskRef) -> Result<(u32, String)> {
+    let p = ws.resolve(&t.path)?;
+    let mut out = (0, String::new());
+    crate::vault_write::modify(&p, |text| {
+        let (next, at, gone) = without_task(text, t).ok_or(crate::Error::Conflict { current: None })?;
+        out = (at, gone);
+        Ok(next)
+    })?;
+    Ok(out)
+}
+
+/// [`delete_ref`] on a note's text: the text without the task's block, the block's first line, and the block.
+fn without_task(text: &str, t: &crate::api::TaskRef) -> Option<(String, u32, String)> {
+    let n = locate(text, t)? as usize;
+    let lines: Vec<&str> = text.split('\n').collect();
+    let head = *lines.get(n - 1)?;
+    parse_task(head).or_else(|| done_task(head))?;
+    let indent = |l: &str| l.len() - l.trim_start().len();
+    let own = indent(head);
+    // the block: the task's line, then every following line indented deeper (a blank line inside it only when an
+    // indented line follows it: a blank line before the next paragraph stays)
+    let mut end = n; // exclusive index into `lines`
+    while end < lines.len() {
+        let l = lines[end];
+        if l.trim().is_empty() {
+            let next = lines[end..].iter().position(|x| !x.trim().is_empty()).map(|k| end + k);
+            match next {
+                Some(k) if indent(lines[k]) > own => end = k + 1,
+                _ => break,
+            }
+        } else if indent(l) > own {
+            end += 1;
+        } else {
+            break;
+        }
+    }
+    let gone = lines[n - 1..end].join("\n");
+    let mut rest: Vec<&str> = lines[..n - 1].to_vec();
+    rest.extend_from_slice(&lines[end..]);
+    Some((rest.join("\n"), n as u32, gone))
+}
+
+/// Puts lines back at `line` (1-based; past the end: at the end): the undo of [`delete_ref`].
+pub fn restore_lines(ws: &crate::Workspace, path: &str, line: u32, lines: &str) -> Result<()> {
+    let p = ws.resolve(path)?;
+    crate::vault_write::modify(&p, |text| Ok(with_lines(text, line, lines)))
+}
+
+fn with_lines(text: &str, line: u32, block: &str) -> String {
+    let mut all: Vec<&str> = text.split('\n').collect();
+    // a text ending in a newline has an empty last "line": insert before it, never after
+    let last = if text.ends_with('\n') { all.len() - 1 } else { all.len() };
+    let at = (line.max(1) as usize - 1).min(last);
+    let parts: Vec<&str> = block.split('\n').collect();
+    all.splice(at..at, parts);
+    all.join("\n")
+}
+
 /// The 1-based line of `text` that holds the task `t` points at. By its block id first (`t.block`, else the one
 /// ending `t.text`), wherever the line moved; else line `t.line`, while it still holds `t.text`.
 pub fn locate(text: &str, t: &crate::api::TaskRef) -> Option<u32> {
@@ -600,6 +662,23 @@ fn is_mail(abs: &Path) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_deleted_task_takes_its_indented_lines_and_comes_back_on_undo() {
+        let note = "# Week\n\n- [ ] call the bank 📅 2026-12-01\n  ask about the card\n\n  - [ ] find the number\n- [ ] other\n\ntext\n";
+        let t = crate::api::TaskRef { path: "a.md".into(), line: 3, text: Some("call the bank".into()), block: None };
+        let (next, at, gone) = without_task(note, &t).expect("found");
+        assert_eq!(next, "# Week\n\n- [ ] other\n\ntext\n");
+        assert_eq!((at, gone.as_str()), (3, "- [ ] call the bank 📅 2026-12-01\n  ask about the card\n\n  - [ ] find the number"));
+        assert_eq!(with_lines(&next, at, &gone), note, "the undo gives the note back as it was");
+        // the last task of a note, and a line that is not a task any more
+        let end = "x\n- [x] done ✅ 2026-11-30\n";
+        let t2 = crate::api::TaskRef { path: "a.md".into(), line: 2, text: Some("done".into()), block: None };
+        assert_eq!(without_task(end, &t2).map(|(n, _, _)| n).as_deref(), Some("x\n"));
+        assert_eq!(with_lines("x\n", 2, "- [x] done ✅ 2026-11-30"), end);
+        let t3 = crate::api::TaskRef { path: "a.md".into(), line: 1, text: Some("x".into()), block: None };
+        assert!(without_task(end, &t3).is_none(), "a plain line is never removed");
+    }
 
     #[test]
     fn remembered_files_are_forgotten_once_gone_or_idle() {

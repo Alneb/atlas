@@ -37,6 +37,10 @@ modules:
       - install -Dm644 io.github.alneb.Atlas.desktop /app/share/applications/io.github.alneb.Atlas.desktop
       - install -Dm644 io.github.alneb.Atlas.metainfo.xml /app/share/metainfo/io.github.alneb.Atlas.metainfo.xml
       - install -Dm644 atlas.svg /app/share/icons/hicolor/scalable/apps/io.github.alneb.Atlas.svg
+      # PNGs beside the SVG: docks and software centres that skip scalable icons (and the AppStream icon cache) find one
+      - install -Dm644 128x128.png /app/share/icons/hicolor/128x128/apps/io.github.alneb.Atlas.png
+      - install -Dm644 128x128@2x.png /app/share/icons/hicolor/256x256/apps/io.github.alneb.Atlas.png
+      - install -Dm644 icon.png /app/share/icons/hicolor/512x512/apps/io.github.alneb.Atlas.png
     sources:
       - type: file
         path: ../../dist/atlas-app
@@ -57,3 +61,9 @@ modules:
         path: io.github.alneb.Atlas.metainfo.xml
       - type: file
         path: ../icon/atlas.svg
+      - type: file
+        path: ../../crates/atlas-app/icons/128x128.png
+      - type: file
+        path: ../../crates/atlas-app/icons/128x128@2x.png
+      - type: file
+        path: ../../crates/atlas-app/icons/icon.png

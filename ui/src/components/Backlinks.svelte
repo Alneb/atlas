@@ -72,7 +72,7 @@
     <button class="head" onclick={toggle} aria-expanded={expanded}>
       <Icon name={expanded ? "chevron-down" : "chevron"} size={12} />
       <Icon name="link" size={13} />
-      Linked mentions <span class="n">{links.length}</span>
+      <span class="title">Linked mentions</span> <span class="n">{links.length}</span>
       <span class="from">from {groups.length} note{groups.length === 1 ? "" : "s"}</span>
       {#if unlinked.length}<span class="from">· unlinked <span class="n soft">{unlinked.length}</span></span>{/if}
     </button>
@@ -116,6 +116,10 @@
   /* a phone: a header a finger can hit (the phone audit: 31 px under a library's card) */
   :global(html.phone) .head { min-height: 44px; }
   .head:hover { color: var(--text); }
+  /* one line in a narrow pane: the counts give way (ending in "…"), the words never stack one per line */
+  .head { white-space: nowrap; overflow: hidden; min-width: 0; }
+  .head > :global(*) { flex: none; }
+  .head > .from { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
   .n { color: var(--accent); font-weight: 600; font-variant-numeric: tabular-nums; }
   .from { color: var(--text-faint); }
   .list { overflow: auto; padding: 2px 10px 10px; display: flex; flex-direction: column; gap: 6px; }

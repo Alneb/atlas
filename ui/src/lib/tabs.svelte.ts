@@ -401,7 +401,15 @@ export function startDrag(e: DragEvent, id: string): void {
   if (!d || !p || !e.dataTransfer) return;
   LocalSelectionTransfer.getInstance<PanelTransfer>().setData([new PanelTransfer(d.id, p.group.id, id)], PanelTransfer.prototype);
   e.dataTransfer.effectAllowed = "move";
-  e.dataTransfer.setData("text/plain", item(p, null).tip);
+  markTabDrag(e.dataTransfer, item(p, null).tip);
+}
+/** A tab's drag data: its name under Atlas's own type, and an empty text/plain (a drag needs one; dockview's own tabs
+ *  do the same). The name used to be the text/plain: dropped on a note's edge to split it, the editor also took the
+ *  drop as text and wrote the tab's path into that note. */
+export const TAB_DRAG_TYPE = "application/x-atlas-tab";
+export function markTabDrag(dt: DataTransfer, name: string): void {
+  dt.setData(TAB_DRAG_TYPE, name);
+  dt.setData("text/plain", "");
 }
 export function endDrag(): void {
   LocalSelectionTransfer.getInstance<PanelTransfer>().clearData(PanelTransfer.prototype);

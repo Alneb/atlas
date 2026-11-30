@@ -1,18 +1,18 @@
-import { $ as e, A as t, B as n, C as r, Ct as i, D as a, Dt as o, E as s, Et as c, F as l, G as u, H as d, I as f, J as p, K as m, L as h, M as g, N as _, O as v, P as y, Q as b, R as x, S, St as C, T as w, Tt as T, U as ee, W as te, X as E, Y as D, Z as O, _ as k, _t as A, at as j, bt as M, c as N, ct as ne, d as re, dt as P, et as F, f as I, ft as ie, g as L, gt as R, h as z, ht as B, i as V, it as ae, j as H, k as oe, l as se, lt as U, m as W, mt as G, n as ce, nt as le, o as K, ot as q, p as ue, pt as de, q as fe, r as pe, rt as J, s as me, st as Y, t as he, tt as X, u as ge, ut as _e, v as ve, vt as Z, w as ye, wt as be, x as xe, xt as Q, y as Se, yt as $, z as Ce } from "./ui-lib/layout.js";
+import { $ as e, A as t, B as n, C as r, Ct as i, D as a, Dt as o, E as s, Et as c, F as l, G as u, H as d, I as f, J as p, K as m, L as h, M as g, N as _, O as v, Ot as y, P as b, Q as x, R as S, S as C, St as w, T, Tt as E, U as ee, W as D, X as te, Y as O, Z as k, _ as A, _t as j, at as ne, bt as M, c as N, ct as re, d as P, dt as F, et as I, f as L, ft as ie, g as ae, gt as R, h as oe, ht as z, i as B, it as se, j as ce, k as V, l as le, lt as H, m as U, mt as W, n as ue, nt as G, o as de, ot as K, p as fe, pt as pe, q as me, r as he, rt as q, s as ge, st as J, t as _e, tt as Y, u as ve, ut as ye, v as be, vt as X, w as xe, wt as Se, x as Ce, xt as Z, y as we, yt as Q, z as $ } from "./ui-lib/layout.js";
 // ui/src/lib/pane-nav.ts
-var we = globalThis.atlasPaneNav ??= [];
-function Te(e, t, n) {
+var Te = globalThis.atlasPaneNav ??= [];
+function Ee(e, t, n) {
 	let r = {
 		el: e,
 		step: t,
 		can: n
 	};
-	return we.push(r), () => {
-		let e = we.indexOf(r);
-		e >= 0 && we.splice(e, 1);
+	return Te.push(r), () => {
+		let e = Te.indexOf(r);
+		e >= 0 && Te.splice(e, 1);
 	};
 }
-var Ee = class {
+var De = class {
 	here;
 	apply;
 	same;
@@ -45,173 +45,173 @@ var Ee = class {
 		}
 	}
 	attach(e) {
-		return Te(e, (e) => this.step(e), (e) => this.can(e));
+		return Ee(e, (e) => this.step(e), (e) => this.can(e));
 	}
-}, De = "notes", Oe = (e) => {
+}, Oe = "notes", ke = (e) => {
 	try {
 		return localStorage.getItem(`atlas-calendar-${e}`);
 	} catch {
 		return null;
 	}
-}, ke = (e, t) => {
+}, Ae = (e, t) => {
 	try {
 		localStorage.setItem(`atlas-calendar-${e}`, t);
 	} catch {}
-}, Ae = class {
+}, je = class {
 	atlas;
-	#e = M(Z([]));
+	#e = M(X([]));
 	get sources() {
-		return U(this.#e);
+		return H(this.#e);
 	}
 	set sources(e) {
-		$(this.#e, e, !0);
+		Q(this.#e, e, !0);
 	}
-	#t = M(Z([]));
+	#t = M(X([]));
 	get accounts() {
-		return U(this.#t);
+		return H(this.#t);
 	}
 	set accounts(e) {
-		$(this.#t, e, !0);
+		Q(this.#t, e, !0);
 	}
-	#n = M(Z([]));
+	#n = M(X([]));
 	get events() {
-		return U(this.#n);
+		return H(this.#n);
 	}
 	set events(e) {
-		$(this.#n, e, !0);
+		Q(this.#n, e, !0);
 	}
 	#r = M("week");
 	get view() {
-		return U(this.#r);
+		return H(this.#r);
 	}
 	set view(e) {
-		$(this.#r, e, !0);
+		Q(this.#r, e, !0);
 	}
-	#i = M(Z(k(Oe("span")) ? Oe("span") : "60days"));
+	#i = M(X(A(ke("span")) ? ke("span") : "60days"));
 	get span() {
-		return U(this.#i);
+		return H(this.#i);
 	}
 	set span(e) {
-		$(this.#i, e, !0);
+		Q(this.#i, e, !0);
 	}
-	#a = M(Z(a(/* @__PURE__ */ new Date())));
+	#a = M(X(a(/* @__PURE__ */ new Date())));
 	get cursor() {
-		return U(this.#a);
+		return H(this.#a);
 	}
 	set cursor(e) {
-		$(this.#a, e, !0);
+		Q(this.#a, e, !0);
 	}
 	#o = M(!0);
 	get loading() {
-		return U(this.#o);
+		return H(this.#o);
 	}
 	set loading(e) {
-		$(this.#o, e, !0);
+		Q(this.#o, e, !0);
 	}
 	#s = M(!1);
 	get syncing() {
-		return U(this.#s);
+		return H(this.#s);
 	}
 	set syncing(e) {
-		$(this.#s, e, !0);
+		Q(this.#s, e, !0);
 	}
 	#c = M("");
 	get error() {
-		return U(this.#c);
+		return H(this.#c);
 	}
 	set error(e) {
-		$(this.#c, e, !0);
+		Q(this.#c, e, !0);
 	}
 	#l = M(!0);
 	get configured() {
-		return U(this.#l);
+		return H(this.#l);
 	}
 	set configured(e) {
-		$(this.#l, e, !0);
+		Q(this.#l, e, !0);
 	}
 	#u = M(null);
 	get write() {
-		return U(this.#u);
+		return H(this.#u);
 	}
 	set write(e) {
-		$(this.#u, e, !0);
+		Q(this.#u, e, !0);
 	}
-	#d = M(Z(Oe("last")));
+	#d = M(X(ke("last")));
 	get last() {
-		return U(this.#d);
+		return H(this.#d);
 	}
 	set last(e) {
-		$(this.#d, e, !0);
+		Q(this.#d, e, !0);
 	}
-	#f = M(Z([]));
+	#f = M(X([]));
 	get hidden() {
-		return U(this.#f);
+		return H(this.#f);
 	}
 	set hidden(e) {
-		$(this.#f, e, !0);
+		Q(this.#f, e, !0);
 	}
-	#p = M(Z({}));
+	#p = M(X({}));
 	get colors() {
-		return U(this.#p);
+		return H(this.#p);
 	}
 	set colors(e) {
-		$(this.#p, e, !0);
+		Q(this.#p, e, !0);
 	}
-	#m = M(Z([]));
+	#m = M(X([]));
 	get toasts() {
-		return U(this.#m);
+		return H(this.#m);
 	}
 	set toasts(e) {
-		$(this.#m, e, !0);
+		Q(this.#m, e, !0);
 	}
 	#h = M(null);
 	get results() {
-		return U(this.#h);
+		return H(this.#h);
 	}
 	set results(e) {
-		$(this.#h, e, !0);
+		Q(this.#h, e, !0);
 	}
 	#g = M("");
 	get query() {
-		return U(this.#g);
+		return H(this.#g);
 	}
 	set query(e) {
-		$(this.#g, e, !0);
+		Q(this.#g, e, !0);
 	}
-	#_ = M(Z(/* @__PURE__ */ new Date()));
+	#_ = M(X(/* @__PURE__ */ new Date()));
 	get now() {
-		return U(this.#_);
+		return H(this.#_);
 	}
 	set now(e) {
-		$(this.#_, e, !0);
+		Q(this.#_, e, !0);
 	}
-	#v = M(Z([]));
+	#v = M(X([]));
 	get tasks() {
-		return U(this.#v);
+		return H(this.#v);
 	}
 	set tasks(e) {
-		$(this.#v, e, !0);
+		Q(this.#v, e, !0);
 	}
 	#y = M(null);
 	get placing() {
-		return U(this.#y);
+		return H(this.#y);
 	}
 	set placing(e) {
-		$(this.#y, e, !0);
+		Q(this.#y, e, !0);
 	}
 	#b = M(!1);
 	get narrow() {
-		return U(this.#b);
+		return H(this.#b);
 	}
 	set narrow(e) {
-		$(this.#b, e, !0);
+		Q(this.#b, e, !0);
 	}
 	seq = 0;
 	timer;
 	constructor(e) {
 		this.atlas = e;
 		let t = e.plugin.settings;
-		this.view = Oe("view") ?? String(t.default_view ?? "week"), this.hidden = (t.hidden ?? []).slice();
+		this.view = ke("view") ?? String(t.default_view ?? "week"), this.hidden = (t.hidden ?? []).slice();
 		for (let e of t.colors ?? []) {
 			let t = e.lastIndexOf(":");
 			t > 0 && (this.colors[e.slice(0, t).trim()] = e.slice(t + 1).trim());
@@ -221,10 +221,10 @@ var Ee = class {
 		return this.atlas.plugin.settings;
 	}
 	get first() {
-		return H(this.settings.week_start);
+		return ce(this.settings.week_start);
 	}
 	get h12() {
-		return z(this.settings.time_format);
+		return oe(this.settings.time_format);
 	}
 	get showNotes() {
 		return this.settings.show_notes === !0;
@@ -259,7 +259,7 @@ var Ee = class {
 					to: N(e, 41)
 				};
 			}
-			case "agenda": return ge(this.span, t, this.first);
+			case "agenda": return ve(this.span, t, this.first);
 			case "year": return {
 				from: new Date(t.getFullYear(), 0, 1),
 				to: new Date(t.getFullYear(), 11, 31)
@@ -273,16 +273,16 @@ var Ee = class {
 	}
 	colorOf(e) {
 		if (e === "notes") return this.colors.notes ?? this.colors.Notes ?? "var(--accent)";
-		if (e === "tasks") return this.colors.tasks ?? "var(--text-muted)";
+		if (e === "tasks") return this.colors.tasks ?? "#14b8a6";
 		let t = this.sources.find((t) => t.id === e);
-		return this.colors[e] ?? this.colors[t?.name ?? ""] ?? t?.shown_color ?? t?.color ?? L(e);
+		return this.colors[e] ?? this.colors[t?.name ?? ""] ?? t?.shown_color ?? t?.color ?? ae(e);
 	}
 	isHidden(e, t = e) {
 		return this.hidden.includes(e) || this.hidden.includes(t);
 	}
 	async loadSources() {
 		try {
-			let e = await I(this.atlas, "watch", {}, 30);
+			let e = await L(this.atlas, "watch", {}, 30);
 			this.sources = e.sources, this.accounts = e.accounts ?? [], this.write = e.write, this.configured = e.configured;
 		} catch (e) {
 			this.error = e.message;
@@ -292,7 +292,7 @@ var Ee = class {
 		let { from: t, to: n } = this.range(), r = ++this.seq;
 		e || (this.loading = !0);
 		try {
-			let e = this.sources.filter((e) => !this.isHidden(e.id, e.name)).map((e) => e.id), [i, a] = await Promise.all([I(this.atlas, "range", {
+			let e = this.sources.filter((e) => !this.isHidden(e.id, e.name)).map((e) => e.id), [i, a] = await Promise.all([L(this.atlas, "range", {
 				from: g(t),
 				to: g(n),
 				sources: e,
@@ -318,7 +318,7 @@ var Ee = class {
 					all_day: !0,
 					recurring: !1,
 					free: !0,
-					calendar: me,
+					calendar: ge,
 					calendar_name: e.props.from === "note" ? "Deadline (note)" : "Task",
 					writable: !1,
 					task: e
@@ -344,6 +344,22 @@ var Ee = class {
 			this.tasks = t, this.toast(`Not ticked: ${e.message}`, "error");
 		}
 	}
+	get canDeleteTask() {
+		return typeof this.atlas.deleteTask == "function";
+	}
+	async deleteTask(e) {
+		if (!this.canDeleteTask || e.line == null) return;
+		let t = this.tasks;
+		this.tasks = t.filter((t) => !(t.task && t.task.path === e.path && t.task.line === e.line));
+		try {
+			let t = await this.atlas.deleteTask(e.path, e.line, e.title);
+			this.toast(`Deleted “${e.title}” from ${e.path.replace(/\.md$/, "")}`, void 0, async () => {
+				await this.atlas.restoreTask(e.path, t.line, t.text), await this.load(!0);
+			});
+		} catch (e) {
+			this.tasks = t, this.toast(`Not deleted: ${e.message}`, "error");
+		}
+	}
 	shownEvents() {
 		return this.tasks.length ? [...this.events, ...this.tasks] : this.events;
 	}
@@ -355,7 +371,7 @@ var Ee = class {
 		if (this.placing = null, !r) return !1;
 		let i = this.newCalendar() ?? void 0;
 		try {
-			let a = await I(this.atlas, "time_block", {
+			let a = await L(this.atlas, "time_block", {
 				summary: r.title,
 				start: t(e),
 				end: t(n),
@@ -387,7 +403,7 @@ var Ee = class {
 			label: "Move ⏳ too",
 			run: async () => {
 				try {
-					let n = await I(this.atlas, "move_tasks", { note: e.note });
+					let n = await L(this.atlas, "move_tasks", { note: e.note });
 					this.toast(n.failed.length ? `Not moved: ${n.failed.join("; ")}` : `${n.moved === 1 ? "Its task is" : `${n.moved} tasks are`} now ⏳ ${t}`, n.failed.length ? "error" : "success");
 				} catch (e) {
 					this.toast(`Not moved: ${e.message}`, "error");
@@ -401,7 +417,7 @@ var Ee = class {
 	async sync(e = !0) {
 		this.syncing = !0;
 		try {
-			let t = await I(this.atlas, "refresh", { force: e }, 300);
+			let t = await L(this.atlas, "refresh", { force: e }, 300);
 			await this.loadSources(), t.changed && await this.load(!0), t.errors.length && this.toast(t.errors[0], "error");
 		} catch (e) {
 			this.error ||= e.message;
@@ -409,8 +425,8 @@ var Ee = class {
 			this.syncing = !1;
 		}
 	}
-	steps = new Ee(() => this.spot(), (e) => {
-		this.cursor = new Date(e.day), this.view = e.view, ke("view", e.view), this.results = null, this.load();
+	steps = new De(() => this.spot(), (e) => {
+		this.cursor = new Date(e.day), this.view = e.view, Ae("view", e.view), this.results = null, this.load();
 	});
 	spot() {
 		return {
@@ -420,10 +436,10 @@ var Ee = class {
 	}
 	setView(e) {
 		let t = this.spot();
-		this.view = e, ke("view", e), this.results = null, this.load(), this.steps.left(t);
+		this.view = e, Ae("view", e), this.results = null, this.load(), this.steps.left(t);
 	}
 	setSpan(e) {
-		this.span = e, ke("span", e), this.load();
+		this.span = e, Ae("span", e), this.load();
 	}
 	go(e, t) {
 		let n = this.spot();
@@ -437,15 +453,15 @@ var Ee = class {
 			day: () => N(t, e),
 			week: () => N(t, 7 * e),
 			workweek: () => N(t, 7 * e),
-			month: () => se(new Date(t.getFullYear(), t.getMonth(), 1), e),
-			agenda: () => N(t, re(this.span) * e),
+			month: () => le(new Date(t.getFullYear(), t.getMonth(), 1), e),
+			agenda: () => N(t, P(this.span) * e),
 			year: () => new Date(t.getFullYear() + e, t.getMonth(), 1)
 		}[this.shown()]();
 		this.go(n);
 	}
 	title(e = this.shown()) {
 		let { from: t, to: n } = this.range(e), r = this.cursor;
-		if (e === "day" || e === "agenda" && w(t, n)) return r.toLocaleDateString(void 0, {
+		if (e === "day" || e === "agenda" && T(t, n)) return r.toLocaleDateString(void 0, {
 			weekday: "long",
 			day: "numeric",
 			month: "long",
@@ -494,7 +510,21 @@ var Ee = class {
 		return e(this.last) ? this.last : e(this.write) ? this.write : this.writable()[0]?.id ?? null;
 	}
 	remember(e) {
-		e && (this.last = e, ke("last", e));
+		e && (this.last = e, Ae("last", e));
+	}
+	async addLocalCalendar(e, t) {
+		try {
+			let n = await L(this.atlas, "new_calendar", {
+				account: e,
+				name: t
+			});
+			await this.loadSources(), await this.load(!0), this.toast(`New calendar “${t}” · ${n.path}`, "success", void 0, {
+				label: "Open the file",
+				run: () => this.atlas.open(n.path)
+			});
+		} catch (e) {
+			this.toast(`No new calendar: ${e.message}`, "error");
+		}
 	}
 	toast(e, t, n, r) {
 		let i = Date.now() + Math.random();
@@ -512,7 +542,7 @@ var Ee = class {
 	undoer(e, t) {
 		if (e !== void 0) return async () => {
 			try {
-				await I(this.atlas, "undo", { id: e }), this.toast(`${t} undone`);
+				await L(this.atlas, "undo", { id: e }), this.toast(`${t} undone`);
 			} catch (e) {
 				this.toast(`Not undone: ${e.message}`, "error");
 			}
@@ -565,7 +595,7 @@ var Ee = class {
 		};
 		this.events = [...this.events, n], this.remember(t);
 		try {
-			let r = await I(this.atlas, "create", {
+			let r = await L(this.atlas, "create", {
 				...e,
 				calendar: t
 			});
@@ -591,7 +621,7 @@ var Ee = class {
 		}
 		try {
 			t.move_to && this.remember(t.move_to);
-			let i = await I(this.atlas, "update", {
+			let i = await L(this.atlas, "update", {
 				...t,
 				calendar: e.calendar,
 				href: e.href,
@@ -618,7 +648,7 @@ var Ee = class {
 			answer: t
 		} : n);
 		try {
-			return await I(this.atlas, "respond", {
+			return await L(this.atlas, "respond", {
 				calendar: e.calendar,
 				href: e.href,
 				partstat: t
@@ -634,7 +664,7 @@ var Ee = class {
 		if (t) {
 			this.events = this.events.filter((n) => n.uid !== e.uid || t === "this" && n.rid !== e.rid);
 			try {
-				let n = await I(this.atlas, "delete", {
+				let n = await L(this.atlas, "delete", {
 					calendar: e.calendar,
 					href: e.href,
 					uid: e.uid,
@@ -650,7 +680,7 @@ var Ee = class {
 		}
 	}
 	duplicate(e) {
-		let n = W(e), r = ue(e), i = e.all_day ? {
+		let n = U(e), r = fe(e), i = e.all_day ? {
 			start: g(n),
 			end: g(r)
 		} : {
@@ -670,13 +700,13 @@ var Ee = class {
 	async search(e) {
 		if (this.query = e, !e.trim()) this.results = null;
 		else try {
-			this.results = (await I(this.atlas, "search", { q: e })).events;
+			this.results = (await L(this.atlas, "search", { q: e })).events;
 		} catch (e) {
 			this.toast(e.message, "error");
 		}
 	}
 	static fields(e) {
-		let n = W(e), r = ue(e);
+		let n = U(e), r = fe(e);
 		return e.all_day ? {
 			start: g(n),
 			end: g(N(r, -1))
@@ -685,23 +715,23 @@ var Ee = class {
 			end: t(r)
 		};
 	}
-}, je = J("<span class=\"h svelte-1jq00cd\"> </span>"), Me = J("<button> </button>"), Ne = J("<button class=\"link svelte-1jq00cd\">Set it up…</button>"), Pe = J("<h3 class=\"svelte-1jq00cd\">Calendars</h3> <ul class=\"svelte-1jq00cd\"><li class=\"none svelte-1jq00cd\"> <!></li></ul>", 1), Fe = J("<span class=\"err svelte-1jq00cd\">!</span>"), Ie = ae("<svg viewBox=\"0 0 12 12\" width=\"10\" height=\"10\" aria-hidden=\"true\"><path d=\"M2.5 6.5l2.2 2.2L9.5 3.8\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path></svg>"), Le = J("<span class=\"ro svelte-1jq00cd\" title=\"A subscription: read-only\"><!></span>"), Re = J("<span class=\"ro svelte-1jq00cd\" title=\"Read-only\">ro</span>"), ze = J("<button class=\"pc svelte-1jq00cd\" role=\"option\"></button>"), Be = J("<div class=\"palette svelte-1jq00cd\" role=\"listbox\" aria-label=\"Colours\"></div>"), Ve = J("<li class=\"svelte-1jq00cd\"><button class=\"cal svelte-1jq00cd\" role=\"checkbox\"><span><!></span> <span class=\"name svelte-1jq00cd\"> </span> <!> <!></button> <button class=\"tool small svelte-1jq00cd\" title=\"Colour\"><span class=\"swatch svelte-1jq00cd\"></span></button> <!></li>"), He = J("<li class=\"none svelte-1jq00cd\"> </li>"), Ue = J("<h3 class=\"svelte-1jq00cd\"> <!></h3> <ul class=\"svelte-1jq00cd\"></ul>", 1), We = J("<li class=\"svelte-1jq00cd\"><button class=\"cal svelte-1jq00cd\" role=\"checkbox\" title=\"Notes marked important: true with due: / event:\"><span><!></span> <span class=\"name svelte-1jq00cd\">Important notes</span></button></li>"), Ge = J("<div class=\"side svelte-1jq00cd\"><button class=\"create atlas-btn primary svelte-1jq00cd\"><!>Create</button> <div class=\"mini svelte-1jq00cd\" aria-label=\"Pick a day\"><div class=\"mhead svelte-1jq00cd\"><span class=\"mtitle svelte-1jq00cd\"> </span> <button class=\"tool svelte-1jq00cd\" aria-label=\"Previous month\"><!></button> <button class=\"tool svelte-1jq00cd\" aria-label=\"Next month\"><!></button></div> <div class=\"mgrid svelte-1jq00cd\"><!> <!></div></div> <!> <!> <h3 class=\"svelte-1jq00cd\">In the vault</h3> <ul class=\"svelte-1jq00cd\"><li class=\"svelte-1jq00cd\"><button class=\"cal svelte-1jq00cd\" role=\"checkbox\" title=\"Open tasks with a 📅 or ⏳ date and notes with due:, on their day (click one to time-block it)\"><span><!></span> <span class=\"name svelte-1jq00cd\">Tasks &amp; deadlines</span></button></li> <!></ul> <button class=\"link add svelte-1jq00cd\"><!>Add an account or a subscription…</button></div>"), Ke = {
+}, Me = q("<span class=\"h svelte-1jq00cd\"> </span>"), Ne = q("<button> </button>"), Pe = q("<button class=\"link svelte-1jq00cd\">Set it up…</button>"), Fe = q("<h3 class=\"svelte-1jq00cd\">Calendars</h3> <ul class=\"svelte-1jq00cd\"><li class=\"none svelte-1jq00cd\"> <!></li></ul>", 1), Ie = q("<span class=\"err svelte-1jq00cd\">!</span>"), Le = q("<button class=\"tool hadd svelte-1jq00cd\" title=\"New calendar (a .ics file in the vault)\"><!></button>"), Re = q("<input class=\"newcal svelte-1jq00cd\" placeholder=\"Calendar name, Enter\"/>"), ze = se("<svg viewBox=\"0 0 12 12\" width=\"10\" height=\"10\" aria-hidden=\"true\"><path d=\"M2.5 6.5l2.2 2.2L9.5 3.8\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path></svg>"), Be = q("<span class=\"ro svelte-1jq00cd\" title=\"A subscription: read-only\"><!></span>"), Ve = q("<span class=\"ro svelte-1jq00cd\" title=\"Read-only\">ro</span>"), He = q("<button class=\"pc svelte-1jq00cd\" role=\"option\"></button>"), Ue = q("<div class=\"palette svelte-1jq00cd\" role=\"listbox\" aria-label=\"Colours\"></div>"), We = q("<li class=\"svelte-1jq00cd\"><button class=\"cal svelte-1jq00cd\" role=\"checkbox\"><span><!></span> <span class=\"name svelte-1jq00cd\"> </span> <!> <!></button> <button class=\"tool small svelte-1jq00cd\" title=\"Colour\"><span class=\"swatch svelte-1jq00cd\"></span></button> <!></li>"), Ge = q("<li class=\"none svelte-1jq00cd\"> </li>"), Ke = q("<h3 class=\"svelte-1jq00cd\"> <!><!></h3> <!> <ul class=\"svelte-1jq00cd\"></ul>", 1), qe = q("<li class=\"svelte-1jq00cd\"><button class=\"cal svelte-1jq00cd\" role=\"checkbox\" title=\"Notes marked important: true with due: / event:\"><span><!></span> <span class=\"name svelte-1jq00cd\">Important notes</span></button></li>"), Je = q("<div class=\"side svelte-1jq00cd\"><button class=\"create atlas-btn primary svelte-1jq00cd\"><!>Create</button> <div class=\"mini svelte-1jq00cd\" aria-label=\"Pick a day\"><div class=\"mhead svelte-1jq00cd\"><span class=\"mtitle svelte-1jq00cd\"> </span> <button class=\"tool svelte-1jq00cd\" aria-label=\"Previous month\"><!></button> <button class=\"tool svelte-1jq00cd\" aria-label=\"Next month\"><!></button></div> <div class=\"mgrid svelte-1jq00cd\"><!> <!></div></div> <!> <!> <h3 class=\"svelte-1jq00cd\">In the vault</h3> <ul class=\"svelte-1jq00cd\"><li class=\"svelte-1jq00cd\"><button class=\"cal svelte-1jq00cd\" role=\"checkbox\" title=\"Open tasks with a 📅 or ⏳ date and notes with due:, on their day (click one to time-block it)\"><span><!></span> <span class=\"name svelte-1jq00cd\">Tasks &amp; deadlines</span></button></li> <!></ul> <button class=\"link add svelte-1jq00cd\"><!>Add an account, a local calendar or a subscription…</button></div>"), Ye = {
 	hash: "svelte-1jq00cd",
-	code: ".side.svelte-1jq00cd {height:100%;overflow-y:auto;padding:12px 10px 24px;display:flex;flex-direction:column;gap:4px;box-sizing:border-box;}.create.svelte-1jq00cd {display:inline-flex;align-items:center;gap:6px;align-self:flex-start;margin:0 0 10px 4px;padding:7px 16px;}.mini.svelte-1jq00cd {padding:0 2px 10px;}.mhead.svelte-1jq00cd {display:flex;align-items:center;gap:2px;padding:0 0 4px 6px;}.mtitle.svelte-1jq00cd {flex:1;font-weight:600;font-size:0.9em;color:var(--heading);}.mgrid.svelte-1jq00cd {display:grid;grid-template-columns:repeat(7, 1fr);gap:1px;}.h.svelte-1jq00cd {font-size:0.68em;color:var(--text-faint);text-align:center;padding:2px 0;}.d.svelte-1jq00cd {all:unset;cursor:pointer;text-align:center;font-size:0.76em;line-height:24px;border-radius:999px;font-variant-numeric:tabular-nums;color:var(--text-muted);position:relative;}.d.svelte-1jq00cd:hover {background:var(--bg-hover);color:var(--text);}.d.other.svelte-1jq00cd {color:var(--text-faint);}.d.on.svelte-1jq00cd {background:var(--accent-soft);color:var(--accent-strong);border-radius:0;}.d.busy.svelte-1jq00cd::after {content:\"\";position:absolute;left:50%;bottom:2px;width:3px;height:3px;border-radius:50%;background:currentColor;transform:translateX(-50%);opacity:0.6;}.d.today.svelte-1jq00cd {background:var(--accent);color:var(--accent-fg);font-weight:700;border-radius:999px;}.d.svelte-1jq00cd:focus-visible, .cal.svelte-1jq00cd:focus-visible, .tool.svelte-1jq00cd:focus-visible, .pc.svelte-1jq00cd:focus-visible, .link.svelte-1jq00cd:focus-visible {outline:2px solid var(--accent);outline-offset:-1px;}h3.svelte-1jq00cd {margin:10px 6px 2px;font-size:0.72em;text-transform:uppercase;letter-spacing:0.06em;color:var(--text-faint);font-weight:600;}ul.svelte-1jq00cd {list-style:none;margin:0;padding:0;display:grid;gap:1px;}li.svelte-1jq00cd {position:relative;display:flex;align-items:center;}.cal.svelte-1jq00cd {all:unset;flex:1;min-width:0;cursor:pointer;display:flex;align-items:center;gap:9px;padding:5px 6px;border-radius:var(--radius-sm);color:var(--text);font-size:0.9em;}.cal.svelte-1jq00cd:hover {background:var(--bg-hover);}.box.svelte-1jq00cd {width:14px;height:14px;border-radius:4px;background:var(--c);border:2px solid var(--c);box-sizing:border-box;display:grid;place-items:center;color:#fff;flex:none;}.box.off.svelte-1jq00cd {background:transparent;}.name.svelte-1jq00cd {flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}.err.svelte-1jq00cd {color:var(--red);font-weight:700;}.ro.svelte-1jq00cd {color:var(--text-faint);font-size:0.75em;}.tool.svelte-1jq00cd {all:unset;cursor:pointer;padding:5px;border-radius:var(--radius-sm);color:var(--text-muted);display:grid;place-items:center;min-width:24px;min-height:24px;box-sizing:border-box;}.tool.svelte-1jq00cd:hover {background:var(--bg-hover);color:var(--text);}.small.svelte-1jq00cd {opacity:0;}li.svelte-1jq00cd:hover .small:where(.svelte-1jq00cd), .small.svelte-1jq00cd:focus-visible {opacity:1;}.swatch.svelte-1jq00cd {width:10px;height:10px;border-radius:50%;background:var(--c);}.palette.svelte-1jq00cd {position:absolute;right:0;top:100%;z-index:20;display:grid;grid-template-columns:repeat(6, 22px);gap:6px;padding:8px;background:var(--bg-elev);border:1px solid var(--border-strong);border-radius:var(--radius);box-shadow:var(--shadow-md, 0 8px 24px rgba(0,0,0,.25));}.pc.svelte-1jq00cd {all:unset;cursor:pointer;width:22px;height:22px;border-radius:50%;background:var(--c);}.pc[aria-selected=\"true\"].svelte-1jq00cd {box-shadow:0 0 0 2px var(--bg-elev), 0 0 0 4px var(--c);}.none.svelte-1jq00cd {color:var(--text-faint);font-size:0.85em;padding:4px 6px;gap:6px;flex-wrap:wrap;}.link.svelte-1jq00cd {all:unset;cursor:pointer;color:var(--accent);font-size:0.85em;display:inline-flex;align-items:center;gap:4px;}.add.svelte-1jq00cd {margin:10px 6px 0;}"
+	code: ".side.svelte-1jq00cd {height:100%;overflow-y:auto;padding:12px 10px 24px;display:flex;flex-direction:column;gap:4px;box-sizing:border-box;}.create.svelte-1jq00cd {display:inline-flex;align-items:center;gap:6px;align-self:flex-start;margin:0 0 10px 4px;padding:7px 16px;}.mini.svelte-1jq00cd {padding:0 2px 10px;}.mhead.svelte-1jq00cd {display:flex;align-items:center;gap:2px;padding:0 0 4px 6px;}.mtitle.svelte-1jq00cd {flex:1;font-weight:600;font-size:0.9em;color:var(--heading);}.mgrid.svelte-1jq00cd {display:grid;grid-template-columns:repeat(7, 1fr);gap:1px;}.h.svelte-1jq00cd {font-size:0.68em;color:var(--text-faint);text-align:center;padding:2px 0;}.d.svelte-1jq00cd {all:unset;cursor:pointer;text-align:center;font-size:0.76em;line-height:24px;border-radius:999px;font-variant-numeric:tabular-nums;color:var(--text-muted);position:relative;}.d.svelte-1jq00cd:hover {background:var(--bg-hover);color:var(--text);}.d.other.svelte-1jq00cd {color:var(--text-faint);}.d.on.svelte-1jq00cd {background:var(--accent-soft);color:var(--accent-strong);border-radius:0;}.d.busy.svelte-1jq00cd::after {content:\"\";position:absolute;left:50%;bottom:2px;width:3px;height:3px;border-radius:50%;background:currentColor;transform:translateX(-50%);opacity:0.6;}.d.today.svelte-1jq00cd {background:var(--accent);color:var(--accent-fg);font-weight:700;border-radius:999px;}.d.svelte-1jq00cd:focus-visible, .cal.svelte-1jq00cd:focus-visible, .tool.svelte-1jq00cd:focus-visible, .pc.svelte-1jq00cd:focus-visible, .link.svelte-1jq00cd:focus-visible {outline:2px solid var(--accent);outline-offset:-1px;}h3.svelte-1jq00cd {margin:10px 6px 2px;font-size:0.72em;text-transform:uppercase;letter-spacing:0.06em;color:var(--text-faint);font-weight:600;}ul.svelte-1jq00cd {list-style:none;margin:0;padding:0;display:grid;gap:1px;}li.svelte-1jq00cd {position:relative;display:flex;align-items:center;}.cal.svelte-1jq00cd {all:unset;flex:1;min-width:0;cursor:pointer;display:flex;align-items:center;gap:9px;padding:5px 6px;border-radius:var(--radius-sm);color:var(--text);font-size:0.9em;}.cal.svelte-1jq00cd:hover {background:var(--bg-hover);}.box.svelte-1jq00cd {width:14px;height:14px;border-radius:4px;background:var(--c);border:2px solid var(--c);box-sizing:border-box;display:grid;place-items:center;color:#fff;flex:none;}.box.off.svelte-1jq00cd {background:transparent;}.name.svelte-1jq00cd {flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}.err.svelte-1jq00cd {color:var(--red);font-weight:700;}.ro.svelte-1jq00cd {color:var(--text-faint);font-size:0.75em;}.tool.svelte-1jq00cd {all:unset;cursor:pointer;padding:5px;border-radius:var(--radius-sm);color:var(--text-muted);display:grid;place-items:center;min-width:24px;min-height:24px;box-sizing:border-box;}.tool.svelte-1jq00cd:hover {background:var(--bg-hover);color:var(--text);}.small.svelte-1jq00cd {opacity:0;}li.svelte-1jq00cd:hover .small:where(.svelte-1jq00cd), .small.svelte-1jq00cd:focus-visible {opacity:1;}.swatch.svelte-1jq00cd {width:10px;height:10px;border-radius:50%;background:var(--c);}.palette.svelte-1jq00cd {position:absolute;right:0;top:100%;z-index:20;display:grid;grid-template-columns:repeat(6, 22px);gap:6px;padding:8px;background:var(--bg-elev);border:1px solid var(--border-strong);border-radius:var(--radius);box-shadow:var(--shadow-md, 0 8px 24px rgba(0,0,0,.25));}.pc.svelte-1jq00cd {all:unset;cursor:pointer;width:22px;height:22px;border-radius:50%;background:var(--c);}.pc[aria-selected=\"true\"].svelte-1jq00cd {box-shadow:0 0 0 2px var(--bg-elev), 0 0 0 4px var(--c);}.none.svelte-1jq00cd {color:var(--text-faint);font-size:0.85em;padding:4px 6px;gap:6px;flex-wrap:wrap;}.link.svelte-1jq00cd {all:unset;cursor:pointer;color:var(--accent);font-size:0.85em;display:inline-flex;align-items:center;gap:4px;}.add.svelte-1jq00cd {margin:10px 6px 0;}h3.svelte-1jq00cd {display:flex;align-items:center;gap:4px;}.hadd.svelte-1jq00cd {margin-left:auto;min-width:20px;min-height:20px;padding:2px;text-transform:none;}.newcal.svelte-1jq00cd {margin:2px 6px 4px;padding:4px 8px;font:inherit;font-size:0.88em;background:var(--bg);color:var(--text);border:1px solid var(--accent);border-radius:var(--radius-sm);outline:none;}"
 };
-function qe(t, r) {
-	be(r, !0), fe(t, Ke);
-	let a = M(Z(/* @__PURE__ */ new Date()));
+function Xe(t, r) {
+	E(r, !0), me(t, Ye);
+	let i = M(X(/* @__PURE__ */ new Date()));
 	ie(() => {
-		$(a, new Date(r.cal.cursor.getFullYear(), r.cal.cursor.getMonth(), 1), !0);
+		Q(i, new Date(r.cal.cursor.getFullYear(), r.cal.cursor.getMonth(), 1), !0);
 	});
-	let o = Q(() => {
-		let e = v(U(a), r.cal.first);
+	let a = Z(() => {
+		let e = v(H(i), r.cal.first);
 		return Array.from({ length: 42 }, (t, n) => N(e, n));
-	}), s = Q(() => U(o).slice(0, 7).map((e) => e.toLocaleDateString(void 0, { weekday: "narrow" }))), l = (e) => {
+	}), s = Z(() => H(a).slice(0, 7).map((e) => e.toLocaleDateString(void 0, { weekday: "narrow" }))), l = (e) => {
 		let t = r.cal.range();
 		return e >= t.from && e <= t.to;
-	}, d = Q(() => new Set(r.cal.events.map((e) => e.start.slice(0, 10)))), f = (e) => `${e.getFullYear()}-${String(e.getMonth() + 1).padStart(2, "0")}-${String(e.getDate()).padStart(2, "0")}`, h = [
+	}, d = Z(() => new Set(r.cal.events.map((e) => e.start.slice(0, 10)))), f = (e) => `${e.getFullYear()}-${String(e.getMonth() + 1).padStart(2, "0")}-${String(e.getDate()).padStart(2, "0")}`, h = [
 		"#3b82f6",
 		"#0ea5e9",
 		"#14b8a6",
@@ -714,231 +744,258 @@ function qe(t, r) {
 		"#a855f7",
 		"#6366f1",
 		"#64748b"
-	], g = M(null), _ = Q(() => [...r.cal.byAccount().map((e) => ({
+	], g = M(null), _ = Z(() => [...r.cal.byAccount().map((e) => ({
 		title: e.account.name,
 		error: e.account.error ?? void 0,
-		items: e.items
+		items: e.items,
+		local: !!e.account.local
 	})), {
 		title: "Subscriptions",
 		error: void 0,
-		items: r.cal.sources.filter((e) => e.kind === "ics")
-	}]), y = Q(() => !r.cal.accounts.length), b = Q(() => r.cal.showNotes);
-	function x(e) {
+		items: r.cal.sources.filter((e) => e.kind === "ics"),
+		local: !1
+	}]), y = Z(() => !r.cal.accounts.length), b = Z(() => r.cal.showNotes), x = M(null), C = M("");
+	async function ee(e) {
+		let t = H(C).trim();
+		Q(x, null), Q(C, ""), t && await r.cal.addLocalCalendar(e, t);
+	}
+	function D(e) {
 		return e.error ? `${e.name} — ${e.error}` : e.writable ? e.name : `${e.name} (read-only)`;
 	}
-	var S = Ge(), C = G(S), ee = G(C);
-	V(ee, {
+	var te = Je(), A = W(te), ne = W(A);
+	B(ne, {
 		name: "plus",
 		size: 15
-	}), T(), c(C);
-	var te = A(C, 2), E = G(te), k = G(E), j = R(k, !0), ne = A(k, 2), re = G(ne);
-	V(re, {
+	}), c(), o(A);
+	var P = j(A, 2), I = W(P), L = W(I), ae = R(L, !0), oe = j(L, 2), se = W(oe);
+	B(se, {
 		name: "back",
 		size: 14
-	}), c(ne);
-	var F = A(ne, 2), I = G(F);
-	V(I, {
+	}), o(oe);
+	var ce = j(oe, 2), V = W(ce);
+	B(V, {
 		name: "right",
 		size: 14
-	}), c(F), c(E);
-	var L = A(E, 2), z = G(L);
-	p(z, 17, () => U(s), D, (t, n) => {
-		var r = je(), i = R(r, !0);
-		P(() => e(i, U(n))), X(t, r);
+	}), o(ce), o(I);
+	var U = j(I, 2), ue = W(U);
+	p(ue, 17, () => H(s), O, (t, n) => {
+		var r = Me(), i = R(r, !0);
+		F(() => e(i, H(n))), Y(t, r);
 	});
-	var ae = A(z, 2);
-	p(ae, 17, () => U(o), (e) => e.getTime(), (t, n) => {
-		var i = Me();
+	var de = j(ue, 2);
+	p(de, 17, () => H(a), (e) => e.getTime(), (t, n) => {
+		var a = Ne();
 		let o;
-		var s = R(i, !0);
-		P((t, n, r, a, c) => {
-			o = m(i, 1, "d svelte-1jq00cd", null, o, {
+		var s = R(a, !0);
+		F((t, n, r, i, c) => {
+			o = m(a, 1, "d svelte-1jq00cd", null, o, {
 				other: t,
 				today: n,
 				on: r,
-				busy: a
+				busy: i
 			}), e(s, c);
 		}, [
-			() => U(n).getMonth() !== U(a).getMonth(),
-			() => w(U(n), r.cal.now),
-			() => l(U(n)),
-			() => U(d).has(f(U(n))),
-			() => U(n).getDate()
-		]), Y("click", i, () => r.cal.go(U(n))), X(t, i);
-	}), c(L), c(te);
-	var H = A(te, 2), oe = (t) => {
-		var n = Pe(), i = A(B(n), 2), a = G(i), o = G(a, !0), s = A(o), l = (e) => {
-			var t = Ne();
-			Y("click", t, () => r.cal.atlas.plugin.openSettings()), X(e, t);
+			() => H(n).getMonth() !== H(i).getMonth(),
+			() => T(H(n), r.cal.now),
+			() => l(H(n)),
+			() => H(d).has(f(H(n))),
+			() => H(n).getDate()
+		]), J("click", a, () => r.cal.go(H(n))), Y(t, a);
+	}), o(U), o(P);
+	var K = j(P, 2), fe = (t) => {
+		var n = Fe(), i = j(z(n), 2), a = W(i), s = W(a, !0), c = j(s), l = (e) => {
+			var t = Pe();
+			J("click", t, () => r.cal.atlas.plugin.openSettings()), Y(e, t);
 		};
-		O(s, (e) => {
+		k(c, (e) => {
 			r.cal.configured || e(l);
-		}), c(a), c(i), P(() => e(o, r.cal.configured ? r.cal.error ? "Not read: see the message beside." : "Reading the server…" : "No account yet.")), X(t, n);
+		}), o(a), o(i), F(() => e(s, r.cal.configured ? r.cal.error ? "Not read: see the message beside." : "Reading the server…" : "No account yet.")), Y(t, n);
 	};
-	O(H, (e) => {
-		U(y) && e(oe);
+	k(K, (e) => {
+		H(y) && e(fe);
 	});
-	var W = A(H, 2);
-	p(W, 17, () => U(_), (e) => e.title, (t, i) => {
-		var a = le(), o = B(a), s = (t) => {
-			var a = Ue(), o = B(a), s = G(o, !0), l = A(s), d = (e) => {
-				var t = Fe();
-				P(() => n(t, "title", U(i).error)), X(e, t);
+	var pe = j(K, 2);
+	p(pe, 17, () => H(_), (e) => e.title, (t, i) => {
+		var a = G(), s = z(a), c = (t) => {
+			var a = Ke(), s = z(a), c = W(s, !0), l = j(c), d = (e) => {
+				var t = Ie();
+				F(() => n(t, "title", H(i).error)), Y(e, t);
 			};
-			O(l, (e) => {
-				U(i).error && e(d);
-			}), c(o);
-			var f = A(o, 2);
-			p(f, 21, () => U(i).items, (e) => e.id, (t, i) => {
-				var a = Ve(), o = G(a), s = G(o);
+			k(l, (e) => {
+				H(i).error && e(d);
+			});
+			var f = j(l), _ = (e) => {
+				var t = Le(), r = W(t);
+				B(r, {
+					name: "plus",
+					size: 12
+				}), o(t), F(() => n(t, "aria-label", `New calendar in ${H(i).title ?? ""}`)), J("click", t, () => {
+					Q(x, H(i).title, !0), Q(C, "");
+				}), Y(e, t);
+			};
+			k(f, (e) => {
+				H(i).local && e(_);
+			}), o(s);
+			var v = j(s, 2), y = (e) => {
+				var t = Re();
+				$(t), w(t, !0), J("keydown", t, (e) => {
+					e.key === "Enter" ? ee(H(i).title) : e.key === "Escape" && Q(x, null);
+				}), re("blur", t, () => Q(x, null)), S(t, () => H(C), (e) => Q(C, e)), Y(e, t);
+			};
+			k(v, (e) => {
+				H(x) === H(i).title && e(y);
+			});
+			var b = j(v, 2);
+			p(b, 21, () => H(i).items, (e) => e.id, (t, i) => {
+				var a = We(), s = W(a), c = W(s);
 				let l, d;
-				var f = G(s), _ = (e) => {
+				var f = W(c), _ = (e) => {
+					var t = ze();
+					Y(e, t);
+				}, v = Z(() => !r.cal.isHidden(H(i).id, H(i).name));
+				k(f, (e) => {
+					H(v) && e(_);
+				}), o(c);
+				var y = j(c, 2), b = R(y, !0), x = j(y, 2), S = (e) => {
 					var t = Ie();
-					X(e, t);
-				}, v = Q(() => !r.cal.isHidden(U(i).id, U(i).name));
-				O(f, (e) => {
-					U(v) && e(_);
-				}), c(s);
-				var y = A(s, 2), b = R(y, !0), S = A(y, 2), C = (e) => {
-					var t = Fe();
-					P(() => n(t, "title", U(i).error)), X(e, t);
+					F(() => n(t, "title", H(i).error)), Y(e, t);
 				};
-				O(S, (e) => {
-					U(i).error && e(C);
+				k(x, (e) => {
+					H(i).error && e(S);
 				});
-				var w = A(S, 2), T = (e) => {
-					var t = Le(), n = G(t);
-					V(n, {
+				var C = j(x, 2), w = (e) => {
+					var t = Be(), n = W(t);
+					B(n, {
 						name: "rss",
 						size: 12
-					}), c(t), X(e, t);
-				}, ee = (e) => {
-					var t = Re();
-					X(e, t);
+					}), o(t), Y(e, t);
+				}, T = (e) => {
+					var t = Ve();
+					Y(e, t);
 				};
-				O(w, (e) => {
-					U(i).kind === "ics" ? e(T) : U(i).writable || e(ee, 1);
-				}), c(o);
-				var te = A(o, 2), E = G(te);
-				let D;
-				c(te);
-				var k = A(te, 2), j = (e) => {
-					var t = Be();
+				k(C, (e) => {
+					H(i).kind === "ics" ? e(w) : H(i).writable || e(T, 1);
+				}), o(s);
+				var E = j(s, 2), ee = W(E);
+				let te;
+				o(E);
+				var O = j(E, 2), A = (e) => {
+					var t = Ue();
 					p(t, 20, () => h, (e) => e, (e, t) => {
-						var a = ze();
+						var a = He();
 						let o;
-						P((e) => {
+						F((e) => {
 							n(a, "aria-selected", e), n(a, "aria-label", t), o = u(a, "", o, { "--c": t });
-						}, [() => r.cal.colorOf(U(i).id) === t]), Y("click", a, () => {
-							r.cal.setColor(U(i).id, t), $(g, null);
-						}), X(e, a);
-					}), c(t), X(e, t);
+						}, [() => r.cal.colorOf(H(i).id) === t]), J("click", a, () => {
+							r.cal.setColor(H(i).id, t), Q(g, null);
+						}), Y(e, a);
+					}), o(t), Y(e, t);
 				};
-				O(k, (e) => {
-					U(g) === U(i).id && e(j);
-				}), c(a), P((t, r, a, c, f) => {
-					n(o, "aria-checked", t), n(o, "title", r), l = m(s, 1, "box svelte-1jq00cd", null, l, { off: a }), d = u(s, "", d, { "--c": c }), e(b, U(i).name), n(te, "aria-label", `Colour of ${U(i).name ?? ""}`), D = u(E, "", D, { "--c": f });
+				k(O, (e) => {
+					H(g) === H(i).id && e(A);
+				}), o(a), F((t, r, a, o, f) => {
+					n(s, "aria-checked", t), n(s, "title", r), l = m(c, 1, "box svelte-1jq00cd", null, l, { off: a }), d = u(c, "", d, { "--c": o }), e(b, H(i).name), n(E, "aria-label", `Colour of ${H(i).name ?? ""}`), te = u(ee, "", te, { "--c": f });
 				}, [
-					() => !r.cal.isHidden(U(i).id, U(i).name),
-					() => x(U(i)),
-					() => r.cal.isHidden(U(i).id, U(i).name),
-					() => r.cal.colorOf(U(i).id),
-					() => r.cal.colorOf(U(i).id)
-				]), Y("click", o, () => r.cal.toggle(U(i).id, U(i).name)), Y("click", te, () => $(g, U(g) === U(i).id ? null : U(i).id, !0)), X(t, a);
+					() => !r.cal.isHidden(H(i).id, H(i).name),
+					() => D(H(i)),
+					() => r.cal.isHidden(H(i).id, H(i).name),
+					() => r.cal.colorOf(H(i).id),
+					() => r.cal.colorOf(H(i).id)
+				]), J("click", s, () => r.cal.toggle(H(i).id, H(i).name)), J("click", E, () => Q(g, H(g) === H(i).id ? null : H(i).id, !0)), Y(t, a);
 			}, (t) => {
-				var n = He(), r = R(n, !0);
-				P(() => e(r, U(i).error ?? "Reading the server…")), X(t, n);
-			}), c(f), P(() => {
-				n(o, "title", U(i).error ?? U(i).title), e(s, U(i).title);
-			}), X(t, a);
+				var n = Ge(), r = R(n, !0);
+				F(() => e(r, H(i).error ?? "Reading the server…")), Y(t, n);
+			}), o(b), F(() => {
+				n(s, "title", H(i).error ?? H(i).title), e(c, H(i).title);
+			}), Y(t, a);
 		};
-		O(o, (e) => {
-			(U(i).items.length || U(i).title !== "Subscriptions") && e(s);
-		}), X(t, a);
+		k(s, (e) => {
+			(H(i).items.length || H(i).title !== "Subscriptions") && e(c);
+		}), Y(t, a);
 	});
-	var ce = A(W, 4), K = G(ce), q = G(K), ue = G(q);
-	let de, pe;
-	var J = G(ue), he = (e) => {
-		var t = Ie();
-		X(e, t);
-	}, ge = Q(() => !r.cal.isHidden(me, "Tasks"));
-	O(J, (e) => {
-		U(ge) && e(he);
-	}), c(ue), T(2), c(q), c(K);
-	var _e = A(K, 2), ve = (e) => {
-		var t = We(), i = G(t), a = G(i);
-		let o, s;
-		var l = G(a), d = (e) => {
-			var t = Ie();
-			X(e, t);
-		}, f = Q(() => !r.cal.isHidden(De, "Notes"));
-		O(l, (e) => {
-			U(f) && e(d);
-		}), c(a), T(2), c(i), c(t), P((e, t, r) => {
-			n(i, "aria-checked", e), o = m(a, 1, "box svelte-1jq00cd", null, o, { off: t }), s = u(a, "", s, { "--c": r });
+	var he = j(pe, 4), q = W(he), _e = W(q), ve = W(_e);
+	let ye, be;
+	var xe = W(ve), Ce = (e) => {
+		var t = ze();
+		Y(e, t);
+	}, we = Z(() => !r.cal.isHidden(ge, "Tasks"));
+	k(xe, (e) => {
+		H(we) && e(Ce);
+	}), o(ve), c(2), o(_e), o(q);
+	var Te = j(q, 2), Ee = (e) => {
+		var t = qe(), i = W(t), a = W(i);
+		let s, l;
+		var d = W(a), f = (e) => {
+			var t = ze();
+			Y(e, t);
+		}, p = Z(() => !r.cal.isHidden(Oe, "Notes"));
+		k(d, (e) => {
+			H(p) && e(f);
+		}), o(a), c(2), o(i), o(t), F((e, t, r) => {
+			n(i, "aria-checked", e), s = m(a, 1, "box svelte-1jq00cd", null, s, { off: t }), l = u(a, "", l, { "--c": r });
 		}, [
-			() => !r.cal.isHidden(De, "Notes"),
-			() => r.cal.isHidden(De, "Notes"),
-			() => r.cal.colorOf(De)
-		]), Y("click", i, () => r.cal.toggle(De, "Notes")), X(e, t);
+			() => !r.cal.isHidden(Oe, "Notes"),
+			() => r.cal.isHidden(Oe, "Notes"),
+			() => r.cal.colorOf(Oe)
+		]), J("click", i, () => r.cal.toggle(Oe, "Notes")), Y(e, t);
 	};
-	O(_e, (e) => {
-		U(b) && e(ve);
-	}), c(ce);
-	var ye = A(ce, 2), xe = G(ye);
-	V(xe, {
+	k(Te, (e) => {
+		H(b) && e(Ee);
+	}), o(he);
+	var De = j(he, 2), ke = W(De);
+	B(ke, {
 		name: "plus",
 		size: 13
-	}), T(), c(ye), c(S), P((t, r, i, a) => {
-		e(j, t), n(q, "aria-checked", r), de = m(ue, 1, "box svelte-1jq00cd", null, de, { off: i }), pe = u(ue, "", pe, { "--c": a });
+	}), c(), o(De), o(te), F((t, r, i, a) => {
+		e(ae, t), n(_e, "aria-checked", r), ye = m(ve, 1, "box svelte-1jq00cd", null, ye, { off: i }), be = u(ve, "", be, { "--c": a });
 	}, [
-		() => U(a).toLocaleDateString(void 0, {
+		() => H(i).toLocaleDateString(void 0, {
 			month: "long",
 			year: "numeric"
 		}),
-		() => !r.cal.isHidden(me, "Tasks"),
-		() => r.cal.isHidden(me, "Tasks"),
-		() => r.cal.colorOf(me)
-	]), Y("click", C, function(...e) {
+		() => !r.cal.isHidden(ge, "Tasks"),
+		() => r.cal.isHidden(ge, "Tasks"),
+		() => r.cal.colorOf(ge)
+	]), J("click", A, function(...e) {
 		r.oncreate?.apply(this, e);
-	}), Y("click", ne, () => $(a, se(U(a), -1), !0)), Y("click", F, () => $(a, se(U(a), 1), !0)), Y("click", q, () => r.cal.toggle(me, "Tasks")), Y("click", ye, () => r.cal.atlas.plugin.openSettings()), X(t, S), i();
+	}), J("click", oe, () => Q(i, le(H(i), -1), !0)), J("click", ce, () => Q(i, le(H(i), 1), !0)), J("click", _e, () => r.cal.toggle(ge, "Tasks")), J("click", De, () => r.cal.atlas.plugin.openSettings()), Y(t, te), Se();
 }
-q(["click"]);
+K(["click", "keydown"]);
 // plugins/stable/dav/ui/src/TimeGrid.svelte
-var Je = J("<button title=\"Open this day\"><span class=\"wd svelte-16enfn0\"> </span> <span class=\"num svelte-16enfn0\"> </span></button>"), Ye = J("<div class=\"lanecell svelte-16enfn0\" role=\"button\" tabindex=\"-1\" aria-label=\"New all-day event\"></div>"), Xe = J("<span class=\"tbox svelte-16enfn0\" aria-hidden=\"true\"></span>"), Ze = J("<span class=\"dot svelte-16enfn0\" aria-hidden=\"true\"></span>"), Qe = J("<button><!><span class=\"bar-t svelte-16enfn0\"> </span></button>"), $e = J("<div class=\"hl svelte-16enfn0\"> </div>"), et = J("<span class=\"loc svelte-16enfn0\"> </span>"), tt = J("<div class=\"grip svelte-16enfn0\" role=\"separator\" aria-label=\"Change the end\"></div>"), nt = J("<div role=\"button\" tabindex=\"0\"><span class=\"t svelte-16enfn0\"> </span> <span class=\"when svelte-16enfn0\"> </span> <!> <!></div>"), rt = J("<div class=\"ev slot-ghost svelte-16enfn0\"><span class=\"t svelte-16enfn0\"> </span> <span class=\"when svelte-16enfn0\"> </span></div>"), it = J("<div class=\"now svelte-16enfn0\" aria-hidden=\"true\"></div>"), at = J("<div role=\"gridcell\" tabindex=\"-1\"><!> <!> <!></div>"), ot = J("<div class=\"tg svelte-16enfn0\"><div class=\"head svelte-16enfn0\"><div class=\"gutter tz svelte-16enfn0\" title=\"Times in your zone\"></div> <!></div> <div class=\"lane svelte-16enfn0\"><div class=\"gutter label svelte-16enfn0\">all-day</div> <div class=\"lanecols svelte-16enfn0\"><!> <!></div></div> <div class=\"scroll svelte-16enfn0\"><div class=\"body svelte-16enfn0\"><div class=\"gutter hours svelte-16enfn0\"></div> <div class=\"cols svelte-16enfn0\" role=\"grid\" tabindex=\"-1\" aria-label=\"Hours\"></div></div></div></div>"), st = {
+var Ze = q("<button title=\"Open this day\"><span class=\"wd svelte-16enfn0\"> </span> <span class=\"num svelte-16enfn0\"> </span></button>"), Qe = q("<div class=\"lanecell svelte-16enfn0\" role=\"button\" tabindex=\"-1\" aria-label=\"New all-day event\"></div>"), $e = q("<span class=\"tbox svelte-16enfn0\" aria-hidden=\"true\"></span>"), et = q("<span class=\"dot svelte-16enfn0\" aria-hidden=\"true\"></span>"), tt = q("<button><!><span class=\"bar-t svelte-16enfn0\"> </span></button>"), nt = q("<div class=\"hl svelte-16enfn0\"> </div>"), rt = q("<span class=\"loc svelte-16enfn0\"> </span>"), it = q("<div class=\"grip svelte-16enfn0\" role=\"separator\" aria-label=\"Change the end\"></div>"), at = q("<div role=\"button\" tabindex=\"0\"><span class=\"t svelte-16enfn0\"> </span> <span class=\"when svelte-16enfn0\"> </span> <!> <!></div>"), ot = q("<div class=\"ev slot-ghost svelte-16enfn0\"><span class=\"t svelte-16enfn0\"> </span> <span class=\"when svelte-16enfn0\"> </span></div>"), st = q("<div class=\"now svelte-16enfn0\" aria-hidden=\"true\"></div>"), ct = q("<div role=\"gridcell\" tabindex=\"-1\"><!> <!> <!></div>"), lt = q("<div class=\"tg svelte-16enfn0\"><div class=\"head svelte-16enfn0\"><div class=\"gutter tz svelte-16enfn0\" title=\"Times in your zone\"></div> <!></div> <div class=\"lane svelte-16enfn0\"><div class=\"gutter label svelte-16enfn0\">all-day</div> <div class=\"lanecols svelte-16enfn0\"><!> <!></div></div> <div class=\"scroll svelte-16enfn0\"><div class=\"body svelte-16enfn0\"><div class=\"gutter hours svelte-16enfn0\"></div> <div class=\"cols svelte-16enfn0\" role=\"grid\" tabindex=\"-1\" aria-label=\"Hours\"></div></div></div></div>"), ut = {
 	hash: "svelte-16enfn0",
-	code: ".tg.svelte-16enfn0 {display:grid;grid-template-rows:auto auto 1fr;height:100%;min-height:0;--gutter: 56px;}.head.svelte-16enfn0, .lane.svelte-16enfn0 {display:grid;grid-template-columns:var(--gutter) 1fr;border-bottom:1px solid var(--border);}.head.svelte-16enfn0 {grid-template-columns:var(--gutter) repeat(var(--n), 1fr);}.gutter.svelte-16enfn0 {color:var(--text-faint);font-size:0.75em;}.tz.svelte-16enfn0 {align-self:end;padding:0 6px 6px;font-size:0.68em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}.dayhead.svelte-16enfn0 {all:unset;cursor:pointer;display:flex;align-items:baseline;justify-content:center;gap:6px;padding:6px 2px;color:var(--text-muted);border-left:1px solid var(--border);min-width:0;}.dayhead.svelte-16enfn0:hover {background:var(--bg-hover);}.dayhead.svelte-16enfn0:focus-visible {outline:2px solid var(--accent);outline-offset:-2px;}.wd.svelte-16enfn0 {font-size:0.78em;text-transform:uppercase;letter-spacing:0.04em;}.num.svelte-16enfn0 {font-size:1.25em;font-weight:600;color:var(--heading);font-variant-numeric:tabular-nums;min-width:1.8em;text-align:center;border-radius:999px;}.dayhead.today.svelte-16enfn0 .wd:where(.svelte-16enfn0) {color:var(--accent-strong);}.dayhead.today.svelte-16enfn0 .num:where(.svelte-16enfn0) {background:var(--accent);color:var(--accent-fg);}.label.svelte-16enfn0 {align-self:center;padding:0 6px;text-align:right;}.lanecols.svelte-16enfn0 {display:grid;grid-template-columns:repeat(var(--n), 1fr);grid-auto-rows:22px;row-gap:2px;padding:3px 0;min-height:26px;max-height:120px;overflow-y:auto;}.lanecell.svelte-16enfn0 {grid-row:1 / span var(--rows);border-left:1px solid var(--border);cursor:cell;}.bar.svelte-16enfn0 {all:unset;box-sizing:border-box;cursor:pointer;z-index:1;margin:0 3px;padding:0 8px;border-radius:var(--radius-sm);background:color-mix(in srgb, var(--c) 26%, var(--bg));color:var(--text);font-size:0.82em;line-height:22px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:6px;border-left:3px solid var(--c);}\n  /* the title in its own box: a flex container's bare text is cut with no ellipsis (\"Reply to Mar\") */.bar-t.svelte-16enfn0 {min-width:0;overflow:hidden;text-overflow:ellipsis;}.bar.clipl.svelte-16enfn0 {border-top-left-radius:0;border-bottom-left-radius:0;margin-left:0;}.bar.clipr.svelte-16enfn0 {border-top-right-radius:0;border-bottom-right-radius:0;margin-right:0;}.dot.svelte-16enfn0 {width:6px;height:6px;border-radius:50%;background:var(--c);flex:none;}\n  /* a task of the Tasks & deadlines layer: its box, not an event's colour block */.bar.task.svelte-16enfn0 {background:transparent;border:1px dashed var(--border-strong);border-left-width:1px;color:var(--text-muted);}.bar.task.svelte-16enfn0:hover {background:var(--bg-hover);color:var(--text);}.tbox.svelte-16enfn0 {width:9px;height:9px;border:1.5px solid currentColor;border-radius:3px;flex:none;box-sizing:border-box;}.scroll.svelte-16enfn0 {overflow-y:auto;min-height:0;position:relative;}.body.svelte-16enfn0 {position:relative;display:grid;grid-template-columns:var(--gutter) 1fr;height:calc(24 * var(--hour));}.hours.svelte-16enfn0 {position:relative;}.hl.svelte-16enfn0 {position:absolute;right:8px;transform:translateY(-50%);font-variant-numeric:tabular-nums;white-space:nowrap;}.cols.svelte-16enfn0 {display:grid;grid-template-columns:repeat(var(--n), 1fr);position:relative;touch-action:pan-y;}.col.svelte-16enfn0 {position:relative;border-left:1px solid var(--border);cursor:cell;min-width:0;background-image:repeating-linear-gradient(to bottom, var(--border) 0 1px, transparent 1px var(--hour)), repeating-linear-gradient(to bottom, transparent 0 calc(var(--hour) / 2), color-mix(in srgb, var(--border) 45%, transparent) calc(var(--hour) / 2) calc(var(--hour) / 2 + 1px), transparent calc(var(--hour) / 2 + 1px) var(--hour));}.col.weekend.svelte-16enfn0 {background-color:color-mix(in srgb, var(--bg-alt) 70%, transparent);}.ev.svelte-16enfn0 {position:absolute;box-sizing:border-box;container-type:inline-size;cursor:pointer;border-radius:var(--radius-sm);padding:2px 6px;overflow:hidden;display:flex;flex-direction:column;gap:0;font-size:0.8em;line-height:1.25;background:color-mix(in srgb, var(--c) 24%, var(--bg));border-left:3px solid var(--c);color:var(--text);box-shadow:0 0 0 1px var(--bg);touch-action:none;z-index:calc(1 + var(--depth, 0));}\n  /* drawn over a running event: opaque, with a ring of the page and a shadow so the one under it reads as a separate block */.ev.over.svelte-16enfn0 {box-shadow:0 0 0 1px var(--bg), var(--shadow-sm);}\n  /* a bar is an .ev too (selection, colours) but a grid item in a row: absolute dropped its grid-column (every bar on Monday), a column centred its words */.bar.ev.svelte-16enfn0 {position:relative;flex-direction:row;}.ev.svelte-16enfn0:hover {background:color-mix(in srgb, var(--c) 34%, var(--bg));}.ev.svelte-16enfn0:focus-visible, .ev.sel.svelte-16enfn0, .bar.sel.svelte-16enfn0, .bar.svelte-16enfn0:focus-visible {outline:2px solid var(--c);outline-offset:1px;z-index:40;}.ev.short.svelte-16enfn0 {flex-direction:row;gap:6px;align-items:baseline;}.ev.short.svelte-16enfn0 .t:where(.svelte-16enfn0) {flex:0 1 auto;min-width:2.5em;}.ev.short.svelte-16enfn0 .when:where(.svelte-16enfn0) {flex:0 100 auto;min-width:0;}.ev.ro.svelte-16enfn0 {cursor:default;}.ev.free.svelte-16enfn0 {background:color-mix(in srgb, var(--c) 10%, var(--bg));}.ev.cancel.svelte-16enfn0 .t:where(.svelte-16enfn0), .bar.cancel.svelte-16enfn0 {text-decoration:line-through;opacity:0.7;}.ev.ghosted.svelte-16enfn0 {opacity:0.35;}.t.svelte-16enfn0 {font-weight:600;overflow:hidden;text-overflow:ellipsis;min-width:0;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;flex:none;}.ev.short.svelte-16enfn0 .t:where(.svelte-16enfn0) {display:block;white-space:nowrap;}.when.svelte-16enfn0, .loc.svelte-16enfn0 {color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums;}.grip.svelte-16enfn0 {position:absolute;left:0;right:0;bottom:0;height:7px;cursor:ns-resize;}.slot-ghost.svelte-16enfn0 {z-index:41;pointer-events:none;box-shadow:var(--shadow-md, 0 4px 16px rgba(0,0,0,.25));background:color-mix(in srgb, var(--c) 40%, var(--bg));}.now.svelte-16enfn0 {position:absolute;left:-1px;right:0;height:2px;background:var(--red);z-index:42;pointer-events:none;}.now.svelte-16enfn0::before {content:\"\";position:absolute;left:-5px;top:-4px;width:10px;height:10px;border-radius:50%;background:var(--red);}\n  /* narrow: the title alone (two lines when tall enough) rather than both cut — the rest is in the tooltip */\n  @container (max-width: 72px) {.when.svelte-16enfn0, .loc.svelte-16enfn0 {display:none;}\n  }\n  @media (prefers-reduced-motion: no-preference) {.ev.svelte-16enfn0 {transition:opacity 120ms var(--ease);} }"
+	code: ".tg.svelte-16enfn0 {display:grid;grid-template-rows:auto auto 1fr;height:100%;min-height:0;--gutter: 56px;}.head.svelte-16enfn0, .lane.svelte-16enfn0 {display:grid;grid-template-columns:var(--gutter) 1fr;border-bottom:1px solid var(--border);}.head.svelte-16enfn0 {grid-template-columns:var(--gutter) repeat(var(--n), 1fr);}.gutter.svelte-16enfn0 {color:var(--text-faint);font-size:0.75em;}.tz.svelte-16enfn0 {align-self:end;padding:0 6px 6px;font-size:0.68em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}.dayhead.svelte-16enfn0 {all:unset;cursor:pointer;display:flex;align-items:baseline;justify-content:center;gap:6px;padding:6px 2px;color:var(--text-muted);border-left:1px solid var(--border);min-width:0;}.dayhead.svelte-16enfn0:hover {background:var(--bg-hover);}.dayhead.svelte-16enfn0:focus-visible {outline:2px solid var(--accent);outline-offset:-2px;}.wd.svelte-16enfn0 {font-size:0.78em;text-transform:uppercase;letter-spacing:0.04em;}.num.svelte-16enfn0 {font-size:1.25em;font-weight:600;color:var(--heading);font-variant-numeric:tabular-nums;min-width:1.8em;text-align:center;border-radius:999px;}.dayhead.today.svelte-16enfn0 .wd:where(.svelte-16enfn0) {color:var(--accent-strong);}.dayhead.today.svelte-16enfn0 .num:where(.svelte-16enfn0) {background:var(--accent);color:var(--accent-fg);}.label.svelte-16enfn0 {align-self:center;padding:0 6px;text-align:right;}.lanecols.svelte-16enfn0 {display:grid;grid-template-columns:repeat(var(--n), 1fr);grid-auto-rows:22px;row-gap:2px;padding:3px 0;min-height:26px;max-height:120px;overflow-y:auto;}.lanecell.svelte-16enfn0 {grid-row:1 / span var(--rows);border-left:1px solid var(--border);cursor:cell;}.bar.svelte-16enfn0 {all:unset;box-sizing:border-box;cursor:pointer;z-index:1;margin:0 3px;padding:0 8px;border-radius:var(--radius-sm);background:color-mix(in srgb, var(--c) 26%, var(--bg));color:var(--text);font-size:0.82em;line-height:22px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:6px;border-left:3px solid var(--c);}\n  /* the title in its own box: a flex container's bare text is cut with no ellipsis (\"Reply to Mar\") */.bar-t.svelte-16enfn0 {min-width:0;overflow:hidden;text-overflow:ellipsis;}.bar.clipl.svelte-16enfn0 {border-top-left-radius:0;border-bottom-left-radius:0;margin-left:0;}.bar.clipr.svelte-16enfn0 {border-top-right-radius:0;border-bottom-right-radius:0;margin-right:0;}.dot.svelte-16enfn0 {width:6px;height:6px;border-radius:50%;background:var(--c);flex:none;}\n  /* a task of the Tasks & deadlines layer: its box, not an event's colour block */\n  /* a task of the Tasks & deadlines layer: an event's block in the layer's colour, with a box in front (it is a real\n     item of the day, not a placeholder: same tint and contrast as an event, even though it takes no time) */.bar.task.svelte-16enfn0 {background:color-mix(in srgb, var(--c) 26%, var(--bg));color:var(--text);}.bar.task.svelte-16enfn0:hover {background:color-mix(in srgb, var(--c) 34%, var(--bg));}.tbox.svelte-16enfn0 {width:10px;height:10px;border:1.5px solid var(--c);border-radius:3px;flex:none;box-sizing:border-box;background:var(--bg);}.scroll.svelte-16enfn0 {overflow-y:auto;min-height:0;position:relative;}.body.svelte-16enfn0 {position:relative;display:grid;grid-template-columns:var(--gutter) 1fr;height:calc(24 * var(--hour));}.hours.svelte-16enfn0 {position:relative;}.hl.svelte-16enfn0 {position:absolute;right:8px;transform:translateY(-50%);font-variant-numeric:tabular-nums;white-space:nowrap;}.cols.svelte-16enfn0 {display:grid;grid-template-columns:repeat(var(--n), 1fr);position:relative;touch-action:pan-y;}.col.svelte-16enfn0 {position:relative;border-left:1px solid var(--border);cursor:cell;min-width:0;background-image:repeating-linear-gradient(to bottom, var(--border) 0 1px, transparent 1px var(--hour)), repeating-linear-gradient(to bottom, transparent 0 calc(var(--hour) / 2), color-mix(in srgb, var(--border) 45%, transparent) calc(var(--hour) / 2) calc(var(--hour) / 2 + 1px), transparent calc(var(--hour) / 2 + 1px) var(--hour));}.col.weekend.svelte-16enfn0 {background-color:color-mix(in srgb, var(--bg-alt) 70%, transparent);}.ev.svelte-16enfn0 {position:absolute;box-sizing:border-box;container-type:inline-size;cursor:pointer;border-radius:var(--radius-sm);padding:2px 6px;overflow:hidden;display:flex;flex-direction:column;gap:0;font-size:0.8em;line-height:1.25;background:color-mix(in srgb, var(--c) 24%, var(--bg));border-left:3px solid var(--c);color:var(--text);box-shadow:0 0 0 1px var(--bg);touch-action:none;z-index:calc(1 + var(--depth, 0));}\n  /* drawn over a running event: opaque, with a ring of the page and a shadow so the one under it reads as a separate block */.ev.over.svelte-16enfn0 {box-shadow:0 0 0 1px var(--bg), var(--shadow-sm);}\n  /* a bar is an .ev too (selection, colours) but a grid item in a row: absolute dropped its grid-column (every bar on Monday), a column centred its words */.bar.ev.svelte-16enfn0 {position:relative;flex-direction:row;}.ev.svelte-16enfn0:hover {background:color-mix(in srgb, var(--c) 34%, var(--bg));}.ev.svelte-16enfn0:focus-visible, .ev.sel.svelte-16enfn0, .bar.sel.svelte-16enfn0, .bar.svelte-16enfn0:focus-visible {outline:2px solid var(--c);outline-offset:1px;z-index:40;}.ev.short.svelte-16enfn0 {flex-direction:row;gap:6px;align-items:baseline;}.ev.short.svelte-16enfn0 .t:where(.svelte-16enfn0) {flex:0 1 auto;min-width:2.5em;}.ev.short.svelte-16enfn0 .when:where(.svelte-16enfn0) {flex:0 100 auto;min-width:0;}.ev.ro.svelte-16enfn0 {cursor:default;}.ev.free.svelte-16enfn0 {background:color-mix(in srgb, var(--c) 10%, var(--bg));}.ev.cancel.svelte-16enfn0 .t:where(.svelte-16enfn0), .bar.cancel.svelte-16enfn0 {text-decoration:line-through;opacity:0.7;}.ev.ghosted.svelte-16enfn0 {opacity:0.35;}.t.svelte-16enfn0 {font-weight:600;overflow:hidden;text-overflow:ellipsis;min-width:0;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;flex:none;}.ev.short.svelte-16enfn0 .t:where(.svelte-16enfn0) {display:block;white-space:nowrap;}.when.svelte-16enfn0, .loc.svelte-16enfn0 {color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums;}.grip.svelte-16enfn0 {position:absolute;left:0;right:0;bottom:0;height:7px;cursor:ns-resize;}.slot-ghost.svelte-16enfn0 {z-index:41;pointer-events:none;box-shadow:var(--shadow-md, 0 4px 16px rgba(0,0,0,.25));background:color-mix(in srgb, var(--c) 40%, var(--bg));}.now.svelte-16enfn0 {position:absolute;left:-1px;right:0;height:2px;background:var(--red);z-index:42;pointer-events:none;}.now.svelte-16enfn0::before {content:\"\";position:absolute;left:-5px;top:-4px;width:10px;height:10px;border-radius:50%;background:var(--red);}\n  /* narrow: the title alone (two lines when tall enough) rather than both cut — the rest is in the tooltip */\n  @container (max-width: 72px) {.when.svelte-16enfn0, .loc.svelte-16enfn0 {display:none;}\n  }\n  @media (prefers-reduced-motion: no-preference) {.ev.svelte-16enfn0 {transition:opacity 120ms var(--ease);} }"
 };
-function ct(t, r) {
-	be(r, !0), fe(t, st);
-	let o = y(r, "cal", 7), s = M(void 0), d = M(void 0), f = Q(() => r.days.map((e) => he(o().events, e))), h = Q(() => ce(o().shownEvents(), r.days)), g = Q(() => Math.max(1, ...U(h).map((e) => e.row + 1))), v = Array.from({ length: 24 }, (e, t) => t), b = (e) => e === 0 ? "" : o().h12 ? new Date(2e3, 0, 1, e).toLocaleTimeString(void 0, {
+function dt(t, r) {
+	E(r, !0), me(t, ut);
+	let i = b(r, "cal", 7), s = M(void 0), c = M(void 0), d = Z(() => r.days.map((e) => _e(i().events, e))), f = Z(() => ue(i().shownEvents(), r.days)), h = Z(() => Math.max(1, ...H(f).map((e) => e.row + 1))), g = Array.from({ length: 24 }, (e, t) => t), v = (e) => e === 0 ? "" : i().h12 ? new Date(2e3, 0, 1, e).toLocaleTimeString(void 0, {
 		hour: "numeric",
 		hour12: !0
-	}) : String(e).padStart(2, "0"), x = Q(() => o().now.getHours() * 60 + o().now.getMinutes()), C = (e) => r.selected !== null && r.selected.uid === e.uid && r.selected.rid === e.rid && r.selected.calendar === e.calendar, T = (e) => e.color ?? o().colorOf(e.calendar), ee = (e, t) => `calc(${e * 100}% + ${t}px)`, te = (e) => [
+	}) : String(e).padStart(2, "0"), y = Z(() => i().now.getHours() * 60 + i().now.getMinutes()), x = (e) => r.selected !== null && r.selected.uid === e.uid && r.selected.rid === e.rid && r.selected.calendar === e.calendar, S = (e) => e.color ?? i().colorOf(e.calendar), w = (e, t) => `calc(${e * 100}% + ${t}px)`, ee = (e) => [
 		e.summary || "(no title)",
-		`${oe(W(e), o().h12)} – ${oe(ue(e), o().h12)}`,
+		`${V(U(e), i().h12)} – ${V(fe(e), i().h12)}`,
 		e.location,
 		e.calendar_name
 	].filter(Boolean).join("\n");
 	_(() => {
-		let e = Number(o().settings.day_start ?? 8), t = r.days.some((e) => w(e, o().now)) ? Math.max(0, U(x) / 60 - 2) : e;
-		U(s) && (U(s).scrollTop = Math.max(0, t * 48 - 8));
+		let e = Number(i().settings.day_start ?? 8), t = r.days.some((e) => T(e, i().now)) ? Math.max(0, H(y) / 60 - 2) : e;
+		H(s) && (H(s).scrollTop = Math.max(0, t * 48 - 8));
 	});
-	let E = M(null), k = (e) => Math.round(e / 15) * 15;
-	function j(e) {
-		let t = U(d).getBoundingClientRect();
+	let D = M(null), te = (e) => Math.round(e / 15) * 15;
+	function A(e) {
+		let t = H(c).getBoundingClientRect();
 		return {
 			day: Math.min(r.days.length - 1, Math.max(0, Math.floor((e.clientX - t.left) / t.width * r.days.length))),
 			min: Math.min(1440, Math.max(0, (e.clientY - t.top) / 48 * 60))
 		};
 	}
-	function re(e, t, n, r = 0, i = 0) {
+	function ne(e, t, n, r = 0, i = 0) {
 		if (e.button !== 0) return;
 		e.stopPropagation();
-		let a = j(e);
+		let a = A(e);
 		if (t === "create") {
 			let n = Math.floor(a.min / 15) * 15;
-			$(E, {
+			Q(D, {
 				kind: t,
 				day: a.day,
 				from: n,
@@ -949,7 +1006,7 @@ function ct(t, r) {
 				moved: !1,
 				len: 60
 			}, !0);
-		} else $(E, {
+		} else Q(D, {
 			kind: t,
 			e: n,
 			day: a.day,
@@ -963,72 +1020,72 @@ function ct(t, r) {
 		}, !0);
 		e.currentTarget.setPointerCapture?.(e.pointerId), document.body.style.userSelect = "none";
 	}
-	function F(e) {
-		if (!U(E) || !U(E).moved && Math.hypot(e.clientX - U(E).x0, e.clientY - U(E).y0) < 4) return;
-		let t = j(e), n = U(E);
+	function P(e) {
+		if (!H(D) || !H(D).moved && Math.hypot(e.clientX - H(D).x0, e.clientY - H(D).y0) < 4) return;
+		let t = A(e), n = H(D);
 		if (n.moved = !0, n.kind === "create") {
-			let e = k(t.min);
+			let e = te(t.min);
 			[n.from, n.to] = e >= n.grab ? [n.grab, Math.max(n.grab + 15, e)] : [e, n.grab + 15];
 		} else if (n.kind === "move") {
-			let e = k(t.min - n.grab);
+			let e = te(t.min - n.grab);
 			n.day = t.day, n.from = Math.max(0, Math.min(1425, e)), n.to = n.from + n.len;
-		} else n.to = Math.max(n.from + 15, k(t.min));
-		$(E, { ...n }, !0);
+		} else n.to = Math.max(n.from + 15, te(t.min));
+		Q(D, { ...n }, !0);
 	}
 	async function I(e) {
-		if (U(ie)) return;
-		let t = U(E);
-		if ($(E, null), document.body.style.userSelect = "", !t) return;
+		if (H(L)) return;
+		let t = H(D);
+		if (Q(D, null), document.body.style.userSelect = "", !t) return;
 		let n = (e, t) => new Date(r.days[e].getFullYear(), r.days[e].getMonth(), r.days[e].getDate(), 0, t);
 		if (t.kind === "create") {
-			if (o().placing) {
-				o().timeBlock(n(t.day, t.from), n(t.day, t.to));
+			if (i().placing) {
+				i().timeBlock(n(t.day, t.from), n(t.day, t.to));
 				return;
 			}
-			let e = U(d).getBoundingClientRect(), i = e.width / r.days.length;
-			r.oncreate(n(t.day, t.from), n(t.day, t.to), !1, new DOMRect(e.left + t.day * i, e.top + t.from / 60 * 48, i, (t.to - t.from) / 60 * 48));
+			let e = H(c).getBoundingClientRect(), a = e.width / r.days.length;
+			r.oncreate(n(t.day, t.from), n(t.day, t.to), !1, new DOMRect(e.left + t.day * a, e.top + t.from / 60 * 48, a, (t.to - t.from) / 60 * 48));
 			return;
 		}
-		let i = (e.target.closest(".ev") ?? e.target).getBoundingClientRect(), a = t.e;
+		let a = (e.target.closest(".ev") ?? e.target).getBoundingClientRect(), o = t.e;
 		if (!t.moved) {
-			r.onselect(a, i);
+			r.onselect(o, a);
 			return;
 		}
-		if (!a.writable) {
-			o().toast(`${a.calendar_name || "This calendar"} is read-only`, "error");
+		if (!o.writable) {
+			i().toast(`${o.calendar_name || "This calendar"} is read-only`, "error");
 			return;
 		}
-		let s = n(t.day, t.from), c = n(t.day, t.to), l = await o().askScope(a, t.kind === "move" ? "Move" : "Change");
-		if (!l) return;
-		let u = (e) => String(e).padStart(2, "0"), f = (e) => `${e.getFullYear()}-${u(e.getMonth() + 1)}-${u(e.getDate())}T${u(e.getHours())}:${u(e.getMinutes())}`;
-		await o().change(a, {
+		let s = n(t.day, t.from), l = n(t.day, t.to), u = await i().askScope(o, t.kind === "move" ? "Move" : "Change");
+		if (!u) return;
+		let d = (e) => String(e).padStart(2, "0"), f = (e) => `${e.getFullYear()}-${d(e.getMonth() + 1)}-${d(e.getDate())}T${d(e.getHours())}:${d(e.getMinutes())}`;
+		await i().change(o, {
 			start: f(s),
-			end: f(c),
-			from_start: a.start
-		}, l, t.kind === "move" ? "Moved" : "Resized");
+			end: f(l),
+			from_start: o.start
+		}, u, t.kind === "move" ? "Moved" : "Resized");
 	}
-	let ie = M(null), L = !1, z = (e) => !!e.task && e.task.done !== !0 && e.task.props.from !== "note" && e.task.line !== null;
-	function B(e, t) {
-		e.button === 0 && z(t) && ($(ie, {
+	let L = M(null), ie = !1, ae = (e) => !!e.task && e.task.done !== !0 && e.task.props.from !== "note" && e.task.line !== null;
+	function oe(e, t) {
+		e.button === 0 && ae(t) && (Q(L, {
 			t: t.task,
 			x0: e.clientX,
 			y0: e.clientY,
 			moved: !1
-		}, !0), window.addEventListener("pointermove", ae), window.addEventListener("pointerup", H, { once: !0 }));
+		}, !0), window.addEventListener("pointermove", B), window.addEventListener("pointerup", se, { once: !0 }));
 	}
-	let V = (e) => {
-		let t = U(d)?.getBoundingClientRect(), n = U(s)?.getBoundingClientRect();
+	let z = (e) => {
+		let t = H(c)?.getBoundingClientRect(), n = H(s)?.getBoundingClientRect();
 		return !!t && !!n && e.clientX >= t.left && e.clientX <= t.right && e.clientY >= n.top && e.clientY <= n.bottom;
 	};
-	function ae(e) {
-		let t = U(ie);
+	function B(e) {
+		let t = H(L);
 		if (!t || !t.moved && Math.hypot(e.clientX - t.x0, e.clientY - t.y0) < 4) return;
-		if (t.moved = !0, document.body.style.userSelect = "none", !V(e)) {
-			$(E, null);
+		if (t.moved = !0, document.body.style.userSelect = "none", !z(e)) {
+			Q(D, null);
 			return;
 		}
-		let n = j(e), r = Math.min(1380, k(n.min));
-		$(E, {
+		let n = A(e), r = Math.min(1380, te(n.min));
+		Q(D, {
 			kind: "create",
 			day: n.day,
 			from: r,
@@ -1040,185 +1097,185 @@ function ct(t, r) {
 			len: 60
 		}, !0);
 	}
-	function H(e) {
-		window.removeEventListener("pointermove", ae);
-		let t = U(ie), n = U(E);
-		if ($(ie, null), !t?.moved || (L = !0, setTimeout(() => L = !1, 0), $(E, null), document.body.style.userSelect = "", !n || !V(e))) return;
-		let i = (e) => new Date(r.days[n.day].getFullYear(), r.days[n.day].getMonth(), r.days[n.day].getDate(), 0, e);
-		o().placing = t.t, o().timeBlock(i(n.from), i(n.to));
-	}
 	function se(e) {
-		U(E) && e.key === "Escape" && ($(E, null), document.body.style.userSelect = "", e.stopPropagation());
+		window.removeEventListener("pointermove", B);
+		let t = H(L), n = H(D);
+		if (Q(L, null), !t?.moved || (ie = !0, setTimeout(() => ie = !1, 0), Q(D, null), document.body.style.userSelect = "", !n || !z(e))) return;
+		let a = (e) => new Date(r.days[n.day].getFullYear(), r.days[n.day].getMonth(), r.days[n.day].getDate(), 0, e);
+		i().placing = t.t, i().timeBlock(a(n.from), a(n.to));
+	}
+	function ce(e) {
+		H(D) && e.key === "Escape" && (Q(D, null), document.body.style.userSelect = "", e.stopPropagation());
 	}
 	function le(e, t) {
-		if (e.target.closest(".bar") || o().placing) return;
+		if (e.target.closest(".bar") || i().placing) return;
 		let n = r.days[t];
 		r.oncreate(a(n), N(a(n), 1), !0, e.currentTarget.getBoundingClientRect());
 	}
-	var K = ot();
-	ne("keydown", de, se);
-	let q;
-	var pe = G(K), J = G(pe);
-	J.textContent = Intl.DateTimeFormat().resolvedOptions().timeZone.split("/").pop()?.replace("_", " ");
-	var me = A(J, 2);
-	p(me, 17, () => r.days, D, (t, n) => {
-		var r = Je();
-		let i;
-		var a = G(r), s = R(a, !0), l = A(a, 2), u = R(l, !0);
-		c(r), P((t, n, a) => {
-			i = m(r, 1, "dayhead svelte-16enfn0", null, i, { today: t }), e(s, n), e(u, a);
+	var G = lt();
+	re("keydown", pe, ce);
+	let de;
+	var K = W(G), he = W(K);
+	he.textContent = Intl.DateTimeFormat().resolvedOptions().timeZone.split("/").pop()?.replace("_", " ");
+	var q = j(he, 2);
+	p(q, 17, () => r.days, O, (t, n) => {
+		var r = Ze();
+		let a;
+		var s = W(r), c = R(s, !0), l = j(s, 2), u = R(l, !0);
+		o(r), F((t, n, i) => {
+			a = m(r, 1, "dayhead svelte-16enfn0", null, a, { today: t }), e(c, n), e(u, i);
 		}, [
-			() => w(U(n), o().now),
-			() => U(n).toLocaleDateString(void 0, { weekday: "short" }),
-			() => U(n).getDate()
-		]), Y("click", r, () => o().go(U(n), "day")), X(t, r);
-	}), c(pe);
-	var ge = A(pe, 2);
-	let _e;
-	var ve = A(G(ge), 2), Z = G(ve);
-	p(Z, 17, () => r.days, D, (e, t, n) => {
-		var r = Ye();
-		u(r, "", {}, { "grid-column": n + 1 }), Y("click", r, (e) => le(e, n)), Y("keydown", r, () => {}), X(e, r);
+			() => T(H(n), i().now),
+			() => H(n).toLocaleDateString(void 0, { weekday: "short" }),
+			() => H(n).getDate()
+		]), J("click", r, () => i().go(H(n), "day")), Y(t, r);
+	}), o(K);
+	var ge = j(K, 2);
+	let ve;
+	var ye = j(W(ge), 2), be = W(ye);
+	p(be, 17, () => r.days, O, (e, t, n) => {
+		var r = Qe();
+		u(r, "", {}, { "grid-column": n + 1 }), J("click", r, (e) => le(e, n)), J("keydown", r, () => {}), Y(e, r);
 	});
-	var ye = A(Z, 2);
-	p(ye, 17, () => U(h), (e) => e.e.calendar + e.e.uid + (e.e.rid ?? "") + e.from, (t, i) => {
-		var a = Qe();
-		let o, s;
-		var l = G(a), d = (e) => {
-			var t = Xe();
-			X(e, t);
+	var X = j(be, 2);
+	p(X, 17, () => H(f), (e) => e.e.calendar + e.e.uid + (e.e.rid ?? "") + e.from, (t, i) => {
+		var a = tt();
+		let s, c;
+		var l = W(a), d = (e) => {
+			var t = $e();
+			Y(e, t);
 		}, f = (e) => {
-			var t = Ze();
-			X(e, t);
-		}, p = Q(() => S(U(i).e));
-		O(l, (e) => {
-			U(i).e.task ? e(d) : U(p) && e(f, 1);
+			var t = et();
+			Y(e, t);
+		}, p = Z(() => C(H(i).e));
+		k(l, (e) => {
+			H(i).e.task ? e(d) : H(p) && e(f, 1);
 		});
-		var h = A(l), g = R(h, !0);
-		c(a), P((t, r, c) => {
-			o = m(a, 1, "bar ev svelte-16enfn0", null, o, {
-				task: !!U(i).e.task,
+		var h = j(l), g = R(h, !0);
+		o(a), F((t, r, o) => {
+			s = m(a, 1, "bar ev svelte-16enfn0", null, s, {
+				task: !!H(i).e.task,
 				sel: t,
-				clipl: U(i).clippedStart,
-				clipr: U(i).clippedEnd,
-				cancel: U(i).e.status === "CANCELLED"
-			}), n(a, "title", r), s = u(a, "", s, {
-				"--c": c,
-				"grid-column": `${U(i).from + 1} / ${U(i).to + 2}`,
-				"grid-row": U(i).row + 1
-			}), e(g, U(i).e.summary || "(no title)");
+				clipl: H(i).clippedStart,
+				clipr: H(i).clippedEnd,
+				cancel: H(i).e.status === "CANCELLED"
+			}), n(a, "title", r), c = u(a, "", c, {
+				"--c": o,
+				"grid-column": `${H(i).from + 1} / ${H(i).to + 2}`,
+				"grid-row": H(i).row + 1
+			}), e(g, H(i).e.summary || "(no title)");
 		}, [
-			() => C(U(i).e),
-			() => z(U(i).e) ? `${U(i).e.summary} — drag it onto the hours to time-block it` : U(i).e.summary,
-			() => T(U(i).e)
-		]), Y("pointerdown", a, (e) => B(e, U(i).e)), Y("contextmenu", a, (e) => r.onmenu(U(i).e, e)), Y("click", a, (e) => {
-			L ? L = !1 : r.onselect(U(i).e, e.currentTarget.getBoundingClientRect());
-		}), X(t, a);
-	}), c(ve), c(ge);
-	var xe = A(ge, 2), Se = G(xe), Ce = G(Se);
-	p(Ce, 20, () => v, (e) => e, (t, n) => {
-		var r = $e();
+			() => x(H(i).e),
+			() => ae(H(i).e) ? `${H(i).e.summary} — drag it onto the hours to time-block it` : H(i).e.summary,
+			() => S(H(i).e)
+		]), J("pointerdown", a, (e) => oe(e, H(i).e)), J("contextmenu", a, (e) => r.onmenu(H(i).e, e)), J("click", a, (e) => {
+			ie ? ie = !1 : r.onselect(H(i).e, e.currentTarget.getBoundingClientRect());
+		}), Y(t, a);
+	}), o(ye), o(ge);
+	var xe = j(ge, 2), Ce = W(xe), we = W(Ce);
+	p(we, 20, () => g, (e) => e, (t, n) => {
+		var r = nt();
 		let i;
 		var a = R(r, !0);
-		P((t) => {
+		F((t) => {
 			i = u(r, "", i, { top: `${n * 48}px` }), e(a, t);
-		}, [() => b(n)]), X(t, r);
-	}), c(Ce);
-	var we = A(Ce, 2);
-	p(we, 21, () => r.days, D, (t, i, a) => {
-		var s = at();
+		}, [() => v(n)]), Y(t, r);
+	}), o(we);
+	var $ = j(we, 2);
+	p($, 21, () => r.days, O, (t, a, s) => {
+		var c = ct();
 		let l;
-		var d = G(s);
-		p(d, 17, () => U(f)[a], (e) => e.e.calendar + e.e.uid + (e.e.rid ?? ""), (t, i) => {
-			let a = Q(() => U(i).bottom - U(i).top < 40);
-			var s = nt();
+		var f = W(c);
+		p(f, 17, () => H(d)[s], (e) => e.e.calendar + e.e.uid + (e.e.rid ?? ""), (t, a) => {
+			let s = Z(() => H(a).bottom - H(a).top < 40);
+			var c = at();
 			let l, d;
-			var f = G(s), p = R(f, !0), h = A(f, 2), g = R(h), _ = A(h, 2), v = (t) => {
-				var n = et(), r = R(n, !0);
-				P(() => e(r, U(i).e.location)), X(t, n);
+			var f = W(c), p = R(f, !0), h = j(f, 2), g = R(h), _ = j(h, 2), v = (t) => {
+				var n = rt(), r = R(n, !0);
+				F(() => e(r, H(a).e.location)), Y(t, n);
 			};
-			O(_, (e) => {
-				!U(a) && U(i).e.location && e(v);
+			k(_, (e) => {
+				!H(s) && H(a).e.location && e(v);
 			});
-			var y = A(_, 2), b = (e) => {
-				var t = tt();
-				Y("pointerdown", t, (e) => re(e, "resize", U(i).e, U(i).top, U(i).bottom)), X(e, t);
+			var y = j(_, 2), b = (e) => {
+				var t = it();
+				J("pointerdown", t, (e) => ne(e, "resize", H(a).e, H(a).top, H(a).bottom)), Y(e, t);
 			};
-			O(y, (e) => {
-				U(i).e.writable && !U(i).endsAfter && e(b);
-			}), c(s), P((t, r, o, c, f, h, _, v, y) => {
-				l = m(s, 1, "ev svelte-16enfn0", null, l, {
+			k(y, (e) => {
+				H(a).e.writable && !H(a).endsAfter && e(b);
+			}), o(c), F((t, r, i, o, f, h, _, v, y) => {
+				l = m(c, 1, "ev svelte-16enfn0", null, l, {
 					sel: t,
-					short: U(a),
-					over: U(i).depth > 0,
-					ro: !U(i).e.writable,
-					cancel: U(i).e.status === "CANCELLED",
-					free: U(i).e.free,
-					ghosted: U(E)?.e === U(i).e && U(E).moved
-				}), n(s, "title", r), n(s, "aria-label", `${U(i).e.summary ?? ""}, ${o ?? ""}`), d = u(s, "", d, {
-					"--c": c,
-					top: `${U(i).top / 60 * 48}px`,
+					short: H(s),
+					over: H(a).depth > 0,
+					ro: !H(a).e.writable,
+					cancel: H(a).e.status === "CANCELLED",
+					free: H(a).e.free,
+					ghosted: H(D)?.e === H(a).e && H(D).moved
+				}), n(c, "title", r), n(c, "aria-label", `${H(a).e.summary ?? ""}, ${i ?? ""}`), d = u(c, "", d, {
+					"--c": o,
+					top: `${H(a).top / 60 * 48}px`,
 					height: f,
 					left: h,
 					width: _,
-					"--depth": U(i).depth
-				}), e(p, U(i).e.summary || "(no title)"), e(g, `${v ?? ""}${y ?? ""}`);
+					"--depth": H(a).depth
+				}), e(p, H(a).e.summary || "(no title)"), e(g, `${v ?? ""}${y ?? ""}`);
 			}, [
-				() => C(U(i).e),
-				() => te(U(i).e),
-				() => oe(W(U(i).e), o().h12),
-				() => T(U(i).e),
-				() => `${Math.max(14, (U(i).bottom - U(i).top) / 60 * 48 - 2)}px`,
-				() => ee(U(i).box.x, U(i).box.xpx + 1),
-				() => ee(U(i).box.w, U(i).box.wpx - 3),
-				() => oe(W(U(i).e), o().h12),
-				() => U(a) ? "" : ` – ${oe(ue(U(i).e), o().h12)}`
-			]), Y("contextmenu", s, (e) => r.onmenu(U(i).e, e)), Y("pointerdown", s, (e) => U(i).startsBefore || U(i).endsAfter ? e.stopPropagation() : re(e, "move", U(i).e, U(i).top, U(i).bottom)), Y("click", s, (e) => {
-				(U(i).startsBefore || U(i).endsAfter) && r.onselect(U(i).e, e.currentTarget.getBoundingClientRect());
-			}), Y("keydown", s, (e) => {
-				e.key === "Enter" && r.onselect(U(i).e, e.currentTarget.getBoundingClientRect());
-			}), X(t, s);
+				() => x(H(a).e),
+				() => ee(H(a).e),
+				() => V(U(H(a).e), i().h12),
+				() => S(H(a).e),
+				() => `${Math.max(14, (H(a).bottom - H(a).top) / 60 * 48 - 2)}px`,
+				() => w(H(a).box.x, H(a).box.xpx + 1),
+				() => w(H(a).box.w, H(a).box.wpx - 3),
+				() => V(U(H(a).e), i().h12),
+				() => H(s) ? "" : ` – ${V(fe(H(a).e), i().h12)}`
+			]), J("contextmenu", c, (e) => r.onmenu(H(a).e, e)), J("pointerdown", c, (e) => H(a).startsBefore || H(a).endsAfter ? e.stopPropagation() : ne(e, "move", H(a).e, H(a).top, H(a).bottom)), J("click", c, (e) => {
+				(H(a).startsBefore || H(a).endsAfter) && r.onselect(H(a).e, e.currentTarget.getBoundingClientRect());
+			}), J("keydown", c, (e) => {
+				e.key === "Enter" && r.onselect(H(a).e, e.currentTarget.getBoundingClientRect());
+			}), Y(t, c);
 		});
-		var h = A(d, 2), g = (t) => {
-			var n = rt();
+		var h = j(f, 2), g = (t) => {
+			var n = ot();
 			let r;
-			var i = G(n), a = R(i, !0), s = A(i, 2), l = R(s);
-			c(n), P((t, i, s) => {
+			var a = W(n), s = R(a, !0), c = j(a, 2), l = R(c);
+			o(n), F((t, a, o) => {
 				r = u(n, "", r, {
 					"--c": t,
-					top: `${U(E).from / 60 * 48}px`,
-					height: `${(U(E).to - U(E).from) / 60 * 48 - 2}px`,
+					top: `${H(D).from / 60 * 48}px`,
+					height: `${(H(D).to - H(D).from) / 60 * 48 - 2}px`,
 					left: "1px",
 					width: "calc(100% - 3px)"
-				}), e(a, U(E).e?.summary ?? U(ie)?.t.title ?? o().placing?.title ?? "New event"), e(l, `${i ?? ""} – ${s ?? ""}`);
+				}), e(s, H(D).e?.summary ?? H(L)?.t.title ?? i().placing?.title ?? "New event"), e(l, `${a ?? ""} – ${o ?? ""}`);
 			}, [
-				() => U(E).e ? T(U(E).e) : "var(--accent)",
-				() => oe(new Date(2e3, 0, 1, 0, U(E).from), o().h12),
-				() => oe(new Date(2e3, 0, 1, 0, U(E).to), o().h12)
-			]), X(t, n);
+				() => H(D).e ? S(H(D).e) : "var(--accent)",
+				() => V(new Date(2e3, 0, 1, 0, H(D).from), i().h12),
+				() => V(new Date(2e3, 0, 1, 0, H(D).to), i().h12)
+			]), Y(t, n);
 		};
-		O(h, (e) => {
-			U(E) && U(E).moved && U(E).day === a && e(g);
+		k(h, (e) => {
+			H(D) && H(D).moved && H(D).day === s && e(g);
 		});
-		var _ = A(h, 2), v = (e) => {
-			var t = it();
+		var _ = j(h, 2), v = (e) => {
+			var t = st();
 			let n;
-			P(() => n = u(t, "", n, { top: `${U(x) / 60 * 48}px` })), X(e, t);
-		}, y = Q(() => w(U(i), o().now));
-		O(_, (e) => {
-			U(y) && e(v);
-		}), c(s), P((e, t) => l = m(s, 1, "col svelte-16enfn0", null, l, {
+			F(() => n = u(t, "", n, { top: `${H(y) / 60 * 48}px` })), Y(e, t);
+		}, b = Z(() => T(H(a), i().now));
+		k(_, (e) => {
+			H(b) && e(v);
+		}), o(c), F((e, t) => l = m(c, 1, "col svelte-16enfn0", null, l, {
 			today: e,
 			weekend: t
-		}), [() => w(U(i), o().now), () => U(i).getDay() === 0 || U(i).getDay() === 6]), Y("pointerdown", s, (e) => re(e, "create")), X(t, s);
-	}), c(we), l(we, (e) => $(d, e), () => U(d)), c(Se), c(xe), l(xe, (e) => $(s, e), () => U(s)), c(K), P(() => {
-		q = u(K, "", q, {
+		}), [() => T(H(a), i().now), () => H(a).getDay() === 0 || H(a).getDay() === 6]), J("pointerdown", c, (e) => ne(e, "create")), Y(t, c);
+	}), o($), l($, (e) => Q(c, e), () => H(c)), o(Ce), o(xe), l(xe, (e) => Q(s, e), () => H(s)), o(G), F(() => {
+		de = u(G, "", de, {
 			"--n": r.days.length,
 			"--hour": "48px"
-		}), _e = u(ge, "", _e, { "--rows": U(g) });
-	}), Y("pointermove", we, F), Y("pointerup", we, I), ne("pointercancel", we, () => $(E, null)), X(t, K), i();
+		}), ve = u(ge, "", ve, { "--rows": H(h) });
+	}), J("pointermove", $, P), J("pointerup", $, I), re("pointercancel", $, () => Q(D, null)), Y(t, G), Se();
 }
-q([
+K([
 	"click",
 	"keydown",
 	"pointerdown",
@@ -1227,20 +1284,20 @@ q([
 	"pointerup"
 ]);
 // plugins/stable/dav/ui/src/MonthView.svelte
-var lt = J("<div class=\"wd svelte-13jyj5s\"> </div>"), ut = J("<div role=\"button\" tabindex=\"-1\"><button class=\"num svelte-13jyj5s\" title=\"Open this day\"> </button></div>"), dt = J("<button> </button>"), ft = J("<button><span class=\"dot svelte-13jyj5s\" aria-hidden=\"true\"></span><span class=\"tm svelte-13jyj5s\"> </span><span class=\"tt svelte-13jyj5s\"> </span></button>"), pt = J("<button class=\"more svelte-13jyj5s\"> </button>"), mt = J("<!> <!>", 1), ht = J("<div class=\"week svelte-13jyj5s\"><!> <!> <!></div>"), gt = J("<div class=\"month svelte-13jyj5s\"><div class=\"wds svelte-13jyj5s\"></div> <div class=\"weeks svelte-13jyj5s\"></div></div>"), _t = {
+var ft = q("<div class=\"wd svelte-13jyj5s\"> </div>"), pt = q("<div role=\"button\" tabindex=\"-1\"><button class=\"num svelte-13jyj5s\" title=\"Open this day\"> </button></div>"), mt = q("<span class=\"tbox svelte-13jyj5s\" aria-hidden=\"true\"></span>"), ht = q("<button><!> </button>"), gt = q("<button><span class=\"dot svelte-13jyj5s\" aria-hidden=\"true\"></span><span class=\"tm svelte-13jyj5s\"> </span><span class=\"tt svelte-13jyj5s\"> </span></button>"), _t = q("<button class=\"more svelte-13jyj5s\"> </button>"), vt = q("<!> <!>", 1), yt = q("<div class=\"week svelte-13jyj5s\"><!> <!> <!></div>"), bt = q("<div class=\"month svelte-13jyj5s\"><div class=\"wds svelte-13jyj5s\"></div> <div class=\"weeks svelte-13jyj5s\"></div></div>"), xt = {
 	hash: "svelte-13jyj5s",
-	code: ".month.svelte-13jyj5s {display:grid;grid-template-rows:auto 1fr;height:100%;min-height:0;}.wds.svelte-13jyj5s {display:grid;grid-template-columns:repeat(7, 1fr);border-bottom:1px solid var(--border);}.wd.svelte-13jyj5s {padding:6px 8px;font-size:0.75em;text-transform:uppercase;letter-spacing:0.05em;color:var(--text-faint);}.weeks.svelte-13jyj5s {display:grid;grid-template-rows:repeat(var(--rows), minmax(96px, 1fr));min-height:0;overflow-y:auto;}.week.svelte-13jyj5s {display:grid;grid-template-columns:repeat(7, minmax(0, 1fr));grid-template-rows:26px repeat(4, 21px) 1fr;row-gap:1px;border-bottom:1px solid var(--border);position:relative;min-height:0;}.cell.svelte-13jyj5s {grid-row:1 / -1;border-left:1px solid var(--border);padding:2px 4px;cursor:cell;min-width:0;}.cell.svelte-13jyj5s:first-child {border-left:0;}.cell.weekend.svelte-13jyj5s {background:color-mix(in srgb, var(--bg-alt) 70%, transparent);}.cell.other.svelte-13jyj5s {background:color-mix(in srgb, var(--bg-alt) 90%, transparent);}.cell.other.svelte-13jyj5s .num:where(.svelte-13jyj5s) {color:var(--text-faint);}.num.svelte-13jyj5s {all:unset;cursor:pointer;font-size:0.82em;font-weight:600;color:var(--text-muted);padding:1px 6px;border-radius:999px;font-variant-numeric:tabular-nums;}.num.svelte-13jyj5s:hover {background:var(--bg-hover);color:var(--text);}.today.svelte-13jyj5s .num:where(.svelte-13jyj5s) {background:var(--accent);color:var(--accent-fg);}.num.svelte-13jyj5s:focus-visible, .bar.svelte-13jyj5s:focus-visible, .line.svelte-13jyj5s:focus-visible, .more.svelte-13jyj5s:focus-visible {outline:2px solid var(--accent);outline-offset:-1px;}.bar.svelte-13jyj5s, .line.svelte-13jyj5s, .more.svelte-13jyj5s {all:unset;box-sizing:border-box;cursor:pointer;z-index:1;min-width:0;font-size:0.8em;line-height:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}.bar.svelte-13jyj5s {margin:0 3px;padding:0 7px;border-radius:var(--radius-sm);background:color-mix(in srgb, var(--c) 26%, var(--bg));border-left:3px solid var(--c);color:var(--text);}.bar.clipl.svelte-13jyj5s {margin-left:0;border-top-left-radius:0;border-bottom-left-radius:0;}.bar.clipr.svelte-13jyj5s {margin-right:0;border-top-right-radius:0;border-bottom-right-radius:0;}.line.svelte-13jyj5s {display:flex;align-items:center;gap:5px;margin:0 3px;padding:0 4px;border-radius:var(--radius-sm);color:var(--text);}.line.svelte-13jyj5s:hover, .bar.svelte-13jyj5s:hover {background:color-mix(in srgb, var(--c) 18%, var(--bg-hover));}.sel.svelte-13jyj5s {outline:2px solid var(--c);outline-offset:-1px;}.cancel.svelte-13jyj5s .tt:where(.svelte-13jyj5s) {text-decoration:line-through;opacity:0.7;}.dot.svelte-13jyj5s {width:7px;height:7px;border-radius:50%;background:var(--c);flex:none;}.tm.svelte-13jyj5s {color:var(--text-muted);font-variant-numeric:tabular-nums;flex:none;}.tt.svelte-13jyj5s {overflow:hidden;text-overflow:ellipsis;min-width:0;}.more.svelte-13jyj5s {margin:0 3px;padding:0 6px;color:var(--text-muted);font-weight:600;border-radius:var(--radius-sm);}.more.svelte-13jyj5s:hover {background:var(--bg-hover);color:var(--text);}\n  @container (max-width: 760px) {.tm.svelte-13jyj5s {display:none;} }"
+	code: ".month.svelte-13jyj5s {display:grid;grid-template-rows:auto 1fr;height:100%;min-height:0;}.wds.svelte-13jyj5s {display:grid;grid-template-columns:repeat(7, 1fr);border-bottom:1px solid var(--border);}.wd.svelte-13jyj5s {padding:6px 8px;font-size:0.75em;text-transform:uppercase;letter-spacing:0.05em;color:var(--text-faint);}.weeks.svelte-13jyj5s {display:grid;grid-template-rows:repeat(var(--rows), minmax(96px, 1fr));min-height:0;overflow-y:auto;}.week.svelte-13jyj5s {display:grid;grid-template-columns:repeat(7, minmax(0, 1fr));grid-template-rows:26px repeat(4, 21px) 1fr;row-gap:1px;border-bottom:1px solid var(--border);position:relative;min-height:0;}.cell.svelte-13jyj5s {grid-row:1 / -1;border-left:1px solid var(--border);padding:2px 4px;cursor:cell;min-width:0;}.cell.svelte-13jyj5s:first-child {border-left:0;}.cell.weekend.svelte-13jyj5s {background:color-mix(in srgb, var(--bg-alt) 70%, transparent);}.cell.other.svelte-13jyj5s {background:color-mix(in srgb, var(--bg-alt) 90%, transparent);}.cell.other.svelte-13jyj5s .num:where(.svelte-13jyj5s) {color:var(--text-faint);}.num.svelte-13jyj5s {all:unset;cursor:pointer;font-size:0.82em;font-weight:600;color:var(--text-muted);padding:1px 6px;border-radius:999px;font-variant-numeric:tabular-nums;}.num.svelte-13jyj5s:hover {background:var(--bg-hover);color:var(--text);}.today.svelte-13jyj5s .num:where(.svelte-13jyj5s) {background:var(--accent);color:var(--accent-fg);}.num.svelte-13jyj5s:focus-visible, .bar.svelte-13jyj5s:focus-visible, .line.svelte-13jyj5s:focus-visible, .more.svelte-13jyj5s:focus-visible {outline:2px solid var(--accent);outline-offset:-1px;}.bar.svelte-13jyj5s, .line.svelte-13jyj5s, .more.svelte-13jyj5s {all:unset;box-sizing:border-box;cursor:pointer;z-index:1;min-width:0;font-size:0.8em;line-height:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}.bar.svelte-13jyj5s {margin:0 3px;padding:0 7px;border-radius:var(--radius-sm);background:color-mix(in srgb, var(--c) 26%, var(--bg));border-left:3px solid var(--c);color:var(--text);}.bar.clipl.svelte-13jyj5s {margin-left:0;border-top-left-radius:0;border-bottom-left-radius:0;}.bar.clipr.svelte-13jyj5s {margin-right:0;border-top-right-radius:0;border-bottom-right-radius:0;}.line.svelte-13jyj5s {display:flex;align-items:center;gap:5px;margin:0 3px;padding:0 4px;border-radius:var(--radius-sm);color:var(--text);}.line.svelte-13jyj5s:hover, .bar.svelte-13jyj5s:hover {background:color-mix(in srgb, var(--c) 18%, var(--bg-hover));}.sel.svelte-13jyj5s {outline:2px solid var(--c);outline-offset:-1px;}.cancel.svelte-13jyj5s .tt:where(.svelte-13jyj5s) {text-decoration:line-through;opacity:0.7;}.dot.svelte-13jyj5s {width:7px;height:7px;border-radius:50%;background:var(--c);flex:none;}.tm.svelte-13jyj5s {color:var(--text-muted);font-variant-numeric:tabular-nums;flex:none;}.tt.svelte-13jyj5s {overflow:hidden;text-overflow:ellipsis;min-width:0;}.more.svelte-13jyj5s {margin:0 3px;padding:0 6px;color:var(--text-muted);font-weight:600;border-radius:var(--radius-sm);}.more.svelte-13jyj5s:hover {background:var(--bg-hover);color:var(--text);}\n  @container (max-width: 760px) {.tm.svelte-13jyj5s {display:none;} }\n  /* a task of the Tasks & deadlines layer: an event's bar with a box in front */.bar.task.svelte-13jyj5s {display:flex;align-items:center;gap:5px;}.tbox.svelte-13jyj5s {width:10px;height:10px;border:1.5px solid var(--c);border-radius:3px;flex:none;box-sizing:border-box;background:var(--bg);}"
 };
-function vt(t, r) {
-	be(r, !0), fe(t, _t);
-	let o = Q(() => Array.from({ length: Math.ceil(r.days.length / 7) }, (e, t) => r.days.slice(t * 7, t * 7 + 7))), s = Q(() => r.cal.cursor.getMonth()), l = (e) => e.color ?? r.cal.colorOf(e.calendar), d = (e) => r.selected !== null && r.selected.uid === e.uid && r.selected.rid === e.rid && r.selected.calendar === e.calendar, f = (e) => e.calendar + e.uid + (e.rid ?? "");
-	function h(e) {
-		let t = ce(r.cal.shownEvents(), e), n = Math.min(4, Math.max(0, ...t.map((e) => e.row + 1))), i = t.filter((e) => e.row < 4 - !!t.some((e) => e.row >= 4));
+function St(t, r) {
+	E(r, !0), me(t, xt);
+	let i = Z(() => Array.from({ length: Math.ceil(r.days.length / 7) }, (e, t) => r.days.slice(t * 7, t * 7 + 7))), s = Z(() => r.cal.cursor.getMonth()), c = (e) => e.color ?? r.cal.colorOf(e.calendar), l = (e) => r.selected !== null && r.selected.uid === e.uid && r.selected.rid === e.rid && r.selected.calendar === e.calendar, d = (e) => e.calendar + e.uid + (e.rid ?? "");
+	function f(e) {
+		let t = ue(r.cal.shownEvents(), e), n = Math.min(4, Math.max(0, ...t.map((e) => e.row + 1))), i = t.filter((e) => e.row < 4 - !!t.some((e) => e.row >= 4));
 		return {
 			bars: i,
 			used: n,
 			cells: e.map((e, a) => {
-				let o = pe(r.cal.events, e).filter((e) => !ve(e)).sort((e, t) => W(e).getTime() - W(t).getTime()), s = t.filter((e) => e.from <= a && e.to >= a), c = s.filter((e) => !i.includes(e)).length, l = Math.max(0, 4 - n - 1), u = o.length + c <= l + 1 ? o.slice(0, l + 1) : o.slice(0, l);
+				let o = he(r.cal.events, e).filter((e) => !be(e)).sort((e, t) => U(e).getTime() - U(t).getTime()), s = t.filter((e) => e.from <= a && e.to >= a), c = s.filter((e) => !i.includes(e)).length, l = Math.max(0, 4 - n - 1), u = o.length + c <= l + 1 ? o.slice(0, l + 1) : o.slice(0, l);
 				return {
 					timed: u,
 					more: o.length - u.length + c,
@@ -1249,116 +1306,124 @@ function vt(t, r) {
 			})
 		};
 	}
-	function g(e, t) {
+	function h(e, t) {
 		e.target.closest("button") || r.oncreate(a(t), N(a(t), 1), !0, e.currentTarget.getBoundingClientRect());
 	}
-	var _ = gt();
-	let v;
-	var y = G(_);
-	p(y, 21, () => U(o)[0] ?? [], (e) => e.getDay(), (t, n) => {
-		var r = lt(), i = R(r, !0);
-		P((t) => e(i, t), [() => U(n).toLocaleDateString(void 0, { weekday: "short" })]), X(t, r);
-	}), c(y);
-	var b = A(y, 2);
-	p(b, 21, () => U(o), D, (t, i) => {
-		let a = Q(() => h(U(i)));
-		var o = ht(), _ = G(o);
-		p(_, 17, () => U(i), D, (t, i, a) => {
-			var o = ut();
+	var g = bt();
+	let _;
+	var v = W(g);
+	p(v, 21, () => H(i)[0] ?? [], (e) => e.getDay(), (t, n) => {
+		var r = ft(), i = R(r, !0);
+		F((t) => e(i, t), [() => H(n).toLocaleDateString(void 0, { weekday: "short" })]), Y(t, r);
+	}), o(v);
+	var y = j(v, 2);
+	p(y, 21, () => H(i), O, (t, i) => {
+		let a = Z(() => f(H(i)));
+		var g = yt(), _ = W(g);
+		p(_, 17, () => H(i), O, (t, i, a) => {
+			var c = pt();
 			let l;
-			u(o, "", {}, { "grid-column": a + 1 });
-			var d = G(o), f = R(d, !0);
-			c(o), P((t, r, i, a, s) => {
-				l = m(o, 1, "cell svelte-13jyj5s", null, l, {
+			u(c, "", {}, { "grid-column": a + 1 });
+			var d = W(c), f = R(d, !0);
+			o(c), F((t, r, i, a, o) => {
+				l = m(c, 1, "cell svelte-13jyj5s", null, l, {
 					other: t,
 					today: r,
 					weekend: i
-				}), n(o, "aria-label", `New event on ${a ?? ""}`), e(f, s);
+				}), n(c, "aria-label", `New event on ${a ?? ""}`), e(f, o);
 			}, [
-				() => U(i).getMonth() !== U(s),
-				() => w(U(i), r.cal.now),
-				() => U(i).getDay() === 0 || U(i).getDay() === 6,
-				() => U(i).toLocaleDateString(),
-				() => U(i).getDate() === 1 ? U(i).toLocaleDateString(void 0, {
+				() => H(i).getMonth() !== H(s),
+				() => T(H(i), r.cal.now),
+				() => H(i).getDay() === 0 || H(i).getDay() === 6,
+				() => H(i).toLocaleDateString(),
+				() => H(i).getDate() === 1 ? H(i).toLocaleDateString(void 0, {
 					day: "numeric",
 					month: "short"
-				}) : U(i).getDate()
-			]), Y("click", o, (e) => g(e, U(i))), Y("keydown", o, () => {}), Y("click", d, () => r.cal.go(U(i), "day")), X(t, o);
+				}) : H(i).getDate()
+			]), J("click", c, (e) => h(e, H(i))), J("keydown", c, () => {}), J("click", d, () => r.cal.go(H(i), "day")), Y(t, c);
 		});
-		var v = A(_, 2);
-		p(v, 17, () => U(a).bars, (e) => f(e.e) + e.from, (t, i) => {
-			var a = dt();
-			let o, s;
-			var c = R(a, !0);
-			P((t, r) => {
-				o = m(a, 1, "bar svelte-13jyj5s", null, o, {
-					sel: t,
-					clipl: U(i).clippedStart,
-					clipr: U(i).clippedEnd
-				}), n(a, "title", U(i).e.summary), s = u(a, "", s, {
-					"--c": r,
-					"grid-column": `${U(i).from + 1} / ${U(i).to + 2}`,
-					"grid-row": U(i).row + 2
-				}), e(c, U(i).e.summary || "(no title)");
-			}, [() => d(U(i).e), () => l(U(i).e)]), Y("click", a, (e) => r.onselect(U(i).e, e.currentTarget.getBoundingClientRect())), Y("contextmenu", a, (e) => r.onmenu(U(i).e, e)), X(t, a);
-		});
-		var y = A(v, 2);
-		p(y, 17, () => U(a).cells, D, (t, o, s) => {
-			var h = mt(), g = B(h);
-			p(g, 19, () => U(o).timed, (e) => f(e), (t, i, o) => {
-				var f = ft();
-				let p, h;
-				var g = A(G(f)), _ = R(g, !0), v = A(g), y = R(v, !0);
-				c(f), P((t, r, c, l) => {
-					p = m(f, 1, "line svelte-13jyj5s", null, p, {
-						sel: t,
-						cancel: U(i).status === "CANCELLED"
-					}), n(f, "title", `${r ?? ""} ${U(i).summary ?? ""}`), h = u(f, "", h, {
-						"--c": c,
-						"grid-column": s + 1,
-						"grid-row": U(a).used + 2 + U(o)
-					}), e(_, l), e(y, U(i).summary || "(no title)");
-				}, [
-					() => d(U(i)),
-					() => oe(W(U(i)), r.cal.h12),
-					() => l(U(i)),
-					() => oe(W(U(i)), r.cal.h12)
-				]), Y("click", f, (e) => r.onselect(U(i), e.currentTarget.getBoundingClientRect())), Y("contextmenu", f, (e) => r.onmenu(U(i), e)), X(t, f);
-			});
-			var _ = A(g, 2), v = (t) => {
-				var n = pt();
-				let c;
-				var l = R(n);
-				P(() => {
-					c = u(n, "", c, {
-						"grid-column": s + 1,
-						"grid-row": U(a).used + 2 + U(o).timed.length
-					}), e(l, `+${U(o).more ?? ""} more`);
-				}), Y("click", n, () => r.cal.go(U(i)[s], "day")), X(t, n);
+		var v = j(_, 2);
+		p(v, 17, () => H(a).bars, (e) => d(e.e) + e.from, (t, i) => {
+			var a = ht();
+			let s, d;
+			var f = W(a), p = (e) => {
+				var t = mt();
+				Y(e, t);
 			};
-			O(_, (e) => {
-				U(o).more > 0 && e(v);
-			}), X(t, h);
-		}), c(o), X(t, o);
-	}), c(b), c(_), P(() => v = u(_, "", v, { "--rows": U(o).length })), X(t, _), i();
+			k(f, (e) => {
+				H(i).e.task && e(p);
+			});
+			var h = j(f, 1, !0);
+			o(a), F((t, r) => {
+				s = m(a, 1, "bar svelte-13jyj5s", null, s, {
+					task: !!H(i).e.task,
+					sel: t,
+					clipl: H(i).clippedStart,
+					clipr: H(i).clippedEnd
+				}), n(a, "title", H(i).e.summary), d = u(a, "", d, {
+					"--c": r,
+					"grid-column": `${H(i).from + 1} / ${H(i).to + 2}`,
+					"grid-row": H(i).row + 2
+				}), e(h, H(i).e.summary || "(no title)");
+			}, [() => l(H(i).e), () => c(H(i).e)]), J("click", a, (e) => r.onselect(H(i).e, e.currentTarget.getBoundingClientRect())), J("contextmenu", a, (e) => r.onmenu(H(i).e, e)), Y(t, a);
+		});
+		var y = j(v, 2);
+		p(y, 17, () => H(a).cells, O, (t, s, f) => {
+			var h = vt(), g = z(h);
+			p(g, 19, () => H(s).timed, (e) => d(e), (t, i, s) => {
+				var d = gt();
+				let p, h;
+				var g = j(W(d)), _ = R(g, !0), v = j(g), y = R(v, !0);
+				o(d), F((t, r, o, c) => {
+					p = m(d, 1, "line svelte-13jyj5s", null, p, {
+						sel: t,
+						cancel: H(i).status === "CANCELLED"
+					}), n(d, "title", `${r ?? ""} ${H(i).summary ?? ""}`), h = u(d, "", h, {
+						"--c": o,
+						"grid-column": f + 1,
+						"grid-row": H(a).used + 2 + H(s)
+					}), e(_, c), e(y, H(i).summary || "(no title)");
+				}, [
+					() => l(H(i)),
+					() => V(U(H(i)), r.cal.h12),
+					() => c(H(i)),
+					() => V(U(H(i)), r.cal.h12)
+				]), J("click", d, (e) => r.onselect(H(i), e.currentTarget.getBoundingClientRect())), J("contextmenu", d, (e) => r.onmenu(H(i), e)), Y(t, d);
+			});
+			var _ = j(g, 2), v = (t) => {
+				var n = _t();
+				let o;
+				var c = R(n);
+				F(() => {
+					o = u(n, "", o, {
+						"grid-column": f + 1,
+						"grid-row": H(a).used + 2 + H(s).timed.length
+					}), e(c, `+${H(s).more ?? ""} more`);
+				}), J("click", n, () => r.cal.go(H(i)[f], "day")), Y(t, n);
+			};
+			k(_, (e) => {
+				H(s).more > 0 && e(v);
+			}), Y(t, h);
+		}), o(g), Y(t, g);
+	}), o(y), o(g), F(() => _ = u(g, "", _, { "--rows": H(i).length })), Y(t, g), Se();
 }
-q([
+K([
 	"click",
 	"keydown",
 	"contextmenu"
 ]);
 // plugins/stable/dav/ui/src/AgendaView.svelte
-var yt = J("<button> </button>"), bt = J("<div class=\"spans svelte-zo3qq8\" role=\"group\" aria-label=\"How many days\"></div>"), xt = J("<div class=\"empty svelte-zo3qq8\"> </div>"), St = J("<li class=\"free svelte-zo3qq8\">Nothing planned</li>"), Ct = J("<button class=\"tick svelte-zo3qq8\" title=\"Mark as done\"></button>"), wt = J("<span class=\"loc svelte-zo3qq8\"> </span>"), Tt = J("<span class=\"ic svelte-zo3qq8\" title=\"Repeats\"><!></span>"), Et = J("<span class=\"ic svelte-zo3qq8\" title=\"From a note\"><!></span>"), Dt = J("<li><!> <button><span class=\"dot svelte-zo3qq8\" aria-hidden=\"true\"></span> <span class=\"time svelte-zo3qq8\"> </span> <span class=\"what svelte-zo3qq8\"> <!></span> <!> <!> <span class=\"cal svelte-zo3qq8\"> </span></button></li>"), Ot = J("<section><button class=\"date svelte-zo3qq8\" title=\"Open this day\"><span class=\"n svelte-zo3qq8\"> </span> <span class=\"w svelte-zo3qq8\"> <br/> </span></button> <ul class=\"svelte-zo3qq8\"><!> <!></ul></section>"), kt = J("<div class=\"agenda svelte-zo3qq8\"><!> <!> <!></div>"), At = {
+var Ct = q("<button> </button>"), wt = q("<div class=\"spans svelte-zo3qq8\" role=\"group\" aria-label=\"How many days\"></div>"), Tt = q("<div class=\"empty svelte-zo3qq8\"> </div>"), Et = q("<li class=\"free svelte-zo3qq8\">Nothing planned</li>"), Dt = q("<button class=\"tick svelte-zo3qq8\" title=\"Mark as done\"></button>"), Ot = q("<span class=\"loc svelte-zo3qq8\"> </span>"), kt = q("<span class=\"ic svelte-zo3qq8\" title=\"Repeats\"><!></span>"), At = q("<span class=\"ic svelte-zo3qq8\" title=\"From a note\"><!></span>"), jt = q("<li><!> <button><span class=\"dot svelte-zo3qq8\" aria-hidden=\"true\"></span> <span class=\"time svelte-zo3qq8\"> </span> <span class=\"what svelte-zo3qq8\"> <!></span> <!> <!> <span class=\"cal svelte-zo3qq8\"> </span></button></li>"), Mt = q("<section><button class=\"date svelte-zo3qq8\" title=\"Open this day\"><span class=\"n svelte-zo3qq8\"> </span> <span class=\"w svelte-zo3qq8\"> <br/> </span></button> <ul class=\"svelte-zo3qq8\"><!> <!></ul></section>"), Nt = q("<div class=\"agenda svelte-zo3qq8\"><!> <!> <!></div>"), Pt = {
 	hash: "svelte-zo3qq8",
 	code: ".agenda.svelte-zo3qq8 {height:100%;overflow-y:auto;padding:6px 0 40px;}.spans.svelte-zo3qq8 {display:flex;gap:6px;padding:4px 14px 8px;flex-wrap:wrap;}.spans.svelte-zo3qq8 button:where(.svelte-zo3qq8) {all:unset;cursor:pointer;padding:3px 12px;border-radius:999px;border:1px solid var(--border);color:var(--text-muted);font-size:0.85em;}.spans.svelte-zo3qq8 button:where(.svelte-zo3qq8):hover {background:var(--bg-hover);}.spans.svelte-zo3qq8 button.on:where(.svelte-zo3qq8) {background:var(--accent-soft, color-mix(in srgb, var(--accent) 16%, var(--bg)));border-color:transparent;color:var(--text);font-weight:600;}.spans.svelte-zo3qq8 button:where(.svelte-zo3qq8):focus-visible, .tick.svelte-zo3qq8:focus-visible {outline:2px solid var(--accent);outline-offset:1px;}.free.svelte-zo3qq8 {padding:6px 8px;color:var(--text-faint);font-size:0.9em;}li.task.svelte-zo3qq8 {display:flex;align-items:center;gap:2px;}.tick.svelte-zo3qq8 {all:unset;box-sizing:border-box;cursor:pointer;flex:none;width:16px;height:16px;margin-left:6px;border:1.5px solid var(--text-muted);border-radius:4px;}.tick.svelte-zo3qq8:hover {border-color:var(--accent);background:color-mix(in srgb, var(--accent) 14%, transparent);}.empty.svelte-zo3qq8 {padding:40px;text-align:center;color:var(--text-faint);}.day.svelte-zo3qq8 {display:grid;grid-template-columns:92px 1fr;gap:8px;padding:6px 14px;border-bottom:1px solid var(--border);}.date.svelte-zo3qq8 {all:unset;cursor:pointer;display:flex;gap:8px;align-items:flex-start;padding:4px 0;color:var(--text-muted);}.n.svelte-zo3qq8 {font-size:1.5em;font-weight:650;color:var(--heading);min-width:1.6em;text-align:right;font-variant-numeric:tabular-nums;line-height:1.1;}.w.svelte-zo3qq8 {font-size:0.75em;text-transform:uppercase;letter-spacing:0.04em;line-height:1.35;}.today.svelte-zo3qq8 .n:where(.svelte-zo3qq8) {color:var(--accent-strong);}.date.svelte-zo3qq8:focus-visible, .row.svelte-zo3qq8:focus-visible {outline:2px solid var(--accent);outline-offset:-2px;}ul.svelte-zo3qq8 {list-style:none;margin:0;padding:0;display:grid;gap:1px;min-width:0;}.row.svelte-zo3qq8 {all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:10px;width:100%;padding:6px 8px;border-radius:var(--radius-sm);min-width:0;}.row.svelte-zo3qq8:hover {background:var(--bg-hover);}.row.sel.svelte-zo3qq8 {background:color-mix(in srgb, var(--c) 16%, var(--bg));}.dot.svelte-zo3qq8 {width:9px;height:9px;border-radius:50%;background:var(--c);flex:none;}.time.svelte-zo3qq8 {flex:none;width:11.5em;white-space:nowrap;color:var(--text-muted);font-variant-numeric:tabular-nums;font-size:0.9em;}.what.svelte-zo3qq8 {flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text);}.loc.svelte-zo3qq8 {color:var(--text-muted);}.cancel.svelte-zo3qq8 .what:where(.svelte-zo3qq8) {text-decoration:line-through;opacity:0.7;}.ic.svelte-zo3qq8 {color:var(--text-faint);flex:none;}.cal.svelte-zo3qq8 {flex:none;color:var(--text-faint);font-size:0.8em;max-width:12em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}\n  @container (max-width: 560px) {.day.svelte-zo3qq8 {grid-template-columns:1fr;gap:0;padding:6px 10px;}.date.svelte-zo3qq8 {padding-bottom:0;}.time.svelte-zo3qq8 {width:auto;min-width:5.5em;}.cal.svelte-zo3qq8 {display:none;}\n  }"
 };
-function jt(t, r) {
-	be(r, !0), fe(t, At);
-	let s = y(r, "search", 3, !1), l = Q(() => {
-		if (s()) {
+function Ft(t, r) {
+	E(r, !0), me(t, Pt);
+	let i = b(r, "search", 3, !1), s = Z(() => {
+		if (i()) {
 			let e = /* @__PURE__ */ new Map();
 			for (let t of r.events) {
-				let n = a(W(t)).getTime();
+				let n = a(U(t)).getTime();
 				e.set(n, [...e.get(n) ?? [], t]);
 			}
 			return [...e.entries()].map(([e, t]) => ({
@@ -1368,263 +1433,263 @@ function jt(t, r) {
 		}
 		let e = [], t = r.cal.span !== "60days";
 		for (let n = r.from; n <= r.to; n = N(n, 1)) {
-			let i = pe(r.events, n).sort((e, t) => Number(!e.all_day) - Number(!t.all_day) || W(e).getTime() - W(t).getTime());
+			let i = he(r.events, n).sort((e, t) => Number(!e.all_day) - Number(!t.all_day) || U(e).getTime() - U(t).getTime());
 			(i.length || t) && e.push({
 				day: n,
 				evs: i
 			});
 		}
 		return e;
-	}), d = (e) => e.color ?? r.cal.colorOf(e.calendar), f = (e) => r.selected !== null && r.selected.uid === e.uid && r.selected.rid === e.rid && r.selected.calendar === e.calendar;
-	function h(e, t) {
+	}), c = (e) => e.color ?? r.cal.colorOf(e.calendar), l = (e) => r.selected !== null && r.selected.uid === e.uid && r.selected.rid === e.rid && r.selected.calendar === e.calendar;
+	function d(e, t) {
 		if (e.all_day) return "All day";
-		let n = W(e), i = ue(e);
-		return `${w(n, t) ? oe(n, r.cal.h12) : "…"} – ${w(i, t) || i.getTime() - a(t).getTime() <= 864e5 && i.getHours() === 0 && i.getMinutes() === 0 ? oe(i, r.cal.h12) : "…"}`;
+		let n = U(e), i = fe(e);
+		return `${T(n, t) ? V(n, r.cal.h12) : "…"} – ${T(i, t) || i.getTime() - a(t).getTime() <= 864e5 && i.getHours() === 0 && i.getMinutes() === 0 ? V(i, r.cal.h12) : "…"}`;
 	}
-	var g = kt(), _ = G(g), v = (t) => {
-		var i = bt();
-		p(i, 21, () => K, ([e, t]) => e, (t, i) => {
-			var a = Q(() => o(U(i), 2));
-			let s = () => U(a)[0], c = () => U(a)[1];
-			var l = yt();
-			let u;
-			var d = R(l, !0);
-			P(() => {
-				n(l, "aria-pressed", r.cal.span === s()), u = m(l, 1, "svelte-zo3qq8", null, u, { on: r.cal.span === s() }), e(d, c());
-			}), Y("click", l, () => r.cal.setSpan(s())), X(t, l);
-		}), c(i), X(t, i);
+	var f = Nt(), h = W(f), g = (t) => {
+		var i = wt();
+		p(i, 21, () => de, ([e, t]) => e, (t, i) => {
+			var a = Z(() => y(H(i), 2));
+			let o = () => H(a)[0], s = () => H(a)[1];
+			var c = Ct();
+			let l;
+			var u = R(c, !0);
+			F(() => {
+				n(c, "aria-pressed", r.cal.span === o()), l = m(c, 1, "svelte-zo3qq8", null, l, { on: r.cal.span === o() }), e(u, s());
+			}), J("click", c, () => r.cal.setSpan(o())), Y(t, c);
+		}), o(i), Y(t, i);
 	};
-	O(_, (e) => {
-		s() || e(v);
+	k(h, (e) => {
+		i() || e(g);
 	});
-	var b = A(_, 2), x = (t) => {
-		var n = xt(), r = R(n, !0);
-		P(() => e(r, s() ? "No event matches." : "Nothing in the coming days.")), X(t, n);
+	var _ = j(h, 2), v = (t) => {
+		var n = Tt(), r = R(n, !0);
+		F(() => e(r, i() ? "No event matches." : "Nothing in the coming days.")), Y(t, n);
 	};
-	O(b, (e) => {
-		U(l).length || e(x);
+	k(_, (e) => {
+		H(s).length || e(v);
 	});
-	var C = A(b, 2);
-	p(C, 17, () => U(l), (e) => e.day.getTime(), (t, i) => {
-		var a = Ot();
-		let o;
-		var s = G(a), l = G(s), g = R(l, !0), _ = A(l, 2), v = G(_, !0), y = A(v, 2, !0);
-		c(_), c(s);
-		var b = A(s, 2), x = G(b), C = (e) => {
-			var t = St();
-			X(e, t);
+	var x = j(_, 2);
+	p(x, 17, () => H(s), (e) => e.day.getTime(), (t, i) => {
+		var a = Mt();
+		let s;
+		var f = W(a), h = W(f), g = R(h, !0), _ = j(h, 2), v = W(_, !0), y = j(v, 2, !0);
+		o(_), o(f);
+		var b = j(f, 2), x = W(b), S = (e) => {
+			var t = Et();
+			Y(e, t);
 		};
-		O(x, (e) => {
-			U(i).evs.length || e(C);
+		k(x, (e) => {
+			H(i).evs.length || e(S);
 		});
-		var T = A(x, 2);
-		p(T, 17, () => U(i).evs, (e) => e.calendar + e.uid + (e.rid ?? ""), (t, a) => {
-			var o = Dt();
-			let s;
-			var l = G(o), p = (e) => {
-				let t = Q(() => U(a).task);
-				var i = Ct();
-				P(() => n(i, "aria-label", `Mark “${U(a).summary ?? ""}” as done`)), Y("click", i, () => r.cal.tick(U(t))), X(e, i);
+		var w = j(x, 2);
+		p(w, 17, () => H(i).evs, (e) => e.calendar + e.uid + (e.rid ?? ""), (t, a) => {
+			var s = jt();
+			let f;
+			var p = W(s), h = (e) => {
+				let t = Z(() => H(a).task);
+				var i = Dt();
+				F(() => n(i, "aria-label", `Mark “${H(a).summary ?? ""}” as done`)), J("click", i, () => r.cal.tick(H(t))), Y(e, i);
 			};
-			O(l, (e) => {
-				U(a).task && r.cal.canTick && U(a).task.line != null && e(p);
+			k(p, (e) => {
+				H(a).task && r.cal.canTick && H(a).task.line != null && e(h);
 			});
-			var g = A(l, 2);
+			var g = j(p, 2);
 			let _, v;
-			var y = A(G(g), 2), b = R(y, !0), x = A(y, 2), C = G(x, !0), w = A(C), T = (t) => {
-				var n = wt(), r = R(n);
-				P(() => e(r, ` · ${U(a).location ?? ""}`)), X(t, n);
+			var y = j(W(g), 2), b = R(y, !0), x = j(y, 2), S = W(x, !0), w = j(S), T = (t) => {
+				var n = Ot(), r = R(n);
+				F(() => e(r, ` · ${H(a).location ?? ""}`)), Y(t, n);
 			};
-			O(w, (e) => {
-				U(a).location && e(T);
-			}), c(x);
-			var ee = A(x, 2), te = (e) => {
-				var t = Tt(), n = G(t);
-				V(n, {
+			k(w, (e) => {
+				H(a).location && e(T);
+			}), o(x);
+			var E = j(x, 2), ee = (e) => {
+				var t = kt(), n = W(t);
+				B(n, {
 					name: "repeat",
 					size: 13
-				}), c(t), X(e, t);
+				}), o(t), Y(e, t);
 			};
-			O(ee, (e) => {
-				U(a).recurring && e(te);
+			k(E, (e) => {
+				H(a).recurring && e(ee);
 			});
-			var E = A(ee, 2), D = (e) => {
-				var t = Et(), n = G(t);
-				V(n, {
+			var D = j(E, 2), te = (e) => {
+				var t = At(), n = W(t);
+				B(n, {
 					name: "note",
 					size: 13
-				}), c(t), X(e, t);
-			}, k = Q(() => S(U(a)));
-			O(E, (e) => {
-				U(k) && e(D);
+				}), o(t), Y(e, t);
+			}, O = Z(() => C(H(a)));
+			k(D, (e) => {
+				H(O) && e(te);
 			});
-			var j = A(E, 2), M = R(j, !0);
-			c(g), c(o), P((t, n, r) => {
-				s = m(o, 1, "svelte-zo3qq8", null, s, { task: !!U(a).task }), _ = m(g, 1, "row svelte-zo3qq8", null, _, {
+			var A = j(D, 2), ne = R(A, !0);
+			o(g), o(s), F((t, n, r) => {
+				f = m(s, 1, "svelte-zo3qq8", null, f, { task: !!H(a).task }), _ = m(g, 1, "row svelte-zo3qq8", null, _, {
 					sel: t,
-					cancel: U(a).status === "CANCELLED"
-				}), v = u(g, "", v, { "--c": n }), e(b, r), e(C, U(a).summary || "(no title)"), e(M, U(a).calendar_name);
+					cancel: H(a).status === "CANCELLED"
+				}), v = u(g, "", v, { "--c": n }), e(b, r), e(S, H(a).summary || "(no title)"), e(ne, H(a).calendar_name);
 			}, [
-				() => f(U(a)),
-				() => d(U(a)),
-				() => h(U(a), U(i).day)
-			]), Y("click", g, (e) => r.onselect(U(a), e.currentTarget.getBoundingClientRect())), Y("contextmenu", g, (e) => r.onmenu(U(a), e)), X(t, o);
-		}), c(b), c(a), P((t, n, r, i) => {
-			o = m(a, 1, "day svelte-zo3qq8", null, o, { today: t }), e(g, n), e(v, r), e(y, i);
+				() => l(H(a)),
+				() => c(H(a)),
+				() => d(H(a), H(i).day)
+			]), J("click", g, (e) => r.onselect(H(a), e.currentTarget.getBoundingClientRect())), J("contextmenu", g, (e) => r.onmenu(H(a), e)), Y(t, s);
+		}), o(b), o(a), F((t, n, r, i) => {
+			s = m(a, 1, "day svelte-zo3qq8", null, s, { today: t }), e(g, n), e(v, r), e(y, i);
 		}, [
-			() => w(U(i).day, r.cal.now),
-			() => U(i).day.getDate(),
-			() => U(i).day.toLocaleDateString(void 0, { weekday: "short" }),
-			() => U(i).day.toLocaleDateString(void 0, {
+			() => T(H(i).day, r.cal.now),
+			() => H(i).day.getDate(),
+			() => H(i).day.toLocaleDateString(void 0, { weekday: "short" }),
+			() => H(i).day.toLocaleDateString(void 0, {
 				month: "short",
-				year: U(i).day.getFullYear() === r.cal.now.getFullYear() ? void 0 : "numeric"
+				year: H(i).day.getFullYear() === r.cal.now.getFullYear() ? void 0 : "numeric"
 			})
-		]), Y("click", s, () => r.cal.go(U(i).day, "day")), X(t, a);
-	}), c(g), X(t, g), i();
+		]), J("click", f, () => r.cal.go(H(i).day, "day")), Y(t, a);
+	}), o(f), Y(t, f), Se();
 }
-q(["click", "contextmenu"]);
+K(["click", "contextmenu"]);
 // plugins/stable/dav/ui/src/YearView.svelte
-var Mt = J("<span class=\"h svelte-18a11kl\"> </span>"), Nt = J("<button> </button>"), Pt = J("<span></span>"), Ft = J("<section><button class=\"mname svelte-18a11kl\"> </button> <div class=\"days svelte-18a11kl\"><!> <!></div></section>"), It = J("<div class=\"year svelte-18a11kl\"></div>"), Lt = {
+var It = q("<span class=\"h svelte-18a11kl\"> </span>"), Lt = q("<button> </button>"), Rt = q("<span></span>"), zt = q("<section><button class=\"mname svelte-18a11kl\"> </button> <div class=\"days svelte-18a11kl\"><!> <!></div></section>"), Bt = q("<div class=\"year svelte-18a11kl\"></div>"), Vt = {
 	hash: "svelte-18a11kl",
 	code: ".year.svelte-18a11kl {height:100%;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill, minmax(210px, 1fr));gap:18px 24px;padding:16px 20px 40px;align-content:start;}.mname.svelte-18a11kl {all:unset;cursor:pointer;font-weight:650;color:var(--heading);margin-bottom:6px;display:block;}.mname.svelte-18a11kl:hover {color:var(--accent-strong);}.days.svelte-18a11kl {display:grid;grid-template-columns:repeat(7, 1fr);gap:2px;}.h.svelte-18a11kl {font-size:0.7em;color:var(--text-faint);text-align:center;}.d.svelte-18a11kl {all:unset;cursor:pointer;text-align:center;font-size:0.78em;padding:3px 0;border-radius:var(--radius-sm);font-variant-numeric:tabular-nums;color:var(--text-muted);background:color-mix(in srgb, var(--accent) calc(var(--k) * 55%), transparent);}.d.svelte-18a11kl:hover {outline:1px solid var(--accent);}.d.svelte-18a11kl:focus-visible {outline:2px solid var(--accent);}.d.today.svelte-18a11kl {background:var(--accent);color:var(--accent-fg);font-weight:700;}"
 };
-function Rt(t, r) {
-	be(r, !0), fe(t, Lt);
-	let a = Q(() => r.cal.cursor.getFullYear()), o = Q(() => {
+function Ht(t, r) {
+	E(r, !0), me(t, Vt);
+	let i = Z(() => r.cal.cursor.getFullYear()), a = Z(() => {
 		let e = /* @__PURE__ */ new Map();
-		for (let t = new Date(U(a), 0, 1); t.getFullYear() === U(a); t = N(t, 1)) e.set(t.toDateString(), pe(r.cal.events, t).length);
+		for (let t = new Date(H(i), 0, 1); t.getFullYear() === H(i); t = N(t, 1)) e.set(t.toDateString(), he(r.cal.events, t).length);
 		return e;
-	}), s = Q(() => Math.max(1, ...U(o).values()));
-	function l(e) {
-		let t = v(new Date(U(a), e, 1), r.cal.first);
+	}), s = Z(() => Math.max(1, ...H(a).values()));
+	function c(e) {
+		let t = v(new Date(H(i), e, 1), r.cal.first);
 		return Array.from({ length: 42 }, (e, n) => N(t, n));
 	}
-	let d = Q(() => Array.from({ length: 7 }, (e, t) => N(v(/* @__PURE__ */ new Date(), r.cal.first), t).toLocaleDateString(void 0, { weekday: "narrow" })));
-	var f = It();
-	p(f, 20, () => Array.from({ length: 12 }, (e, t) => t), (e) => e, (t, i) => {
-		var f = Ft(), h = G(f), g = R(h, !0), _ = A(h, 2), v = G(_);
-		p(v, 17, () => U(d), D, (t, n) => {
-			var r = Mt(), i = R(r, !0);
-			P(() => e(i, U(n))), X(t, r);
+	let l = Z(() => Array.from({ length: 7 }, (e, t) => N(v(/* @__PURE__ */ new Date(), r.cal.first), t).toLocaleDateString(void 0, { weekday: "narrow" })));
+	var d = Bt();
+	p(d, 20, () => Array.from({ length: 12 }, (e, t) => t), (e) => e, (t, d) => {
+		var f = zt(), h = W(f), g = R(h, !0), _ = j(h, 2), v = W(_);
+		p(v, 17, () => H(l), O, (t, n) => {
+			var r = It(), i = R(r, !0);
+			F(() => e(i, H(n))), Y(t, r);
 		});
-		var y = A(v, 2);
-		p(y, 17, () => l(i), (e) => e.getTime(), (t, a) => {
-			let c = Q(() => U(a).getMonth() === i ? U(o).get(U(a).toDateString()) ?? 0 : 0);
-			var l = le(), d = B(l), f = (t) => {
-				var i = Nt();
-				let o, l;
-				var d = R(i, !0);
-				P((t, r, a) => {
-					o = m(i, 1, "d svelte-18a11kl", null, o, { today: t }), n(i, "title", `${r ?? ""}: ${U(c) ?? ""} event${U(c) === 1 ? "" : "s"}`), l = u(i, "", l, { "--k": U(c) / U(s) }), e(d, a);
+		var y = j(v, 2);
+		p(y, 17, () => c(d), (e) => e.getTime(), (t, i) => {
+			let o = Z(() => H(i).getMonth() === d ? H(a).get(H(i).toDateString()) ?? 0 : 0);
+			var c = G(), l = z(c), f = (t) => {
+				var a = Lt();
+				let c, l;
+				var d = R(a, !0);
+				F((t, r, i) => {
+					c = m(a, 1, "d svelte-18a11kl", null, c, { today: t }), n(a, "title", `${r ?? ""}: ${H(o) ?? ""} event${H(o) === 1 ? "" : "s"}`), l = u(a, "", l, { "--k": H(o) / H(s) }), e(d, i);
 				}, [
-					() => w(U(a), r.cal.now),
-					() => U(a).toLocaleDateString(),
-					() => U(a).getDate()
-				]), Y("click", i, () => r.cal.go(U(a), "day")), X(t, i);
-			}, p = Q(() => U(a).getMonth() === i), h = (e) => {
-				var t = Pt();
-				X(e, t);
+					() => T(H(i), r.cal.now),
+					() => H(i).toLocaleDateString(),
+					() => H(i).getDate()
+				]), J("click", a, () => r.cal.go(H(i), "day")), Y(t, a);
+			}, p = Z(() => H(i).getMonth() === d), h = (e) => {
+				var t = Rt();
+				Y(e, t);
 			};
-			O(d, (e) => {
-				U(p) ? e(f) : e(h, -1);
-			}), X(t, l);
-		}), c(_), c(f), P((t) => e(g, t), [() => new Date(U(a), i, 1).toLocaleDateString(void 0, { month: "long" })]), Y("click", h, () => r.cal.go(new Date(U(a), i, 1), "month")), X(t, f);
-	}), c(f), X(t, f), i();
+			k(l, (e) => {
+				H(p) ? e(f) : e(h, -1);
+			}), Y(t, c);
+		}), o(_), o(f), F((t) => e(g, t), [() => new Date(H(i), d, 1).toLocaleDateString(void 0, { month: "long" })]), J("click", h, () => r.cal.go(new Date(H(i), d, 1), "month")), Y(t, f);
+	}), o(d), Y(t, d), Se();
 }
-q(["click"]);
+K(["click"]);
 // plugins/stable/dav/ui/src/CalendarPicker.svelte
-var zt = J("<option> </option>"), Bt = J("<optgroup></optgroup>"), Vt = J("<span><span class=\"dot svelte-zssqw9\" aria-hidden=\"true\"></span> <select aria-label=\"Calendar\" class=\"svelte-zssqw9\"><!><!></select></span>"), Ht = {
+var Ut = q("<option> </option>"), Wt = q("<optgroup></optgroup>"), Gt = q("<span><span class=\"dot svelte-zssqw9\" aria-hidden=\"true\"></span> <select aria-label=\"Calendar\" class=\"svelte-zssqw9\"><!><!></select></span>"), Kt = {
 	hash: "svelte-zssqw9",
 	code: ".pick.svelte-zssqw9 {display:inline-flex;align-items:center;gap:8px;min-width:0;flex:1;}.pick.compact.svelte-zssqw9 {flex:0 1 auto;}.dot.svelte-zssqw9 {width:12px;height:12px;border-radius:4px;background:var(--c);flex:none;}select.svelte-zssqw9 {font:inherit;color:var(--text);background-color:var(--bg);border:1px solid var(--border-strong);border-radius:var(--radius-sm);padding:5px 28px 5px 8px;min-width:0;flex:1;color-scheme:light dark;appearance:none;-webkit-appearance:none;background-image:linear-gradient(45deg, transparent 50%, var(--text-muted) 50%), linear-gradient(135deg, var(--text-muted) 50%, transparent 50%);background-position:calc(100% - 15px) 50%, calc(100% - 10px) 50%;background-size:5px 5px;background-repeat:no-repeat;}.compact.svelte-zssqw9 select:where(.svelte-zssqw9) {flex:0 1 auto;max-width:16em;}select.svelte-zssqw9:disabled {opacity:0.6;}select.svelte-zssqw9:focus-visible {outline:2px solid var(--accent);outline-offset:-1px;}"
 };
-function Ut(t, r) {
-	be(r, !0), fe(t, Ht);
-	let a = y(r, "value", 15), o = y(r, "disabled", 3, !1), s = y(r, "compact", 3, !1), l = Q(() => r.cal.byAccount(!0)), f = Q(() => U(l).length > 1), h = (e) => r.cal.sources.find((t) => t.id === e)?.name ?? e;
-	var g = Vt();
-	let _;
-	var v = G(g);
-	let b;
-	var x = A(v, 2), S = G(x), C = (t) => {
-		var n = zt(), r = R(n, !0), i = {};
-		P((t) => {
-			e(r, t), i !== (i = a()) && (n.value = (n.__value = i) ?? "");
-		}, [() => h(a())]), X(t, n);
-	}, w = Q(() => a() && !U(l).some((e) => e.items.some((e) => e.id === a())));
-	O(S, (e) => {
-		U(w) && e(C);
+function qt(t, r) {
+	E(r, !0), me(t, Kt);
+	let i = b(r, "value", 15), a = b(r, "disabled", 3, !1), s = b(r, "compact", 3, !1), c = Z(() => r.cal.byAccount(!0)), l = Z(() => H(c).length > 1), f = (e) => r.cal.sources.find((t) => t.id === e)?.name ?? e;
+	var h = Gt();
+	let g;
+	var _ = W(h);
+	let v;
+	var y = j(_, 2), x = W(y), S = (t) => {
+		var n = Ut(), r = R(n, !0), a = {};
+		F((t) => {
+			e(r, t), a !== (a = i()) && (n.value = (n.__value = a) ?? "");
+		}, [() => f(i())]), Y(t, n);
+	}, C = Z(() => i() && !H(c).some((e) => e.items.some((e) => e.id === i())));
+	k(x, (e) => {
+		H(C) && e(S);
 	});
-	var T = A(S);
-	p(T, 17, () => U(l), (e) => e.account.name, (t, r) => {
-		var i = le(), a = B(i), o = (t) => {
-			var i = Bt();
-			p(i, 21, () => U(r).items, (e) => e.id, (t, n) => {
-				var r = zt(), i = R(r, !0), a = {};
-				P(() => {
-					e(i, U(n).name), a !== (a = U(n).id) && (r.value = (r.__value = a) ?? "");
-				}), X(t, r);
-			}), c(i), P(() => n(i, "label", U(r).account.name)), X(t, i);
-		}, s = (t) => {
-			var n = le(), i = B(n);
-			p(i, 17, () => U(r).items, (e) => e.id, (t, n) => {
-				var r = zt(), i = R(r, !0), a = {};
-				P(() => {
-					e(i, U(n).name), a !== (a = U(n).id) && (r.value = (r.__value = a) ?? "");
-				}), X(t, r);
-			}), X(t, n);
+	var w = j(x);
+	p(w, 17, () => H(c), (e) => e.account.name, (t, r) => {
+		var i = G(), a = z(i), s = (t) => {
+			var i = Wt();
+			p(i, 21, () => H(r).items, (e) => e.id, (t, n) => {
+				var r = Ut(), i = R(r, !0), a = {};
+				F(() => {
+					e(i, H(n).name), a !== (a = H(n).id) && (r.value = (r.__value = a) ?? "");
+				}), Y(t, r);
+			}), o(i), F(() => n(i, "label", H(r).account.name)), Y(t, i);
+		}, c = (t) => {
+			var n = G(), i = z(n);
+			p(i, 17, () => H(r).items, (e) => e.id, (t, n) => {
+				var r = Ut(), i = R(r, !0), a = {};
+				F(() => {
+					e(i, H(n).name), a !== (a = H(n).id) && (r.value = (r.__value = a) ?? "");
+				}), Y(t, r);
+			}), Y(t, n);
 		};
-		O(a, (e) => {
-			U(f) ? e(o) : e(s, -1);
-		}), X(t, i);
-	}), c(x), ee(x), c(g), P((e) => {
-		_ = m(g, 1, "pick svelte-zssqw9", null, _, { compact: s() }), b = u(v, "", b, { "--c": e }), x.disabled = o(), n(x, "title", a());
-	}, [() => a() ? r.cal.colorOf(a()) : "transparent"]), d(x, a), X(t, g), i();
+		k(a, (e) => {
+			H(l) ? e(s) : e(c, -1);
+		}), Y(t, i);
+	}), o(y), ee(y), o(h), F((e) => {
+		g = m(h, 1, "pick svelte-zssqw9", null, g, { compact: s() }), v = u(_, "", v, { "--c": e }), y.disabled = a(), n(y, "title", i());
+	}, [() => i() ? r.cal.colorOf(i()) : "transparent"]), d(y, i), Y(t, h), Se();
 }
 // plugins/stable/dav/ui/src/Popover.svelte
-var Wt = J("<button class=\"atlas-btn primary svelte-id2g6u\"><!>Time-block…</button>"), Gt = J("<div class=\"bar svelte-id2g6u\"><button class=\"tool svelte-id2g6u\" title=\"Close (Esc)\"><!></button></div> <div class=\"head svelte-id2g6u\"><span class=\"tsq svelte-id2g6u\" aria-hidden=\"true\"></span> <div><h2 class=\"svelte-id2g6u\"> </h2> <p class=\"when svelte-id2g6u\"> </p></div></div> <p class=\"line faint svelte-id2g6u\"><!> </p> <div class=\"acts start svelte-id2g6u\"><!> <button class=\"atlas-btn svelte-id2g6u\"><!>Open the note</button></div>", 1), Kt = J("<button class=\"tool svelte-id2g6u\" title=\"Edit (e)\"><!></button> <button class=\"tool svelte-id2g6u\" title=\"Delete (Del)\"><!></button>", 1), qt = J("<p class=\"sub svelte-id2g6u\"><!> </p>"), Jt = J("<p class=\"sub warn svelte-id2g6u\">Cancelled</p>"), Yt = J("<button> </button>"), Xt = J("<div class=\"answer svelte-id2g6u\" role=\"group\" aria-label=\"Going?\"><span class=\"svelte-id2g6u\">Going?</span> <!></div>"), Zt = J("<a class=\"atlas-btn join svelte-id2g6u\" target=\"_blank\" rel=\"noreferrer\" data-outside=\"\" title=\"Opens in your browser (Teams, Zoom… take it from there)\"><!>Join the meeting</a>"), Qt = J("<a target=\"_blank\" rel=\"noreferrer\" class=\"svelte-id2g6u\"> </a>"), $t = J("<p class=\"line svelte-id2g6u\"><!><!></p>"), en = J("<li> <span class=\"faint svelte-id2g6u\">organiser</span></li>"), tn = J("<li> <span> </span></li>"), nn = J("<li class=\"faint svelte-id2g6u\"> </li>"), rn = J("<div class=\"line people svelte-id2g6u\"><!> <ul class=\"svelte-id2g6u\"><!> <!> <!></ul></div>"), an = J("<p class=\"line desc svelte-id2g6u\"><!><span class=\"svelte-id2g6u\"> </span></p>"), on = J("<span aria-hidden=\"true\"></span>"), sn = J("<li><button><!> </button></li>"), cn = J("<div class=\"line linked svelte-id2g6u\"><!> <ul aria-label=\"Linked\" class=\"svelte-id2g6u\"></ul></div>"), ln = J("<li><button class=\"lk svelte-id2g6u\"> </button></li>"), un = J("<div class=\"line linked svelte-id2g6u\"><!> <ul aria-label=\"Linked from\" class=\"svelte-id2g6u\"></ul></div>"), dn = J("<div class=\"acts start svelte-id2g6u\"><button class=\"atlas-btn svelte-id2g6u\" title=\"Link a note (or a mail saved as a note) to this event\"><!>Link a note…</button> <button class=\"atlas-btn svelte-id2g6u\" title=\"Search your mail and link a conversation to this event (it is saved as a note)\"><!>Link a mail…</button></div>"), fn = J("<button class=\"atlas-btn svelte-id2g6u\"><!>Open the note</button>"), pn = J("<button class=\"atlas-btn svelte-id2g6u\" title=\"A note of its own for this event: its time and place as properties, your writing below\"><!>Make a note</button>"), mn = J("<p class=\"line svelte-id2g6u\"><!><a target=\"_blank\" rel=\"noreferrer\" class=\"svelte-id2g6u\"> </a></p>"), hn = J("<div class=\"bar svelte-id2g6u\"><!> <button class=\"tool svelte-id2g6u\" title=\"Close (Esc)\"><!></button></div> <div class=\"head svelte-id2g6u\"><span class=\"sq svelte-id2g6u\"></span> <div><h2> </h2> <p class=\"when svelte-id2g6u\"> </p> <!> <!></div></div> <!> <!> <!> <!> <!> <p class=\"line faint svelte-id2g6u\"><!> </p> <!> <!> <!> <!> <!>", 1), gn = J("<div class=\"bar svelte-id2g6u\"><button class=\"tool svelte-id2g6u\" title=\"Close (Esc)\"><!></button></div> <input class=\"title svelte-id2g6u\" placeholder=\"Add a title\" aria-label=\"Title\"/> <p class=\"when svelte-id2g6u\"> </p> <div class=\"line faint svelte-id2g6u\"><!><!></div> <div class=\"acts svelte-id2g6u\"><button class=\"atlas-btn svelte-id2g6u\">More options</button> <button class=\"atlas-btn primary svelte-id2g6u\">Save</button></div>", 1), _n = J("<div class=\"pop svelte-id2g6u\" role=\"dialog\"><!></div>"), vn = {
+var Jt = q("<button class=\"tool svelte-id2g6u\" title=\"Delete the task: its line goes from the note (Del; Undo puts it back)\"><!></button>"), Yt = q("<button class=\"tsq tick svelte-id2g6u\" title=\"Done\"></button>"), Xt = q("<span class=\"tsq svelte-id2g6u\" aria-hidden=\"true\"></span>"), Zt = q("<button class=\"atlas-btn primary svelte-id2g6u\"><!>Time-block…</button>"), Qt = q("<div class=\"bar svelte-id2g6u\"><!> <button class=\"tool svelte-id2g6u\" title=\"Close (Esc)\"><!></button></div> <div class=\"head svelte-id2g6u\"><!> <div><h2 class=\"svelte-id2g6u\"> </h2> <p class=\"when svelte-id2g6u\"> </p></div></div> <p class=\"line faint svelte-id2g6u\"><!> </p> <div class=\"acts start svelte-id2g6u\"><!> <button class=\"atlas-btn svelte-id2g6u\"><!>Open the note</button></div>", 1), $t = q("<button class=\"tool svelte-id2g6u\" title=\"Edit (e)\"><!></button> <button class=\"tool svelte-id2g6u\" title=\"Delete (Del)\"><!></button>", 1), en = q("<p class=\"sub svelte-id2g6u\"><!> </p>"), tn = q("<p class=\"sub warn svelte-id2g6u\">Cancelled</p>"), nn = q("<button> </button>"), rn = q("<div class=\"answer svelte-id2g6u\" role=\"group\" aria-label=\"Going?\"><span class=\"svelte-id2g6u\">Going?</span> <!></div>"), an = q("<a class=\"atlas-btn join svelte-id2g6u\" target=\"_blank\" rel=\"noreferrer\" data-outside=\"\" title=\"Opens in your browser (Teams, Zoom… take it from there)\"><!>Join the meeting</a>"), on = q("<a target=\"_blank\" rel=\"noreferrer\" class=\"svelte-id2g6u\"> </a>"), sn = q("<p class=\"line svelte-id2g6u\"><!><!></p>"), cn = q("<li> <span class=\"faint svelte-id2g6u\">organiser</span></li>"), ln = q("<li> <span> </span></li>"), un = q("<li class=\"faint svelte-id2g6u\"> </li>"), dn = q("<div class=\"line people svelte-id2g6u\"><!> <ul class=\"svelte-id2g6u\"><!> <!> <!></ul></div>"), fn = q("<p class=\"line desc svelte-id2g6u\"><!><span class=\"svelte-id2g6u\"> </span></p>"), pn = q("<span aria-hidden=\"true\"></span>"), mn = q("<li><button><!> </button></li>"), hn = q("<div class=\"line linked svelte-id2g6u\"><!> <ul aria-label=\"Linked\" class=\"svelte-id2g6u\"></ul></div>"), gn = q("<li><button class=\"lk svelte-id2g6u\"> </button></li>"), _n = q("<div class=\"line linked svelte-id2g6u\"><!> <ul aria-label=\"Linked from\" class=\"svelte-id2g6u\"></ul></div>"), vn = q("<div class=\"acts start svelte-id2g6u\"><button class=\"atlas-btn svelte-id2g6u\" title=\"Link a note (or a mail saved as a note) to this event\"><!>Link a note…</button> <button class=\"atlas-btn svelte-id2g6u\" title=\"Search your mail and link a conversation to this event (it is saved as a note)\"><!>Link a mail…</button></div>"), yn = q("<button class=\"atlas-btn svelte-id2g6u\"><!>Open the note</button>"), bn = q("<button class=\"atlas-btn svelte-id2g6u\" title=\"A note of its own for this event: its time and place as properties, your writing below\"><!>Make a note</button>"), xn = q("<p class=\"line svelte-id2g6u\"><!><a target=\"_blank\" rel=\"noreferrer\" class=\"svelte-id2g6u\"> </a></p>"), Sn = q("<div class=\"bar svelte-id2g6u\"><!> <button class=\"tool svelte-id2g6u\" title=\"Close (Esc)\"><!></button></div> <div class=\"head svelte-id2g6u\"><span class=\"sq svelte-id2g6u\"></span> <div><h2> </h2> <p class=\"when svelte-id2g6u\"> </p> <!> <!></div></div> <!> <!> <!> <!> <!> <p class=\"line faint svelte-id2g6u\"><!> </p> <!> <!> <!> <!> <!>", 1), Cn = q("<div class=\"bar svelte-id2g6u\"><button class=\"tool svelte-id2g6u\" title=\"Close (Esc)\"><!></button></div> <input class=\"title svelte-id2g6u\" placeholder=\"Add a title\" aria-label=\"Title\"/> <p class=\"when svelte-id2g6u\"> </p> <div class=\"line faint svelte-id2g6u\"><!><!></div> <div class=\"acts svelte-id2g6u\"><button class=\"atlas-btn svelte-id2g6u\">More options</button> <button class=\"atlas-btn primary svelte-id2g6u\">Save</button></div>", 1), wn = q("<div class=\"pop svelte-id2g6u\" role=\"dialog\"><!></div>"), Tn = {
 	hash: "svelte-id2g6u",
-	code: ".pop.svelte-id2g6u {position:absolute;z-index:50;width:min(360px, calc(100% - 16px));box-sizing:border-box;background:var(--bg-elev);border:1px solid var(--border-strong);border-radius:var(--radius);box-shadow:var(--shadow-md, 0 10px 30px rgba(0,0,0,.3));padding:8px 14px 14px;display:grid;gap:8px; animation: svelte-id2g6u-in 120ms var(--ease);}\n  @keyframes svelte-id2g6u-in { from { opacity: 0; transform: translateY(4px); } }\n  @media (prefers-reduced-motion: reduce) {.pop.svelte-id2g6u { animation: none;} }.bar.svelte-id2g6u {display:flex;justify-content:flex-end;gap:2px;margin:0 -8px -4px 0;}.tool.svelte-id2g6u {all:unset;cursor:pointer;padding:6px;border-radius:var(--radius-sm);color:var(--text-muted);display:grid;place-items:center;min-width:24px;min-height:24px;box-sizing:border-box;}.tool.svelte-id2g6u:hover {background:var(--bg-hover);color:var(--text);}.tool.svelte-id2g6u:focus-visible {outline:2px solid var(--accent);}.head.svelte-id2g6u {display:flex;gap:12px;align-items:flex-start;}.sq.svelte-id2g6u {width:14px;height:14px;border-radius:4px;background:var(--c);flex:none;margin-top:5px;}h2.svelte-id2g6u {margin:0;font-size:1.15em;font-weight:600;color:var(--heading);overflow-wrap:anywhere;}.cancel.svelte-id2g6u {text-decoration:line-through;}.when.svelte-id2g6u {margin:2px 0 0;color:var(--text-muted);font-size:0.92em;}.sub.svelte-id2g6u {margin:2px 0 0;color:var(--text-faint);font-size:0.85em;display:flex;align-items:center;gap:4px;}.warn.svelte-id2g6u {color:var(--red);}.line.svelte-id2g6u {margin:0;display:flex;gap:10px;align-items:flex-start;color:var(--text);font-size:0.9em;min-width:0;overflow-wrap:anywhere;}.line.svelte-id2g6u .icon {margin-top:2px;color:var(--text-faint);}.desc.svelte-id2g6u span:where(.svelte-id2g6u) {white-space:pre-wrap;max-height:9em;overflow:auto;}.people.svelte-id2g6u ul:where(.svelte-id2g6u) {list-style:none;margin:0;padding:0;display:grid;gap:2px;}.faint.svelte-id2g6u {color:var(--text-faint);}.ps.svelte-id2g6u {font-size:0.8em;color:var(--text-faint);}.ps-accepted.svelte-id2g6u {color:var(--green);}.ps-declined.svelte-id2g6u {color:var(--red);}.ps-tentative.svelte-id2g6u {color:var(--yellow);}a.svelte-id2g6u {color:var(--accent);}.atlas-btn.svelte-id2g6u {display:inline-flex;align-items:center;gap:6px;justify-self:start;}.title.svelte-id2g6u {all:unset;font-size:1.15em;font-weight:600;color:var(--heading);border-bottom:2px solid var(--accent);padding:4px 0;}.title.svelte-id2g6u::placeholder {color:var(--text-faint);font-weight:400;}.join.svelte-id2g6u {text-decoration:none;}.answer.svelte-id2g6u {display:flex;align-items:center;gap:6px;padding:6px 0;font-size:0.9em;}.answer.svelte-id2g6u span:where(.svelte-id2g6u) {color:var(--text-muted);margin-right:auto;}.answer.svelte-id2g6u .chosen:where(.svelte-id2g6u) {background:var(--accent-soft);border-color:var(--accent);color:var(--accent-strong, var(--accent));}.acts.svelte-id2g6u {display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;}.acts.start.svelte-id2g6u {justify-content:flex-start;}.tsq.svelte-id2g6u {width:13px;height:13px;border:1.5px solid var(--text-muted);border-radius:4px;flex:none;margin-top:5px;box-sizing:border-box;}.tsq.small.svelte-id2g6u {width:10px;height:10px;margin:0;border-radius:3px;}.tsq.checked.svelte-id2g6u {background:var(--text-faint);border-color:var(--text-faint);}.linked.svelte-id2g6u ul:where(.svelte-id2g6u) {list-style:none;margin:0;padding:0;display:grid;gap:2px;min-width:0;}.lk.svelte-id2g6u {all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px;color:var(--accent);overflow-wrap:anywhere;border-radius:var(--radius-sm);}.lk.svelte-id2g6u:hover {text-decoration:underline;}.lk.svelte-id2g6u:focus-visible {outline:2px solid var(--accent);}.lk.done.svelte-id2g6u {color:var(--text-muted);text-decoration:line-through;}"
+	code: ".pop.svelte-id2g6u {position:absolute;z-index:50;width:min(360px, calc(100% - 16px));box-sizing:border-box;background:var(--bg-elev);border:1px solid var(--border-strong);border-radius:var(--radius);box-shadow:var(--shadow-md, 0 10px 30px rgba(0,0,0,.3));padding:8px 14px 14px;display:grid;gap:8px; animation: svelte-id2g6u-in 120ms var(--ease);}\n  @keyframes svelte-id2g6u-in { from { opacity: 0; transform: translateY(4px); } }\n  @media (prefers-reduced-motion: reduce) {.pop.svelte-id2g6u { animation: none;} }.bar.svelte-id2g6u {display:flex;justify-content:flex-end;gap:2px;margin:0 -8px -4px 0;}.tool.svelte-id2g6u {all:unset;cursor:pointer;padding:6px;border-radius:var(--radius-sm);color:var(--text-muted);display:grid;place-items:center;min-width:24px;min-height:24px;box-sizing:border-box;}.tool.svelte-id2g6u:hover {background:var(--bg-hover);color:var(--text);}.tool.svelte-id2g6u:focus-visible {outline:2px solid var(--accent);}.head.svelte-id2g6u {display:flex;gap:12px;align-items:flex-start;}.sq.svelte-id2g6u {width:14px;height:14px;border-radius:4px;background:var(--c);flex:none;margin-top:5px;}h2.svelte-id2g6u {margin:0;font-size:1.15em;font-weight:600;color:var(--heading);overflow-wrap:anywhere;}.cancel.svelte-id2g6u {text-decoration:line-through;}.when.svelte-id2g6u {margin:2px 0 0;color:var(--text-muted);font-size:0.92em;}.sub.svelte-id2g6u {margin:2px 0 0;color:var(--text-faint);font-size:0.85em;display:flex;align-items:center;gap:4px;}.warn.svelte-id2g6u {color:var(--red);}.line.svelte-id2g6u {margin:0;display:flex;gap:10px;align-items:flex-start;color:var(--text);font-size:0.9em;min-width:0;overflow-wrap:anywhere;}.line.svelte-id2g6u .icon {margin-top:2px;color:var(--text-faint);}.desc.svelte-id2g6u span:where(.svelte-id2g6u) {white-space:pre-wrap;max-height:9em;overflow:auto;}.people.svelte-id2g6u ul:where(.svelte-id2g6u) {list-style:none;margin:0;padding:0;display:grid;gap:2px;}.faint.svelte-id2g6u {color:var(--text-faint);}.ps.svelte-id2g6u {font-size:0.8em;color:var(--text-faint);}.ps-accepted.svelte-id2g6u {color:var(--green);}.ps-declined.svelte-id2g6u {color:var(--red);}.ps-tentative.svelte-id2g6u {color:var(--yellow);}a.svelte-id2g6u {color:var(--accent);}.atlas-btn.svelte-id2g6u {display:inline-flex;align-items:center;gap:6px;justify-self:start;}.title.svelte-id2g6u {all:unset;font-size:1.15em;font-weight:600;color:var(--heading);border-bottom:2px solid var(--accent);padding:4px 0;}.title.svelte-id2g6u::placeholder {color:var(--text-faint);font-weight:400;}.join.svelte-id2g6u {text-decoration:none;}.answer.svelte-id2g6u {display:flex;align-items:center;gap:6px;padding:6px 0;font-size:0.9em;}.answer.svelte-id2g6u span:where(.svelte-id2g6u) {color:var(--text-muted);margin-right:auto;}.answer.svelte-id2g6u .chosen:where(.svelte-id2g6u) {background:var(--accent-soft);border-color:var(--accent);color:var(--accent-strong, var(--accent));}.acts.svelte-id2g6u {display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;}.acts.start.svelte-id2g6u {justify-content:flex-start;}.tsq.svelte-id2g6u {width:13px;height:13px;border:1.5px solid var(--text-muted);border-radius:4px;flex:none;margin-top:5px;box-sizing:border-box;}button.tsq.tick.svelte-id2g6u {all:unset;cursor:pointer;width:15px;height:15px;border:1.5px solid var(--c, var(--text-muted));border-radius:4px;flex:none;margin-top:5px;box-sizing:border-box;}button.tsq.tick.svelte-id2g6u:hover {background:color-mix(in srgb, var(--accent) 25%, transparent);}.tsq.small.svelte-id2g6u {width:10px;height:10px;margin:0;border-radius:3px;}.tsq.checked.svelte-id2g6u {background:var(--text-faint);border-color:var(--text-faint);}.linked.svelte-id2g6u ul:where(.svelte-id2g6u) {list-style:none;margin:0;padding:0;display:grid;gap:2px;min-width:0;}.lk.svelte-id2g6u {all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px;color:var(--accent);overflow-wrap:anywhere;border-radius:var(--radius-sm);}.lk.svelte-id2g6u:hover {text-decoration:underline;}.lk.svelte-id2g6u:focus-visible {outline:2px solid var(--accent);}.lk.done.svelte-id2g6u {color:var(--text-muted);text-decoration:line-through;}"
 };
-function yn(t, r) {
-	be(r, !0), fe(t, vn);
-	let a = y(r, "e", 3, null), d = y(r, "draft", 3, null), f = M(void 0), h = M(""), g = M(Z(r.cal.newCalendar() ?? "")), v = M(void 0), b = M(Z({
+function En(t, r) {
+	E(r, !0), me(t, Tn);
+	let i = b(r, "e", 3, null), a = b(r, "draft", 3, null), d = M(void 0), f = M(""), h = M(X(r.cal.newCalendar() ?? "")), g = M(void 0), v = M(X({
 		left: 0,
 		top: 0
 	}));
-	function C() {
-		let e = U(f)?.offsetWidth ?? 340, t = U(f)?.offsetHeight ?? 200, n = r.at.right - r.box.left + 8;
+	function x() {
+		let e = H(d)?.offsetWidth ?? 340, t = H(d)?.offsetHeight ?? 200, n = r.at.right - r.box.left + 8;
 		n + e > r.box.width - 8 && (n = r.at.left - r.box.left - e - 8), n < 8 && (n = Math.max(8, Math.min(r.box.width - e - 8, r.at.left - r.box.left)));
 		let i = r.at.top - r.box.top;
-		i + t > r.box.height - 8 && (i = Math.max(8, r.box.height - t - 8)), $(b, {
+		i + t > r.box.height - 8 && (i = Math.max(8, r.box.height - t - 8)), Q(v, {
 			left: n,
 			top: Math.max(8, i)
 		}, !0);
 	}
 	_(() => {
-		C(), U(v)?.focus();
+		x(), H(g)?.focus();
 	});
 	async function w() {
-		if (!d() || !U(g)) return;
+		if (!a() || !H(h)) return;
 		let e = (e) => String(e).padStart(2, "0"), t = (t) => `${t.getFullYear()}-${e(t.getMonth() + 1)}-${e(t.getDate())}T${e(t.getHours())}:${e(t.getMinutes())}`, n = (e) => t(e).slice(0, 10), i = {
-			summary: U(h).trim() || "(no title)",
-			start: d().all_day ? n(d().start) : t(d().start),
-			end: d().all_day ? n(d().end) : t(d().end),
-			all_day: d().all_day,
-			calendar: U(g) || void 0
+			summary: H(f).trim() || "(no title)",
+			start: a().all_day ? n(a().start) : t(a().start),
+			end: a().all_day ? n(a().end) : t(a().end),
+			all_day: a().all_day,
+			calendar: H(h) || void 0
 		};
 		r.onclose(), await r.cal.create(i);
 	}
-	let ee = M(null), te = M(!1);
+	let T = M(null), ee = M(!1);
 	_(() => {
-		!a() || a().task || a().uid.startsWith("pending-") || a().calendar === "notes" || I(r.cal.atlas, "event", {
-			uid: a().uid,
-			rid: a().rid,
-			start: a().start
+		!i() || i().task || i().uid.startsWith("pending-") || i().calendar === "notes" || L(r.cal.atlas, "event", {
+			uid: i().uid,
+			rid: i().rid,
+			start: i().start
 		}).then((e) => {
-			$(ee, e, !0), setTimeout(C, 0);
+			Q(T, e, !0), setTimeout(x, 0);
 		}, () => {});
 	});
-	let E = Q(() => U(ee)?.note?.path ?? (a() ? S(a()) : null)), D = Q(() => (U(ee)?.backlinks?.links ?? []).filter((e) => e.source !== U(E) && !(U(ee)?.note?.links ?? []).some((t) => t.path === e.source)));
-	async function k(e, t) {
+	let D = Z(() => H(T)?.note?.path ?? (i() ? C(i()) : null)), te = Z(() => (H(T)?.backlinks?.links ?? []).filter((e) => e.source !== H(D) && !(H(T)?.note?.links ?? []).some((t) => t.path === e.source)));
+	async function O(e, t) {
 		let n = await r.cal.atlas.noteProps(e).catch(() => ({})), i = (n.type === "email-thread" || n.type === "email") && typeof n.message_id == "string", a = !1;
 		if (i) {
 			let t = () => a = !0;
@@ -1632,697 +1697,721 @@ function yn(t, r) {
 		}
 		a || r.cal.atlas.open(e, t), r.onclose();
 	}
-	let N = (e) => void k(e.path, e.line), ne = M(!1);
+	let A = (e) => void O(e.path, e.line), N = M(!1);
 	async function re(e) {
-		if (a() && e) {
-			$(ne, !0);
+		if (i() && e) {
+			Q(N, !0);
 			try {
-				await I(r.cal.atlas, "link_event", {
-					uid: a().uid,
-					rid: a().rid,
-					start: a().start,
+				await L(r.cal.atlas, "link_event", {
+					uid: i().uid,
+					rid: i().rid,
+					start: i().start,
 					link: e
-				}, 60), $(ee, await I(r.cal.atlas, "event", {
-					uid: a().uid,
-					rid: a().rid,
-					start: a().start
-				}), !0), setTimeout(C, 0);
+				}, 60), Q(T, await L(r.cal.atlas, "event", {
+					uid: i().uid,
+					rid: i().rid,
+					start: i().start
+				}), !0), setTimeout(x, 0);
 			} catch (e) {
 				r.cal.toast(`Not linked: ${e.message}`, "error");
 			} finally {
-				$(ne, !1);
+				Q(N, !1);
 			}
 		}
 	}
-	async function F() {
+	async function P() {
 		r.cal.atlas.pickNote ? re(await r.cal.atlas.pickNote({
-			placeholder: `Link which note or mail to “${a()?.summary ?? "this event"}”?`,
+			placeholder: `Link which note or mail to “${i()?.summary ?? "this event"}”?`,
 			tag: "Link to the event"
 		})) : r.cal.toast("Linking from here needs a newer Atlas: use “Calendar: link this note to an event…” in the note.", "error");
 	}
-	function ie() {
+	function I() {
 		let e = !1, t = () => e = !0;
 		window.addEventListener("atlas-email:heard", t, { once: !0 }), window.dispatchEvent(new CustomEvent("atlas-email:pick", { detail: {
-			seed: a()?.summary ?? "",
+			seed: i()?.summary ?? "",
 			reply: (e) => void re(e)
 		} })), window.removeEventListener("atlas-email:heard", t), e || r.cal.toast("No Email plugin to choose a mail from: turn it on in Settings → Plugins.", "error");
 	}
-	async function L() {
-		if (a() && !U(te)) {
-			$(te, !0);
+	async function ie() {
+		if (i() && !H(ee)) {
+			Q(ee, !0);
 			try {
-				let e = await I(r.cal.atlas, "event_note", {
-					uid: a().uid,
-					rid: a().rid,
-					start: a().start
+				let e = await L(r.cal.atlas, "event_note", {
+					uid: i().uid,
+					rid: i().rid,
+					start: i().start
 				});
 				r.cal.atlas.open(e.note), r.onclose();
 			} catch (e) {
 				r.cal.toast(`No note made: ${e.message}`, "error");
 			} finally {
-				$(te, !1);
+				Q(ee, !1);
 			}
 		}
 	}
-	let z = Q(() => a() ? Se(a()) : null), ae = [
+	let ae = Z(() => i() ? we(i()) : null), oe = [
 		["ACCEPTED", "Yes"],
 		["TENTATIVE", "Maybe"],
 		["DECLINED", "No"]
-	], H = M(Z(a()?.answer));
-	async function se(e) {
-		if (!a() || U(H) === e) return;
-		let t = U(H);
-		$(H, e, !0), await r.cal.respond(a(), e) || $(H, t, !0);
+	], se = M(X(i()?.answer));
+	async function ce(e) {
+		if (!i() || H(se) === e) return;
+		let t = H(se);
+		Q(se, e, !0), await r.cal.respond(i(), e) || Q(se, t, !0);
 	}
-	let W = Q(() => d() ? d().all_day ? `${d().start.toLocaleDateString(void 0, {
+	let le = Z(() => a() ? a().all_day ? `${a().start.toLocaleDateString(void 0, {
 		weekday: "long",
 		day: "numeric",
 		month: "long"
-	})} · all day` : `${d().start.toLocaleDateString(void 0, {
+	})} · all day` : `${a().start.toLocaleDateString(void 0, {
 		weekday: "long",
 		day: "numeric",
 		month: "long"
-	})} · ${oe(d().start, r.cal.h12)} – ${oe(d().end, r.cal.h12)}` : "");
-	var ce = _n();
-	let le;
-	var K = G(ce), q = (t) => {
-		let n = Q(() => a().task);
-		var i = Gt(), o = B(i), l = G(o), u = G(l);
-		V(u, {
-			name: "x",
-			size: 15
-		}), c(l), c(o);
-		var d = A(o, 2), f = A(G(d), 2), p = G(f), m = R(p, !0), h = A(p, 2), g = R(h);
-		c(f), c(d);
-		var _ = A(d, 2), v = G(_);
-		V(v, {
-			name: "note",
-			size: 14
-		});
-		var y = A(v, 1, !0);
-		c(_);
-		var b = A(_, 2), x = G(b), S = (e) => {
-			var t = Wt(), i = G(t);
-			V(i, {
-				name: "clock",
-				size: 14
-			}), T(), c(t), Y("click", t, () => {
-				r.cal.startPlacing(U(n)), r.onclose();
-			}), X(e, t);
-		};
-		O(x, (e) => {
-			U(n).props.from !== "note" && e(S);
-		});
-		var C = A(x, 2), w = G(C);
-		V(w, {
-			name: "note",
-			size: 14
-		}), T(), c(C), c(b), P((t, r) => {
-			e(m, a().summary || "(no title)"), e(g, `${U(n).props.from === "note" ? "Due" : "Task"} · ${t ?? ""}`), e(y, r);
-		}, [() => s(a(), r.cal.h12).replace(" · all day", ""), () => U(n).path.replace(/\.md$/, "")]), Y("click", l, function(...e) {
-			r.onclose?.apply(this, e);
-		}), Y("click", C, () => {
-			r.cal.atlas.open(U(n).path, U(n).line ?? void 0), r.onclose();
-		}), X(t, i);
-	}, ue = (t) => {
-		var i = hn(), l = B(i), d = G(l), f = (e) => {
-			var t = Kt(), n = B(t), i = G(n);
-			V(i, {
-				name: "pen",
-				size: 15
-			}), c(n);
-			var o = A(n, 2), s = G(o);
-			V(s, {
+	})} · ${V(a().start, r.cal.h12)} – ${V(a().end, r.cal.h12)}` : "");
+	var U = wn();
+	let ue;
+	var G = W(U), de = (t) => {
+		let a = Z(() => i().task);
+		var l = Qt(), u = z(l), d = W(u), f = (e) => {
+			var t = Jt(), n = W(t);
+			B(n, {
 				name: "trash",
 				size: 15
-			}), c(o), Y("click", n, function(...e) {
-				r.onedit?.apply(this, e);
-			}), Y("click", o, () => {
-				let e = a();
-				r.onclose(), e && r.cal.remove(e);
-			}), X(e, t);
+			}), o(t), J("click", t, () => {
+				r.onclose(), r.cal.deleteTask(H(a));
+			}), Y(e, t);
 		};
-		O(d, (e) => {
-			a().writable && e(f);
+		k(d, (e) => {
+			r.cal.canDeleteTask && H(a).line != null && H(a).props.from !== "note" && e(f);
 		});
-		var h = A(d, 2), g = G(h);
-		V(g, {
+		var p = j(d, 2), m = W(p);
+		B(m, {
 			name: "x",
 			size: 15
-		}), c(h), c(l);
-		var _ = A(l, 2), v = G(_);
-		let y;
-		var b = A(v, 2), x = G(b);
-		let S;
-		var C = R(x, !0), w = A(x, 2), M = R(w, !0), re = A(w, 2), I = (t) => {
-			var n = qt(), r = G(n);
-			V(r, {
+		}), o(p), o(u);
+		var h = j(u, 2), g = W(h), _ = (e) => {
+			var t = Yt();
+			F(() => n(t, "aria-label", `Mark “${H(a).title ?? ""}” done`)), J("click", t, () => {
+				r.onclose(), r.cal.tick(H(a));
+			}), Y(e, t);
+		}, v = (e) => {
+			var t = Xt();
+			Y(e, t);
+		};
+		k(g, (e) => {
+			r.cal.canTick && H(a).line != null && H(a).props.from !== "note" ? e(_) : e(v, -1);
+		});
+		var y = j(g, 2), b = W(y), x = R(b, !0), S = j(b, 2), C = R(S);
+		o(y), o(h);
+		var w = j(h, 2), T = W(w);
+		B(T, {
+			name: "note",
+			size: 14
+		});
+		var E = j(T, 1, !0);
+		o(w);
+		var ee = j(w, 2), D = W(ee), te = (e) => {
+			var t = Zt(), n = W(t);
+			B(n, {
+				name: "clock",
+				size: 14
+			}), c(), o(t), J("click", t, () => {
+				r.cal.startPlacing(H(a)), r.onclose();
+			}), Y(e, t);
+		};
+		k(D, (e) => {
+			H(a).props.from !== "note" && e(te);
+		});
+		var O = j(D, 2), A = W(O);
+		B(A, {
+			name: "note",
+			size: 14
+		}), c(), o(O), o(ee), F((t, n) => {
+			e(x, i().summary || "(no title)"), e(C, `${H(a).props.from === "note" ? "Due" : "Task"} · ${t ?? ""}`), e(E, n);
+		}, [() => s(i(), r.cal.h12).replace(" · all day", ""), () => H(a).path.replace(/\.md$/, "")]), J("click", p, function(...e) {
+			r.onclose?.apply(this, e);
+		}), J("click", O, () => {
+			r.cal.atlas.open(H(a).path, H(a).line ?? void 0), r.onclose();
+		}), Y(t, l);
+	}, K = (t) => {
+		var a = Sn(), l = z(a), d = W(l), f = (e) => {
+			var t = $t(), n = z(t), a = W(n);
+			B(a, {
+				name: "pen",
+				size: 15
+			}), o(n);
+			var s = j(n, 2), c = W(s);
+			B(c, {
+				name: "trash",
+				size: 15
+			}), o(s), J("click", n, function(...e) {
+				r.onedit?.apply(this, e);
+			}), J("click", s, () => {
+				let e = i();
+				r.onclose(), e && r.cal.remove(e);
+			}), Y(e, t);
+		};
+		k(d, (e) => {
+			i().writable && e(f);
+		});
+		var h = j(d, 2), g = W(h);
+		B(g, {
+			name: "x",
+			size: 15
+		}), o(h), o(l);
+		var _ = j(l, 2), v = W(_);
+		let b;
+		var x = j(v, 2), S = W(x);
+		let C;
+		var w = R(S, !0), E = j(S, 2), M = R(E, !0), re = j(E, 2), L = (t) => {
+			var n = en(), r = W(n);
+			B(r, {
 				name: "repeat",
 				size: 12
 			});
-			var i = A(r);
-			c(n), P((t) => e(i, ` ${t ?? ""}`), [() => ye(a().rrule) || "Repeats"]), X(t, n);
+			var a = j(r);
+			o(n), F((t) => e(a, ` ${t ?? ""}`), [() => xe(i().rrule) || "Repeats"]), Y(t, n);
 		};
-		O(re, (e) => {
-			a().recurring && e(I);
+		k(re, (e) => {
+			i().recurring && e(L);
 		});
-		var oe = A(re, 2), W = (e) => {
-			var t = Jt();
-			X(e, t);
+		var V = j(re, 2), le = (e) => {
+			var t = tn();
+			Y(e, t);
 		};
-		O(oe, (e) => {
-			a().status === "CANCELLED" && e(W);
-		}), c(b), c(_);
-		var ce = A(_, 2), le = (t) => {
-			var r = Xt(), i = A(G(r), 2);
-			p(i, 17, () => ae, ([e, t]) => e, (t, r) => {
-				var i = Q(() => o(U(r), 2));
-				let a = () => U(i)[0], s = () => U(i)[1];
-				var c = Yt();
-				let l;
-				var u = R(c, !0);
-				P(() => {
-					l = m(c, 1, "atlas-btn svelte-id2g6u", null, l, { chosen: U(H) === a() }), n(c, "aria-pressed", U(H) === a()), e(u, s());
-				}), Y("click", c, () => void se(a())), X(t, c);
-			}), c(r), X(t, r);
+		k(V, (e) => {
+			i().status === "CANCELLED" && e(le);
+		}), o(x), o(_);
+		var U = j(_, 2), ue = (t) => {
+			var r = rn(), i = j(W(r), 2);
+			p(i, 17, () => oe, ([e, t]) => e, (t, r) => {
+				var i = Z(() => y(H(r), 2));
+				let a = () => H(i)[0], o = () => H(i)[1];
+				var s = nn();
+				let c;
+				var l = R(s, !0);
+				F(() => {
+					c = m(s, 1, "atlas-btn svelte-id2g6u", null, c, { chosen: H(se) === a() }), n(s, "aria-pressed", H(se) === a()), e(l, o());
+				}), J("click", s, () => void ce(a())), Y(t, s);
+			}), o(r), Y(t, r);
 		};
-		O(ce, (e) => {
-			U(H) && e(le);
+		k(U, (e) => {
+			H(se) && e(ue);
 		});
-		var K = A(ce, 2), q = (e) => {
-			var t = Zt(), r = G(t);
-			V(r, {
+		var G = j(U, 2), de = (e) => {
+			var t = an(), r = W(t);
+			B(r, {
 				name: "video",
 				size: 14
-			}), T(), c(t), P(() => n(t, "href", U(z))), X(e, t);
+			}), c(), o(t), F(() => n(t, "href", H(ae))), Y(e, t);
 		};
-		O(K, (e) => {
-			U(z) && e(q);
+		k(G, (e) => {
+			H(ae) && e(de);
 		});
-		var ue = A(K, 2), de = (t) => {
-			var r = $t(), i = G(r);
-			V(i, {
+		var K = j(G, 2), fe = (t) => {
+			var r = sn(), a = W(r);
+			B(a, {
 				name: "pin",
 				size: 14
 			});
-			var o = A(i), s = (t) => {
-				var r = Qt(), i = R(r, !0);
-				P(() => {
-					n(r, "href", a().location), e(i, a().location);
-				}), X(t, r);
-			}, l = Q(() => /^https?:\/\//.test(a().location)), u = (t) => {
-				var n = j();
-				P(() => e(n, a().location)), X(t, n);
+			var s = j(a), c = (t) => {
+				var r = on(), a = R(r, !0);
+				F(() => {
+					n(r, "href", i().location), e(a, i().location);
+				}), Y(t, r);
+			}, l = Z(() => /^https?:\/\//.test(i().location)), u = (t) => {
+				var n = ne();
+				F(() => e(n, i().location)), Y(t, n);
 			};
-			O(o, (e) => {
-				U(l) ? e(s) : e(u, -1);
-			}), c(r), X(t, r);
+			k(s, (e) => {
+				H(l) ? e(c) : e(u, -1);
+			}), o(r), Y(t, r);
 		};
-		O(ue, (e) => {
-			a().location && e(de);
+		k(K, (e) => {
+			i().location && e(fe);
 		});
-		var fe = A(ue, 2), pe = (t) => {
-			var n = rn(), r = G(n);
-			V(r, {
+		var pe = j(K, 2), me = (t) => {
+			var n = dn(), r = W(n);
+			B(r, {
 				name: "people",
 				size: 14
 			});
-			var i = A(r, 2), o = G(i), s = (t) => {
-				var n = en(), r = G(n);
-				T(), c(n), P(() => e(r, `${a().organizer.name ?? a().organizer.email ?? ""} `)), X(t, n);
+			var a = j(r, 2), s = W(a), l = (t) => {
+				var n = cn(), r = W(n);
+				c(), o(n), F(() => e(r, `${i().organizer.name ?? i().organizer.email ?? ""} `)), Y(t, n);
 			};
-			O(o, (e) => {
-				a().organizer && e(s);
+			k(s, (e) => {
+				i().organizer && e(l);
 			});
-			var l = A(o, 2);
-			p(l, 17, () => (a().attendees ?? []).slice(0, 8), (e) => e.email, (t, n) => {
-				var r = tn(), i = G(r), a = A(i), o = R(a, !0);
-				c(r), P((t, r) => {
-					e(i, `${U(n).name ?? U(n).email ?? ""} `), m(a, 1, `ps ps-${t ?? ""}`, "svelte-id2g6u"), e(o, r);
-				}, [() => (U(n).partstat ?? "needs-action").toLowerCase(), () => (U(n).partstat ?? "NEEDS-ACTION").toLowerCase().replace("needs-action", "no answer")]), X(t, r);
+			var u = j(s, 2);
+			p(u, 17, () => (i().attendees ?? []).slice(0, 8), (e) => e.email, (t, n) => {
+				var r = ln(), i = W(r), a = j(i), s = R(a, !0);
+				o(r), F((t, r) => {
+					e(i, `${H(n).name ?? H(n).email ?? ""} `), m(a, 1, `ps ps-${t ?? ""}`, "svelte-id2g6u"), e(s, r);
+				}, [() => (H(n).partstat ?? "needs-action").toLowerCase(), () => (H(n).partstat ?? "NEEDS-ACTION").toLowerCase().replace("needs-action", "no answer")]), Y(t, r);
 			});
-			var u = A(l, 2), d = (t) => {
-				var n = nn(), r = R(n);
-				P(() => e(r, `and ${(a().attendees?.length ?? 0) - 8} more`)), X(t, n);
+			var d = j(u, 2), f = (t) => {
+				var n = un(), r = R(n);
+				F(() => e(r, `and ${(i().attendees?.length ?? 0) - 8} more`)), Y(t, n);
 			};
-			O(u, (e) => {
-				(a().attendees?.length ?? 0) > 8 && e(d);
-			}), c(i), c(n), X(t, n);
+			k(d, (e) => {
+				(i().attendees?.length ?? 0) > 8 && e(f);
+			}), o(a), o(n), Y(t, n);
 		};
-		O(fe, (e) => {
-			(a().organizer || a().attendees?.length) && e(pe);
+		k(pe, (e) => {
+			(i().organizer || i().attendees?.length) && e(me);
 		});
-		var J = A(fe, 2), me = (t) => {
-			var n = an(), r = G(n);
-			V(r, {
+		var he = j(pe, 2), q = (t) => {
+			var n = fn(), r = W(n);
+			B(r, {
 				name: "text",
 				size: 14
 			});
-			var i = A(r), o = R(i, !0);
-			c(n), P(() => e(o, a().description)), X(t, n);
+			var a = j(r), s = R(a, !0);
+			o(n), F(() => e(s, i().description)), Y(t, n);
 		};
-		O(J, (e) => {
-			a().description && e(me);
+		k(he, (e) => {
+			i().description && e(q);
 		});
-		var he = A(J, 2), ge = G(he);
-		V(ge, {
+		var ge = j(he, 2), _e = W(ge);
+		B(_e, {
 			name: "calendar",
 			size: 14
 		});
-		var _e = A(ge);
-		c(he);
-		var ve = A(he, 2), Z = (t) => {
-			var r = cn(), i = G(r);
-			V(i, {
+		var ve = j(_e);
+		o(ge);
+		var ye = j(ge, 2), be = (t) => {
+			var r = hn(), i = W(r);
+			B(i, {
 				name: "link",
 				size: 14
 			});
-			var a = A(i, 2);
-			p(a, 23, () => U(ee).note.links, (e, t) => e.link + ":" + t, (t, r) => {
-				var i = sn(), a = G(i);
-				let o;
-				var s = G(a), l = (e) => {
-					var t = on();
+			var a = j(i, 2);
+			p(a, 23, () => H(T).note.links, (e, t) => e.link + ":" + t, (t, r) => {
+				var i = mn(), a = W(i);
+				let s;
+				var c = W(a), l = (e) => {
+					var t = pn();
 					let n;
-					P(() => n = m(t, 1, "tsq small svelte-id2g6u", null, n, { checked: U(r).task === "x" })), X(e, t);
+					F(() => n = m(t, 1, "tsq small svelte-id2g6u", null, n, { checked: H(r).task === "x" })), Y(e, t);
 				};
-				O(s, (e) => {
-					U(r).task !== void 0 && e(l);
+				k(c, (e) => {
+					H(r).task !== void 0 && e(l);
 				});
-				var u = A(s, 1, !0);
-				c(a), c(i), P(() => {
-					o = m(a, 1, "lk svelte-id2g6u", null, o, { done: U(r).task === "x" }), n(a, "title", U(r).path), e(u, U(r).title);
-				}), Y("click", a, () => N(U(r))), X(t, i);
-			}), c(a), c(r), X(t, r);
+				var u = j(c, 1, !0);
+				o(a), o(i), F(() => {
+					s = m(a, 1, "lk svelte-id2g6u", null, s, { done: H(r).task === "x" }), n(a, "title", H(r).path), e(u, H(r).title);
+				}), J("click", a, () => A(H(r))), Y(t, i);
+			}), o(a), o(r), Y(t, r);
 		};
-		O(ve, (e) => {
-			U(ee)?.note?.links.length && e(Z);
+		k(ye, (e) => {
+			H(T)?.note?.links.length && e(be);
 		});
-		var be = A(ve, 2), xe = (t) => {
-			var r = un(), i = G(r);
-			V(i, {
+		var X = j(ye, 2), Se = (t) => {
+			var r = _n(), i = W(r);
+			B(i, {
 				name: "backlink",
 				size: 14
 			});
-			var a = A(i, 2);
-			p(a, 23, () => U(D).slice(0, 6), (e, t) => e.source + ":" + e.line + ":" + t, (t, r) => {
-				var i = ln(), a = G(i), o = R(a, !0);
-				c(i), P((t) => {
-					n(a, "title", U(r).context), e(o, t);
-				}, [() => U(r).source.split("/").pop()?.replace(/\.md$/, "")]), Y("click", a, () => void k(U(r).source, U(r).line)), X(t, i);
-			}), c(a), c(r), X(t, r);
+			var a = j(i, 2);
+			p(a, 23, () => H(te).slice(0, 6), (e, t) => e.source + ":" + e.line + ":" + t, (t, r) => {
+				var i = gn(), a = W(i), s = R(a, !0);
+				o(i), F((t) => {
+					n(a, "title", H(r).context), e(s, t);
+				}, [() => H(r).source.split("/").pop()?.replace(/\.md$/, "")]), J("click", a, () => void O(H(r).source, H(r).line)), Y(t, i);
+			}), o(a), o(r), Y(t, r);
 		};
-		O(be, (e) => {
-			U(D).length && e(xe);
+		k(X, (e) => {
+			H(te).length && e(Se);
 		});
-		var Se = A(be, 2), $ = (e) => {
-			var t = dn(), n = G(t), r = G(n);
-			V(r, {
+		var Ce = j(X, 2), we = (e) => {
+			var t = vn(), n = W(t), r = W(n);
+			B(r, {
 				name: "link",
 				size: 14
-			}), T(), c(n);
-			var i = A(n, 2), a = G(i);
-			V(a, {
+			}), c(), o(n);
+			var i = j(n, 2), a = W(i);
+			B(a, {
 				name: "mail",
 				size: 14
-			}), T(), c(i), c(t), P(() => {
-				n.disabled = U(ne), i.disabled = U(ne);
-			}), Y("click", n, F), Y("click", i, ie), X(e, t);
-		}, Ce = Q(() => a().calendar !== "notes" && !a().uid.startsWith("pending-") && !a().task);
-		O(Se, (e) => {
-			U(Ce) && e($);
+			}), c(), o(i), o(t), F(() => {
+				n.disabled = H(N), i.disabled = H(N);
+			}), J("click", n, P), J("click", i, I), Y(e, t);
+		}, Q = Z(() => i().calendar !== "notes" && !i().uid.startsWith("pending-") && !i().task);
+		k(Ce, (e) => {
+			H(Q) && e(we);
 		});
-		var we = A(Se, 2), Te = (e) => {
-			var t = fn(), n = G(t);
-			V(n, {
+		var $ = j(Ce, 2), Te = (e) => {
+			var t = yn(), n = W(t);
+			B(n, {
 				name: "note",
 				size: 14
-			}), T(), c(t), Y("click", t, () => {
-				r.cal.atlas.open(U(E)), r.onclose();
-			}), X(e, t);
+			}), c(), o(t), J("click", t, () => {
+				r.cal.atlas.open(H(D)), r.onclose();
+			}), Y(e, t);
 		}, Ee = (e) => {
-			var t = pn(), n = G(t);
-			V(n, {
+			var t = bn(), n = W(t);
+			B(n, {
 				name: "note",
 				size: 14
-			}), T(), c(t), P(() => t.disabled = U(te)), Y("click", t, L), X(e, t);
-		}, De = Q(() => a().calendar !== "notes" && !a().uid.startsWith("pending-"));
-		O(we, (e) => {
-			U(E) ? e(Te) : U(De) && e(Ee, 1);
+			}), c(), o(t), F(() => t.disabled = H(ee)), J("click", t, ie), Y(e, t);
+		}, De = Z(() => i().calendar !== "notes" && !i().uid.startsWith("pending-"));
+		k($, (e) => {
+			H(D) ? e(Te) : H(De) && e(Ee, 1);
 		});
-		var Oe = A(we, 2), ke = (t) => {
-			var r = mn(), i = G(r);
-			V(i, {
+		var Oe = j($, 2), ke = (t) => {
+			var r = xn(), a = W(r);
+			B(a, {
 				name: "link",
 				size: 14
 			});
-			var o = A(i), s = R(o, !0);
-			c(r), P(() => {
-				n(o, "href", a().url), e(s, a().url);
-			}), X(t, r);
+			var s = j(a), c = R(s, !0);
+			o(r), F(() => {
+				n(s, "href", i().url), e(c, i().url);
+			}), Y(t, r);
 		};
-		O(Oe, (e) => {
-			a().url && e(ke);
-		}), P((t, n) => {
-			y = u(v, "", y, { "--c": t }), S = m(x, 1, "svelte-id2g6u", null, S, { cancel: a().status === "CANCELLED" }), e(C, a().summary || "(no title)"), e(M, n), e(_e, `${a().calendar_name ?? ""}${a().writable ? "" : " · read-only"}`);
-		}, [() => a().color ?? r.cal.colorOf(a().calendar), () => s(a(), r.cal.h12)]), Y("click", h, function(...e) {
+		k(Oe, (e) => {
+			i().url && e(ke);
+		}), F((t, n) => {
+			b = u(v, "", b, { "--c": t }), C = m(S, 1, "svelte-id2g6u", null, C, { cancel: i().status === "CANCELLED" }), e(w, i().summary || "(no title)"), e(M, n), e(ve, `${i().calendar_name ?? ""}${i().writable ? "" : " · read-only"}`);
+		}, [() => i().color ?? r.cal.colorOf(i().calendar), () => s(i(), r.cal.h12)]), J("click", h, function(...e) {
 			r.onclose?.apply(this, e);
-		}), X(t, i);
-	}, de = (t) => {
-		var n = gn(), i = B(n), a = G(i), o = G(a);
-		V(o, {
+		}), Y(t, a);
+	}, fe = (t) => {
+		var n = Cn(), i = z(n), a = W(i), s = W(a);
+		B(s, {
 			name: "x",
 			size: 15
-		}), c(a), c(i);
-		var s = A(i, 2);
-		Ce(s), l(s, (e) => $(v, e), () => U(v));
-		var u = A(s, 2), d = R(u, !0), f = A(u, 2), p = G(f);
-		V(p, {
+		}), o(a), o(i);
+		var c = j(i, 2);
+		$(c), l(c, (e) => Q(g, e), () => H(g));
+		var u = j(c, 2), d = R(u, !0), p = j(u, 2), m = W(p);
+		B(m, {
 			name: "calendar",
 			size: 14
 		});
-		var m = A(p), _ = (e) => {
-			Ut(e, {
+		var _ = j(m), v = (e) => {
+			qt(e, {
 				get cal() {
 					return r.cal;
 				},
 				get value() {
-					return U(g);
+					return H(h);
 				},
 				set value(e) {
-					$(g, e, !0);
+					Q(h, e, !0);
 				}
 			});
 		}, y = (e) => {
-			var t = j("No calendar to write to");
-			X(e, t);
+			var t = ne("No calendar to write to");
+			Y(e, t);
 		};
-		O(m, (e) => {
-			U(g) ? e(_) : e(y, -1);
-		}), c(f);
-		var b = A(f, 2), S = G(b), C = A(S, 2);
-		c(b), P(() => {
-			e(d, U(W)), C.disabled = !U(g);
-		}), Y("click", a, function(...e) {
+		k(_, (e) => {
+			H(h) ? e(v) : e(y, -1);
+		}), o(p);
+		var b = j(p, 2), x = W(b), C = j(x, 2);
+		o(b), F(() => {
+			e(d, H(le)), C.disabled = !H(h);
+		}), J("click", a, function(...e) {
 			r.onclose?.apply(this, e);
-		}), Y("keydown", s, (e) => {
+		}), J("keydown", c, (e) => {
 			e.key === "Enter" ? (e.preventDefault(), w()) : e.key === "Escape" && (e.stopPropagation(), r.onclose());
-		}), x(s, () => U(h), (e) => $(h, e)), Y("click", S, () => r.onmore(U(h), U(g))), Y("click", C, w), X(t, n);
+		}), S(c, () => H(f), (e) => Q(f, e)), J("click", x, () => r.onmore(H(f), H(h))), J("click", C, w), Y(t, n);
 	};
-	O(K, (e) => {
-		a()?.task ? e(q) : a() ? e(ue, 1) : d() && e(de, 2);
-	}), c(ce), l(ce, (e) => $(f, e), () => U(f)), P(() => {
-		n(ce, "aria-label", a() ? a().summary : "New event"), le = u(ce, "", le, {
-			left: `${U(b).left ?? ""}px`,
-			top: `${U(b).top ?? ""}px`
+	k(G, (e) => {
+		i()?.task ? e(de) : i() ? e(K, 1) : a() && e(fe, 2);
+	}), o(U), l(U, (e) => Q(d, e), () => H(d)), F(() => {
+		n(U, "aria-label", i() ? i().summary : "New event"), ue = u(U, "", ue, {
+			left: `${H(v).left ?? ""}px`,
+			top: `${H(v).top ?? ""}px`
 		});
-	}), X(t, ce), i();
+	}), Y(t, U), Se();
 }
-q(["click", "keydown"]);
+K(["click", "keydown"]);
 // plugins/stable/dav/ui/src/Editor.svelte
-var bn = J("<div class=\"scrim svelte-aeatm8\" role=\"presentation\"></div>"), xn = J("<header class=\"svelte-aeatm8\"><h2 class=\"svelte-aeatm8\"> </h2> <button class=\"tool svelte-aeatm8\" aria-label=\"Close\"><!></button></header>"), Sn = J("<input class=\"hm svelte-aeatm8\" inputmode=\"numeric\" placeholder=\"HH:MM\" aria-label=\"Starts at\"/>"), Cn = J("<input class=\"hm svelte-aeatm8\" inputmode=\"numeric\" placeholder=\"HH:MM\" aria-label=\"Ends at\"/>"), wn = J("<option> </option>"), Tn = J("<div class=\"row svelte-aeatm8\"><!><span class=\"guests svelte-aeatm8\"> <span class=\"faint svelte-aeatm8\"> </span></span></div>"), En = J("<div class=\"row svelte-aeatm8\"><!><input placeholder=\"Add guests (addresses, comma-separated): it becomes a meeting\" aria-label=\"Guests\" class=\"svelte-aeatm8\"/></div>"), Dn = J("<div class=\"atlas-notice error\"> </div>"), On = J("<!> <div tabindex=\"-1\"><!> <input class=\"title svelte-aeatm8\" placeholder=\"Add a title\" aria-label=\"Title\"/> <div class=\"row when svelte-aeatm8\"><!> <div class=\"times svelte-aeatm8\"><input type=\"date\" aria-label=\"Starts on\" class=\"svelte-aeatm8\"/> <!> <span class=\"to svelte-aeatm8\">to</span> <!> <input type=\"date\" aria-label=\"Ends on\" class=\"svelte-aeatm8\"/> <label class=\"check svelte-aeatm8\"><input type=\"checkbox\" class=\"svelte-aeatm8\"/> All day</label></div></div> <div class=\"row svelte-aeatm8\"><!> <select aria-label=\"Repeat\" class=\"svelte-aeatm8\"></select></div> <div class=\"row svelte-aeatm8\"><!><input placeholder=\"Add a place\" aria-label=\"Place\" class=\"svelte-aeatm8\"/></div> <div class=\"row svelte-aeatm8\"><!> <!></div> <!> <div class=\"row top svelte-aeatm8\"><!><textarea rows=\"5\" placeholder=\"Add a description\" aria-label=\"Description\" class=\"svelte-aeatm8\"></textarea></div> <p class=\"zone svelte-aeatm8\"> </p> <!> <footer class=\"svelte-aeatm8\"><span class=\"hint svelte-aeatm8\">Ctrl+Enter saves</span> <button class=\"atlas-btn\">Cancel</button> <button class=\"atlas-btn primary\">Save</button></footer></div>", 1), kn = {
+var Dn = q("<div class=\"scrim svelte-aeatm8\" role=\"presentation\"></div>"), On = q("<header class=\"svelte-aeatm8\"><h2 class=\"svelte-aeatm8\"> </h2> <button class=\"tool svelte-aeatm8\" aria-label=\"Close\"><!></button></header>"), kn = q("<input class=\"hm svelte-aeatm8\" inputmode=\"numeric\" placeholder=\"HH:MM\" aria-label=\"Starts at\"/>"), An = q("<input class=\"hm svelte-aeatm8\" inputmode=\"numeric\" placeholder=\"HH:MM\" aria-label=\"Ends at\"/>"), jn = q("<option> </option>"), Mn = q("<div class=\"row svelte-aeatm8\"><!><span class=\"guests svelte-aeatm8\"> <span class=\"faint svelte-aeatm8\"> </span></span></div>"), Nn = q("<div class=\"row svelte-aeatm8\"><!><input placeholder=\"Add guests (addresses, comma-separated): it becomes a meeting\" aria-label=\"Guests\" class=\"svelte-aeatm8\"/></div>"), Pn = q("<div class=\"atlas-notice error\"> </div>"), Fn = q("<!> <div tabindex=\"-1\"><!> <input class=\"title svelte-aeatm8\" placeholder=\"Add a title\" aria-label=\"Title\"/> <div class=\"row when svelte-aeatm8\"><!> <div class=\"times svelte-aeatm8\"><input type=\"date\" aria-label=\"Starts on\" class=\"svelte-aeatm8\"/> <!> <span class=\"to svelte-aeatm8\">to</span> <!> <input type=\"date\" aria-label=\"Ends on\" class=\"svelte-aeatm8\"/> <label class=\"check svelte-aeatm8\"><input type=\"checkbox\" class=\"svelte-aeatm8\"/> All day</label></div></div> <div class=\"row svelte-aeatm8\"><!> <select aria-label=\"Repeat\" class=\"svelte-aeatm8\"></select></div> <div class=\"row svelte-aeatm8\"><!><input placeholder=\"Add a place\" aria-label=\"Place\" class=\"svelte-aeatm8\"/></div> <div class=\"row svelte-aeatm8\"><!> <!></div> <!> <div class=\"row top svelte-aeatm8\"><!><textarea rows=\"5\" placeholder=\"Add a description\" aria-label=\"Description\" class=\"svelte-aeatm8\"></textarea></div> <p class=\"zone svelte-aeatm8\"> </p> <!> <footer class=\"svelte-aeatm8\"><span class=\"hint svelte-aeatm8\">Ctrl+Enter saves</span> <button class=\"atlas-btn\">Cancel</button> <button class=\"atlas-btn primary\">Save</button></footer></div>", 1), In = {
 	hash: "svelte-aeatm8",
 	code: ".scrim.svelte-aeatm8 {position:absolute;inset:0;background:color-mix(in srgb, var(--bg) 55%, transparent);z-index:70;}.ed.svelte-aeatm8 {position:absolute;z-index:71;left:50%;top:50%;transform:translate(-50%, -50%);width:min(620px, calc(100% - 24px));max-height:calc(100% - 24px);overflow:auto;box-sizing:border-box;background:var(--bg-elev);border:1px solid var(--border-strong);border-radius:var(--radius);box-shadow:var(--shadow-md, 0 10px 30px rgba(0,0,0,.3));padding:12px 18px 16px;display:grid;gap:12px;}.ed.bare.svelte-aeatm8 {position:static;transform:none;width:auto;height:100%;max-height:none;border:0;border-radius:0;box-shadow:none;background:var(--bg);padding:16px;align-content:start;}header.svelte-aeatm8 {display:flex;align-items:center;}h2.svelte-aeatm8 {flex:1;margin:0;font-size:0.85em;text-transform:uppercase;letter-spacing:0.06em;color:var(--text-faint);}.tool.svelte-aeatm8 {all:unset;cursor:pointer;padding:6px;border-radius:var(--radius-sm);color:var(--text-muted);display:grid;place-items:center;}.tool.svelte-aeatm8:hover {background:var(--bg-hover);}.title.svelte-aeatm8 {all:unset;font-size:1.35em;font-weight:600;color:var(--heading);border-bottom:2px solid var(--border-strong);padding:4px 0;}.title.svelte-aeatm8:focus {border-bottom-color:var(--accent);}.title.svelte-aeatm8:focus-visible {outline:none;}.ed.svelte-aeatm8 select:where(.svelte-aeatm8) {appearance:none;-webkit-appearance:none;padding-right:28px;background-image:linear-gradient(45deg, transparent 50%, var(--text-muted) 50%), linear-gradient(135deg, var(--text-muted) 50%, transparent 50%);background-position:calc(100% - 15px) 50%, calc(100% - 10px) 50%;background-size:5px 5px;background-repeat:no-repeat;}.ed.svelte-aeatm8 select:where(.svelte-aeatm8):disabled {opacity:0.6;}.row.svelte-aeatm8 {display:flex;gap:12px;align-items:center;color:var(--text-faint);min-width:0;}.row.top.svelte-aeatm8 {align-items:flex-start;}.times.svelte-aeatm8 {display:flex;flex-wrap:wrap;gap:6px;align-items:center;}.to.svelte-aeatm8 {color:var(--text-muted);}input.svelte-aeatm8:not(.title):not([type=checkbox]), select.svelte-aeatm8, textarea.svelte-aeatm8 {font:inherit;color:var(--text);background-color:var(--bg);border:1px solid var(--border-strong);border-radius:var(--radius-sm);padding:5px 8px;min-width:0;color-scheme:light dark;}.row.svelte-aeatm8 > input:where(.svelte-aeatm8), .row.svelte-aeatm8 > select:where(.svelte-aeatm8), textarea.svelte-aeatm8 {flex:1;}textarea.svelte-aeatm8 {resize:vertical;}input.svelte-aeatm8:focus-visible, select.svelte-aeatm8:focus-visible, textarea.svelte-aeatm8:focus-visible {outline:2px solid var(--accent);outline-offset:-1px;}.hm.svelte-aeatm8 {width:5.5em;font-variant-numeric:tabular-nums;text-align:center;}.check.svelte-aeatm8 {display:flex;gap:6px;align-items:center;color:var(--text);margin-left:6px;}.guests.svelte-aeatm8 {color:var(--text);}.faint.svelte-aeatm8 {color:var(--text-faint);}.zone.svelte-aeatm8 {margin:0;color:var(--text-faint);font-size:0.82em;}footer.svelte-aeatm8 {display:flex;gap:8px;align-items:center;justify-content:flex-end;}.hint.svelte-aeatm8 {flex:1;color:var(--text-faint);font-size:0.82em;}"
 };
-function An(t, a) {
-	be(a, !0), fe(t, kn);
-	let o = y(a, "e", 3, null), s = y(a, "title", 3, ""), u = y(a, "guests", 19, () => []), f = y(a, "description", 3, ""), g = y(a, "calendar", 3, ""), v = y(a, "frame", 3, "sheet"), b = Z({
-		summary: o()?.summary ?? s(),
+function Ln(t, a) {
+	E(a, !0), me(t, In);
+	let s = b(a, "e", 3, null), u = b(a, "title", 3, ""), f = b(a, "guests", 19, () => []), g = b(a, "description", 3, ""), v = b(a, "calendar", 3, ""), y = b(a, "frame", 3, "sheet"), x = X({
+		summary: s()?.summary ?? u(),
 		all_day: a.allDay,
 		sday: a.start.slice(0, 10),
 		stime: a.start.slice(11, 16) || "09:00",
 		eday: a.end.slice(0, 10),
 		etime: a.end.slice(11, 16) || "10:00",
-		location: o()?.location ?? "",
-		description: o()?.description ?? f(),
-		rrule: o()?.rrule ?? "",
-		calendar: o()?.calendar ?? (g() || a.cal.newCalendar()) ?? ""
-	}), S = (o()?.attendees ?? []).map((e) => e.email).join(", "), w = M(Z(o() ? S : u().join(", "))), te = Q(() => new Set(a.cal.accounts.map((e) => (e.user ?? "").toLowerCase()).filter((e) => e.includes("@")))), E = Q(() => !!o()?.organizer?.email && !U(te).has(o().organizer.email.toLowerCase())), D = () => U(w).split(/[,;\s]+/).map((e) => e.trim()).filter((e) => e.includes("@")), k = M(void 0), j = M("");
-	_(() => U(k)?.focus());
-	let ne = Q(() => {
-		let e = r(/* @__PURE__ */ new Date(`${b.sday}T12:00`));
-		return b.rrule && !e.some((e) => e.value === b.rrule) && e.push({
-			value: b.rrule,
-			label: ye(b.rrule) || b.rrule
+		location: s()?.location ?? "",
+		description: s()?.description ?? g(),
+		rrule: s()?.rrule ?? "",
+		calendar: s()?.calendar ?? (v() || a.cal.newCalendar()) ?? ""
+	}), C = (s()?.attendees ?? []).map((e) => e.email).join(", "), w = M(X(s() ? C : f().join(", "))), T = Z(() => new Set(a.cal.accounts.map((e) => (e.user ?? "").toLowerCase()).filter((e) => e.includes("@")))), D = Z(() => !!s()?.organizer?.email && !H(T).has(s().organizer.email.toLowerCase())), te = () => H(w).split(/[,;\s]+/).map((e) => e.trim()).filter((e) => e.includes("@")), O = M(void 0), A = M("");
+	_(() => H(O)?.focus());
+	let ne = Z(() => {
+		let e = r(/* @__PURE__ */ new Date(`${x.sday}T12:00`));
+		return x.rrule && !e.some((e) => e.value === x.rrule) && e.push({
+			value: x.rrule,
+			label: xe(x.rrule) || x.rrule
 		}), e;
-	}), re = Q(() => a.cal.writable());
-	function F() {
+	}), re = Z(() => a.cal.writable());
+	function P() {
 		return {
-			start: b.all_day ? b.sday : `${b.sday}T${b.stime}`,
-			end: b.all_day ? (() => {
-				let e = N(/* @__PURE__ */ new Date(`${b.eday}T12:00`), 1);
+			start: x.all_day ? x.sday : `${x.sday}T${x.stime}`,
+			end: x.all_day ? (() => {
+				let e = N(/* @__PURE__ */ new Date(`${x.eday}T12:00`), 1);
 				return `${e.getFullYear()}-${String(e.getMonth() + 1).padStart(2, "0")}-${String(e.getDate()).padStart(2, "0")}`;
-			})() : `${b.eday}T${b.etime}`
+			})() : `${x.eday}T${x.etime}`
 		};
 	}
 	async function I() {
-		let { start: e, end: t } = F();
-		if (t <= e && !(b.all_day && t > e)) {
-			$(j, "The end is before the start.");
+		let { start: e, end: t } = P();
+		if (t <= e && !(x.all_day && t > e)) {
+			Q(A, "The end is before the start.");
 			return;
 		}
-		let n = U(w).split(/[,;\s]+/).map((e) => e.trim()).filter((e) => e && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e));
+		let n = H(w).split(/[,;\s]+/).map((e) => e.trim()).filter((e) => e && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e));
 		if (n.length) {
-			$(j, `Not an address: ${n.join(", ")}`);
+			Q(A, `Not an address: ${n.join(", ")}`);
 			return;
 		}
-		let r = !U(E) && U(w) !== S ? D() : void 0, i = {
-			summary: b.summary,
+		let r = !H(D) && H(w) !== C ? te() : void 0, i = {
+			summary: x.summary,
 			start: e,
 			end: t,
-			all_day: b.all_day,
-			location: b.location,
-			description: b.description,
-			rrule: b.rrule,
+			all_day: x.all_day,
+			location: x.location,
+			description: x.description,
+			rrule: x.rrule,
 			attendees: r
 		};
-		if (!o()) {
+		if (!s()) {
 			a.onclose(), await a.cal.create({
 				...i,
-				calendar: b.calendar || void 0
+				calendar: x.calendar || void 0
 			});
 			return;
 		}
-		let s = await a.cal.askScope(o(), "Change");
-		s && (a.onclose(), await a.cal.change(o(), {
+		let o = await a.cal.askScope(s(), "Change");
+		o && (a.onclose(), await a.cal.change(s(), {
 			...i,
-			move_to: b.calendar && b.calendar !== o().calendar ? b.calendar : void 0,
-			from_start: o().start
-		}, s, "Saved"));
+			move_to: x.calendar && x.calendar !== s().calendar ? x.calendar : void 0,
+			from_start: s().start
+		}, o, "Saved"));
 	}
-	function ie(e) {
+	function L(e) {
 		e.key === "Escape" ? (e.stopPropagation(), a.onclose()) : e.key === "Enter" && (e.ctrlKey || e.metaKey) && (e.preventDefault(), I());
 	}
-	function L(e, t) {
+	function ie(e, t) {
 		let n = e.trim().toLowerCase().match(/^(\d{1,2})(?:[:h.]?(\d{2}))?\s*(am|pm|h)?$/);
 		if (!n) return t;
 		let r = Number(n[1]), i = Number(n[2] ?? 0);
 		return n[3] === "pm" && r < 12 && (r += 12), n[3] === "am" && r === 12 && (r = 0), r > 23 || i > 59 ? t : `${String(r).padStart(2, "0")}:${String(i).padStart(2, "0")}`;
 	}
-	function z() {
-		if (`${b.eday}T${b.etime}` <= `${b.sday}T${b.stime}` && (b.eday = b.sday, !b.all_day)) {
-			let [e, t] = b.stime.split(":").map(Number);
-			b.etime = `${String(Math.min(23, e + 1)).padStart(2, "0")}:${String(t).padStart(2, "0")}`;
+	function ae() {
+		if (`${x.eday}T${x.etime}` <= `${x.sday}T${x.stime}` && (x.eday = x.sday, !x.all_day)) {
+			let [e, t] = x.stime.split(":").map(Number);
+			x.etime = `${String(Math.min(23, e + 1)).padStart(2, "0")}:${String(t).padStart(2, "0")}`;
 		}
 	}
-	var ae = On(), H = B(ae), oe = (e) => {
-		var t = bn();
-		Y("click", t, function(...e) {
+	var oe = Fn(), se = z(oe), ce = (e) => {
+		var t = Dn();
+		J("click", t, function(...e) {
 			a.onclose?.apply(this, e);
-		}), X(e, t);
+		}), Y(e, t);
 	};
-	O(H, (e) => {
-		v() === "sheet" && e(oe);
+	k(se, (e) => {
+		y() === "sheet" && e(ce);
 	});
-	var se = A(H, 2);
-	let W;
-	var ce = G(se), le = (t) => {
-		var n = xn(), r = G(n), i = R(r, !0), s = A(r, 2), l = G(s);
-		V(l, { name: "x" }), c(s), c(n), P(() => e(i, o() ? "Edit event" : "New event")), Y("click", s, function(...e) {
+	var V = j(se, 2);
+	let le;
+	var U = W(V), ue = (t) => {
+		var n = On(), r = W(n), i = R(r, !0), c = j(r, 2), l = W(c);
+		B(l, { name: "x" }), o(c), o(n), F(() => e(i, s() ? "Edit event" : "New event")), J("click", c, function(...e) {
 			a.onclose?.apply(this, e);
-		}), X(t, n);
+		}), Y(t, n);
 	};
-	O(ce, (e) => {
-		v() === "sheet" && e(le);
+	k(U, (e) => {
+		y() === "sheet" && e(ue);
 	});
-	var K = A(ce, 2);
-	Ce(K), l(K, (e) => $(k, e), () => U(k));
-	var q = A(K, 2), ue = G(q);
-	V(ue, { name: "clock" });
-	var de = A(ue, 2), pe = G(de);
-	Ce(pe);
-	var J = A(pe, 2), me = (e) => {
-		var t = Sn();
-		Ce(t), Y("change", t, () => {
-			b.stime = L(b.stime, "09:00"), z();
-		}), x(t, () => b.stime, (e) => b.stime = e), X(e, t);
+	var G = j(U, 2);
+	$(G), l(G, (e) => Q(O, e), () => H(O));
+	var de = j(G, 2), K = W(de);
+	B(K, { name: "clock" });
+	var fe = j(K, 2), pe = W(fe);
+	$(pe);
+	var he = j(pe, 2), q = (e) => {
+		var t = kn();
+		$(t), J("change", t, () => {
+			x.stime = ie(x.stime, "09:00"), ae();
+		}), S(t, () => x.stime, (e) => x.stime = e), Y(e, t);
 	};
-	O(J, (e) => {
-		b.all_day || e(me);
+	k(he, (e) => {
+		x.all_day || e(q);
 	});
-	var he = A(J, 4), ge = (e) => {
-		var t = Cn();
-		Ce(t), Y("change", t, () => b.etime = L(b.etime, "10:00")), x(t, () => b.etime, (e) => b.etime = e), X(e, t);
+	var ge = j(he, 4), _e = (e) => {
+		var t = An();
+		$(t), J("change", t, () => x.etime = ie(x.etime, "10:00")), S(t, () => x.etime, (e) => x.etime = e), Y(e, t);
 	};
-	O(he, (e) => {
-		b.all_day || e(ge);
+	k(ge, (e) => {
+		x.all_day || e(_e);
 	});
-	var _e = A(he, 2);
-	Ce(_e);
-	var ve = A(_e, 2), xe = G(ve);
-	Ce(xe), T(), c(ve), c(de), c(q);
-	var Se = A(q, 2), we = G(Se);
-	V(we, { name: "repeat" });
-	var Te = A(we, 2);
-	p(Te, 21, () => U(ne), (e) => e.value, (t, n) => {
-		var r = wn(), i = R(r, !0), a = {};
-		P(() => {
-			e(i, U(n).label), a !== (a = U(n).value) && (r.value = (r.__value = a) ?? "");
-		}), X(t, r);
-	}), c(Te), ee(Te), c(Se);
-	var Ee = A(Se, 2), De = G(Ee);
-	V(De, { name: "pin" });
-	var Oe = A(De);
-	Ce(Oe), c(Ee);
-	var ke = A(Ee, 2), Ae = G(ke);
-	V(Ae, { name: "calendar" });
-	var je = A(Ae, 2);
+	var ve = j(ge, 2);
+	$(ve);
+	var ye = j(ve, 2), be = W(ye);
+	$(be), c(), o(ye), o(fe), o(de);
+	var Ce = j(de, 2), we = W(Ce);
+	B(we, { name: "repeat" });
+	var Te = j(we, 2);
+	p(Te, 21, () => H(ne), (e) => e.value, (t, n) => {
+		var r = jn(), i = R(r, !0), a = {};
+		F(() => {
+			e(i, H(n).label), a !== (a = H(n).value) && (r.value = (r.__value = a) ?? "");
+		}), Y(t, r);
+	}), o(Te), ee(Te), o(Ce);
+	var Ee = j(Ce, 2), De = W(Ee);
+	B(De, { name: "pin" });
+	var Oe = j(De);
+	$(Oe), o(Ee);
+	var ke = j(Ee, 2), Ae = W(ke);
+	B(Ae, { name: "calendar" });
+	var je = j(Ae, 2);
 	{
-		let e = Q(() => !!o() && o().recurring);
-		Ut(je, {
+		let e = Z(() => !!s() && s().recurring);
+		qt(je, {
 			get cal() {
 				return a.cal;
 			},
 			get disabled() {
-				return U(e);
+				return H(e);
 			},
 			get value() {
-				return b.calendar;
+				return x.calendar;
 			},
 			set value(e) {
-				b.calendar = e;
+				x.calendar = e;
 			}
 		});
 	}
-	c(ke);
-	var Me = A(ke, 2), Ne = (t) => {
-		var n = Tn(), r = G(n);
-		V(r, { name: "people" });
-		var i = A(r), a = G(i), s = A(a), l = R(s);
-		c(i), c(n), P((t) => {
-			e(a, `${t ?? ""} `), e(l, `· organised by ${o()?.organizer?.name ?? o()?.organizer?.email ?? ""}`);
-		}, [() => (o()?.attendees ?? []).map((e) => e.name ?? e.email).join(", ")]), X(t, n);
+	o(ke);
+	var Me = j(ke, 2), Ne = (t) => {
+		var n = Mn(), r = W(n);
+		B(r, { name: "people" });
+		var i = j(r), a = W(i), c = j(a), l = R(c);
+		o(i), o(n), F((t) => {
+			e(a, `${t ?? ""} `), e(l, `· organised by ${s()?.organizer?.name ?? s()?.organizer?.email ?? ""}`);
+		}, [() => (s()?.attendees ?? []).map((e) => e.name ?? e.email).join(", ")]), Y(t, n);
 	}, Pe = (e) => {
-		var t = En(), n = G(t);
-		V(n, { name: "people" });
-		var r = A(n);
-		Ce(r), c(t), x(r, () => U(w), (e) => $(w, e)), X(e, t);
+		var t = Nn(), n = W(t);
+		B(n, { name: "people" });
+		var r = j(n);
+		$(r), o(t), S(r, () => H(w), (e) => Q(w, e)), Y(e, t);
 	};
-	O(Me, (e) => {
-		U(E) ? e(Ne) : e(Pe, -1);
+	k(Me, (e) => {
+		H(D) ? e(Ne) : e(Pe, -1);
 	});
-	var Fe = A(Me, 2), Ie = G(Fe);
-	V(Ie, { name: "text" });
-	var Le = A(Ie);
-	C(Le), c(Fe);
-	var Re = A(Fe, 2), ze = R(Re), Be = A(Re, 2), Ve = (t) => {
-		var n = Dn(), r = R(n, !0);
-		P(() => e(r, U(j))), X(t, n);
+	var Fe = j(Me, 2), Ie = W(Fe);
+	B(Ie, { name: "text" });
+	var Le = j(Ie);
+	i(Le), o(Fe);
+	var Re = j(Fe, 2), ze = R(Re), Be = j(Re, 2), Ve = (t) => {
+		var n = Pn(), r = R(n, !0);
+		F(() => e(r, H(A))), Y(t, n);
 	};
-	O(Be, (e) => {
-		U(j) && e(Ve);
+	k(Be, (e) => {
+		H(A) && e(Ve);
 	});
-	var He = A(Be, 2), Ue = A(G(He), 2), We = A(Ue, 2);
-	c(He), c(se), P((t) => {
-		W = m(se, 1, "ed svelte-aeatm8", null, W, { bare: v() === "dialog" }), n(se, "role", v() === "sheet" ? "dialog" : "form"), n(se, "aria-label", o() ? "Edit event" : "New event"), n(se, "aria-modal", v() === "sheet" ? "true" : void 0), e(ze, `Times in your zone: ${Intl.DateTimeFormat().resolvedOptions().timeZone ?? ""}${t ?? ""}`), We.disabled = !U(re).length;
-	}, [() => o()?.tzid && o().tzid !== Intl.DateTimeFormat().resolvedOptions().timeZone ? ` · written in ${o().tzid}` : ""]), Y("keydown", se, ie), x(K, () => b.summary, (e) => b.summary = e), Y("change", pe, z), x(pe, () => b.sday, (e) => b.sday = e), x(_e, () => b.eday, (e) => b.eday = e), h(xe, () => b.all_day, (e) => b.all_day = e), d(Te, () => b.rrule, (e) => b.rrule = e), x(Oe, () => b.location, (e) => b.location = e), x(Le, () => b.description, (e) => b.description = e), Y("click", Ue, function(...e) {
+	var He = j(Be, 2), Ue = j(W(He), 2), We = j(Ue, 2);
+	o(He), o(V), F((t) => {
+		le = m(V, 1, "ed svelte-aeatm8", null, le, { bare: y() === "dialog" }), n(V, "role", y() === "sheet" ? "dialog" : "form"), n(V, "aria-label", s() ? "Edit event" : "New event"), n(V, "aria-modal", y() === "sheet" ? "true" : void 0), e(ze, `Times in your zone: ${Intl.DateTimeFormat().resolvedOptions().timeZone ?? ""}${t ?? ""}`), We.disabled = !H(re).length;
+	}, [() => s()?.tzid && s().tzid !== Intl.DateTimeFormat().resolvedOptions().timeZone ? ` · written in ${s().tzid}` : ""]), J("keydown", V, L), S(G, () => x.summary, (e) => x.summary = e), J("change", pe, ae), S(pe, () => x.sday, (e) => x.sday = e), S(ve, () => x.eday, (e) => x.eday = e), h(be, () => x.all_day, (e) => x.all_day = e), d(Te, () => x.rrule, (e) => x.rrule = e), S(Oe, () => x.location, (e) => x.location = e), S(Le, () => x.description, (e) => x.description = e), J("click", Ue, function(...e) {
 		a.onclose?.apply(this, e);
-	}), Y("click", We, I), X(t, ae), i();
+	}), J("click", We, I), Y(t, oe), Se();
 }
-q([
+K([
 	"click",
 	"keydown",
 	"change"
 ]);
 // plugins/stable/dav/ui/src/Toasts.svelte
-var jn = J("<button class=\"svelte-osdry5\"> </button>"), Mn = J("<button class=\"svelte-osdry5\">Undo</button>"), Nn = J("<div><span class=\"text svelte-osdry5\"> </span> <!> <!> <button class=\"x svelte-osdry5\" aria-label=\"Close\">×</button></div>"), Pn = J("<div class=\"toasts svelte-osdry5\" aria-live=\"polite\"></div>"), Fn = {
+var Rn = q("<button class=\"svelte-osdry5\"> </button>"), zn = q("<button class=\"svelte-osdry5\">Undo</button>"), Bn = q("<div><span class=\"text svelte-osdry5\"> </span> <!> <!> <button class=\"x svelte-osdry5\" aria-label=\"Close\">×</button></div>"), Vn = q("<div class=\"toasts svelte-osdry5\" aria-live=\"polite\"></div>"), Hn = {
 	hash: "svelte-osdry5",
 	code: ".toasts.svelte-osdry5 {position:absolute;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;display:grid;gap:8px;justify-items:center;pointer-events:none;width:min(560px, calc(100% - 32px));}.toast.svelte-osdry5 {pointer-events:auto;display:flex;align-items:center;gap:12px;padding:9px 10px 9px 14px;border-radius:var(--radius);background:var(--heading);color:var(--bg);box-shadow:var(--shadow-md, var(--shadow-sm));max-width:100%; animation: svelte-osdry5-in 120ms var(--ease);}.toast.error.svelte-osdry5 {background:var(--red);color:#fff;}.text.svelte-osdry5 {min-width:0;overflow-wrap:anywhere;}button.svelte-osdry5 {all:unset;cursor:pointer;font-weight:700;color:var(--accent);padding:2px 6px;border-radius:var(--radius-sm);}.error.svelte-osdry5 button:where(.svelte-osdry5) {color:#fff;text-decoration:underline;}button.svelte-osdry5:hover {background:color-mix(in srgb, currentColor 14%, transparent);}button.svelte-osdry5:focus-visible {outline:2px solid currentColor;}.x.svelte-osdry5 {color:inherit;opacity:0.7;font-weight:400;}\n  @keyframes svelte-osdry5-in { from { opacity: 0; transform: translateY(6px); } }\n  @media (prefers-reduced-motion: reduce) {.toast.svelte-osdry5 { animation: none;} }"
 };
-function In(t, r) {
-	be(r, !0), fe(t, Fn);
-	var a = Pn();
-	p(a, 21, () => r.cal.toasts, (e) => e.id, (t, i) => {
-		var a = Nn();
-		let o;
-		var s = G(a), l = R(s, !0), u = A(s, 2), d = (t) => {
-			var n = jn(), a = R(n, !0);
-			P(() => e(a, U(i).action.label)), Y("click", n, async () => {
-				r.cal.dismiss(U(i).id), await U(i).action?.run();
-			}), X(t, n);
+function Un(t, r) {
+	E(r, !0), me(t, Hn);
+	var i = Vn();
+	p(i, 21, () => r.cal.toasts, (e) => e.id, (t, i) => {
+		var a = Bn();
+		let s;
+		var c = W(a), l = R(c, !0), u = j(c, 2), d = (t) => {
+			var n = Rn(), a = R(n, !0);
+			F(() => e(a, H(i).action.label)), J("click", n, async () => {
+				r.cal.dismiss(H(i).id), await H(i).action?.run();
+			}), Y(t, n);
 		};
-		O(u, (e) => {
-			U(i).action && e(d);
+		k(u, (e) => {
+			H(i).action && e(d);
 		});
-		var f = A(u, 2), p = (e) => {
-			var t = Mn();
-			Y("click", t, async () => {
-				r.cal.dismiss(U(i).id), await U(i).undo?.();
-			}), X(e, t);
+		var f = j(u, 2), p = (e) => {
+			var t = zn();
+			J("click", t, async () => {
+				r.cal.dismiss(H(i).id), await H(i).undo?.();
+			}), Y(e, t);
 		};
-		O(f, (e) => {
-			U(i).undo && e(p);
+		k(f, (e) => {
+			H(i).undo && e(p);
 		});
-		var h = A(f, 2);
-		c(a), P(() => {
-			o = m(a, 1, "toast svelte-osdry5", null, o, { error: U(i).kind === "error" }), n(a, "role", U(i).kind === "error" ? "alert" : "status"), e(l, U(i).text);
-		}), Y("click", h, () => r.cal.dismiss(U(i).id)), X(t, a);
-	}), c(a), X(t, a), i();
+		var h = j(f, 2);
+		o(a), F(() => {
+			s = m(a, 1, "toast svelte-osdry5", null, s, { error: H(i).kind === "error" }), n(a, "role", H(i).kind === "error" ? "alert" : "status"), e(l, H(i).text);
+		}), J("click", h, () => r.cal.dismiss(H(i).id)), Y(t, a);
+	}), o(i), Y(t, i), Se();
 }
-q(["click"]);
+K(["click"]);
 // plugins/stable/dav/ui/src/keys.ts
-var Ln = (e) => (t) => t.setView(e), Rn = [
+var Wn = (e) => (t) => t.setView(e), Gn = [
 	{
 		id: "day",
 		title: "Day",
 		group: "Views",
 		keys: "d, 1",
-		run: Ln("day")
+		run: Wn("day")
 	},
 	{
 		id: "week",
 		title: "Week",
 		group: "Views",
 		keys: "w, 2",
-		run: Ln("week")
+		run: Wn("week")
 	},
 	{
 		id: "workweek",
 		title: "Work week",
 		group: "Views",
 		keys: "x, 3",
-		run: Ln("workweek")
+		run: Wn("workweek")
 	},
 	{
 		id: "month",
 		title: "Month",
 		group: "Views",
 		keys: "m, 4",
-		run: Ln("month")
+		run: Wn("month")
 	},
 	{
 		id: "agenda",
 		title: "Agenda (schedule)",
 		group: "Views",
 		keys: "a, 5",
-		run: Ln("agenda")
+		run: Wn("agenda")
 	},
 	{
 		id: "year",
 		title: "Year",
 		group: "Views",
 		keys: "y, 6",
-		run: Ln("year")
+		run: Wn("year")
 	},
 	{
 		id: "today",
@@ -2429,7 +2518,7 @@ var Ln = (e) => (t) => t.setView(e), Rn = [
 		run: (e) => e.atlas.plugin.openSettings()
 	}
 ];
-function zn(e) {
+function Kn(e) {
 	let t = e.key.toLowerCase(), n = e.key.length === 1 && !/[a-z0-9]/i.test(e.key);
 	return [...[
 		e.ctrlKey || e.metaKey ? "ctrl" : "",
@@ -2437,82 +2526,99 @@ function zn(e) {
 		e.shiftKey && !n ? "shift" : ""
 	].filter(Boolean), t].join("+");
 }
-var Bn = new Map(Rn.flatMap((e) => (e.keys ?? "").split(",").map((e) => e.trim()).filter(Boolean).map((t) => [t, e])));
-function Vn(e) {
+var qn = new Map(Gn.flatMap((e) => (e.keys ?? "").split(",").map((e) => e.trim()).filter(Boolean).map((t) => [t, e])));
+function Jn(e) {
 	return e ? e.split(",").map((e) => e.trim()).filter(Boolean).slice(0, 2).map((e) => e.replace("ctrl+", "Ctrl+").replace("shift+", "⇧").replace("arrowright", "→").replace("arrowleft", "←").replace("escape", "Esc").replace("enter", "Enter").replace("delete", "Del").replace("backspace", "⌫").replace(/^(⇧)?([a-z])$/, (e, t, n) => t ? `⇧${n.toUpperCase()}` : n)) : [];
 }
 // plugins/stable/dav/ui/src/Shortcuts.svelte
-var Hn = J("<kbd class=\"svelte-17nm084\"> </kbd>"), Un = J("<div class=\"row svelte-17nm084\"><span> </span><span class=\"keys svelte-17nm084\"></span></div>"), Wn = J("<section><h3 class=\"svelte-17nm084\"> </h3> <!></section>"), Gn = J("<div class=\"scrim svelte-17nm084\" role=\"presentation\"></div> <div class=\"sheet svelte-17nm084\" role=\"dialog\" aria-label=\"Keyboard shortcuts\" aria-modal=\"true\"><header class=\"svelte-17nm084\"><h2 class=\"svelte-17nm084\">Keyboard shortcuts</h2><button class=\"x svelte-17nm084\" aria-label=\"Close\">×</button></header> <div class=\"cols svelte-17nm084\"></div> <p class=\"hint svelte-17nm084\">Drag on the grid to make an event, drag one to move it, its lower edge to resize (15-minute steps). Esc cancels a drag.</p></div>", 1), Kn = {
+var Yn = q("<kbd class=\"svelte-17nm084\"> </kbd>"), Xn = q("<div class=\"row svelte-17nm084\"><span> </span><span class=\"keys svelte-17nm084\"></span></div>"), Zn = q("<section><h3 class=\"svelte-17nm084\"> </h3> <!></section>"), Qn = q("<div class=\"scrim svelte-17nm084\" role=\"presentation\"></div> <div class=\"sheet svelte-17nm084\" role=\"dialog\" aria-label=\"Keyboard shortcuts\" aria-modal=\"true\"><header class=\"svelte-17nm084\"><h2 class=\"svelte-17nm084\">Keyboard shortcuts</h2><button class=\"x svelte-17nm084\" aria-label=\"Close\">×</button></header> <div class=\"cols svelte-17nm084\"></div> <p class=\"hint svelte-17nm084\">Drag on the grid to make an event, drag one to move it, its lower edge to resize (15-minute steps). Esc cancels a drag.</p></div>", 1), $n = {
 	hash: "svelte-17nm084",
 	code: ".scrim.svelte-17nm084 {position:absolute;inset:0;background:color-mix(in srgb, var(--bg) 50%, transparent);z-index:70;}.sheet.svelte-17nm084 {position:absolute;z-index:71;left:50%;top:50%;transform:translate(-50%, -50%);width:min(760px, calc(100% - 32px));max-height:calc(100% - 40px);overflow:auto;background:var(--bg-elev);border:1px solid var(--border-strong);border-radius:var(--radius);box-shadow:var(--shadow-md, 0 8px 30px rgba(0,0,0,.3));padding:14px 18px;}header.svelte-17nm084 {display:flex;align-items:center;}h2.svelte-17nm084 {margin:0;flex:1;font-size:1.1em;color:var(--heading);}h3.svelte-17nm084 {margin:10px 0 4px;font-size:0.75em;text-transform:uppercase;letter-spacing:0.06em;color:var(--text-faint);}.cols.svelte-17nm084 {display:grid;grid-template-columns:repeat(auto-fit, minmax(220px, 1fr));gap:4px 24px;}.row.svelte-17nm084 {display:flex;justify-content:space-between;gap:8px;padding:3px 0;color:var(--text-muted);}.keys.svelte-17nm084 {display:flex;gap:4px;}kbd.svelte-17nm084 {font:600 0.85em var(--font-mono);padding:1px 6px;border-radius:var(--radius-sm);border:1px solid var(--border-strong);background:var(--bg);color:var(--text);}.hint.svelte-17nm084 {color:var(--text-faint);font-size:0.86em;margin:12px 0 0;}.x.svelte-17nm084 {all:unset;cursor:pointer;font-size:1.3em;padding:0 6px;color:var(--text-muted);}"
 };
-function qn(t, n) {
-	be(n, !0), fe(t, Kn);
-	let r = [...new Set(Rn.map((e) => e.group))];
-	var a = Gn(), o = B(a), s = A(o, 2), l = G(s), u = A(G(l));
-	c(l);
-	var d = A(l, 2);
+function er(t, n) {
+	E(n, !0), me(t, $n);
+	let r = [...new Set(Gn.map((e) => e.group))];
+	var i = Qn(), a = z(i), s = j(a, 2), l = W(s), u = j(W(l));
+	o(l);
+	var d = j(l, 2);
 	p(d, 20, () => r, (e) => e, (t, n) => {
-		var r = Wn(), i = G(r), a = R(i, !0), o = A(i, 2);
-		p(o, 17, () => Rn.filter((e) => e.group === n && e.keys), (e) => e.id, (t, n) => {
-			var r = Un(), i = G(r), a = R(i, !0), o = A(i);
-			p(o, 20, () => Vn(U(n).keys), (e) => e, (t, n) => {
-				var r = Hn(), i = R(r, !0);
-				P(() => e(i, n)), X(t, r);
-			}), c(o), c(r), P(() => e(a, U(n).title)), X(t, r);
-		}), c(r), P(() => e(a, n)), X(t, r);
-	}), c(d), T(2), c(s), Y("click", o, function(...e) {
+		var r = Zn(), i = W(r), a = R(i, !0), s = j(i, 2);
+		p(s, 17, () => Gn.filter((e) => e.group === n && e.keys), (e) => e.id, (t, n) => {
+			var r = Xn(), i = W(r), a = R(i, !0), s = j(i);
+			p(s, 20, () => Jn(H(n).keys), (e) => e, (t, n) => {
+				var r = Yn(), i = R(r, !0);
+				F(() => e(i, n)), Y(t, r);
+			}), o(s), o(r), F(() => e(a, H(n).title)), Y(t, r);
+		}), o(r), F(() => e(a, n)), Y(t, r);
+	}), o(d), c(2), o(s), J("click", a, function(...e) {
 		n.onclose?.apply(this, e);
-	}), Y("click", u, function(...e) {
+	}), J("click", u, function(...e) {
 		n.onclose?.apply(this, e);
-	}), X(t, a), i();
+	}), Y(t, i), Se();
 }
-q(["click"]);
+K(["click"]);
 // plugins/stable/dav/ui/src/App.svelte
-var Jn = J("<button class=\"tool svelte-1i74804\" title=\"Side panel (s)\" aria-label=\"Side panel\"><!></button>"), Yn = J("<span class=\"spin svelte-1i74804\" aria-label=\"Working\"></span>"), Xn = J("<option> </option>"), Zn = J("<select class=\"vsel svelte-1i74804\" aria-label=\"View\"></select>"), Qn = J("<button> </button>"), $n = J("<div class=\"seg svelte-1i74804\" role=\"group\" aria-label=\"View\"></div>"), er = J("<button class=\"tool svelte-1i74804\" title=\"Sync now (r)\" aria-label=\"Sync\"><!></button> <button class=\"tool svelte-1i74804\" title=\"All commands (Ctrl+K)\" aria-label=\"All commands\"><!></button>", 1), tr = J("<span class=\"qprev svelte-1i74804\"><b class=\"svelte-1i74804\"> </b> </span>"), nr = J("<div class=\"quick svelte-1i74804\"><!> <input placeholder=\"lunch with Ana tomorrow 13:00 · examen 15 nov · réunion lundi à 10h @ D3\" aria-label=\"Quick add\" class=\"svelte-1i74804\"/> <!> <!> <button class=\"atlas-btn primary\">Add</button></div>"), rr = J("<div class=\"placing svelte-1i74804\" role=\"status\"><span class=\"tbox svelte-1i74804\" aria-hidden=\"true\"></span> <span class=\"ptext svelte-1i74804\">Time-block <b> </b>: drag over the hours it takes, or click where it starts</span> <button class=\"atlas-btn\">Cancel</button></div>"), ir = J("<aside class=\"side svelte-1i74804\" aria-label=\"Calendars\"><!></aside>"), ar = J("<div class=\"atlas-notice error\"> <div class=\"actions\"><button class=\"atlas-btn\">Try again</button><button class=\"atlas-btn\">Settings…</button></div></div>"), or = J("<div class=\"atlas-notice\">No calendar account yet: add one in Settings (its server address, user name and app password; as many as you have) — or subscribe to a public calendar there.<div class=\"actions\"><button class=\"atlas-btn primary\">Settings…</button></div></div>"), sr = J("<button class=\"fab svelte-1i74804\" aria-label=\"New event\" title=\"New event (c)\"><!></button>"), cr = J("<div class=\"popscrim svelte-1i74804\" role=\"presentation\"></div> <!>", 1), lr = J("<div tabindex=\"-1\" role=\"application\" aria-label=\"Calendar\"><header class=\"top svelte-1i74804\"><!> <button class=\"atlas-btn today svelte-1i74804\" title=\"Today (t)\">Today</button> <div class=\"nav svelte-1i74804\"><button class=\"tool svelte-1i74804\" title=\"Previous (k)\" aria-label=\"Previous\"><!></button> <button class=\"tool svelte-1i74804\" title=\"Next (j)\" aria-label=\"Next\"><!></button></div> <h1 class=\"svelte-1i74804\"> </h1> <!> <span class=\"grow svelte-1i74804\"></span> <div><!> <input aria-label=\"Search events\" class=\"svelte-1i74804\"/></div> <!> <button class=\"tool svelte-1i74804\" title=\"Quick add in words (q)\" aria-label=\"Quick add\"><!></button> <!></header> <!> <!> <div class=\"body svelte-1i74804\"><!> <main class=\"view svelte-1i74804\"><!> <!></main></div> <!> <!> <!> <!> <!></div>"), ur = {
+var tr = q("<button class=\"tool svelte-1i74804\" title=\"Side panel (s)\" aria-label=\"Side panel\"><!></button>"), nr = q("<span class=\"spin svelte-1i74804\" aria-label=\"Working\"></span>"), rr = q("<option> </option>"), ir = q("<select class=\"vsel svelte-1i74804\" aria-label=\"View\"></select>"), ar = q("<button> </button>"), or = q("<div class=\"seg svelte-1i74804\" role=\"group\" aria-label=\"View\"></div>"), sr = q("<button class=\"tool svelte-1i74804\" title=\"Sync now (r)\" aria-label=\"Sync\"><!></button> <button class=\"tool svelte-1i74804\" title=\"All commands (Ctrl+K)\" aria-label=\"All commands\"><!></button>", 1), cr = q("<span class=\"qprev svelte-1i74804\"><b class=\"svelte-1i74804\"> </b> </span>"), lr = q("<div class=\"quick svelte-1i74804\"><!> <input placeholder=\"lunch with Ana tomorrow 13:00 · examen 15 nov · réunion lundi à 10h @ D3\" aria-label=\"Quick add\" class=\"svelte-1i74804\"/> <!> <!> <button class=\"atlas-btn primary\">Add</button></div>"), ur = q("<div class=\"placing svelte-1i74804\" role=\"status\"><span class=\"tbox svelte-1i74804\" aria-hidden=\"true\"></span> <span class=\"ptext svelte-1i74804\">Time-block <b> </b>: drag over the hours it takes, or click where it starts</span> <button class=\"atlas-btn\">Cancel</button></div>"), dr = q("<aside class=\"side svelte-1i74804\" aria-label=\"Calendars\"><!></aside>"), fr = q("<div class=\"atlas-notice error\"> <div class=\"actions\"><button class=\"atlas-btn\">Try again</button><button class=\"atlas-btn\">Settings…</button></div></div>"), pr = q("<div class=\"atlas-notice\">No calendar account yet: add one in Settings (its server address, user name and app password; as many as you have) — or subscribe to a public calendar there.<div class=\"actions\"><button class=\"atlas-btn primary\">Settings…</button></div></div>"), mr = q("<button class=\"fab svelte-1i74804\" aria-label=\"New event\" title=\"New event (c)\"><!></button>"), hr = q("<div class=\"popscrim svelte-1i74804\" role=\"presentation\"></div> <!>", 1), gr = q("<div tabindex=\"-1\" role=\"application\" aria-label=\"Calendar\"><header class=\"top svelte-1i74804\"><!> <button class=\"atlas-btn today svelte-1i74804\" title=\"Today (t)\">Today</button> <div class=\"nav svelte-1i74804\"><button class=\"tool svelte-1i74804\" title=\"Previous (k)\" aria-label=\"Previous\"><!></button> <button class=\"tool svelte-1i74804\" title=\"Next (j)\" aria-label=\"Next\"><!></button></div> <h1 class=\"svelte-1i74804\"> </h1> <!> <span class=\"grow svelte-1i74804\"></span> <div><!> <input aria-label=\"Search events\" class=\"svelte-1i74804\"/></div> <!> <button class=\"tool svelte-1i74804\" title=\"Quick add in words (q)\" aria-label=\"Quick add\"><!></button> <!></header> <!> <!> <div class=\"body svelte-1i74804\"><!> <main class=\"view svelte-1i74804\"><!> <!></main></div> <!> <!> <!> <!> <!></div>"), _r = {
 	hash: "svelte-1i74804",
 	code: ".calendar.svelte-1i74804:focus {outline:none;}.calendar.svelte-1i74804 {position:relative;height:100%;display:grid;grid-template-rows:auto auto 1fr;color:var(--text);background:var(--bg);font-size:calc(14px * var(--ui-scale, 1));container-type:inline-size;overflow:hidden;}.top.svelte-1i74804 {grid-row:1;display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--border);min-width:0;}h1.svelte-1i74804 {margin:0 0 0 4px;font-size:1.2em;font-weight:600;color:var(--heading);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:6em;flex:0 1 auto;}.nav.svelte-1i74804 {display:flex;}.grow.svelte-1i74804 {flex:1;}.today.svelte-1i74804 {flex:none;}.tool.svelte-1i74804 {all:unset;cursor:pointer;padding:6px;border-radius:var(--radius-sm);color:var(--text-muted);display:grid;place-items:center;min-width:24px;min-height:24px;flex:none;}.tool.svelte-1i74804:hover {background:var(--bg-hover);color:var(--text);}.tool.svelte-1i74804:focus-visible, .seg.svelte-1i74804 button:where(.svelte-1i74804):focus-visible, .fab.svelte-1i74804:focus-visible {outline:2px solid var(--accent);outline-offset:-2px;}.search.svelte-1i74804 {display:flex;align-items:center;gap:6px;background:var(--bg-hover);border:1px solid transparent;border-radius:var(--radius);padding:0 8px;color:var(--text-faint);width:200px;flex:0 1 auto;min-width:70px;}.search.svelte-1i74804:focus-within, .search.on.svelte-1i74804 {border-color:var(--accent);background:var(--bg);color:var(--text);}.search.svelte-1i74804 input:where(.svelte-1i74804) {all:unset;flex:1;min-width:0;padding:6px 0;color:var(--text);}.search.svelte-1i74804 input:where(.svelte-1i74804)::placeholder {color:var(--text-faint);}.seg.svelte-1i74804 {display:flex;border:1px solid var(--border-strong);border-radius:var(--radius-sm);overflow:hidden;flex:none;}.seg.svelte-1i74804 button:where(.svelte-1i74804) {all:unset;cursor:pointer;padding:4px 10px;font-size:0.86em;color:var(--text-muted);}.seg.svelte-1i74804 button:where(.svelte-1i74804) + button:where(.svelte-1i74804) {border-left:1px solid var(--border);}.seg.svelte-1i74804 button:where(.svelte-1i74804):hover {background:var(--bg-hover);color:var(--text);}.seg.svelte-1i74804 button.on:where(.svelte-1i74804) {background:var(--accent-soft);color:var(--accent-strong);font-weight:600;}.vsel.svelte-1i74804 {appearance:none;-webkit-appearance:none;font:inherit;color:var(--text);background-color:var(--bg);border:1px solid var(--border-strong);border-radius:var(--radius-sm);padding:4px 26px 4px 8px;flex:none;background-image:linear-gradient(45deg, transparent 50%, var(--text-muted) 50%), linear-gradient(135deg, var(--text-muted) 50%, transparent 50%);background-position:calc(100% - 14px) 50%, calc(100% - 9px) 50%;background-size:5px 5px;background-repeat:no-repeat;}.spin.svelte-1i74804 {width:12px;height:12px;border-radius:50%;border:2px solid var(--border-strong);border-top-color:var(--accent); animation: svelte-1i74804-spin 0.8s linear infinite;flex:none;}\n  @keyframes svelte-1i74804-spin { to { transform: rotate(360deg); } }\n  @media (prefers-reduced-motion: reduce) {.spin.svelte-1i74804 { animation: none;} }.quick.svelte-1i74804 {grid-row:2;display:flex;align-items:center;gap:10px;padding:8px 14px;border-bottom:1px solid var(--border);background:var(--bg-alt);color:var(--accent-strong);min-width:0;flex-wrap:wrap;}.quick.svelte-1i74804 input:where(.svelte-1i74804) {all:unset;flex:1 1 260px;min-width:0;color:var(--text);font-size:1.02em;padding:4px 0;}.quick.svelte-1i74804 input:where(.svelte-1i74804)::placeholder {color:var(--text-faint);}.qprev.svelte-1i74804 {color:var(--text-muted);font-size:0.9em;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}.qprev.svelte-1i74804 b:where(.svelte-1i74804) {color:var(--text);}.body.svelte-1i74804 {grid-row:3;display:flex;min-height:0;}.placing.svelte-1i74804 {grid-row:2;display:flex;align-items:center;gap:10px;padding:8px 14px;border-bottom:1px solid var(--border);background:var(--accent-soft);color:var(--text);min-width:0;flex-wrap:wrap;}.ptext.svelte-1i74804 {flex:1 1 240px;min-width:0;overflow-wrap:anywhere;}.placing.svelte-1i74804 .tbox:where(.svelte-1i74804) {width:11px;height:11px;border:1.5px solid var(--accent-strong);border-radius:3px;flex:none;box-sizing:border-box;}.side.svelte-1i74804 {flex:none;width:248px;border-right:1px solid var(--border);background:var(--bg-alt);min-height:0;}.view.svelte-1i74804 {flex:1;min-width:0;min-height:0;position:relative;display:flex;flex-direction:column;}.view.svelte-1i74804 > * {flex:1;min-height:0;}.view.svelte-1i74804 > .atlas-notice {flex:none;margin:10px 14px;}.popscrim.svelte-1i74804 {position:absolute;inset:0;z-index:49;}.fab.svelte-1i74804 {all:unset;cursor:pointer;position:absolute;right:18px;bottom:22px;z-index:40;width:52px;height:52px;border-radius:16px;display:grid;place-items:center;background:var(--accent);color:var(--accent-fg);box-shadow:var(--shadow-md, 0 6px 18px rgba(0,0,0,.3));}.narrow.svelte-1i74804 .top:where(.svelte-1i74804) {flex-wrap:wrap;row-gap:6px;padding:8px;}.narrow.svelte-1i74804 h1:where(.svelte-1i74804) {order:10;flex-basis:100%;margin:0;font-size:1.05em;}.narrow.svelte-1i74804 .search:where(.svelte-1i74804) {width:auto;flex:1 1 60px;min-width:60px;}\n  @container (max-width: 1100px) {.seg.svelte-1i74804 button:where(.svelte-1i74804) {padding:4px 7px;} }"
 };
-function dr(r, s) {
-	be(s, !0), fe(r, ur);
-	let u = new Ae(s.atlas), d = M(1200), h = M(void 0);
-	ie(() => U(h) ? u.steps.attach(U(h)) : void 0);
-	let v = M(!0), y = M(!1), b = M(void 0), C = M(""), w = M(!1), D = M(""), k = M(void 0), j = M(null), re = M(""), F = M(null), L = M(null), z = Q(() => U(d) < 700), ae = Q(() => !U(z) && U(d) >= 900 && U(v)), H = Q(() => u.shown());
+function vr(r, i) {
+	E(i, !0), me(r, _r);
+	let s = new je(i.atlas), u = M(1200), d = M(void 0);
+	ie(() => H(d) ? s.steps.attach(H(d)) : void 0);
+	let h = M(!0), v = M(!1), b = M(void 0), x = M(""), w = M(!1), T = M(""), O = M(void 0), A = M(null), ne = M(""), P = M(null), I = M(null), ae = Z(() => H(u) < 700), oe = Z(() => !H(ae) && H(u) >= 900 && H(h)), se = Z(() => s.shown());
 	ie(() => {
-		u.narrow !== U(z) && (u.narrow = U(z), u.load());
+		s.narrow !== H(ae) && (s.narrow = H(ae), s.load());
 	});
-	let se = [
+	let ce = [
 		["day", "Day"],
 		["week", "Week"],
 		["workweek", "Work week"],
 		["month", "Month"],
 		["agenda", "Agenda"],
 		["year", "Year"]
-	], W = Q(() => U(F)?.e ?? null), ce = () => U(h)?.getBoundingClientRect() ?? new DOMRect(0, 0, U(d), 800);
-	function K(e, t) {
-		$(F, {
+	], le = Z(() => H(P)?.e ?? null), U = () => H(d)?.getBoundingClientRect() ?? new DOMRect(0, 0, H(u), 800);
+	function ue(e, t) {
+		Q(P, {
 			e,
 			at: t
-		}, !0), $(L, null);
+		}, !0), Q(I, null);
 	}
-	function q(e, t) {
-		if (typeof s.atlas.shell.popMenu != "function") return;
-		let n = t.currentTarget.getBoundingClientRect(), r = e.task?.path ?? S(e) ?? void 0, i = e.task ? [] : [
+	function de(e, t) {
+		if (typeof i.atlas.shell.popMenu != "function") return;
+		let n = t.currentTarget.getBoundingClientRect(), r = e.task?.path ?? C(e) ?? void 0, a = e.task, o = a && a.line != null && a.props.from !== "note" ? [
+			...s.canTick ? [{
+				label: "Done",
+				icon: "check",
+				run: () => void s.tick(a)
+			}] : [],
+			{
+				label: "Time-block…",
+				icon: "clock",
+				run: () => s.startPlacing(a)
+			},
+			...s.canDeleteTask ? [null, {
+				label: "Delete the task",
+				icon: "trash",
+				danger: !0,
+				run: () => void s.deleteTask(a)
+			}] : []
+		] : [], c = a ? o : [
 			{
 				label: "Show",
 				icon: "calendar",
-				run: () => K(e, n)
+				run: () => ue(e, n)
 			},
 			{
 				label: "Edit…",
 				icon: "pen",
 				disabled: !e.writable,
-				run: () => J(e)
+				run: () => he(e)
 			},
 			{
 				label: "Duplicate",
 				icon: "copy",
-				run: () => void u.duplicate(e)
+				run: () => void s.duplicate(e)
 			},
 			null,
 			{
@@ -2520,49 +2626,49 @@ function dr(r, s) {
 				icon: "trash",
 				danger: !0,
 				disabled: !e.writable,
-				run: () => void u.remove(e)
+				run: () => void s.remove(e)
 			}
 		];
-		s.atlas.shell.popMenu(t, i, {
+		i.atlas.shell.popMenu(t, c, {
 			path: r,
 			openLabel: "Open its note"
 		});
 	}
-	function ue(e, t, n, r) {
-		u.newCalendar() ? $(F, {
+	function K(e, t, n, r) {
+		s.newCalendar() ? Q(P, {
 			draft: {
 				start: e,
 				end: t,
 				all_day: n
 			},
 			at: r
-		}, !0) : u.toast(u.configured ? "No calendar of your accounts takes new events (all read-only?)" : "Add a calendar account in Settings first", "error");
+		}, !0) : s.toast(s.configured ? "No calendar of your accounts takes new events (all read-only?)" : "Add a calendar account in Settings first", "error");
 	}
-	function pe() {
-		let e = new Date(u.cursor), n = /* @__PURE__ */ new Date(), r = new Date(e.getFullYear(), e.getMonth(), e.getDate(), n.getHours() + 1, 0);
-		$(L, {
+	function fe() {
+		let e = new Date(s.cursor), n = /* @__PURE__ */ new Date(), r = new Date(e.getFullYear(), e.getMonth(), e.getDate(), n.getHours() + 1, 0);
+		Q(I, {
 			start: t(r),
 			end: t(new Date(r.getTime() + 36e5)),
 			allDay: !1
-		}, !0), $(F, null);
+		}, !0), Q(P, null);
 	}
-	function J(e = U(F)?.e) {
+	function he(e = H(P)?.e) {
 		if (!e) return;
 		if (!e.writable) {
-			u.toast(`${e.calendar_name || "This calendar"} is read-only`, "error");
+			s.toast(`${e.calendar_name || "This calendar"} is read-only`, "error");
 			return;
 		}
-		let t = Ae.fields(e);
-		$(L, {
+		let t = je.fields(e);
+		Q(I, {
 			e,
 			start: t.start,
 			end: t.end,
 			allDay: e.all_day
-		}, !0), $(F, null);
+		}, !0), Q(P, null);
 	}
-	function me(e, n) {
-		let r = U(F)?.draft;
-		r && ($(L, r.all_day ? {
+	function q(e, n) {
+		let r = H(P)?.draft;
+		r && (Q(I, r.all_day ? {
 			start: g(r.start),
 			end: g(N(r.end, -1)),
 			allDay: !0,
@@ -2574,13 +2680,13 @@ function dr(r, s) {
 			allDay: !1,
 			title: e,
 			calendar: n
-		}, !0), $(F, null));
-	}
-	function he() {
-		U(y) ? $(y, !1) : u.placing ? u.placing = null : U(L) ? $(L, null) : U(F) ? $(F, null) : U(w) ? $(w, !1) : u.results && ($(C, ""), u.search(""));
+		}, !0), Q(P, null));
 	}
 	function ge() {
-		s.atlas.pick({
+		H(v) ? Q(v, !1) : s.placing ? s.placing = null : H(I) ? Q(I, null) : H(P) ? Q(P, null) : H(w) ? Q(w, !1) : s.results && (Q(x, ""), s.search(""));
+	}
+	function _e() {
+		i.atlas.pick({
 			placeholder: "Go to a date… (2026-12-01, 15 nov, next monday)",
 			tag: "Calendar",
 			items: [{
@@ -2592,108 +2698,108 @@ function dr(r, s) {
 			}],
 			typed: (e) => `Go to “${e}”`,
 			onpick: async (e, t) => {
-				if (!t) u.go(/* @__PURE__ */ new Date(`${e}T12:00`));
+				if (!t) s.go(/* @__PURE__ */ new Date(`${e}T12:00`));
 				else try {
-					let t = await I(s.atlas, "quick", { text: e });
-					u.go(/* @__PURE__ */ new Date(`${t.start.slice(0, 10)}T12:00`));
+					let t = await L(i.atlas, "quick", { text: e });
+					s.go(/* @__PURE__ */ new Date(`${t.start.slice(0, 10)}T12:00`));
 				} catch (e) {
-					u.toast(e.message, "error");
+					s.toast(e.message, "error");
 				}
 			}
 		});
 	}
-	function _e() {
-		s.atlas.pick({
+	function ve() {
+		i.atlas.pick({
 			placeholder: "Do what? (every command of the Calendar pane)",
 			tag: "Calendar",
-			items: Rn.filter((e) => e.id !== "palette").map((e) => ({
+			items: Gn.filter((e) => e.id !== "palette").map((e) => ({
 				value: e.id,
 				title: e.title,
-				detail: Vn(e.keys).join("  ·  ") || void 0,
+				detail: Jn(e.keys).join("  ·  ") || void 0,
 				section: e.group
 			})),
-			onpick: (e) => Rn.find((t) => t.id === e)?.run(u, Z)
+			onpick: (e) => Gn.find((t) => t.id === e)?.run(s, be)
 		});
 	}
-	function ve() {
-		$(w, !0), $(re, u.newCalendar() ?? "", !0), $(F, null), setTimeout(() => U(k)?.focus(), 0);
+	function ye() {
+		Q(w, !0), Q(ne, s.newCalendar() ?? "", !0), Q(P, null), setTimeout(() => H(O)?.focus(), 0);
 	}
-	let Z = {
-		create: pe,
-		quick: ve,
-		edit: () => J(),
+	let be = {
+		create: fe,
+		quick: ye,
+		edit: () => he(),
 		remove: () => {
-			let e = U(F)?.e;
-			e?.writable && ($(F, null), u.remove(e));
+			let e = H(P)?.e;
+			e?.task ? (Q(P, null), s.deleteTask(e.task)) : e?.writable && (Q(P, null), s.remove(e));
 		},
 		focusSearch: () => {
-			U(b)?.focus(), U(b)?.select();
+			H(b)?.focus(), H(b)?.select();
 		},
-		help: () => $(y, !U(y)),
-		palette: _e,
-		goto: ge,
-		back: he,
-		sidebar: () => $(v, !U(v))
+		help: () => Q(v, !H(v)),
+		palette: ve,
+		goto: _e,
+		back: ge,
+		sidebar: () => Q(h, !H(h))
 	};
-	function ye(e) {
+	function X(e) {
 		let t = e.target;
-		if (t.closest("input, textarea, select, [contenteditable=true]") || !U(h) || !(U(h).contains(t) || t === document.body || t.classList.contains("dv-content-container") && t.contains(U(h))) || [
+		if (t.closest("input, textarea, select, [contenteditable=true]") || !H(d) || !(H(d).contains(t) || t === document.body || t.classList.contains("dv-content-container") && t.contains(H(d))) || [
 			"shift",
 			"control",
 			"alt",
 			"meta"
 		].includes(e.key.toLowerCase())) return;
-		let n = Bn.get(zn(e));
-		n && (n.id !== "delete" && n.id !== "edit" || U(F)?.e) && (e.preventDefault(), e.stopPropagation(), n.run(u, Z));
+		let n = qn.get(Kn(e));
+		n && (n.id !== "delete" && n.id !== "edit" || H(P)?.e) && (e.preventDefault(), e.stopPropagation(), n.run(s, be));
 	}
 	let xe;
-	function Se() {
+	function Ce() {
 		clearTimeout(xe), xe = setTimeout(async () => {
-			if (!U(D).trim()) $(j, null);
+			if (!H(T).trim()) Q(A, null);
 			else try {
-				$(j, await I(s.atlas, "quick", { text: U(D) }), !0);
+				Q(A, await L(i.atlas, "quick", { text: H(T) }), !0);
 			} catch {
-				$(j, null);
+				Q(A, null);
 			}
 		}, 120);
 	}
 	async function we() {
-		if (!U(D).trim()) return;
-		let e = U(j) ?? await I(s.atlas, "quick", { text: U(D) });
-		$(w, !1), $(D, ""), $(j, null), await u.create({
+		if (!H(T).trim()) return;
+		let e = H(A) ?? await L(i.atlas, "quick", { text: H(T) });
+		Q(w, !1), Q(T, ""), Q(A, null), await s.create({
 			summary: e.title || "(no title)",
 			start: e.start,
 			end: e.end,
 			all_day: e.all_day,
 			rrule: e.rrule,
 			location: e.location,
-			calendar: U(re) || void 0
-		}) && u.go(/* @__PURE__ */ new Date(`${e.start.slice(0, 10)}T12:00`));
+			calendar: H(ne) || void 0
+		}) && s.go(/* @__PURE__ */ new Date(`${e.start.slice(0, 10)}T12:00`));
 	}
-	let Te = Q(() => {
-		let e = U(j);
+	let Te = Z(() => {
+		let e = H(A);
 		if (!e) return "";
 		let t = new Date(e.all_day ? `${e.start}T00:00` : e.start), n = new Date(e.all_day ? `${e.end}T00:00` : e.end), r = t.toLocaleDateString(void 0, {
 			weekday: "short",
 			day: "numeric",
 			month: "short"
-		}), i = (e) => oe(e, u.h12);
+		}), i = (e) => V(e, s.h12);
 		return e.all_day ? `${r} · all day` : `${r} · ${i(t)} – ${i(n)}`;
 	}), Ee;
 	function De() {
-		clearTimeout(Ee), Ee = setTimeout(() => void u.search(U(C)), 160);
+		clearTimeout(Ee), Ee = setTimeout(() => void s.search(H(x)), 160);
 	}
 	_(() => {
-		U(h)?.focus({ preventScroll: !0 }), (async () => {
-			await u.loadSources(), await u.load(), u.sync(!1);
+		H(d)?.focus({ preventScroll: !0 }), (async () => {
+			await s.loadSources(), await s.load(), s.sync(!1);
 		})();
-		let e = [s.atlas.helper.on("changed", () => {
-			u.loadSources(), u.later();
-		}), s.atlas.helper.on("moved", (e) => {
-			for (let t of e.moved ?? []) u.offerMove(t);
-		})], t = setInterval(() => u.now = /* @__PURE__ */ new Date(), 3e4), n = (e) => {
+		let e = [i.atlas.helper.on("changed", () => {
+			s.loadSources(), s.later();
+		}), i.atlas.helper.on("moved", (e) => {
+			for (let t of e.moved ?? []) s.offerMove(t);
+		})], t = setInterval(() => s.now = /* @__PURE__ */ new Date(), 3e4), n = (e) => {
 			let t = e.detail ?? {};
-			t.date ? u.go(/* @__PURE__ */ new Date(`${t.date}T12:00`), t.view) : t.view && u.setView(t.view), t.quick && ve(), t.create && pe(), t.place && u.startPlacing(t.place);
+			t.date ? s.go(/* @__PURE__ */ new Date(`${t.date}T12:00`), t.view) : t.view && s.setView(t.view), t.quick && ye(), t.create && fe(), t.place && s.startPlacing(t.place);
 		};
 		window.addEventListener("atlas-calendar:show", n);
 		let r = window.__atlasCalendarShow;
@@ -2701,333 +2807,333 @@ function dr(r, s) {
 			e.forEach((e) => e()), clearInterval(t), window.removeEventListener("atlas-calendar:show", n);
 		};
 	});
-	var Oe = lr();
-	ne("keydown", de, ye);
+	var Oe = gr();
+	re("keydown", pe, X);
 	let ke;
-	var je = G(Oe), Me = G(je), Ne = (e) => {
-		var t = Jn(), n = G(t);
-		V(n, { name: "menu" }), c(t), Y("click", t, () => $(v, !U(v))), X(e, t);
+	var Ae = W(Oe), Me = W(Ae), Ne = (e) => {
+		var t = tr(), n = W(t);
+		B(n, { name: "menu" }), o(t), J("click", t, () => Q(h, !H(h))), Y(e, t);
 	};
-	O(Me, (e) => {
-		U(z) || e(Ne);
+	k(Me, (e) => {
+		H(ae) || e(Ne);
 	});
-	var Pe = A(Me, 2), Fe = A(Pe, 2), Ie = G(Fe), Le = G(Ie);
-	V(Le, { name: "back" }), c(Ie);
-	var Re = A(Ie, 2), ze = G(Re);
-	V(ze, { name: "right" }), c(Re), c(Fe);
-	var Be = A(Fe, 2), Ve = R(Be, !0), He = A(Be, 2), Ue = (e) => {
-		var t = Yn();
-		P(() => n(t, "title", u.syncing ? "Syncing with the server" : "Reading")), X(e, t);
+	var Pe = j(Me, 2), Fe = j(Pe, 2), Ie = W(Fe), Le = W(Ie);
+	B(Le, { name: "back" }), o(Ie);
+	var Re = j(Ie, 2), ze = W(Re);
+	B(ze, { name: "right" }), o(Re), o(Fe);
+	var Be = j(Fe, 2), Ve = R(Be, !0), He = j(Be, 2), Ue = (e) => {
+		var t = nr();
+		F(() => n(t, "title", s.syncing ? "Syncing with the server" : "Reading")), Y(e, t);
 	};
-	O(He, (e) => {
-		(u.loading || u.syncing) && e(Ue);
+	k(He, (e) => {
+		(s.loading || s.syncing) && e(Ue);
 	});
-	var We = A(He, 4);
+	var We = j(He, 4);
 	let Ge;
-	var Ke = G(We);
-	V(Ke, {
+	var Ke = W(We);
+	B(Ke, {
 		name: "search",
 		size: 15
 	});
-	var Je = A(Ke, 2);
-	Ce(Je), l(Je, (e) => $(b, e), () => U(b)), c(We);
-	var Ye = A(We, 2), Xe = (t) => {
-		var n = Zn();
-		p(n, 21, () => se, ([e, t]) => e, (t, n) => {
-			var r = Q(() => o(U(n), 2));
-			let i = () => U(r)[0], a = () => U(r)[1];
-			var s = Xn(), c = R(s, !0), l = {};
-			P(() => {
-				e(c, a()), l !== (l = i()) && (s.value = (s.__value = l) ?? "");
-			}), X(t, s);
-		}), c(n);
+	var qe = j(Ke, 2);
+	$(qe), l(qe, (e) => Q(b, e), () => H(b)), o(We);
+	var Je = j(We, 2), Ye = (t) => {
+		var n = ir();
+		p(n, 21, () => ce, ([e, t]) => e, (t, n) => {
+			var r = Z(() => y(H(n), 2));
+			let i = () => H(r)[0], a = () => H(r)[1];
+			var o = rr(), s = R(o, !0), c = {};
+			F(() => {
+				e(s, a()), c !== (c = i()) && (o.value = (o.__value = c) ?? "");
+			}), Y(t, o);
+		}), o(n);
 		var r;
-		ee(n), P(() => {
-			r !== (r = u.view) && (n.value = (n.__value = r) ?? "", te(n, r));
-		}), Y("change", n, (e) => u.setView(e.currentTarget.value)), X(t, n);
+		ee(n), F(() => {
+			r !== (r = s.view) && (n.value = (n.__value = r) ?? "", D(n, r));
+		}), J("change", n, (e) => s.setView(e.currentTarget.value)), Y(t, n);
 	}, Ze = (t) => {
-		var r = $n();
-		p(r, 21, () => se, ([e, t]) => e, (t, r) => {
-			var i = Q(() => o(U(r), 2));
-			let a = () => U(i)[0], s = () => U(i)[1];
-			var c = Qn();
+		var r = or();
+		p(r, 21, () => ce, ([e, t]) => e, (t, r) => {
+			var i = Z(() => y(H(r), 2));
+			let a = () => H(i)[0], o = () => H(i)[1];
+			var c = ar();
 			let l;
-			var d = R(c, !0);
-			P((t) => {
-				n(c, "title", `${s() ?? ""} (${t ?? ""})`), l = m(c, 1, "svelte-1i74804", null, l, { on: u.view === a() }), e(d, s());
-			}, [() => Rn.find((e) => e.id === a())?.keys?.split(",")[0]]), Y("click", c, () => u.setView(a())), X(t, c);
-		}), c(r), X(t, r);
+			var u = R(c, !0);
+			F((t) => {
+				n(c, "title", `${o() ?? ""} (${t ?? ""})`), l = m(c, 1, "svelte-1i74804", null, l, { on: s.view === a() }), e(u, o());
+			}, [() => Gn.find((e) => e.id === a())?.keys?.split(",")[0]]), J("click", c, () => s.setView(a())), Y(t, c);
+		}), o(r), Y(t, r);
 	};
-	O(Ye, (e) => {
-		U(d) < 980 ? e(Xe) : e(Ze, -1);
+	k(Je, (e) => {
+		H(u) < 980 ? e(Ye) : e(Ze, -1);
 	});
-	var Qe = A(Ye, 2), $e = G(Qe);
-	V($e, { name: "sparkle" }), c(Qe);
-	var et = A(Qe, 2), tt = (e) => {
-		var t = er(), n = B(t), r = G(n);
-		V(r, { name: "refresh" }), c(n);
-		var i = A(n, 2), a = G(i);
-		V(a, { name: "keyboard" }), c(i), Y("click", n, () => u.sync(!0)), Y("click", i, _e), X(e, t);
+	var Qe = j(Je, 2), $e = W(Qe);
+	B($e, { name: "sparkle" }), o(Qe);
+	var et = j(Qe, 2), tt = (e) => {
+		var t = sr(), n = z(t), r = W(n);
+		B(r, { name: "refresh" }), o(n);
+		var i = j(n, 2), a = W(i);
+		B(a, { name: "keyboard" }), o(i), J("click", n, () => s.sync(!0)), J("click", i, ve), Y(e, t);
 	};
-	O(et, (e) => {
-		U(z) || e(tt);
-	}), c(je);
-	var nt = A(je, 2), rt = (t) => {
-		var n = nr(), r = G(n);
-		V(r, {
+	k(et, (e) => {
+		H(ae) || e(tt);
+	}), o(Ae);
+	var nt = j(Ae, 2), rt = (t) => {
+		var n = lr(), r = W(n);
+		B(r, {
 			name: "sparkle",
 			size: 15
 		});
-		var i = A(r, 2);
-		Ce(i), l(i, (e) => $(k, e), () => U(k));
-		var a = A(i, 2), o = (t) => {
-			var n = tr(), r = G(n), i = R(r, !0), a = A(r);
-			c(n), P(() => {
-				e(i, U(j).title || "(no title)"), e(a, ` · ${U(Te) ?? ""}${U(j).rrule ? " · repeats" : ""}${U(j).location ? ` · ${U(j).location}` : ""}`);
-			}), X(t, n);
+		var i = j(r, 2);
+		$(i), l(i, (e) => Q(O, e), () => H(O));
+		var a = j(i, 2), c = (t) => {
+			var n = cr(), r = W(n), i = R(r, !0), a = j(r);
+			o(n), F(() => {
+				e(i, H(A).title || "(no title)"), e(a, ` · ${H(Te) ?? ""}${H(A).rrule ? " · repeats" : ""}${H(A).location ? ` · ${H(A).location}` : ""}`);
+			}), Y(t, n);
 		};
-		O(a, (e) => {
-			U(j) && e(o);
+		k(a, (e) => {
+			H(A) && e(c);
 		});
-		var s = A(a, 2), d = (e) => {
-			Ut(e, {
+		var u = j(a, 2), d = (e) => {
+			qt(e, {
 				get cal() {
-					return u;
+					return s;
 				},
 				compact: !0,
 				get value() {
-					return U(re);
+					return H(ne);
 				},
 				set value(e) {
-					$(re, e, !0);
+					Q(ne, e, !0);
 				}
 			});
 		};
-		O(s, (e) => {
-			U(re) && e(d);
+		k(u, (e) => {
+			H(ne) && e(d);
 		});
-		var f = A(s, 2);
-		c(n), P((e) => f.disabled = e, [() => !U(D).trim()]), Y("input", i, Se), Y("keydown", i, (e) => {
-			e.key === "Enter" ? (e.preventDefault(), we()) : e.key === "Escape" && (e.stopPropagation(), $(w, !1));
-		}), x(i, () => U(D), (e) => $(D, e)), Y("click", f, we), X(t, n);
+		var f = j(u, 2);
+		o(n), F((e) => f.disabled = e, [() => !H(T).trim()]), J("input", i, Ce), J("keydown", i, (e) => {
+			e.key === "Enter" ? (e.preventDefault(), we()) : e.key === "Escape" && (e.stopPropagation(), Q(w, !1));
+		}), S(i, () => H(T), (e) => Q(T, e)), J("click", f, we), Y(t, n);
 	};
-	O(nt, (e) => {
-		U(w) && e(rt);
+	k(nt, (e) => {
+		H(w) && e(rt);
 	});
-	var it = A(nt, 2), at = (t) => {
-		var n = rr(), r = A(G(n), 2), i = A(G(r)), a = R(i, !0);
-		T(), c(r);
-		var o = A(r, 2);
-		c(n), P(() => e(a, u.placing.title)), Y("click", o, () => u.placing = null), X(t, n);
+	var it = j(nt, 2), at = (t) => {
+		var n = ur(), r = j(W(n), 2), i = j(W(r)), a = R(i, !0);
+		c(), o(r);
+		var l = j(r, 2);
+		o(n), F(() => e(a, s.placing.title)), J("click", l, () => s.placing = null), Y(t, n);
 	};
-	O(it, (e) => {
-		u.placing && e(at);
+	k(it, (e) => {
+		s.placing && e(at);
 	});
-	var ot = A(it, 2), st = G(ot), lt = (e) => {
-		var t = ir();
-		qe(G(t), {
+	var ot = j(it, 2), st = W(ot), ct = (e) => {
+		var t = dr();
+		Xe(W(t), {
 			get cal() {
-				return u;
+				return s;
 			},
-			oncreate: pe
-		}), c(t), X(e, t);
+			oncreate: fe
+		}), o(t), Y(e, t);
 	};
-	O(st, (e) => {
-		U(ae) && e(lt);
+	k(st, (e) => {
+		H(oe) && e(ct);
 	});
-	var ut = A(st, 2), dt = G(ut), ft = (t) => {
-		var n = ar(), r = G(n, !0), i = A(r), a = G(i), o = A(a);
-		c(i), c(n), P(() => e(r, u.error)), Y("click", a, () => u.load()), Y("click", o, () => s.atlas.plugin.openSettings()), X(t, n);
+	var lt = j(st, 2), ut = W(lt), ft = (t) => {
+		var n = fr(), r = W(n, !0), a = j(r), c = W(a), l = j(c);
+		o(a), o(n), F(() => e(r, s.error)), J("click", c, () => s.load()), J("click", l, () => i.atlas.plugin.openSettings()), Y(t, n);
 	}, pt = (e) => {
-		var t = or(), n = A(G(t)), r = R(n);
-		c(t), Y("click", r, () => s.atlas.plugin.openSettings()), X(e, t);
+		var t = pr(), n = j(W(t)), r = R(n);
+		o(t), J("click", r, () => i.atlas.plugin.openSettings()), Y(e, t);
 	};
-	O(dt, (e) => {
-		u.error ? e(ft) : !u.configured && !u.sources.length && e(pt, 1);
+	k(ut, (e) => {
+		s.error ? e(ft) : !s.configured && !s.sources.length && e(pt, 1);
 	});
-	var mt = A(dt, 2), ht = (e) => {
+	var mt = j(ut, 2), ht = (e) => {
 		{
-			let t = Q(() => a(/* @__PURE__ */ new Date())), n = Q(() => a(/* @__PURE__ */ new Date()));
-			jt(e, {
+			let t = Z(() => a(/* @__PURE__ */ new Date())), n = Z(() => a(/* @__PURE__ */ new Date()));
+			Ft(e, {
 				get cal() {
-					return u;
+					return s;
 				},
 				get events() {
-					return u.results;
+					return s.results;
 				},
 				get from() {
-					return U(t);
+					return H(t);
 				},
 				get to() {
-					return U(n);
+					return H(n);
 				},
 				get selected() {
-					return U(W);
+					return H(le);
 				},
-				onselect: K,
-				onmenu: q,
+				onselect: ue,
+				onmenu: de,
 				search: !0
 			});
 		}
 	}, gt = (e) => {
 		{
-			let t = Q(() => u.days());
-			vt(e, {
+			let t = Z(() => s.days());
+			St(e, {
 				get cal() {
-					return u;
+					return s;
 				},
 				get days() {
-					return U(t);
+					return H(t);
 				},
 				get selected() {
-					return U(W);
+					return H(le);
 				},
-				onselect: K,
-				onmenu: q,
-				oncreate: ue
+				onselect: ue,
+				onmenu: de,
+				oncreate: K
 			});
 		}
 	}, _t = (e) => {
 		{
-			let t = Q(() => u.shownEvents()), n = Q(() => u.range().from), r = Q(() => u.range().to);
-			jt(e, {
+			let t = Z(() => s.shownEvents()), n = Z(() => s.range().from), r = Z(() => s.range().to);
+			Ft(e, {
 				get cal() {
-					return u;
+					return s;
 				},
 				get events() {
-					return U(t);
+					return H(t);
 				},
 				get from() {
-					return U(n);
+					return H(n);
 				},
 				get to() {
-					return U(r);
+					return H(r);
 				},
 				get selected() {
-					return U(W);
+					return H(le);
 				},
-				onselect: K,
-				onmenu: q
+				onselect: ue,
+				onmenu: de
 			});
 		}
-	}, yt = (e) => {
-		Rt(e, { get cal() {
-			return u;
+	}, vt = (e) => {
+		Ht(e, { get cal() {
+			return s;
 		} });
-	}, bt = (e) => {
-		var t = le(), n = B(t);
-		E(n, () => U(H) + u.range().from.getTime(), (e) => {
+	}, yt = (e) => {
+		var t = G(), n = z(t);
+		te(n, () => H(se) + s.range().from.getTime(), (e) => {
 			{
-				let t = Q(() => u.days());
-				ct(e, {
+				let t = Z(() => s.days());
+				dt(e, {
 					get cal() {
-						return u;
+						return s;
 					},
 					get days() {
-						return U(t);
+						return H(t);
 					},
 					get selected() {
-						return U(W);
+						return H(le);
 					},
-					onselect: K,
-					onmenu: q,
-					oncreate: ue
+					onselect: ue,
+					onmenu: de,
+					oncreate: K
 				});
 			}
-		}), X(e, t);
+		}), Y(e, t);
 	};
-	O(mt, (e) => {
-		u.results ? e(ht) : U(H) === "month" ? e(gt, 1) : U(H) === "agenda" ? e(_t, 2) : U(H) === "year" ? e(yt, 3) : e(bt, -1);
-	}), c(ut), c(ot);
-	var xt = A(ot, 2), St = (e) => {
-		var t = sr(), n = G(t);
-		V(n, {
+	k(mt, (e) => {
+		s.results ? e(ht) : H(se) === "month" ? e(gt, 1) : H(se) === "agenda" ? e(_t, 2) : H(se) === "year" ? e(vt, 3) : e(yt, -1);
+	}), o(lt), o(ot);
+	var bt = j(ot, 2), xt = (e) => {
+		var t = mr(), n = W(t);
+		B(n, {
 			name: "plus",
 			size: 22
-		}), c(t), Y("click", t, pe), X(e, t);
+		}), o(t), J("click", t, fe), Y(e, t);
 	};
-	O(xt, (e) => {
-		U(z) && e(St);
+	k(bt, (e) => {
+		H(ae) && e(xt);
 	});
-	var Ct = A(xt, 2), wt = (e) => {
-		var t = cr(), n = B(t), r = A(n, 2);
-		E(r, () => U(F), (e) => {
+	var Ct = j(bt, 2), wt = (e) => {
+		var t = hr(), n = z(t), r = j(n, 2);
+		te(r, () => H(P), (e) => {
 			{
-				let t = Q(() => U(F).e ?? null), n = Q(() => U(F).draft ?? null), r = Q(ce);
-				yn(e, {
+				let t = Z(() => H(P).e ?? null), n = Z(() => H(P).draft ?? null), r = Z(U);
+				En(e, {
 					get cal() {
-						return u;
+						return s;
 					},
 					get e() {
-						return U(t);
+						return H(t);
 					},
 					get draft() {
-						return U(n);
+						return H(n);
 					},
 					get at() {
-						return U(F).at;
+						return H(P).at;
 					},
 					get box() {
-						return U(r);
+						return H(r);
 					},
-					onedit: () => J(),
-					onmore: me,
-					onclose: () => $(F, null)
+					onedit: () => he(),
+					onmore: q,
+					onclose: () => Q(P, null)
 				});
 			}
-		}), Y("click", n, () => $(F, null)), X(e, t);
+		}), J("click", n, () => Q(P, null)), Y(e, t);
 	};
-	O(Ct, (e) => {
-		U(F) && e(wt);
+	k(Ct, (e) => {
+		H(P) && e(wt);
 	});
-	var Tt = A(Ct, 2), Et = (e) => {
+	var Tt = j(Ct, 2), Et = (e) => {
 		{
-			let t = Q(() => U(L).e ?? null), n = Q(() => U(L).title ?? ""), r = Q(() => U(L).calendar ?? "");
-			An(e, {
+			let t = Z(() => H(I).e ?? null), n = Z(() => H(I).title ?? ""), r = Z(() => H(I).calendar ?? "");
+			Ln(e, {
 				get cal() {
-					return u;
+					return s;
 				},
 				get e() {
-					return U(t);
+					return H(t);
 				},
 				get start() {
-					return U(L).start;
+					return H(I).start;
 				},
 				get end() {
-					return U(L).end;
+					return H(I).end;
 				},
 				get allDay() {
-					return U(L).allDay;
+					return H(I).allDay;
 				},
 				get title() {
-					return U(n);
+					return H(n);
 				},
 				get calendar() {
-					return U(r);
+					return H(r);
 				},
-				onclose: () => $(L, null)
+				onclose: () => Q(I, null)
 			});
 		}
 	};
-	O(Tt, (e) => {
-		U(L) && e(Et);
+	k(Tt, (e) => {
+		H(I) && e(Et);
 	});
-	var Dt = A(Tt, 2), Ot = (e) => {
-		qn(e, { onclose: () => $(y, !1) });
+	var Dt = j(Tt, 2), Ot = (e) => {
+		er(e, { onclose: () => Q(v, !1) });
 	};
-	O(Dt, (e) => {
-		U(y) && e(Ot);
-	}), In(A(Dt, 2), { get cal() {
-		return u;
-	} }), c(Oe), l(Oe, (e) => $(h, e), () => U(h)), P((t, r) => {
-		ke = m(Oe, 1, "calendar svelte-1i74804", null, ke, { narrow: U(z) }), n(Be, "title", t), e(Ve, r), Ge = m(We, 1, "search svelte-1i74804", null, Ge, { on: !!U(C) }), n(Je, "placeholder", U(z) ? "" : "Search events");
-	}, [() => u.title(), () => u.title()]), Y("pointerdown", Oe, (e) => {
-		e.target.closest("input, textarea, select, button, [tabindex='0']") || U(h)?.focus({ preventScroll: !0 });
-	}), Y("click", Pe, () => u.today()), Y("click", Ie, () => u.step(-1)), Y("click", Re, () => u.step(1)), Y("input", Je, De), Y("keydown", Je, (e) => {
-		e.key === "Escape" && ($(C, ""), u.search(""), U(b)?.blur());
-	}), x(Je, () => U(C), (e) => $(C, e)), Y("click", Qe, ve), f(Oe, "clientWidth", (e) => $(d, e)), X(r, Oe), i();
+	k(Dt, (e) => {
+		H(v) && e(Ot);
+	}), Un(j(Dt, 2), { get cal() {
+		return s;
+	} }), o(Oe), l(Oe, (e) => Q(d, e), () => H(d)), F((t, r) => {
+		ke = m(Oe, 1, "calendar svelte-1i74804", null, ke, { narrow: H(ae) }), n(Be, "title", t), e(Ve, r), Ge = m(We, 1, "search svelte-1i74804", null, Ge, { on: !!H(x) }), n(qe, "placeholder", H(ae) ? "" : "Search events");
+	}, [() => s.title(), () => s.title()]), J("pointerdown", Oe, (e) => {
+		e.target.closest("input, textarea, select, button, [tabindex='0']") || H(d)?.focus({ preventScroll: !0 });
+	}), J("click", Pe, () => s.today()), J("click", Ie, () => s.step(-1)), J("click", Re, () => s.step(1)), J("input", qe, De), J("keydown", qe, (e) => {
+		e.key === "Escape" && (Q(x, ""), s.search(""), H(b)?.blur());
+	}), S(qe, () => H(x), (e) => Q(x, e)), J("click", Qe, ye), f(Oe, "clientWidth", (e) => Q(u, e)), Y(r, Oe), Se();
 }
-q([
+K([
 	"pointerdown",
 	"click",
 	"input",
@@ -3035,40 +3141,40 @@ q([
 	"change"
 ]);
 // plugins/stable/dav/ui/src/NewEvent.svelte
-var fr = J("<div class=\"none svelte-19uhe47\"><p class=\"svelte-19uhe47\">No calendar to write to: add an account (CalDAV, or Outlook / Microsoft 365) in the Calendar's settings.</p> <button class=\"atlas-btn\">Open its settings</button></div>"), pr = J("<p class=\"none svelte-19uhe47\">Loading the calendars…</p>"), mr = {
+var yr = q("<div class=\"none svelte-19uhe47\"><p class=\"svelte-19uhe47\">No calendar to write to: add an account (CalDAV, or Outlook / Microsoft 365) in the Calendar's settings.</p> <button class=\"atlas-btn\">Open its settings</button></div>"), br = q("<p class=\"none svelte-19uhe47\">Loading the calendars…</p>"), xr = {
 	hash: "svelte-19uhe47",
 	code: ".none.svelte-19uhe47 {padding:16px;display:grid;gap:10px;justify-items:start;color:var(--text-muted);margin:0;}.none.svelte-19uhe47 p:where(.svelte-19uhe47) {margin:0;}"
 };
-function hr(e, n) {
-	be(n, !0), fe(e, mr);
-	let r = y(n, "seed", 19, () => ({})), a = _e(() => new Ae(n.atlas));
-	a.toast = (e, t) => n.atlas.toast("Calendar", e, t === "error" ? "error" : "success");
-	let o = M(!1);
-	a.loadSources().then(() => $(o, !0));
-	let s = /* @__PURE__ */ new Date(), l = new Date(s.getFullYear(), s.getMonth(), s.getDate(), s.getHours() + 1, 0);
-	var u = le(), d = B(u), f = (e) => {
-		var i = le(), o = B(i), s = (e) => {
+function Sr(e, n) {
+	E(n, !0), me(e, xr);
+	let r = b(n, "seed", 19, () => ({})), i = ye(() => new je(n.atlas));
+	i.toast = (e, t) => n.atlas.toast("Calendar", e, t === "error" ? "error" : "success");
+	let a = M(!1);
+	i.loadSources().then(() => Q(a, !0));
+	let s = /* @__PURE__ */ new Date(), c = new Date(s.getFullYear(), s.getMonth(), s.getDate(), s.getHours() + 1, 0);
+	var l = G(), u = z(l), d = (e) => {
+		var a = G(), s = z(a), l = (e) => {
 			{
-				let i = Q(() => t(l)), o = Q(() => t(new Date(l.getTime() + 36e5))), s = Q(() => r().title ?? ""), c = Q(() => r().guests ?? []), u = Q(() => r().description ?? "");
-				An(e, {
+				let a = Z(() => t(c)), o = Z(() => t(new Date(c.getTime() + 36e5))), s = Z(() => r().title ?? ""), l = Z(() => r().guests ?? []), u = Z(() => r().description ?? "");
+				Ln(e, {
 					get cal() {
-						return a;
+						return i;
 					},
 					get start() {
-						return U(i);
+						return H(a);
 					},
 					get end() {
-						return U(o);
+						return H(o);
 					},
 					allDay: !1,
 					get title() {
-						return U(s);
+						return H(s);
 					},
 					get guests() {
-						return U(c);
+						return H(l);
 					},
 					get description() {
-						return U(u);
+						return H(u);
 					},
 					frame: "dialog",
 					get onclose() {
@@ -3076,27 +3182,27 @@ function hr(e, n) {
 					}
 				});
 			}
-		}, u = Q(() => a.writable().length), d = (e) => {
-			var t = fr(), r = A(G(t), 2);
-			c(t), Y("click", r, () => n.atlas.plugin.openSettings()), X(e, t);
+		}, u = Z(() => i.writable().length), d = (e) => {
+			var t = yr(), r = j(W(t), 2);
+			o(t), J("click", r, () => n.atlas.plugin.openSettings()), Y(e, t);
 		};
-		O(o, (e) => {
-			U(u) ? e(s) : e(d, -1);
-		}), X(e, i);
-	}, p = (e) => {
-		var t = pr();
-		X(e, t);
+		k(s, (e) => {
+			H(u) ? e(l) : e(d, -1);
+		}), Y(e, a);
+	}, f = (e) => {
+		var t = br();
+		Y(e, t);
 	};
-	O(d, (e) => {
-		U(o) ? e(f) : e(p, -1);
-	}), X(e, u), i();
+	k(u, (e) => {
+		H(a) ? e(d) : e(f, -1);
+	}), Y(e, l), Se();
 }
-q(["click"]);
+K(["click"]);
 // plugins/stable/dav/ui/src/view.ts
-function gr(e, t) {
-	let n = xe(t.arg);
+function Cr(e, t) {
+	let n = Ce(t.arg);
 	if (n) {
-		let r = b(hr, {
+		let r = x(Sr, {
 			target: e,
 			props: {
 				atlas: t,
@@ -3104,13 +3210,13 @@ function gr(e, t) {
 				onclose: () => t.pane?.close?.()
 			}
 		});
-		return () => F(r);
+		return () => I(r);
 	}
 	e.style.height = "100%";
-	let r = b(dr, {
+	let r = x(vr, {
 		target: e,
 		props: { atlas: t }
 	});
-	return () => F(r);
+	return () => I(r);
 }
-export { gr as default };
+export { Cr as default };

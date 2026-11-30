@@ -133,8 +133,18 @@ impl DesktopVaults {
         if let Some(s) = started.get(name) {
             return Ok(s.router.clone());
         }
-        if let Some(other) = crate::vaults::served_elsewhere(&root) {
-            return Err(Box::new(elsewhere(name, &other)));
+        // asked apart from the runtime: the check waits a moment on the other's port, the call on its answer
+        let look = root.clone();
+        let other = tokio::task::spawn_blocking(move || {
+            let other = crate::vaults::served_elsewhere(&look)?;
+            let shown = crate::vaults::bring_forward(&other);
+            Some((other, shown))
+        })
+        .await
+        .ok()
+        .flatten();
+        if let Some((other, shown)) = other {
+            return Err(Box::new(elsewhere(name, &other, shown)));
         }
         let (port, lock, prefix, me) = (self.port, self.lock.clone(), format!("/v/{name}"), Arc::downgrade(self));
         let made = tokio::task::spawn_blocking(move || {
@@ -227,9 +237,12 @@ fn not_here(name: &str) -> Response {
     (StatusCode::NOT_FOUND, axum::response::Html(format!("<!doctype html><meta charset=utf-8><title>Atlas</title><p>No vault called <b>{}</b> on this computer's list. <a href=\"/\">Back</a></p>", esc(name)))).into_response()
 }
 
-fn elsewhere(name: &str, other: &str) -> Response {
+/// The vault is served by another Atlas: its window was brought forward when it could be (`shown`); "Try again" opens it
+/// here once that one is closed.
+fn elsewhere(name: &str, other: &str, shown: bool) -> Response {
+    let said = if shown { "Its window has been brought forward." } else { "Close that window, or use the vault there." };
     let body = format!(
-        "<!doctype html><meta charset=utf-8><title>Atlas</title><p><b>{}</b> is open in another Atlas window ({}), which keeps it running; close that window and come back, or use it there.</p><p><a href=\"/\">Back</a></p>",
+        "<!doctype html><meta charset=utf-8><title>Atlas</title><p><b>{}</b> is open in another Atlas ({}). {said}</p><p><a href=\"\">Try again</a> · <a href=\"/\">Back</a></p>",
         esc(name),
         esc(other)
     );

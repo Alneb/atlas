@@ -87,6 +87,22 @@ const STYLE = `
   .cc-thinking .cc-text { margin: 2px 0 6px 6px; color: var(--text-muted); font-style: italic; font-size: .9em; }
   .cc-earlier { align-self: center; }
   .cc-empty { color: var(--text-muted); text-align: center; padding: 48px 16px; }
+  .cc-state { display: inline-flex; align-items: center; gap: 6px; }
+  .cc-state.working { color: var(--accent); }
+  .cc-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--text-faint); flex: none; }
+  .cc-state.working .cc-dot { background: var(--accent); animation: cc-pulse 1.2s ease-in-out infinite; }
+  @keyframes cc-pulse { 50% { opacity: .3; } }
+  .cc-typing { display: none; gap: 4px; padding: 4px 0 0 36px; }
+  .cc-typing.on { display: flex; }
+  .cc-typing i { width: 6px; height: 6px; border-radius: 50%; background: var(--text-faint); animation: cc-pulse 1s ease-in-out infinite; }
+  .cc-typing i:nth-child(2) { animation-delay: .15s; } .cc-typing i:nth-child(3) { animation-delay: .3s; }
+  @media (prefers-reduced-motion: reduce) { .cc-state.working .cc-dot, .cc-typing i { animation: none; } }
+  .cc-meta { display: flex; align-items: center; gap: 8px; }
+  .cc-meta .cc-copy { visibility: hidden; font-size: .95em; padding: 0 6px; }
+  .cc-claude:hover .cc-meta .cc-copy, .cc-meta .cc-copy:focus-visible { visibility: visible; }
+  .cc-text code.cc-path { cursor: pointer; color: var(--accent); border-color: color-mix(in srgb, var(--accent) 35%, var(--border)); }
+  .cc-text code.cc-path:hover { text-decoration: underline; }
+  .cc-you.cc-here { outline: 2px solid var(--accent); outline-offset: 2px; }
   .cc-jump { position: absolute; right: 24px; bottom: 20px; box-shadow: var(--shadow-sm, 0 1px 4px rgba(0,0,0,.2)); display: none; }
   .cc-jump.on { display: inline-flex; }
 `;
@@ -111,6 +127,7 @@ export default function (host: HTMLElement, atlas: PluginApi) {
   if (tab) bar.append(back);
   else bar.append(picker, el("label", { title: "Switch to the conversation Claude wrote to last" }, [follow, "Newest"]));
   const list = el("div", { className: "cc-list" });
+  const typing = el("div", { className: "cc-typing", title: "Claude is working" }, [el("i"), el("i"), el("i")]);
   const jump = el("button", { className: "cc-btn cc-jump", textContent: "↓ Latest" });
   const scroller = el("div", { className: "cc-scroll" }, [list, jump]);
   root.append(el("style", { textContent: STYLE }), bar, scroller);
@@ -135,6 +152,17 @@ export default function (host: HTMLElement, atlas: PluginApi) {
       a.addEventListener("auxclick", (e) => { if (e.button === 1) { e.preventDefault(); void links?.open(target, { beside: true }); } });
     }
     for (const a of div.querySelectorAll<HTMLAnchorElement>("a[href]:not(.internal-link)")) a.addEventListener("click", (e) => { e.preventDefault(); atlas.openLink(a.href); });
+    // a vault file named in `code` (docs/x.md, notes/y.md): opened as a click on a link would (middle click: beside)
+    if (links) for (const c of div.querySelectorAll<HTMLElement>(":not(pre) > code")) {
+      const t = (c.textContent ?? "").trim();
+      if (!/^[\w.~-][^\s`]*\.[A-Za-z0-9]{1,8}$/.test(t) || /^https?:/.test(t)) continue;
+      const path = links.resolve(t.replace(/^\.\//, ""));
+      if (!path) continue;
+      c.classList.add("cc-path");
+      c.title = `Open ${path}`;
+      c.addEventListener("click", () => atlas.open(path));
+      c.addEventListener("auxclick", (e) => { if (e.button === 1) { e.preventDefault(); atlas.open(path, undefined, { beside: true }); } });
+    }
     for (const b of div.querySelectorAll<HTMLButtonElement>(".cc-copy")) b.addEventListener("click", () => {
       void navigator.clipboard?.writeText(b.closest(".cc-code")?.querySelector("code")?.textContent ?? "").then(() => { b.textContent = "Copied"; setTimeout(() => (b.textContent = "Copy"), 1200); });
     });
@@ -148,9 +176,15 @@ export default function (host: HTMLElement, atlas: PluginApi) {
   type Steps = { box: HTMLDetailsElement; head: HTMLElement; list: HTMLElement; names: Map<string, number>; waiting: HTMLDetailsElement[]; failed: boolean };
   let steps: Steps | null = null;
 
+  /** What each reply said, as Markdown: its Copy button copies it (the steps left out). */
+  const said = new WeakMap<HTMLElement, string[]>();
   function claudeReply(time: string): HTMLElement {
     if (reply) return reply;
-    const body = el("div", { className: "cc-body" }, [el("div", { className: "cc-meta", textContent: `Claude${clock(time) ? ` · ${clock(time)}` : ""}` })]);
+    const copy = el("button", { className: "cc-copy", textContent: "Copy", title: "Copy this reply as Markdown" });
+    const meta = el("div", { className: "cc-meta" }, [el("span", { textContent: `Claude${clock(time) ? ` · ${clock(time)}` : ""}` }), copy]);
+    const body = el("div", { className: "cc-body" }, [meta]);
+    said.set(body, []);
+    copy.addEventListener("click", () => void navigator.clipboard?.writeText((said.get(body) ?? []).join("\n\n")).then(() => { copy.textContent = "Copied"; setTimeout(() => (copy.textContent = "Copy"), 1200); }));
     list.append(el("div", { className: "cc-msg cc-claude" }, [el("div", { className: "cc-avatar", textContent: "C", ariaHidden: "true" }), body]));
     return (reply = body);
   }
@@ -191,7 +225,7 @@ export default function (host: HTMLElement, atlas: PluginApi) {
     }
     const body = claudeReply(e.time);
     for (const b of e.blocks) {
-      if (b.kind === "text") { steps = null; body.append(text(b.text)); continue; }
+      if (b.kind === "text") { steps = null; body.append(text(b.text)); said.get(body)?.push(b.text); continue; }
       const s = stepsHere(body);
       if (b.kind === "thinking") s.list.append(step("cc-thinking", "Thinking", b.text.split("\n")[0], text(b.text)));
       else if (b.kind === "tool") {
@@ -209,6 +243,7 @@ export default function (host: HTMLElement, atlas: PluginApi) {
   }
 
   // --- reading ---------------------------------------------------------------------------------------------------
+  let grewAt = 0;
   let id = "", size = 0, busy = false, stopped = false, timer: ReturnType<typeof setTimeout> | undefined, whole = false;
   const nearBottom = () => scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight < 160;
   const toEnd = () => { scroller.scrollTop = scroller.scrollHeight; requestAnimationFrame(() => requestAnimationFrame(() => { scroller.scrollTop = scroller.scrollHeight; })); };
@@ -247,7 +282,9 @@ export default function (host: HTMLElement, atlas: PluginApi) {
         }
         const stick = first || nearBottom();
         for (const e of p.entries) add(e);
+        if (p.size > size && !first) grewAt = Date.now();
         size = p.size;
+        list.append(typing); // always last
         if (!list.querySelector(".cc-msg") && !list.querySelector(".cc-empty")) list.append(el("div", { className: "cc-empty", textContent: "Nothing said in this conversation yet." }));
         else if (list.querySelector(".cc-msg")) list.querySelector(".cc-empty")?.remove();
         if (stick) toEnd(); else if (p.entries.length) jump.classList.add("on");
@@ -283,17 +320,47 @@ export default function (host: HTMLElement, atlas: PluginApi) {
   picker.addEventListener("change", () => { follow.checked = false; void look(); });
   follow.addEventListener("change", () => { if (follow.checked) void look(); });
   // shown in a pop-up (main.js): closing it is going back; from a tab, that tab is brought to the front too
+  // [ and ]: your previous / next message; End: the latest
+  root.addEventListener("keydown", (e) => {
+    if (e.ctrlKey || e.altKey || e.metaKey || (e.target as HTMLElement).closest("input, select, textarea")) return;
+    if (e.key === "End") { toEnd(); e.preventDefault(); return; }
+    if (e.key !== "[" && e.key !== "]") return;
+    const mine = [...list.querySelectorAll<HTMLElement>(".cc-you")];
+    const top = scroller.getBoundingClientRect().top + 8;
+    const next = e.key === "]" ? mine.find((m) => m.getBoundingClientRect().top > top + 4) : mine.reverse().find((m) => m.getBoundingClientRect().top < top - 4);
+    if (!next) return;
+    e.preventDefault();
+    scroller.scrollTop += next.getBoundingClientRect().top - top;
+    for (const m of list.querySelectorAll(".cc-here")) m.classList.remove("cc-here");
+    next.classList.add("cc-here");
+    setTimeout(() => next.classList.remove("cc-here"), 900);
+  });
   const goBack = () => { atlas.pane?.close(); if (tab) window.dispatchEvent(new CustomEvent(SHOW_TAB, { detail: tab })); };
   back.addEventListener("click", goBack);
   root.addEventListener(BACK, goBack);
   void known;
 
+  /** Working: the conversation's file grew a moment ago (Claude writes each step as it goes). */
+  const state = el("span", { className: "cc-state" }, [el("span", { className: "cc-dot" }), el("span")]);
+  sub.before(state); sub.remove(); state.append(sub);
+  function showState(): void {
+    const working = Date.now() - grewAt < 6000;
+    state.classList.toggle("working", working);
+    typing.classList.toggle("on", working);
+    sub.hidden = working; // "updated 12:03" while idle
+    (state.children[1] as HTMLElement).textContent = working ? "working…" : sub.textContent ? "idle ·" : "";
+    if (working && nearBottom()) toEnd();
+  }
   let n = 0;
   const tick = async () => {
     if (stopped) return;
-    // the file every second; the list (titles, which is newest) every 5 s
+    // the file every second; the list (titles, which is newest) every 5 s, and once the first read has named the
+    // conversation (its title at once, not 5 s later)
+    const named = !!id;
     if (n++ % 5 === 0) await look();
     if (tab || id) await read();
+    if (!named && id) await look();
+    showState();
     timer = setTimeout(tick, EVERY_MS);
   };
   void tick();

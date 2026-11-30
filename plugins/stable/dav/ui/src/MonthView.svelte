@@ -58,8 +58,8 @@
           </div>
         {/each}
         {#each L.bars as b (key(b.e) + b.from)}
-          <button class="bar" class:sel={isSel(b.e)} class:clipl={b.clippedStart} class:clipr={b.clippedEnd} style:--c={color(b.e)} style:grid-column="{b.from + 1} / {b.to + 2}" style:grid-row={b.row + 2}
-            onclick={(ev) => onselect(b.e, (ev.currentTarget as HTMLElement).getBoundingClientRect())} oncontextmenu={(ev) => onmenu(b.e, ev)} title={b.e.summary}>{b.e.summary || "(no title)"}</button>
+          <button class="bar" class:task={!!b.e.task} class:sel={isSel(b.e)} class:clipl={b.clippedStart} class:clipr={b.clippedEnd} style:--c={color(b.e)} style:grid-column="{b.from + 1} / {b.to + 2}" style:grid-row={b.row + 2}
+            onclick={(ev) => onselect(b.e, (ev.currentTarget as HTMLElement).getBoundingClientRect())} oncontextmenu={(ev) => onmenu(b.e, ev)} title={b.e.summary}>{#if b.e.task}<span class="tbox" aria-hidden="true"></span>{/if}{b.e.summary || "(no title)"}</button>
         {/each}
         {#each L.cells as c, i (i)}
           {#each c.timed as e, k (key(e))}
@@ -106,4 +106,7 @@
   .more { margin: 0 3px; padding: 0 6px; color: var(--text-muted); font-weight: 600; border-radius: var(--radius-sm); }
   .more:hover { background: var(--bg-hover); color: var(--text); }
   @container (max-width: 760px) { .tm { display: none; } }
+  /* a task of the Tasks & deadlines layer: an event's bar with a box in front */
+  .bar.task { display: flex; align-items: center; gap: 5px; }
+  .tbox { width: 10px; height: 10px; border: 1.5px solid var(--c); border-radius: 3px; flex: none; box-sizing: border-box; background: var(--bg); }
 </style>

@@ -529,7 +529,7 @@
   .editor-col { grid-column: 1; grid-row: 1 / -1; min-width: 0; min-height: 0; display: grid; grid-template-rows: subgrid; }
   .editor-host { grid-row: 2; min-width: 0; min-height: 0; }
   .editor-host:first-child { grid-row: 1 / -1; } /* no format bar: the text takes both rows */
-  .crumbs { flex: none; display: flex; align-items: center; gap: 2px; padding: 4px 14px; min-height: 26px; overflow: hidden; white-space: nowrap;
+  .crumbs { flex: none; display: flex; align-items: center; gap: 2px; padding: 4px calc(14px + var(--half-close-room, 0px)) 4px 14px; min-height: 26px; overflow: hidden; white-space: nowrap;
     font-size: calc(12px * var(--ui-scale, 1)); color: var(--text-faint); border-bottom: 1px solid var(--border); }
   .crumbs .seg { padding: 1px 4px; border-radius: 4px; color: var(--text-muted); }
   .crumbs button.seg:hover { background: var(--bg-hover); color: var(--text); }

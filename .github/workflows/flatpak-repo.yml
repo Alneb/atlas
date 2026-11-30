@@ -1,0 +1,95 @@
+# The Flatpak repository on GitHub Pages: `flatpak install --user <pages>/flatpak/atlas.flatpakref` installs Atlas (and the
+# GNOME runtime from Flathub), and `flatpak update` brings each new release. Built from the release's own
+# `atlas.flatpak` (packages.yml), so the repository carries exactly what the release does — and only once the
+# maintainer published that release (a draft never reaches anyone's `flatpak update`). Can be run by hand for a tag.
+#
+# Needs, once (docs/guides/FLATPAK-REPO.md):
+#   - the secret FLATPAK_GPG_PRIVATE_KEY (an armored private key with no passphrase; packaging/flatpak/repo-key.sh
+#     makes one): the repository is signed, and the .flatpakref / .flatpakrepo carry its public half;
+#   - Settings → Pages → Source: "GitHub Actions".
+name: Flatpak repository
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: the release whose atlas.flatpak to publish (default the latest)
+        required: false
+
+concurrency:
+  group: flatpak-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        shell: bash   # a container's default is sh
+    container:
+      image: ghcr.io/flathub-infra/flatpak-github-actions:gnome-47
+      options: --privileged
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ inputs.tag || github.event.release.tag_name }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: The release's atlas.flatpak
+        run: |
+          command -v gh >/dev/null || { echo "[repo] installing gh"; dnf -y install gh >/dev/null 2>&1 || (apt-get update -qq && apt-get install -y -qq gh); }
+          tag="${TAG:-$(gh release view --repo "$GITHUB_REPOSITORY" --json tagName --jq .tagName)}"
+          echo "[repo] publishing the Flatpak of $tag"
+          gh release download "$tag" --repo "$GITHUB_REPOSITORY" --pattern atlas.flatpak --dir in
+          ls -l in/atlas.flatpak
+      - name: The signing key
+        env:
+          KEY: ${{ secrets.FLATPAK_GPG_PRIVATE_KEY }}
+        run: |
+          if [ -z "$KEY" ]; then
+            echo "::error::no FLATPAK_GPG_PRIVATE_KEY secret: make one with packaging/flatpak/repo-key.sh (docs/guides/FLATPAK-REPO.md)"
+            exit 1
+          fi
+          export GNUPGHOME="$PWD/gnupg"; mkdir -m 700 -p "$GNUPGHOME"
+          printf '%s\n' "$KEY" | gpg --batch --import
+          id=$(gpg --batch --list-secret-keys --with-colons | awk -F: '/^sec/ { print $5; exit }')
+          [ -n "$id" ] || { echo "::error::the secret holds no private key"; exit 1; }
+          echo "KEYID=$id" >> "$GITHUB_ENV"
+          echo "GNUPGHOME=$GNUPGHOME" >> "$GITHUB_ENV"
+          echo "[repo] signing with key $id"
+      # a fresh repository each release: one commit of the app, signed; users' `flatpak update` pulls it (a newer
+      # commit than theirs). Static deltas keep the download small.
+      - name: The repository
+        run: |
+          mkdir -p site/flatpak
+          ostree init --mode=archive-z2 --repo=site/flatpak/repo
+          flatpak build-import-bundle --gpg-sign="$KEYID" --gpg-homedir="$GNUPGHOME" site/flatpak/repo in/atlas.flatpak
+          flatpak build-update-repo --gpg-sign="$KEYID" --gpg-homedir="$GNUPGHOME" --title="Atlas" \
+            --default-branch=master --generate-static-deltas --prune site/flatpak/repo
+          echo "[repo] refs:"; ostree refs --repo=site/flatpak/repo
+      - name: The install files and the page
+        run: |
+          owner="${GITHUB_REPOSITORY%%/*}"; name="${GITHUB_REPOSITORY#*/}"
+          base="https://$(echo "$owner" | tr '[:upper:]' '[:lower:]').github.io/$name/flatpak"
+          gpg --batch --export "$KEYID" > pub.gpg
+          bash packaging/flatpak/repo-files.sh "$base" "https://github.com/$GITHUB_REPOSITORY" pub.gpg site/flatpak
+          # GitHub Pages serves the repository as plain files: no Jekyll, which would drop dotted names
+          touch site/.nojekyll
+          ls -la site/flatpak
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

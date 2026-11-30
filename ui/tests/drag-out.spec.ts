@@ -37,3 +37,32 @@ test("a folder row dragged out carries its file:// URI but no download", async (
   expect(got.uri).toMatch(/^file:\/\/\/.+\/notes$/);
   expect(got.dl).toBe("");
 });
+
+// Inside the app: a file row dropped in a note's middle is its link there (as Obsidian), dropped within the pane's edge
+// strip it opens beside, split — and then the note does not take it as a link as well (lib/drop-edge.ts).
+test("a file row dropped in a note links it; dropped at the pane's edge it opens there, split", async ({ page, request }) => {
+  const H = { "x-atlas": "1" };
+  await request.put("/api/file", { headers: H, data: { path: "notes/drop-here.md", text: "# Drop here\n\nfirst line\n" } });
+  await page.goto("/");
+  await page.getByText("Finish the GW notes.").waitFor();
+  await page.keyboard.press("Control+p");
+  await page.keyboard.type("drop-here");
+  await page.keyboard.press("Enter");
+  await expect(page.locator(".cm-content", { hasText: "first line" })).toBeVisible();
+  await page.keyboard.press("Meta+Shift+f"); // the Files pane
+  await page.locator('.row.is-dir[data-path="notes"]').first().click();
+  const row = page.locator('.row[data-path="notes/hubbard.md"]').first();
+  await row.waitFor();
+  const pane = page.locator(".dv-groupview", { has: page.locator(".cm-content", { hasText: "first line" }) }).first();
+  const box = (await pane.boundingBox())!;
+  const groups = await page.locator(".dv-groupview").count();
+  await row.dragTo(pane, { targetPosition: { x: box.width / 2, y: box.height / 2 } });
+  await expect(pane.locator(".cm-content")).toContainText("hubbard");
+  expect(await page.locator(".dv-groupview").count()).toBe(groups);
+  await row.dragTo(pane, { targetPosition: { x: box.width - 20, y: box.height / 2 } });
+  await expect(page.locator(".dv-groupview")).toHaveCount(groups + 1);
+  await page.waitForTimeout(1200); // past the autosave
+  const text = (await (await request.get("/api/file?path=notes/drop-here.md", { headers: H })).json()).text as string;
+  expect(text.match(/\[\[hubbard\]\]/g)?.length).toBe(1);
+  await request.post(`/api/fs/trash?path=${encodeURIComponent("notes/drop-here.md")}`, { headers: H });
+});

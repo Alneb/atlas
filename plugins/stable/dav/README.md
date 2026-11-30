@@ -24,6 +24,21 @@ subscriptions; invitations answered from the Email plugin; and tools for agents.
 - **Quick add** (`q`): a line in English, Spanish or French ("lunch with Ana tomorrow 13:00"), previewed as you type.
 - **The side panel**: a mini month, one heading per account with its calendars (show / hide, colour), the
   subscriptions, and — when switched on — your important notes as a calendar.
+- **Local calendars, with no server**: an account card with Server `local` (the "Local (files in the vault)"
+  preset) makes every `.ics` file in its folder (`calendars/` by default) a calendar. The file is the truth: one
+  `VCALENDAR` holding every event, readable by Thunderbird, GNOME Calendar or any other app, synced with the vault like
+  any file (Syncthing, the mirror). Events are created, moved, repeated, linked to notes, time-blocked and ring
+  reminders exactly as on a server (`engine/src/local.rs` answers the same calls as the CalDAV and Exchange clients,
+  so nothing above it knows the difference). An empty folder gets a calendar named after the card; the `+` beside a
+  local account's heading in the side panel adds another (`<folder>/<name>.ics`); a file dropped in the folder shows up
+  within a minute. A write replaces the file atomically (a temporary file renamed over it) and keeps its own name
+  (`X-WR-CALNAME`), colour (`X-APPLE-CALENDAR-COLOR`) and time zones. A read-only file is a read-only calendar.
+- **Tasks on the calendar** (the Tasks & deadlines layer): open tasks with a `📅` (or `⏳`) date and notes with
+  `due:` are drawn as event blocks in the layer's colour with a tick box in front. Their card and their right-click
+  menu offer **Done** (ticked as Home ticks), **Time-block…** and **Delete the task**, which removes the task's line
+  (and the lines indented under it: its description, its subtasks) from its note, with an Undo that puts them back
+  (plugin API 38, `atlas.deleteTask` / `atlas.restoreTask`; Delete on a selected task does the same). On an older core
+  the Delete is not offered.
 - **Google Calendar**: an account card with Server `google` and the Gmail address reads and writes that account's
   calendars over Google's CalDAV (`https://apidata.googleusercontent.com/caldav/v2/`, found from there as any server).
   No sign-in of its own: the Email plugin's Gmail account of the same address (Sign-in `google`) asks Google for the
@@ -92,7 +107,8 @@ subscriptions; invitations answered from the Email plugin; and tools for agents.
 - **Accounts** (cards, also under Settings → Accounts, with RustiCal, Nextcloud and Outlook / Microsoft 365 presets, a
   state line and Test):
   - **Name**: starts each calendar's id (`home/personal`).
-  - **Server**: `caldav` (default) or `exchange` (Outlook / Microsoft 365: only the mailbox's address as the user name,
+  - **Server**: `caldav` (default), `local` (`.ics` files in the vault folder named by **Folder**, default
+    `calendars`; nothing else to fill in), `google`, or `exchange` (Outlook / Microsoft 365: only the mailbox's address as the user name,
     no server address or password; it needs the Email plugin with an Outlook account of that address, signed in).
   - **Server address** (CalDAV): `https://cal.example.org/caldav/` (RustiCal), `https://cloud.example.org/remote.php/dav/`
     (Nextcloud); the server's top often works too.

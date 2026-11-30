@@ -249,3 +249,20 @@ test("starting a drag moves nothing above the dragged row (a terminal section ab
   expect((await target.boundingBox())!.y).toBe(before);
   await target.dispatchEvent("dragend", { dataTransfer: dt });
 });
+
+// A tab dragged from the list onto a note's edge splits the editor; the note it was dropped on must not take the drop
+// as text too (the tab's path used to be written into it).
+test("a tab dropped on a note's edge splits the editor and writes nothing into that note", async ({ page, request }) => {
+  for (const [q, name] of [["journal", "journal.md"], ["FOCUS", "FOCUS.md"]]) await openFile(page, q, name);
+  const before = await (await request.get("/api/file?path=FOCUS.md", { headers: { "x-atlas": "1" } })).json();
+  const groups = page.locator(".dv-groupview");
+  const n = await groups.count();
+  const target = page.locator(".dv-groupview:has(.cm-editor.cm-focused)").first();
+  const box = (await target.boundingBox())!;
+  await row(page, "journal.md").dragTo(target, { targetPosition: { x: box.width - 24, y: box.height / 2 } });
+  await expect(groups).toHaveCount(n + 1);
+  await page.waitForTimeout(1200); // past the autosave
+  await expect(page.locator(".cm-content", { hasText: "journal.md" })).toHaveCount(0);
+  const after = await (await request.get("/api/file?path=FOCUS.md", { headers: { "x-atlas": "1" } })).json();
+  expect(after.text).toBe(before.text);
+});

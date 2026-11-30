@@ -11,7 +11,7 @@ export interface Source {
   error?: string; visible: boolean; shown_color?: string;
 }
 /** An account card (Settings → Calendar → Accounts), in Settings' order, with its last sync's error. */
-export interface Account { name: string; user?: string; color?: string | null; error?: string | null }
+export interface Account { name: string; user?: string; color?: string | null; error?: string | null; /** `.ics` files in the vault (engine/src/local.rs): calendars are added in the pane */ local?: boolean }
 export interface Ev {
   uid: string; rid?: string; summary: string; start: string; end: string; all_day: boolean; location?: string;
   description?: string; recurring: boolean; rrule?: string; source?: string; status?: string; free: boolean;

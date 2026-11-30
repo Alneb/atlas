@@ -5,6 +5,65 @@ and versions follow [Semantic Versioning](https://semver.org/) once 1.0 is out.
 
 ## [Unreleased]
 
+### Added
+
+- Local calendars (Calendar 1.16.0): an account of kind "Local (files in the vault)" keeps its calendars as `.ics`
+  files in a vault folder (`calendars/` by default), no server needed: events are made, moved, repeated, linked to
+  notes and remind you as on a server, and the files open in any other calendar app. `+` beside the account in the
+  side panel adds a calendar.
+- A task can be deleted from the Calendar: its card, its right-click menu and the Delete key remove its line (with its
+  indented description) from the note, with Undo (plugin API 38: `atlas.deleteTask`, `atlas.restoreTask`). The card
+  and the menu also tick it done.
+- A Flatpak repository on GitHub Pages: `flatpak install --user https://alneb.github.io/atlas/flatpak/atlas.flatpakref`
+  installs Atlas with its runtime, and `flatpak update` brings each published release (signed; built from the
+  release's own `atlas.flatpak`).
+- The AppImage puts itself in the menu (its entry and icon in `~/.local/share`, naming the AppImage file, kept
+  current if it moves): it was in no menu, and its window and autostart entry had the generic icon.
+- Each release also carries its Linux packages under fixed names (`atlas_amd64.deb`, `atlas.x86_64.rpm`,
+  `atlas-x86_64.AppImage`), so one `wget` / `dnf install` line always fetches the newest one.
+- The first start shows a welcome screen of its own (create a vault, open a folder, connect to a server, the vaults
+  you had): it used to open a placeholder "Welcome" vault with its explorer and tabs.
+- The Getting started block's plugins are cards with their icon and what they do, everyday ones first, a filter, and
+  several installed in one go.
+- The Flatpak ships PNG icons (128, 256, 512 px) beside its SVG, for docks and software centres that skip SVGs.
+- Claude's rendered conversation (Claude 0.8.4): the header names the conversation at once and says whether Claude is
+  working (a typing row at the end while it does) or idle since when; each reply has a Copy button (its Markdown); a
+  vault file named in `code` opens on a click (middle click: beside); `[` and `]` jump between your messages, End to
+  the latest.
+- The right-click menu, everywhere: a header names what it is about (a file's name and folder, a tab's title);
+  typing filters its rows (a submenu's too) and Enter runs the first; rows can open a submenu; roomier rows, the
+  accent on the row under the pointer, a red tint on a dangerous one. A file's menu in the explorer leads with Open
+  and Open beside and has Copy link, the same rows as everywhere else; New file / New folder sit in a submenu.
+- Drag a file from the explorer onto a pane's edge to open it there, split; drop it in a note to write its link
+  (`[[name]]`, a picture `![[name.png]]`), as in Obsidian — it used to come in as its bare path.
+
+### Fixed
+
+- A tab dragged from the tab list onto a note's edge splits the editor without writing the tab's path into that note.
+- The tab list keeps the current tab in sight: one opened from a link, the explorer or the palette no longer stays
+  below the rows that fit.
+- A split's halves keep at least 200 px when a divider is dragged: a narrow half drew its format bar as a column of
+  icons and broke its headings a letter per line.
+- A split half's × has its own place at the end of the note's or the PDF's header, where it covered the header's
+  last button.
+- The Linked mentions line under a note stays one line in a narrow pane; its counts end in "…".
+- A link's or a tab's preview card no longer opens when the page moves under a still pointer (the collapsed bar
+  sliding open, a scroll): only a real move of the mouse is a hover.
+- The AppImage, the deb and the rpm show Atlas's icon on the window and in the task bar: their desktop entry named a
+  window class (`atlas-app`) the window never had.
+- A vault is no longer refused as "open in another Atlas window" when nothing has it open: a file left behind named
+  a process number that was alive but was not Atlas (the Flatpak's numbers start over at each launch). The other Atlas
+  must answer now; when one really has the vault, its window is brought forward and the page offers Try again.
+- Ctrl+Shift+C in a terminal copies once: a key held a moment repeated it, and a clipboard manager listed the same
+  text two or three times.
+
+### Changed
+
+- Tasks on the Calendar look like events with a tick box (they were transparent with a dotted outline), in their own
+  colour.
+- A to-do captured with a date (`[] pay rent @fri`) is written with the Obsidian Tasks syntax, `📅 YYYY-MM-DD`, the
+  one every task view, the deadlines and the Calendar read; it used to be `@YYYY-MM-DD`.
+
 ## [0.5.0] - 2026-11-28
 
 ### Added

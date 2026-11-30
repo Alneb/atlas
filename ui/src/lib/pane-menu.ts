@@ -10,6 +10,7 @@ import { ACTION_PREFIX } from "./plugin-commands";
 import { plugins } from "./plugin-registry.svelte";
 import { closeTab } from "./tabs.svelte";
 import type { PaneSpec } from "./panes";
+import { wikilinkFor } from "./paths";
 
 /** The built-in views whose own commands carry a prefix of their kind (actions.ts: `pdf.export-marks`…). */
 const KIND_COMMANDS: Partial<Record<PaneSpec["kind"], string>> = { pdf: "pdf.", excalidraw: "draw.", web: "web." };
@@ -49,7 +50,7 @@ export function paneMenuItems(el: Element): MenuItem[] {
   // the pane's file: the rows any file has, where the pane shows one (a PDF, a drawing, a table)
   if ("path" in spec && typeof spec.path === "string" && spec.path) {
     const path = spec.path;
-    const link = `[[${path.slice(path.lastIndexOf("/") + 1).replace(/\.md$/i, "")}]]`;
+    const link = wikilinkFor(path);
     rows.push("sep",
       { label: "Open with…", icon: "plugin", run: () => void import("./actions").then((m) => m.openWith(path)) },
       { label: "Copy link", icon: "link", detail: link, run: () => void navigator.clipboard.writeText(link).catch(() => {}) });

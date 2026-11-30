@@ -62,7 +62,8 @@ try {
   mkdirSync(out, { recursive: true });
   browser = await chromium.launch();
   for (const theme of ["light", "dark"]) {
-    const ctx = await browser.newContext({ viewport: { width: 1440, height: 860 }, colorScheme: theme, extraHTTPHeaders: { authorization: `Bearer ${KEY}` } });
+    // 1.5×: crisp on a high-density screen, where GitHub shows the README to most people
+    const ctx = await browser.newContext({ viewport: { width: 1440, height: 860 }, deviceScaleFactor: 1.5, colorScheme: theme, extraHTTPHeaders: { authorization: `Bearer ${KEY}` } });
     await ctx.addCookies([{ name: "atlas_local", value: KEY, url }]);
     const page = await ctx.newPage();
     await page.goto(url);
@@ -97,6 +98,11 @@ try {
 } finally {
   await browser?.close();
   core.kill("SIGTERM");
+  // through the Flatpak's launcher (`--bin ~/.local/bin/atlas`) the core runs inside the sandbox and outlives the
+  // `flatpak run` that was stopped: the process serving this demo vault is stopped by its own PID, found by its command line
+  try {
+    for (const pid of execFileSync("pgrep", ["-f", `serve ${vault} `], { encoding: "utf8" }).split("\n").filter(Boolean)) process.kill(Number(pid), "SIGTERM");
+  } catch { /* none left */ }
   rmSync(tmp, { recursive: true, force: true });
   say("core stopped, demo vault removed");
 }

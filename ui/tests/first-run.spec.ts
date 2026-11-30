@@ -67,6 +67,23 @@ test("the vaults block offers a new vault and an existing folder, as the vault s
   await expect(page.getByRole("dialog", { name: "Command palette" }).getByPlaceholder(/Where the new vault goes/)).toBeVisible();
 });
 
+test("the desktop's first-run placeholder shows the welcome screen, not a workspace", async ({ page }) => {
+  const mark = join(VAULT, ".atlas", "welcome-screen");
+  mkdirSync(join(VAULT, ".atlas"), { recursive: true });
+  writeFileSync(mark, "placeholder\n");
+  try {
+    await page.goto(`http://127.0.0.1:${PORT}/`);
+    const screen = page.getByTestId("welcome-screen");
+    await expect(screen.getByRole("heading", { name: "Welcome to Atlas" })).toBeVisible({ timeout: 20_000 });
+    await expect(screen.getByRole("button", { name: /Create a vault/ })).toBeVisible();
+    await expect(screen.getByRole("button", { name: /Open a folder/ })).toBeVisible();
+    await expect(page.locator(".dockview-theme-atlas")).toHaveCount(0); // no workspace behind it
+    // a door asks for the folder (typed here: a core with no screen has no folder dialog)
+    await screen.getByRole("button", { name: /Create a vault/ }).click();
+    await expect(page.getByRole("dialog", { name: "Command palette" }).getByPlaceholder(/Where the new vault goes/)).toBeVisible();
+  } finally { rmSync(mark, { force: true }); }
+});
+
 test("`atlas serve` in a bare home folder names what to do instead of serving the whole home", () => {
   const r = spawnSync(ATLAS, ["serve", "--port", String(PORT + 1)], { cwd: HOME, env, encoding: "utf8", timeout: 20_000 });
   expect(r.status).not.toBe(0);

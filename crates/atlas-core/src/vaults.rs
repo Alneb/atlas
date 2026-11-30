@@ -255,9 +255,16 @@ pub fn remember_now(root: &Path) -> Result<()> {
     remember(&list_file(), root, chrono::Utc::now().timestamp_millis())
 }
 
-/// A folder no one works in: under the system's temp folder (tests, audits) or inside a Cargo `target/` (probe copies
+/// The mark of the desktop's first-run placeholder folder (atlas-app `vault_to_open`): the page shows its welcome
+/// screen there, and the folder is never remembered as a vault ([`throwaway`]).
+pub const WELCOME_MARK: &str = ".atlas/welcome-screen";
+
+/// A folder no one works in: the welcome screen's placeholder ([`WELCOME_MARK`]), or under the system's temp folder (tests, audits) or inside a Cargo `target/` (probe copies
 /// of a vault). Their windows take the focus like any other, which put them on the list. Judged by where it is, not by a list of names.
 pub fn throwaway(root: &Path) -> bool {
+    if root.join(WELCOME_MARK).is_file() {
+        return true;
+    }
     let root = root.canonicalize().unwrap_or_else(|_| root.to_path_buf());
     let tmp = std::env::temp_dir().canonicalize().unwrap_or_else(|_| std::env::temp_dir());
     root.starts_with(&tmp) || root.ancestors().any(|a| a.file_name().is_some_and(|n| n == "target") && a.parent().is_some_and(|p| p.join("Cargo.toml").is_file()))
@@ -328,12 +335,45 @@ pub fn running_server(root: &Path) -> Option<String> {
 }
 
 /// Another Atlas process serving `root` (its address), never this one: the desktop's one core starts a vault only when
-/// nothing else runs it (two cores on one vault would run its schedules twice).
+/// nothing else runs it (two cores on one vault would run its schedules twice). The other one must answer on its port:
+/// a live process of the listed number is no proof. The Flatpak numbers its processes afresh at each start (the file
+/// said pid 2, which on the host is always alive), and a file left by a crash or a reboot named a process that was not
+/// Atlas — the vault was then refused as "open in another Atlas window" with nothing open.
 pub fn served_elsewhere(root: &Path) -> Option<String> {
     let text = std::fs::read_to_string(root.join(".atlas/cache/server.json")).ok()?;
     let f: crate::api::ServerFile = serde_json::from_str(&text).ok()?;
     (f.pid != std::process::id()).then_some(())?;
-    running_server(root)
+    let base = running_server(root)?;
+    answers(f.port).then_some(base)
+}
+
+/// Asks the Atlas at `base` (`http://127.0.0.1:<port>[/v/<name>]`) to bring its window forward (`POST /api/shell/show`,
+/// with this machine's key for that core); whether it said yes. A vault refused here because it is open there sends
+/// the person to that window rather than leaving them to find it.
+pub fn bring_forward(base: &str) -> bool {
+    use std::io::{Read, Write};
+    let rest = base.strip_prefix("http://").unwrap_or(base);
+    let (host, prefix) = match rest.split_once('/') {
+        Some((h, p)) => (h, format!("/{}", p.trim_end_matches('/'))),
+        None => (rest, String::new()),
+    };
+    let Ok(at) = host.parse::<std::net::SocketAddr>() else { return false };
+    let Ok(mut s) = std::net::TcpStream::connect_timeout(&at, std::time::Duration::from_millis(400)) else { return false };
+    let _ = s.set_read_timeout(Some(std::time::Duration::from_secs(2)));
+    let key = crate::auth::local_key_header(host);
+    let req = format!("POST {prefix}/api/shell/show HTTP/1.1\r\nHost: {host}\r\nx-atlas: 1\r\n{key}content-type: application/json\r\ncontent-length: 2\r\nconnection: close\r\n\r\n{{}}");
+    if s.write_all(req.as_bytes()).is_err() {
+        return false;
+    }
+    let mut head = [0u8; 16];
+    let n = s.read(&mut head).unwrap_or(0);
+    String::from_utf8_lossy(&head[..n]).split(' ').nth(1).is_some_and(|code| code.starts_with('2'))
+}
+
+/// Something listens on this computer's `port` (a connection taken within a moment).
+fn answers(port: u16) -> bool {
+    let at = std::net::SocketAddr::from(([127, 0, 0, 1], port));
+    std::net::TcpStream::connect_timeout(&at, std::time::Duration::from_millis(400)).is_ok()
 }
 
 /// Opens `root` in a window of its own: a second `atlas-app`, so each vault runs apart from the
@@ -510,5 +550,25 @@ mod tests {
         assert_eq!(running_server(d.path()), None, "that process is gone: the file is stale");
         file(std::process::id(), &d.path().join("elsewhere"));
         assert_eq!(running_server(d.path()), None, "the file speaks of another folder");
+    }
+
+    /// A vault is refused as served elsewhere only while that Atlas answers: a stale file whose process number is alive
+    /// (the Flatpak's pid 2, a reboot's reused number) leaves the vault free.
+    #[cfg(unix)]
+    #[test]
+    fn served_elsewhere_needs_an_answer_on_the_listed_port() {
+        let d = tempfile::tempdir().unwrap();
+        std::fs::create_dir_all(d.path().join(".atlas/cache")).unwrap();
+        let other = std::os::unix::process::parent_id(); // alive, and not this process
+        let file = |port: u16| {
+            let f = serde_json::json!({ "port": port, "pid": other, "root": d.path(), "path": "" });
+            std::fs::write(d.path().join(".atlas/cache/server.json"), f.to_string()).unwrap();
+        };
+        let free = std::net::TcpListener::bind("127.0.0.1:0").unwrap().local_addr().unwrap().port(); // bound, then let go
+        file(free);
+        assert_eq!(served_elsewhere(d.path()), None, "nothing answers: the file is stale");
+        let live = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        file(live.local_addr().unwrap().port());
+        assert!(served_elsewhere(d.path()).is_some(), "the other Atlas answers");
     }
 }

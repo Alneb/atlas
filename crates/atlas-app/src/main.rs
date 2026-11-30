@@ -2,6 +2,8 @@
 //! just another HTTP client, so the same UI also works in a browser against `atlas serve`.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+#[cfg(target_os = "linux")]
+mod appimage_menu;
 mod autostart;
 mod background;
 mod browser;
@@ -45,41 +47,24 @@ fn webkit_rendering(root: &std::path::Path) {
     eprintln!("atlas-app: rendering {mode:?} → {}", if compatible { "compatible (no DMA-BUF)" } else { "accelerated" });
 }
 
-/// The vault to show: the folder given on the command line, else the one opened most recently,
-/// else (first run) a small welcome vault that explains how to open or create one.
+/// The vault to show: the folder given on the command line, else the one opened most recently, else (first run) a
+/// placeholder folder the page shows as its welcome screen (ui WelcomeScreen.svelte), not as a vault: create, open or
+/// connect. Marked by `.atlas/welcome-screen` (`atlas_core::vaults::WELCOME_MARK`), which also keeps it off the vault list.
 fn vault_to_open(asked: Option<PathBuf>) -> anyhow::Result<PathBuf> {
     use atlas_core::vaults;
     if let Some(known) = vaults::to_open(asked, &vaults::list_file()) {
         return Ok(known);
     }
     let welcome = atlas_core::platform::dirs::atlas(atlas_core::platform::dirs::Base::Data).join("Welcome");
-    std::fs::create_dir_all(&welcome)?;
-    let home = welcome.join("Home.page");
-    if !home.exists() {
-        std::fs::write(&home, WELCOME_PAGE)?;
+    let mark = welcome.join(vaults::WELCOME_MARK);
+    std::fs::create_dir_all(mark.parent().unwrap_or(&welcome))?;
+    if !mark.exists() {
+        std::fs::write(&mark, "This folder is Atlas's first screen, not a vault: the page shows the welcome screen here.\n")?;
     }
+    // the Home.page an older Atlas wrote here: the welcome screen replaces it
+    let _ = std::fs::remove_file(welcome.join("Home.page"));
     Ok(welcome)
 }
-
-const WELCOME_PAGE: &str = r#"# The first screen of a fresh Atlas. This folder is a vault like any other; yours go wherever you like.
-title: Welcome
-rows:
-  - [greeting]
-  - - view: vaults
-      title: Start with a vault
-  - - view: text
-      title: What a vault is
-      text: |
-        Atlas works on **vaults**: plain folders of notes, papers, code and data. Each vault keeps its own
-        settings, plugins and pages in its `.atlas/` folder, so a work vault and a personal one stay apart.
-        An Obsidian vault opens as it is.
-
-        **New vault…** makes a folder (for example `~/Notes`); **Open a folder…** takes one you have. Atlas
-        remembers it and opens it the next time it starts. Later, **Ctrl+Alt+V** switches between vaults and
-        **F1** lists every command.
-
-        This Welcome vault is only a start page; what is written here stays in Atlas's own data folder.
-"#;
 
 /// The desktop's core for `root`: on this machine only, locked (local_lock.rs `Lock::desktop`). It serves every vault
 /// of the vault list beside `root`, each at `/v/<name>/` and started when first opened, so switching is a page load in
@@ -484,7 +469,10 @@ fn leave_appimage_interpreters() {
     }
 }
 
-/// The window's app id: the Flatpak's id inside the Flatpak (its desktop file's name), else "atlas".
+/// The window's app id: the Flatpak's id inside the Flatpak (its desktop file's name), else "atlas" — the
+/// `StartupWMClass` of every other desktop file (packaging/atlas.desktop by hand, packaging/atlas-bundle.desktop in the
+/// deb, the rpm and the AppImage): a desktop finds a Wayland window's icon by it, and Tauri's own entry said
+/// `atlas-app`, so the packaged window showed the generic icon.
 #[cfg(target_os = "linux")]
 fn window_app_id() -> String {
     std::env::var("FLATPAK_ID").ok().filter(|id| !id.is_empty()).unwrap_or_else(|| "atlas".into())
@@ -620,6 +608,9 @@ fn main() -> anyhow::Result<()> {
                 }
             });
             autostart::apply(atlas_core::config::Config::load(&vault).map(|c| c.desktop.start_at_login).unwrap_or(false));
+            // an AppImage puts itself in the menu (the packages do it at install; an AppImage has no install)
+            #[cfg(target_os = "linux")]
+            appimage_menu::integrate();
             if background_start {
                 shell.start_asleep();
             } else {
@@ -1236,16 +1227,6 @@ mod tests {
         assert_eq!(split_base("http://127.0.0.1:4000/v/notes/"), ("127.0.0.1:4000", "/v/notes"));
         assert_eq!(split_base("http://127.0.0.1:4000/"), ("127.0.0.1:4000", ""));
         assert_eq!(split_base("http://127.0.0.1:4000"), ("127.0.0.1:4000", ""));
-    }
-
-    #[test]
-    fn the_welcome_page_parses_and_leads_to_a_vault() {
-        let p = atlas_core::page::parse(WELCOME_PAGE).unwrap();
-        assert_eq!(p.title.as_deref(), Some("Welcome"));
-        let blocks: Vec<_> = p.rows.iter().flat_map(|r| r.columns.iter().flatten()).collect();
-        assert!(blocks.iter().any(|b| matches!(b, atlas_core::api::PageBlock::View { view, .. } if view == "vaults")), "the buttons to a vault");
-        // the keys it names are the app's (actions.ts / vaults.ts), not another program's
-        assert!(WELCOME_PAGE.contains("Ctrl+Alt+V") && !WELCOME_PAGE.contains("Ctrl+K"));
     }
 
     #[test]

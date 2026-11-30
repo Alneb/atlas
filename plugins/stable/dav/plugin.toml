@@ -1,13 +1,13 @@
 # Calendar (plugin id `dav`): CalDAV accounts (any CalDAV server, as many as
-# wanted), ICS subscriptions and CardDAV contacts, in a pane of its own (docs/design/DESIGN-calendar.md, README.md,
+# wanted), local calendars (.ics files in the vault, engine/src/local.rs), ICS subscriptions and CardDAV contacts, in a pane of its own (docs/design/DESIGN-calendar.md, README.md,
 # docs/refactor/REFACTOR-calendar-accounts.md). The engine (engine/, Rust) keeps a local cache synced behind, expands
 # recurrences in the user's zone, writes to any calendar of any account, reads quick-add text, files the invitations
 # Email hands it (`import_invite`) and answers Email's address book. It never reads mail; notes marked
 # `important: true` with `due:` / `event:` are shown, and put on the server, only when switched on.
 title = "Calendar"
-description = "your calendars in a pane: month, week, day, agenda; several CalDAV, Google Calendar or Outlook / Microsoft 365 (Exchange) accounts and ICS subscriptions; meetings; invitations from Email; contacts"
+description = "your calendars in a pane: month, week, day, agenda; local calendars kept as .ics files in the vault, several CalDAV, Google Calendar or Outlook / Microsoft 365 (Exchange) accounts and ICS subscriptions; meetings; invitations from Email; contacts"
 icon = "calendar"
-version = "1.15.1"
+version = "1.16.0"
 rail = true          # a button for the Calendar pane (view.js)
 provides = ["calendar"]  # the role other plugins call it by (Email: `@calendar/tools/import_invite`, contacts, agenda)
 api = 12             # Settings v2: account cards (status, Test, presets), hidden / advanced fields, a drawn section
@@ -35,12 +35,14 @@ account = { kind = "Calendar", summary = "{user} · {url}", status = "account_st
   { label = "Nextcloud", hint = "an app password from Settings → Security → Devices & sessions", values = { url = "https://cloud.example.org/remote.php/dav/" } },
   { label = "Outlook / Microsoft 365", hint = "your work or university Exchange calendar, signed in through the Email plugin's Outlook account of the same address", values = { server = "exchange" } },
   { label = "Google Calendar", hint = "signed in through the Email plugin's Gmail account of the same address (its Google sign-in grants the calendar too)", values = { server = "google" } },
+  { label = "Local (files in the vault)", hint = "no server: each .ics file in a folder of the vault is a calendar, written by Atlas and readable by any calendar app; synced with the vault", values = { name = "local", server = "local", folder = "calendars" } },
 ] }
 fields = [
   { key = "name", label = "Name", kind = "text", hint = "short: it starts each calendar's id (home/personal). Letters, digits, . @ - _" },
-  { key = "server", label = "Server", kind = "choice", choices = ["caldav", "exchange", "google"], default = "caldav", hint = "caldav: any CalDAV server; exchange: Outlook / Microsoft 365, signed in through Email's Outlook account of the same address; google: Google Calendar, through Email's Gmail account of the same address (no password here for either)" },
+  { key = "server", label = "Server", kind = "choice", choices = ["caldav", "exchange", "google", "local"], default = "caldav", hint = "caldav: any CalDAV server; exchange: Outlook / Microsoft 365, signed in through Email's Outlook account of the same address; google: Google Calendar, through Email's Gmail account of the same address (no password here for either); local: .ics files in a folder of the vault, no server" },
   { key = "url", label = "Server address", kind = "text", when = { server = "caldav" }, hint = "https://cal.example.org/caldav/ (RustiCal), https://host/remote.php/dav/ (Nextcloud); the server's top often works too" },
-  { key = "user", label = "User name", kind = "text", hint = "exchange / google: the mailbox's address, as in Email" },
+  { key = "folder", label = "Folder", kind = "text", default = "calendars", when = { server = "local" }, hint = "a folder of the vault: each .ics file in it is a calendar (calendars/personal.ics); an empty folder gets one named after the card. Add a calendar by adding a file, or with + in the pane" },
+  { key = "user", label = "User name", kind = "text", when = { server = ["caldav", "exchange", "google"] }, hint = "exchange / google: the mailbox's address, as in Email" },
   { key = "password", label = "App password", kind = "secret", when = { server = "caldav" }, hint = "an app password made on the server (RustiCal: its web page → App tokens), not your sign-in password" },
   { key = "color", label = "Colour", kind = "text", hint = "#hex for this account's calendars that have no colour of their own; empty: picked from the name" },
 ]

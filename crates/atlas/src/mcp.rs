@@ -57,7 +57,7 @@ fn builtin_tools() -> Value {
             "due_by": {"type": "string", "description": "YYYY-MM-DD: only tasks due (or scheduled) on or before that day"},
             "limit": {"type": "integer", "description": "default 200"}
         }), &[])},
-        {"name": "atlas_task_done", "description": "Tick one task as done, as the user's checkbox does (the Tasks plugin's ✅ date; a recurring task gets its next occurrence). Give path, line and text as atlas_tasks listed them; a line that changed since is refused. To add a task, use atlas_capture with `[] text @date`.", "inputSchema": s(json!({
+        {"name": "atlas_task_done", "description": "Tick one task as done, as the user's checkbox does (the Tasks plugin's ✅ date; a recurring task gets its next occurrence). Give path, line and text as atlas_tasks listed them; a line that changed since is refused. To add a task, use atlas_capture with `[] text @date` (@today, @fri, @+3d, @YYYY-MM-DD): it is written as `- [ ] text 📅 YYYY-MM-DD`, the Obsidian Tasks syntax every task view and the Calendar read; when writing a task line yourself use 📅 (due) and ⏳ (scheduled) too.", "inputSchema": s(json!({
             "path": {"type": "string"}, "line": {"type": "integer", "description": "1-based, from atlas_tasks"}, "text": {"type": "string", "description": "the task's text from atlas_tasks"},
             "block": {"type": "string", "description": "the task's block id from atlas_tasks, when it has one: found by it even after its line moved"}
         }), &["path", "line", "text"])},

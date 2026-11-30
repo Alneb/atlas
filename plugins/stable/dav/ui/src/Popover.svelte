@@ -119,9 +119,12 @@
 <div class="pop" bind:this={card} style:left="{pos.left}px" style:top="{pos.top}px" role="dialog" aria-label={e ? e.summary : "New event"}>
   {#if e?.task}
     {@const t = e.task}
-    <div class="bar"><button class="tool" onclick={onclose} title="Close (Esc)"><Icon name="x" size={15} /></button></div>
+    <div class="bar">
+      {#if cal.canDeleteTask && t.line != null && t.props.from !== "note"}<button class="tool" onclick={() => { onclose(); void cal.deleteTask(t); }} title="Delete the task: its line goes from the note (Del; Undo puts it back)"><Icon name="trash" size={15} /></button>{/if}
+      <button class="tool" onclick={onclose} title="Close (Esc)"><Icon name="x" size={15} /></button>
+    </div>
     <div class="head">
-      <span class="tsq" aria-hidden="true"></span>
+      {#if cal.canTick && t.line != null && t.props.from !== "note"}<button class="tsq tick" onclick={() => { onclose(); void cal.tick(t); }} title="Done" aria-label="Mark “{t.title}” done"></button>{:else}<span class="tsq" aria-hidden="true"></span>{/if}
       <div><h2>{e.summary || "(no title)"}</h2>
         <p class="when">{t.props.from === "note" ? "Due" : "Task"} · {span(e, cal.h12).replace(" · all day", "")}</p>
       </div>
@@ -238,6 +241,8 @@
   .acts { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
   .acts.start { justify-content: flex-start; }
   .tsq { width: 13px; height: 13px; border: 1.5px solid var(--text-muted); border-radius: 4px; flex: none; margin-top: 5px; box-sizing: border-box; }
+  button.tsq.tick { all: unset; cursor: pointer; width: 15px; height: 15px; border: 1.5px solid var(--c, var(--text-muted)); border-radius: 4px; flex: none; margin-top: 5px; box-sizing: border-box; }
+  button.tsq.tick:hover { background: color-mix(in srgb, var(--accent) 25%, transparent); }
   .tsq.small { width: 10px; height: 10px; margin: 0; border-radius: 3px; }
   .tsq.checked { background: var(--text-faint); border-color: var(--text-faint); }
   .linked ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; min-width: 0; }

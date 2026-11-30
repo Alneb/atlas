@@ -54,6 +54,7 @@ pub fn table() -> Vec<(&'static str, Method)> {
         ("sources", sources),
         ("range", range),
         ("refresh", refresh),
+        ("new_calendar", new_calendar),
         ("create", create),
         ("update", update),
         ("delete", delete),
@@ -209,7 +210,8 @@ fn pull_all(p: &Value, force: bool) -> (bool, Vec<String>) {
     lock(&e.accounts).retain(|k, _| cards.iter().any(|c| &c.name == k));
     let every = conf::refresh_minutes(&s) * 60;
     for card in cards.iter().filter(|c| c.filled()) {
-        let due = force || lock(&e.accounts).get(&card.name).and_then(|a| a.tried).is_none_or(|t| t.elapsed().as_secs() as i64 >= every);
+        // a local card every round: its check is one stat per file, and a file Syncthing or another app changed shows soon
+        let due = force || card.server == conf::Server::Local || lock(&e.accounts).get(&card.name).and_then(|a| a.tried).is_none_or(|t| t.elapsed().as_secs() as i64 >= every);
         if due {
             let (changed, errs) = pull_card(card);
             changed_any |= changed;
@@ -299,6 +301,34 @@ fn refresh(p: Value) -> Res {
     Ok(json!({ "changed": changed, "errors": errors }))
 }
 
+/// A new local calendar: `<folder>/<name>.ics` of a local card (`account`, default the first local one), empty, with
+/// its name; then that card pulled so the pane lists it. Answers the new calendar's id.
+fn new_calendar(p: Value) -> Res {
+    let s = conf::settings(&p);
+    let name = param(&p, "name").ok_or_else(|| error("give the new calendar a name"))?.to_string();
+    let locals: Vec<Card> = conf::accounts(&s, &p).into_iter().filter(|c| c.server == conf::Server::Local).collect();
+    let card = match param(&p, "account") {
+        Some(a) => locals.into_iter().find(|c| c.name == a),
+        None => locals.into_iter().next(),
+    }
+    .ok_or_else(|| error("no local calendar account: add one in Settings → Calendar → Accounts (Local)"))?;
+    let stem: String = name.chars().map(|c| if c.is_alphanumeric() || "-_ ".contains(c) { c } else { '-' }).collect();
+    let folder = crate::local::folder_of(&card.account.url).map_err(fail)?;
+    let path = conf::vault_root().join(&folder).join(format!("{}.ics", stem.trim()));
+    if path.exists() {
+        return Err(error(format!("{folder}/{}.ics is there already", stem.trim())));
+    }
+    std::fs::create_dir_all(path.parent().unwrap_or(Path::new("."))).map_err(fail)?;
+    let text = format!("BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:{}\r\nX-WR-CALNAME:{}\r\nEND:VCALENDAR\r\n", ics::PRODID, ics::escape(&name));
+    std::fs::write(&path, text).map_err(fail)?;
+    eprintln!("dav: new local calendar {}", path.display());
+    let _one = lock(&engine().pulling);
+    let (_, errors) = pull_card(&card);
+    changed();
+    let id = engine().store.of_account(&card.name).into_iter().find(|x| x.url.trim_end_matches('/').ends_with(&format!("/{}", stem.trim().replace(' ', "%20")))).map(|x| x.id);
+    Ok(json!({ "id": id, "path": format!("{folder}/{}.ics", stem.trim()), "errors": errors }))
+}
+
 /// Refreshes when the cache is older than a few minutes (for a tool called with no pane open).
 fn fresh_enough(p: &Value) {
     let e = engine();
@@ -383,7 +413,7 @@ fn sources(p: Value) -> Res {
     let st = lock(&engine().accounts).clone();
     let accounts: Vec<Value> = conf::cards(&s)
         .iter()
-        .map(|c| json!({ "name": c.name, "user": c.account.user, "color": c.color, "error": st.get(&c.name).and_then(|a| a.error.clone()) }))
+        .map(|c| json!({ "name": c.name, "user": c.account.user, "color": c.color, "error": st.get(&c.name).and_then(|a| a.error.clone()), "local": c.server == conf::Server::Local }))
         .collect();
     Ok(json!({ "sources": shown, "write": write, "accounts": accounts, "configured": conf::filled(&s) }))
 }

@@ -40,12 +40,30 @@ import { mount } from "svelte";
 import App from "./App.svelte";
 import CaptureWindow from "./CaptureWindow.svelte";
 
-// `/#capture` is the quick-capture window: one box, none of the app is mounted. Both are imported
+// `/#capture` is the quick-capture window: one box, none of the app is mounted. Every screen is imported
 // up front on purpose: mounting the app after an awaited import made its first keys arrive before
 // its listeners (a key pressed right after the page loads was lost).
-const app = mount(location.hash === "#capture" ? CaptureWindow : App, { target: document.getElementById("app")! });
-if (location.hash !== "#capture") void import("./lib/ui-reload").then((m) => m.watchUiBuild()); // a new UI reloads in place
-export default app;
+import WelcomeScreen from "./components/WelcomeScreen.svelte";
+import { api } from "./lib/api";
+
+/** The desktop's first-run placeholder folder (`.atlas/welcome-screen`, written by the desktop app before any vault is
+ *  known): it gets the welcome screen, not a workspace over a folder nobody works in. Asked once, before mounting; an
+ *  error (an older core) is a vault like any other. */
+async function placeholder(): Promise<boolean> {
+  try { return await api.exists(".atlas/welcome-screen" as Parameters<typeof api.exists>[0]); } catch { return false; }
+}
+
+let mounted: ReturnType<typeof mount> | undefined;
+if (location.hash === "#capture") {
+  mounted = mount(CaptureWindow, { target: document.getElementById("app")! });
+} else {
+  // the question is short (a stat on this machine's core); keys pressed meanwhile reach the screen once mounted
+  void placeholder().then((first) => {
+    mounted = mount(first ? WelcomeScreen : App, { target: document.getElementById("app")! });
+    void import("./lib/ui-reload").then((m) => m.watchUiBuild()); // a new UI reloads in place
+  });
+}
+export default mounted;
 
 // A page from before an update asks for a chunk the new build has not ("error loading dynamically imported module …
 // Base-oAVxpisc.js"): the new page instead, once a minute at most (never a reload loop)

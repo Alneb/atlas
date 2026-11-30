@@ -5,22 +5,40 @@ import { basename } from "../paths";
 
 /** A vault path. */
 export const VAULT_DRAG = "application/x-atlas-path";
+/** Beside VAULT_DRAG when the row is a folder: during a drag only the types can be read, and the dock opens files only. */
+export const VAULT_DIR_DRAG = "application/x-atlas-folder";
 /** A remote row (SSH, copyparty): where it is. */
 export const REMOTE_DRAG = "application/x-atlas-remote";
 export type RemoteRow = { source: string; place: string; path: string; dir: boolean };
+
+/** The vault row being dragged, kept here as well: WebKit's drag can lose a page's own types on the way (a drop saw
+ *  only `text/uri-list`), as dockview keeps its tab drags in memory. Cleared once the drag ends anywhere. */
+let current: { path: string; dir: boolean } | null = null;
+if (typeof window !== "undefined") for (const ev of ["dragend", "drop", "pointerdown"]) window.addEventListener(ev, () => setTimeout(() => { current = null; }, 0), true); // WebKitGTK may send no dragend
+/** The vault file or folder a drag carries: its own type when it came through, else the drag started here. */
+export function draggedVault(dt: DataTransfer | null): { path: string; dir: boolean } | null {
+  const path = dt?.getData(VAULT_DRAG);
+  if (path) return { path, dir: !!dt?.types.includes(VAULT_DIR_DRAG) };
+  return current;
+}
+/** During dragover (whose data cannot be read): whether a vault file (not a folder) is being dragged. */
+export const draggingVaultFile = (dt: DataTransfer | null): boolean =>
+  dt?.types.includes(VAULT_DRAG) ? !dt.types.includes(VAULT_DIR_DRAG) : !!current && !current.dir;
 
 /** A row of the tree or an explorer starts a drag: a vault path (also as text, for a terminal or a note), or a remote
  *  row. A vault row also leaves the app as a file: `text/uri-list` (Linux file managers, WebKitGTK) when the vault is on
  *  this computer, and `DownloadURL` (Chromium: WebView2 on Windows, a browser) for a file. */
 export function dragRow(dt: DataTransfer, row: { vault: true; path: string; dir?: boolean } | ({ vault: false } & RemoteRow)): void {
   if (row.vault) {
+    current = { path: row.path, dir: !!row.dir };
     dt.setData(VAULT_DRAG, row.path);
+    if (row.dir) dt.setData(VAULT_DIR_DRAG, "1");
     dt.setData("text/plain", row.path);
     const root = app.workspace?.root;
     if (root && isLocalCore()) dt.setData("text/uri-list", fileUrl(root, row.path));
     // `mime:name:url` — a ':' in the name would split it wrong, so such a file goes without
     if (!row.dir && !basename(row.path).includes(":")) dt.setData("DownloadURL", `application/octet-stream:${basename(row.path)}:${new URL(api.rawUrl(row.path), location.href).href}`);
-  } else dt.setData(REMOTE_DRAG, JSON.stringify({ source: row.source, place: row.place, path: row.path, dir: row.dir } satisfies RemoteRow));
+  } else { current = null; dt.setData(REMOTE_DRAG, JSON.stringify({ source: row.source, place: row.place, path: row.path, dir: row.dir } satisfies RemoteRow)); }
   dt.effectAllowed = "copyMove";
 }
 

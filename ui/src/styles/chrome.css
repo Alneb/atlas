@@ -7,7 +7,7 @@
 
 /* the editor's path bar is the page's title bar now (SilverBullet's page name): roomier; its hairline divides it from
    the note's own strip (format bar, Properties heading) below */
-.vtabs .editor-pane .crumbs { min-height: 36px; padding: 6px 16px; }
+.vtabs .editor-pane .crumbs { min-height: 36px; padding: 6px calc(16px + var(--half-close-room, 0px)) 6px 16px; }
 .vtabs .editor-pane .crumbs .seg.file { font-weight: 600; color: var(--heading); }
 
 /* blocks (lib/blocks.ts): anything drawn inside a note or a page */
@@ -135,6 +135,8 @@
 .half-close { position: absolute; top: 6px; right: 6px; z-index: 6; width: 22px; height: 22px; display: grid; place-items: center; border-radius: 50%;
   color: var(--text-muted); background: var(--bg-elev); border: 1px solid var(--border-strong); opacity: 0; transition: opacity .12s; cursor: pointer; }
 .dv-groupview:hover > .half-close, .half-close:focus-visible { opacity: 1; }
+/* the room its header leaves for it (Editor's crumbs, the PDF toolbar): the × lay over the header's last button */
+.vtabs .dockview-theme-atlas .dv-groupview:has(> .half-close) { --half-close-room: 26px; }
 .half-close:hover { color: var(--text); background: var(--bg-hover); }
 
 /* a drawing's zen (panes/Excalidraw.svelte setZen): the page alone — no tab bar, not even fullscreen's icons, no status */

@@ -13,7 +13,7 @@ import { actions, openWith } from "./actions";
 import { keysOf } from "./keymap.svelte";
 import { toast } from "./state.svelte";
 import { resolveLink } from "./vault";
-import { dirOf } from "./paths";
+import { dirOf, wikilinkFor } from "./paths";
 import { paneMenuItems } from "./pane-menu";
 
 /** The clipboard, a refusal said in a toast (every menu's Copy rows). */
@@ -74,7 +74,6 @@ function vaultLinkPath(a: HTMLAnchorElement): string | null {
 /** A row that names a file (`data-path`, and `data-line` for a place in it: a search hit, a task, a change) in a part
  *  with no menu of its own: the things done with any file, the same everywhere. */
 export function fileItems(path: string, line?: number, openLabel = "Open"): MenuItem[] {
-  const name = path.slice(path.lastIndexOf("/") + 1).replace(/\.md$/i, "");
   return [
     { label: openLabel, icon: "file-text", run: () => openPath(path, line) },
     { label: "Open beside", icon: "panel-right", run: () => openPath(path, line, { beside: true }) },
@@ -82,7 +81,7 @@ export function fileItems(path: string, line?: number, openLabel = "Open"): Menu
     ...revealItems(path),
     { label: "Open with…", icon: "plugin", run: () => openWith(path) },
     "sep",
-    { label: "Copy link", icon: "link", detail: `[[${name}]]`, run: () => void copy(`[[${name}]]`) },
+    { label: "Copy link", icon: "link", detail: wikilinkFor(path), run: () => void copy(wikilinkFor(path)) },
     { label: "Copy path", icon: "copy", run: () => void copy(path) },
     ...pluginMenu("file", { path, dir: false }),
   ];

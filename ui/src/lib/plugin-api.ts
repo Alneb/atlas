@@ -20,7 +20,7 @@ import type { EmbedRender } from "./embed-registry";
 import type { Live, LiveHandlers } from "./live";
 import type { Player } from "./player.svelte";
 
-export const PLUGIN_API_VERSION = 37;
+export const PLUGIN_API_VERSION = 38;
 
 /** What a plugin's view gets. Kept small and stable: plugins outlive app refactors. */
 export interface PluginApi {
@@ -124,6 +124,11 @@ export interface PluginApi {
    *  repeating one, the notices about it withdrawn (`POST /api/task/tick`). `text`, the task as listed, guards against
    *  a line that moved; a view's row (`view()`) gives `path` and `line`. */
   tickTask(path: string, line: number, text?: string): Promise<void>;
+  /** (v38) Removes the task at `path`:`line` from its note, at the person's ask, with the lines indented under it (its
+   *  description, its subtasks); `text` guards as for `tickTask`. Answers what `restoreTask` takes back: the undo. */
+  deleteTask(path: string, line: number, text?: string): Promise<{ line: number; text: string }>;
+  /** (v38) Puts back what `deleteTask` removed, at its line. */
+  restoreTask(path: string, line: number, text: string): Promise<void>;
   /** (v7) Draws `![[file]]` in notes for these files: `patterns` are extensions (`"epub"`) or globs (`"maps/*.json"`);
    *  `render(host, { path, anchor, options, width, note, compact, open })` → cleanup (may be async). Asked before the
    *  core's own embeds (the newest registration wins); pictures stay the core's. Embeds drawn already are drawn again

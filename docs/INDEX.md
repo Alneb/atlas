@@ -4,6 +4,9 @@
 
 - [PHILOSOPHY.md](PHILOSOPHY.md) — **read first**: everything is a file, everything linkable by `[[wikilink]]`, companion notes (properties + a block) for what is not Markdown, citing is linking, generated files only by their feature, integrations as plugins
 - [ARCHITECTURE.md](ARCHITECTURE.md) — shape, invariants, config, and the v0 HTTP/WS API contract
+- [FEATURES.md](FEATURES.md) — the full tour of what Atlas does, coming from Obsidian / Zotero / Thunderbird, questions, the plugins, how it is built (the README keeps the short version)
+- [INSTALL.md](guides/INSTALL.md) — every way to install: the one-command Linux script, each package, what runs where, a server, building from source
+- [FLATPAK-REPO.md](guides/FLATPAK-REPO.md) — the Flatpak repository on GitHub Pages: one-command install and `flatpak update`, built from each published release, signed; the one-time setup; why a first launcher may need a new sign-in
 - [TOOLS.md](guides/TOOLS.md) — standalone Python tools (vault scoring/migration, Zotero import, refs.bib) with measurements on real data
 - [LSP-language-servers.md](guides/LSP-language-servers.md) — slice 1b: language servers (rust-analyzer, pylsp/pyright, texlab, clangd) relayed over WebSocket; [lsp] settings; fake-server test
 - [MD-RENDERING.md](guides/MD-RENDERING.md) — markdown rendering vs Obsidian: the render audit (`npm run audit:md`, every note), 11 root causes fixed (528 → 11 findings), properties panel, what is left in the sources

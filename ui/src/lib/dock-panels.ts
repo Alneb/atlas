@@ -143,6 +143,18 @@ export function constrainTerminal(): void {
   g.api.setConstraints(right ? { minimumWidth: min, minimumHeight: 0 } : { minimumHeight: Math.min(min, 400), minimumWidth: 0 });
 }
 
+/** The narrowest an editor's group gets when a divider is dragged or a split made: below it a note's format bar stood
+ *  as a column of icons and its headings broke a letter per line. */
+export const MIN_PANE = { width: 200, height: 120 } as const;
+/** Every group but the terminal's keeps MIN_PANE; the terminal's own floor is constrainTerminal's (its setting). */
+export function constrainGroups(): void {
+  const dock = getDock();
+  if (!dock) return;
+  const term = zoneGroup("bottom");
+  for (const g of dock.groups) if (g !== term || inZone(g, "main")) g.api.setConstraints({ minimumWidth: MIN_PANE.width, minimumHeight: MIN_PANE.height });
+  constrainTerminal();
+}
+
 /** Dock the terminal panel at the bottom or on the right (the setting; applied live, kept). */
 export function dockTerminal(pos: "bottom" | "right"): void {
   void updateSettings((c) => { c.terminal.position = pos; });

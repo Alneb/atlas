@@ -20,11 +20,19 @@
   const PALETTE = ["#3b82f6", "#0ea5e9", "#14b8a6", "#22c55e", "#84cc16", "#eab308", "#f97316", "#ef4444", "#ec4899", "#a855f7", "#6366f1", "#64748b"];
   let colorFor = $state<string | null>(null);
   const groups = $derived([
-    ...cal.byAccount().map((g) => ({ title: g.account.name, error: g.account.error ?? undefined, items: g.items })),
-    { title: "Subscriptions", error: undefined, items: cal.sources.filter((s) => s.kind === "ics") },
+    ...cal.byAccount().map((g) => ({ title: g.account.name, error: g.account.error ?? undefined, items: g.items, local: !!g.account.local })),
+    { title: "Subscriptions", error: undefined, items: cal.sources.filter((s) => s.kind === "ics"), local: false },
   ]);
   const noAccount = $derived(!cal.accounts.length);
   const notesOn = $derived(cal.showNotes);
+  // a local account's "+": the new calendar's name typed in place, Enter makes its .ics (Esc leaves)
+  let naming = $state<string | null>(null);
+  let newName = $state("");
+  async function makeCalendar(account: string) {
+    const n = newName.trim();
+    naming = null; newName = "";
+    if (n) await cal.addLocalCalendar(account, n);
+  }
   function label(s: Source) { return s.error ? `${s.name} — ${s.error}` : s.writable ? s.name : `${s.name} (read-only)`; }
 </script>
 
@@ -51,7 +59,12 @@
   {/if}
   {#each groups as g (g.title)}
     {#if g.items.length || (g.title !== "Subscriptions")}
-      <h3 title={g.error ?? g.title}>{g.title}{#if g.error}<span class="err" title={g.error}> !</span>{/if}</h3>
+      <h3 title={g.error ?? g.title}>{g.title}{#if g.error}<span class="err" title={g.error}> !</span>{/if}{#if g.local}<button class="tool hadd" onclick={() => { naming = g.title; newName = ""; }} aria-label="New calendar in {g.title}" title="New calendar (a .ics file in the vault)"><Icon name="plus" size={12} /></button>{/if}</h3>
+      {#if naming === g.title}
+        <!-- svelte-ignore a11y_autofocus -->
+        <input class="newcal" placeholder="Calendar name, Enter" bind:value={newName} autofocus
+          onkeydown={(ev) => { if (ev.key === "Enter") void makeCalendar(g.title); else if (ev.key === "Escape") naming = null; }} onblur={() => (naming = null)} />
+      {/if}
       <ul>
         {#each g.items as s (s.id)}
           <li>
@@ -92,7 +105,7 @@
       </li>
     {/if}
   </ul>
-  <button class="link add" onclick={() => cal.atlas.plugin.openSettings()}><Icon name="plus" size={13} />Add an account or a subscription…</button>
+  <button class="link add" onclick={() => cal.atlas.plugin.openSettings()}><Icon name="plus" size={13} />Add an account, a local calendar or a subscription…</button>
 </div>
 
 <style>
@@ -131,4 +144,7 @@
   .none { color: var(--text-faint); font-size: 0.85em; padding: 4px 6px; gap: 6px; flex-wrap: wrap; }
   .link { all: unset; cursor: pointer; color: var(--accent); font-size: 0.85em; display: inline-flex; align-items: center; gap: 4px; }
   .add { margin: 10px 6px 0; }
+  h3 { display: flex; align-items: center; gap: 4px; }
+  .hadd { margin-left: auto; min-width: 20px; min-height: 20px; padding: 2px; text-transform: none; }
+  .newcal { margin: 2px 6px 4px; padding: 4px 8px; font: inherit; font-size: 0.88em; background: var(--bg); color: var(--text); border: 1px solid var(--accent); border-radius: var(--radius-sm); outline: none; }
 </style>

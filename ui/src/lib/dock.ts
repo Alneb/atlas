@@ -18,7 +18,7 @@ import {
 import { mount, unmount } from "svelte";
 import { basename, paneId, paneIcon, paneTitle, paneZone, specZone, type PaneKind, type PaneSpec, type SpecOf } from "./panes";
 import { getDock, setDock, kindOf, panelZone, zoneGroup } from "./dock-instance";
-import { besideActive, holdToolSizes, placement, reveal, hidePanel, setContentVisible, constrainTerminal, placeTerminalPanel, keepShape, nextTerminalN, noteToolSizes, restoreToolSizes, paneElement } from "./dock-panels";
+import { besideActive, holdToolSizes, placement, reveal, hidePanel, setContentVisible, constrainTerminal, constrainGroups, placeTerminalPanel, keepShape, nextTerminalN, noteToolSizes, restoreToolSizes, paneElement } from "./dock-panels";
 import { offerStep, paneCanStep } from "./pane-nav";
 import { canStep, jumpTo, noteVisit, stepHistory, visits } from "./nav-history";
 import { travelSign } from "./nav-signs";
@@ -32,6 +32,8 @@ import { iconSvg } from "./icons";
 import { setPanes } from "./context.svelte";
 import { onSettings, settings } from "./settings.svelte";
 import { resolveSpec } from "./openers";
+import { draggedVault, draggingVaultFile } from "./explorer/drag";
+import { nearPaneEdge } from "./drop-edge";
 import { api } from "./api";
 import type { PaneRef } from "./types";
 import { shownPath } from "./paths";
@@ -268,6 +270,24 @@ export function initDock(el: HTMLElement, components: PaneComponents): DockviewA
     constrainTerminal();
   });
   dock.onDidAddPanel((p) => { if (paneZone(kindOf(p)) === "bottom") requestAnimationFrame(constrainTerminal); });
+  // a file dragged from the explorer onto the dock: near a pane's edge it opens there, split (dockview's own overlay
+  // shows where); in a pane's middle the pane itself takes the drop (a note links it, an explorer moves it)
+  dock.onUnhandledDragOver((e) => {
+    const ev = e.nativeEvent as DragEvent;
+    if (e.position === "center" || !draggingVaultFile(ev.dataTransfer ?? null)) return;
+    // only a strip along the edge splits (dockview's own zone is a fifth of the pane: half a note's top would split)
+    if (!e.group || nearPaneEdge(ev, e.group.element)) e.accept();
+  });
+  dock.onDidDrop((e) => {
+    const v = draggedVault((e.nativeEvent as DragEvent).dataTransfer ?? null);
+    if (!v || v.dir || !e.group || e.position === "center") return;
+    const p = open(resolveSpec(v.path));
+    const panel = p && dock.getPanel(p.id);
+    if (panel && e.group.panels.length) panel.api.moveTo({ group: e.group, position: e.position });
+  });
+  // a new split, or a tab moved between groups: every editor group keeps a readable width (dock-panels.ts MIN_PANE)
+  dock.onDidAddGroup(() => requestAnimationFrame(constrainGroups));
+  dock.onDidMovePanel(() => requestAnimationFrame(constrainGroups));
   return dock;
 }
 
@@ -340,6 +360,7 @@ export function applyLayout(layout: unknown): boolean {
     }
     moveSidePanel();
     keepShape();
+    constrainGroups();
     window.dispatchEvent(new Event("atlas-layout"));
     return true;
   } catch (err) {

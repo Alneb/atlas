@@ -43,6 +43,14 @@ jobs:
           else
             echo "::warning::$TAG has no message beyond its title: the release lists the commits instead (scripts/dev/release-tag.mjs)"
           fi
+      # the Linux packages also under fixed names, so one line always fetches the newest published release
+      # (`…/releases/latest/download/atlas_amd64.deb`, README / docs/guides/INSTALL.md); the versioned files stay
+      - name: Fixed names for the Linux packages
+        run: |
+          cp artifacts/linux/*_amd64.deb artifacts/linux/atlas_amd64.deb
+          cp artifacts/linux/*.x86_64.rpm artifacts/linux/atlas.x86_64.rpm
+          for f in artifacts/linux/*.AppImage; do cp "$f" artifacts/linux/atlas-x86_64.AppImage; break; done
+          ls -l artifacts/linux
       # an artifact keeps the folders below its paths' common root (atlas-macOS/dmg/…), hence the **; a pattern that
       # finds nothing fails the release instead of leaving a package out
       - name: Draft release

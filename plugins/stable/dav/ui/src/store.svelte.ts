@@ -95,7 +95,8 @@ export class Cal {
   /** A calendar's colour: chosen in the pane, else the server's / the subscription's, else one from its name. */
   colorOf(id: string): string {
     if (id === NOTES) return this.colors[NOTES] ?? this.colors.Notes ?? "var(--accent)";
-    if (id === TASKS) return this.colors[TASKS] ?? "var(--text-muted)";
+    // the layer's own colour, readable like a calendar's (it was the muted text colour: tasks read as placeholders)
+    if (id === TASKS) return this.colors[TASKS] ?? "#14b8a6";
     const s = this.sources.find((x) => x.id === id);
     return this.colors[id] ?? this.colors[s?.name ?? ""] ?? s?.shown_color ?? s?.color ?? hueColor(id);
   }
@@ -165,6 +166,25 @@ export class Cal {
     } catch (e) {
       this.tasks = before;
       this.toast(`Not ticked: ${(e as Error).message}`, "error");
+    }
+  }
+
+  /** A task of the layer removed from its note (`atlas.deleteTask`, v38: its line and the lines indented under it), with
+   *  an Undo that puts them back. Feature-detected: an older core has no such call and the card offers no Delete. */
+  get canDeleteTask(): boolean { return typeof (this.atlas as Partial<PluginApi>).deleteTask === "function"; }
+  async deleteTask(t: TaskRow): Promise<void> {
+    if (!this.canDeleteTask || t.line == null) return;
+    const before = this.tasks;
+    this.tasks = before.filter((e) => !(e.task && e.task.path === t.path && e.task.line === t.line));
+    try {
+      const gone = await this.atlas.deleteTask(t.path, t.line, t.title);
+      this.toast(`Deleted “${t.title}” from ${t.path.replace(/\.md$/, "")}`, undefined, async () => {
+        await this.atlas.restoreTask(t.path, gone.line, gone.text);
+        await this.load(true);
+      });
+    } catch (e) {
+      this.tasks = before;
+      this.toast(`Not deleted: ${(e as Error).message}`, "error");
     }
   }
 
@@ -309,6 +329,16 @@ export class Cal {
   }
 
   // ----- changes
+
+  /** A new calendar of a local account: a `.ics` file in its folder (the engine's `new_calendar`), then listed. */
+  async addLocalCalendar(account: string, name: string): Promise<void> {
+    try {
+      const r = await call<{ id: string | null; path: string; errors: string[] }>(this.atlas, "new_calendar", { account, name });
+      await this.loadSources();
+      await this.load(true);
+      this.toast(`New calendar “${name}” · ${r.path}`, "success", undefined, { label: "Open the file", run: () => this.atlas.open(r.path) });
+    } catch (e) { this.toast(`No new calendar: ${(e as Error).message}`, "error"); }
+  }
 
   toast(text: string, kind?: Toast["kind"], undo?: () => Promise<void>, action?: Toast["action"]) {
     const id = Date.now() + Math.random();

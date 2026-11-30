@@ -62,6 +62,8 @@ pub enum Server {
     Exchange,
     /// Google Calendar: CalDAV at Google, signed in through the Email plugin's Gmail account of the same address.
     Google,
+    /// Local calendars: `.ics` files in a folder of the vault (local.rs), no server and no sign-in.
+    Local,
 }
 
 impl Server {
@@ -69,6 +71,7 @@ impl Server {
         match text(card, "server").as_str() {
             "exchange" => Server::Exchange,
             "google" => Server::Google,
+            "local" => Server::Local,
             _ => Server::Caldav,
         }
     }
@@ -97,6 +100,8 @@ impl Card {
         match self.server {
             Server::Caldav => !(self.account.url.is_empty() || self.account.user.is_empty()),
             Server::Exchange | Server::Google => self.account.user.contains('@'),
+            // the folder defaults to `calendars`: a named card is enough
+            Server::Local => true,
         }
     }
 
@@ -112,6 +117,8 @@ fn url_of(card: &Value, server: Server) -> String {
         Server::Caldav => text(card, "url"),
         Server::Exchange => crate::ews::ENDPOINT.to_string(),
         Server::Google => crate::caldav::GOOGLE.to_string(),
+        // the vault folder its .ics files are in (local.rs reads an empty one as `calendars`)
+        Server::Local => text(card, "folder"),
     }
 }
 
@@ -199,6 +206,7 @@ pub fn filled(s: &Value) -> bool {
     let full = |c: &Value| match Server::of(c) {
         Server::Caldav => ["name", "url", "user"].iter().all(|k| !text(c, k).is_empty()),
         Server::Exchange | Server::Google => !text(c, "name").is_empty() && text(c, "user").contains('@'),
+        Server::Local => !text(c, "name").is_empty(),
     };
     legacy_card(s).is_some() || s["accounts"].as_array().is_some_and(|a| a.iter().any(full))
 }
@@ -318,6 +326,15 @@ mod tests {
         assert!(!card.lacks_password() && card.server.through_email());
         assert!(card_of(&json!({ "name": "g", "server": "google", "user": "me" }), &json!({})).is_none(), "an address is needed");
         assert!(filled(&json!({ "accounts": [{ "name": "g", "server": "google", "user": "me@gmail.example" }] })));
+    }
+
+    /// A local card: a name is enough (its folder defaults to `calendars`), no password, no address.
+    #[test]
+    fn a_local_card_needs_only_its_name() {
+        let card = card_of(&json!({ "name": "mine", "server": "local", "folder": "notes/cal" }), &json!({})).expect("filled");
+        assert_eq!((card.server, card.account.url.as_str()), (Server::Local, "notes/cal"));
+        assert!(!card.lacks_password() && !card.server.through_email());
+        assert!(filled(&json!({ "accounts": [{ "name": "mine", "server": "local" }] })));
     }
 
     #[test]

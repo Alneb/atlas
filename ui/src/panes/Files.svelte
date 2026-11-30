@@ -16,13 +16,14 @@
   import { onGitWorthyChange, refreshGitTree } from "../lib/gitstatus.svelte";
   import { revealPath } from "../lib/file-tree.svelte";
   import { revealItems } from "../lib/reveal-items";
+  import { fileItems } from "../lib/app-menu";
+  import { fileIcon } from "../lib/panes";
   import ContextMenu from "../components/ContextMenu.svelte";
   import type { MenuItem } from "../lib/menu";
   import { pluginMenu } from "../lib/plugin-menus";
   import InputDialog from "../components/InputDialog.svelte";
   import { open, openPath } from "../lib/dock";
   import { movedTabs } from "../lib/gone-files";
-  import { openWith } from "../lib/actions";
   import { toast } from "../lib/state.svelte";
   import Icon from "../components/Icon.svelte";
   import { editors, lastEditorId, openIntent } from "../lib/registry";
@@ -81,21 +82,27 @@
     const path = row?.dataset.path ?? "";
     const isDir = !row || row.classList.contains("is-dir");
     const dir = isDir ? path : parentOf(path);
-    const items: MenuItem[] = [
-      { label: "New file…", icon: "file", run: () => newFile(dir) },
-      { label: "New folder…", icon: "folder", run: () => newFolder(dir) },
+    // creating goes in the folder: the row's own, or the folder a file is in (a submenu on a file, first on a folder)
+    const create: MenuItem[] = [
+      { label: "New file…", icon: "file-plus", run: () => newFile(dir) },
+      { label: "New folder…", icon: "folder-plus", run: () => newFolder(dir) },
     ];
-    items.push(...revealItems(path || dir, isDir));
-    if (path && !isDir) items.push("sep", { label: "Open with…", icon: "plugin", run: () => openWith(path) });
     // a folder of books, comics, films… or a Base, as one of the vault's libraries (libraries.rs guesses its kind)
-    if (path && (isDir || path.endsWith(".base"))) items.push({ label: "Show as a library", icon: "library", run: () => void addLibrary(isDir ? { folder: path } : { base: path }).then((l) => l && openLibraries(l.id)) });
-    if (path) items.push("sep",
+    const library: MenuItem[] = path && (isDir || path.endsWith(".base"))
+      ? [{ label: "Show as a library", icon: "library", run: () => void addLibrary(isDir ? { folder: path } : { base: path }).then((l) => l && openLibraries(l.id)) }] : [];
+    const own: MenuItem[] = path ? [
       { label: "Rename…", icon: "edit", hint: "F2", run: () => rename(path) },
-      { label: "Copy path", icon: "copy", run: () => void navigator.clipboard.writeText(path).then(() => toast("Copied", path)) },
       "sep",
-      { label: "Delete…", icon: "close", hint: "Del", danger: true, run: () => remove(path) });
-    items.push(...pluginMenu("file", { path: path || dir, dir: isDir }));
-    menu = atPointer(e, items);
+      { label: "Move to Trash…", icon: "trash", hint: "Del", danger: true, run: () => remove(path) },
+    ] : [];
+    const items: MenuItem[] = path && !isDir
+      // a file: what is done with any file, the same rows everywhere (app-menu.ts fileItems), then the tree's own
+      ? [...fileItems(path), ...library, "sep", { label: "New in this folder", icon: "plus", items: create }, ...own]
+      : [...create, "sep", ...revealItems(path || dir, true), ...library,
+        ...(path ? ["sep" as const, { label: "Copy path", icon: "copy" as const, run: () => void navigator.clipboard.writeText(path).then(() => toast("Copied", path)) }] : []),
+        ...(path ? ["sep" as const, ...own] : []), ...pluginMenu("file", { path: path || dir, dir: true })];
+    const where = dirOf(path || dir);
+    menu = atPointer(e, items, { title: path ? basename(path) : app.workspace?.name ?? "Vault", detail: where ? `${where}/` : path ? "the vault's top folder" : "the vault's top folder", icon: isDir ? "folder" : fileIcon(path) });
   }
   // --- drag a row onto a folder (or the empty tree = the root) to move it --------------------------
   let dropDir = $state<string | null>(null);
@@ -192,7 +199,7 @@
   </div>
 </div>
 {/if}
-{#if menu}<ContextMenu x={menu.x} y={menu.y} items={menu.items} onclose={() => (menu = null)} />{/if}
+{#if menu}<ContextMenu {...menu} onclose={() => (menu = null)} />{/if}
 {#if dialog}<InputDialog title={dialog.title} value={dialog.value} hint={dialog.hint} ok={dialog.ok} confirm={dialog.confirm}
   onsubmit={(v) => { const d = dialog!; dialog = null; d.submit(v); }} oncancel={() => { dialog = null; if (backTo) tree?.refocus(backTo); }} />{/if}
 

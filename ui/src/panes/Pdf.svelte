@@ -557,7 +557,7 @@
 
 <style>
   .pdf-pane { height: 100%; display: flex; flex-direction: column; background: var(--bg); position: relative; outline: none; }
-  .toolbar { display: flex; align-items: center; gap: 4px; height: 38px; padding: 0 8px 0 8px; border-bottom: 1px solid var(--border); font-size: calc(12.5px * var(--ui-scale, 1)); color: var(--text-muted); flex: none;
+  .toolbar { display: flex; align-items: center; gap: 4px; height: 38px; padding: 0 calc(8px + var(--half-close-room, 0px)) 0 8px; border-bottom: 1px solid var(--border); font-size: calc(12.5px * var(--ui-scale, 1)); color: var(--text-muted); flex: none;
     overflow-x: auto; scrollbar-width: none; }
   /* the title gives way first; nothing else shrinks (the page counter wrapped to two lines); narrower than the tools, the bar scrolls */
   .toolbar > :not(.title):not(.spacer) { flex: none; }

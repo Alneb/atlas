@@ -272,13 +272,29 @@ pub fn describe(at: Option<(&Path, &Config)>, text: &str, today: chrono::NaiveDa
     crate::api::CaptureHint { task, due: due.map(|d| d.format("%Y-%m-%d").to_string()), says }
 }
 
-/// `@today`, `@tomorrow`, `@mon`…`@sun` and `@+3d` → `@YYYY-MM-DD`, the date the task views read;
+/// `@today`, `@tomorrow`, `@mon`…`@sun` and `@+3d` → `@YYYY-MM-DD` (a mention; a to-do's due date: [`with_due`]);
 /// any other word is left as typed.
 fn with_dates(text: &str, today: chrono::NaiveDate) -> String {
     text.split(' ')
         .map(|w| w.strip_prefix('@').and_then(|d| day_of(d, today)).map(|d| format!("@{}", d.format("%Y-%m-%d"))).unwrap_or_else(|| w.to_string()))
         .collect::<Vec<_>>()
         .join(" ")
+}
+
+/// A to-do's first date word written the Obsidian Tasks way, `📅 YYYY-MM-DD` at the end of the line: the one syntax
+/// every task reader (the Calendar's layer, `from: deadlines`, the Tasks plugin itself) reads as due. `@fri`, `@+3d`
+/// and `@2026-12-01` all count; a later date word stays a mention (`@YYYY-MM-DD`); a line with a 📅 already keeps it.
+fn with_due(text: &str, today: chrono::NaiveDate) -> String {
+    let text = with_dates(text, today);
+    if text.contains('📅') {
+        return text;
+    }
+    let words: Vec<&str> = text.split(' ').collect();
+    let at = words.iter().position(|w| w.strip_prefix('@').is_some_and(|d| chrono::NaiveDate::parse_from_str(d, "%Y-%m-%d").is_ok()));
+    let Some(i) = at else { return text };
+    let day = &words[i][1..];
+    let rest: Vec<&str> = words.iter().enumerate().filter(|(k, _)| *k != i).map(|(_, w)| *w).collect();
+    format!("{} 📅 {day}", rest.join(" ").trim_end())
 }
 
 /// `- HH:MM first line`, or `- [ ] HH:MM first line` for a capture written as a task ([`as_task`]): every capture
@@ -294,7 +310,7 @@ pub fn format_entry(text: &str, now: NaiveDateTime) -> Result<String> {
     let mut lines = text.lines();
     let first = lines.next().unwrap_or_default().trim_end();
     let mut out = match as_task(first) {
-        Some(task) => format!("- [ ] {} {}\n", now.format("%H:%M"), with_dates(task, now.date())),
+        Some(task) => format!("- [ ] {} {}\n", now.format("%H:%M"), with_due(task, now.date())),
         // a line too: `@fri` becomes its date, as the box said ("mentions Friday")
         None => format!("- {} {}\n", now.format("%H:%M"), with_dates(first, now.date())),
     };
@@ -614,8 +630,11 @@ mod tests {
         }
         let d = now.date();
         let next = |n: i64| (d + chrono::Duration::days(n)).format("%Y-%m-%d").to_string();
-        assert_eq!(format_entry("[] pay rent @tomorrow", now).unwrap(), format!("- [ ] 09:05 pay rent @{}\n", next(1)));
-        assert_eq!(format_entry("[] pay rent @+3d now", now).unwrap(), format!("- [ ] 09:05 pay rent @{} now\n", next(3)));
+        // a to-do's date is written the Tasks way (📅), the one syntax the Calendar and the deadlines read
+        assert_eq!(format_entry("[] pay rent @tomorrow", now).unwrap(), format!("- [ ] 09:05 pay rent 📅 {}\n", next(1)));
+        assert_eq!(format_entry("[] pay rent @+3d now", now).unwrap(), format!("- [ ] 09:05 pay rent now 📅 {}\n", next(3)));
+        assert_eq!(format_entry("[] pay rent @2026-12-01 see @fri", now).unwrap().matches('📅').count(), 1, "the first date is the due one");
+        assert_eq!(format_entry("[] pay rent 📅 2026-12-01", now).unwrap(), "- [ ] 09:05 pay rent 📅 2026-12-01\n");
         assert_eq!(format_entry("[] mail @ana", now).unwrap(), "- [ ] 09:05 mail @ana\n");
         assert_eq!(format_entry("lunch with Ana @tomorrow", now).unwrap(), format!("- 09:05 lunch with Ana @{}\n", next(1)), "a line's day too");
         assert_eq!(format_entry("ask @ana\n@tomorrow below", now).unwrap(), "- 09:05 ask @ana\n  @tomorrow below\n", "the first line only");

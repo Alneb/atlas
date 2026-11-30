@@ -1,5 +1,6 @@
 //! The Calendar (DAV) plugin's engine (plugins/stable/dav/README.md, docs/refactor/REFACTOR-calendar.md): a local cache
-//! (`store`) filled from CalDAV (`caldav`, `xml`) and ICS subscriptions (`subs`) by `pull`; recurrence and zones
+//! (`store`) filled from CalDAV (`caldav`, `xml`), Exchange (`ews`), the vault's own `.ics` files (`local`) and ICS
+//! subscriptions (`subs`) by `pull`; recurrence and zones
 //! (`recur`, `zone`); changes with their scopes (`edit`); event notes and links (`event_note`); quick add (`quick`); reminders (`remind`); invitations (`invite`); contacts
 //! (`carddav`); the vault's important dates (`sync`, `uid`). `api` is every method; `main.rs` serves them.
 pub mod api;
@@ -11,6 +12,7 @@ pub mod event_note;
 pub mod ews;
 pub mod ics;
 pub mod invite;
+pub mod local;
 pub mod pull;
 pub mod push;
 pub mod quick;

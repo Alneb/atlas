@@ -1,7 +1,7 @@
 // What a note's editor adds to the shared base (create.ts): the live preview (live/live-preview.js + KaTeX) with
 // Atlas's renderers, Obsidian's folds, list continuation, the typing aids and their completions, files pasted or
 // dropped saved beside the note, and the settings-driven options (heading folds, typewriter scrolling).
-import { basename, dirOf, shownName } from "../paths";
+import { basename, dirOf, shownName, wikilinkFor } from "../paths";
 import { renameTo } from "../rename-file";
 import { editingTitle, headingRepeats, headingTitle } from "./heading-title";
 import { noteHtml } from "./big-html";
@@ -45,6 +45,8 @@ import { completionTab } from "./tab-keys";
 import { citing, mdSymbols } from "./completion-sources";
 import { figureCaptions } from "./figure-captions";
 import { watching } from "./watching";
+import { draggedVault } from "../explorer/drag";
+import { nearPaneEdge } from "../drop-edge";
 
 // Fold like Obsidian: headings and lists only. lang-markdown makes every multi-line block foldable,
 // which put arrows beside ordinary paragraphs; lists inside the frontmatter are YAML, not lists.
@@ -169,6 +171,18 @@ export function noteExtensions(path: string, viewRef: { view: EditorView | null 
           return true;
         },
         drop: (e, view) => {
+          // a file dragged from the explorer: its link where it was dropped (a picture shown: `![[…]]`), as Obsidian;
+          // it used to come in as its bare path. A folder keeps the plain text.
+          const v = draggedVault(e.dataTransfer);
+          if (v && !v.dir && nearPaneEdge(e)) return true; // the dock opens it there, split (lib/drop-edge.ts): not a link too
+          if (v && !v.dir) {
+            e.preventDefault();
+            const at = view.posAtCoords({ x: e.clientX, y: e.clientY }) ?? view.state.selection.main.head;
+            const insert = wikilinkFor(v.path, { embed: true });
+            view.dispatch({ changes: { from: at, insert }, selection: { anchor: at + insert.length } });
+            view.focus();
+            return true;
+          }
           const files = takeFiles(e);
           if (!files) return false;
           const at = view.posAtCoords({ x: e.clientX, y: e.clientY }) ?? view.state.selection.main.head;
@@ -260,5 +274,7 @@ function titleInput(path: string, name: string): HTMLElement {
     else if (e.key === "Escape") { e.preventDefault(); done = true; h.value = name; h.blur(); }
   });
   h.addEventListener("blur", commit);
+  // nothing dropped renames the note: a file dragged from the explorer onto the title wrote its name into it
+  h.addEventListener("drop", (e) => e.preventDefault());
   return h;
 }

@@ -261,9 +261,11 @@
   .bar.clipr { border-top-right-radius: 0; border-bottom-right-radius: 0; margin-right: 0; }
   .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--c); flex: none; }
   /* a task of the Tasks & deadlines layer: its box, not an event's colour block */
-  .bar.task { background: transparent; border: 1px dashed var(--border-strong); border-left-width: 1px; color: var(--text-muted); }
-  .bar.task:hover { background: var(--bg-hover); color: var(--text); }
-  .tbox { width: 9px; height: 9px; border: 1.5px solid currentColor; border-radius: 3px; flex: none; box-sizing: border-box; }
+  /* a task of the Tasks & deadlines layer: an event's block in the layer's colour, with a box in front (it is a real
+     item of the day, not a placeholder: same tint and contrast as an event, even though it takes no time) */
+  .bar.task { background: color-mix(in srgb, var(--c) 26%, var(--bg)); color: var(--text); }
+  .bar.task:hover { background: color-mix(in srgb, var(--c) 34%, var(--bg)); }
+  .tbox { width: 10px; height: 10px; border: 1.5px solid var(--c); border-radius: 3px; flex: none; box-sizing: border-box; background: var(--bg); }
   .scroll { overflow-y: auto; min-height: 0; position: relative; }
   .body { position: relative; display: grid; grid-template-columns: var(--gutter) 1fr; height: calc(24 * var(--hour)); }
   .hours { position: relative; }

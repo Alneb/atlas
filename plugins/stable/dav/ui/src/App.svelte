@@ -58,7 +58,13 @@
     if (typeof atlas.shell.popMenu !== "function") return; // an app before API v34: the WebView's own menu
     const at = (ev.currentTarget as HTMLElement).getBoundingClientRect();
     const note = e.task?.path ?? notePath(e) ?? undefined;
-    const rows = e.task ? [] : [
+    const t = e.task;
+    const taskRows = t && t.line != null && t.props.from !== "note" ? [
+      ...(cal.canTick ? [{ label: "Done", icon: "check", run: () => void cal.tick(t) }] : []),
+      { label: "Time-block…", icon: "clock", run: () => cal.startPlacing(t) },
+      ...(cal.canDeleteTask ? [null, { label: "Delete the task", icon: "trash", danger: true, run: () => void cal.deleteTask(t) }] : []),
+    ] : [];
+    const rows = t ? taskRows : [
       { label: "Show", icon: "calendar", run: () => select(e, at) },
       { label: "Edit…", icon: "pen", disabled: !e.writable, run: () => edit(e) },
       { label: "Duplicate", icon: "copy", run: () => void cal.duplicate(e) },
@@ -121,7 +127,7 @@
   function openQuick() { quickOpen = true; quickCal = cal.newCalendar() ?? ""; pop = null; setTimeout(() => quickBox?.focus(), 0); }
 
   const ui: Ui = {
-    create: newEvent, quick: openQuick, edit: () => edit(), remove: () => { const e = pop?.e; if (e?.writable) { pop = null; void cal.remove(e); } },
+    create: newEvent, quick: openQuick, edit: () => edit(), remove: () => { const e = pop?.e; if (e?.task) { pop = null; void cal.deleteTask(e.task); } else if (e?.writable) { pop = null; void cal.remove(e); } },
     focusSearch: () => { searchBox?.focus(); searchBox?.select(); }, help: () => (help = !help), palette, goto, back,
     sidebar: () => (sideOpen = !sideOpen),
   };

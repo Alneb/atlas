@@ -16,6 +16,7 @@
   import { app } from "../../lib/state.svelte";
   import { tabs, activate, closeTab, closeHalf, unsplit, splitPair, type TabGroup, type TabItem } from "../../lib/tabs.svelte";
   import { flip } from "svelte/animate";
+  import { tick } from "svelte";
   import Icon from "../Icon.svelte";
   import { pluginMenu } from "../../lib/plugin-menus";
   import { agentsOn as agents } from "../../lib/agents";
@@ -60,6 +61,28 @@
     return out;
   });
   $effect(() => { if (side.filtering && flat.length && (!side.cursor || !flat.includes(side.cursor))) side.cursor = flat[0]; });
+  // the current tab in sight in the list, whatever opened it (a link, the explorer, the palette): with thirty tabs the
+  // list showed three rows and the one just opened was below them. Only what scrolls the row moves, never the page.
+  let list: HTMLDivElement | undefined = $state();
+  /** What scrolls the row: the list itself, or the pinned part of the bar it sits in. */
+  function scroller(el: HTMLElement): HTMLElement | null {
+    for (let e = el.parentElement; e && e !== document.body; e = e.parentElement) {
+      if (e.scrollHeight > e.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(e).overflowY)) return e;
+    }
+    return null;
+  }
+  $effect(() => {
+    const id = tabs.active;
+    if (!list || !id) return;
+    void tick().then(() => {
+      const row = list?.querySelector<HTMLElement>(`[data-tab-id="${CSS.escape(id)}"]`);
+      const box = row && scroller(row);
+      if (!row || !box) return;
+      const l = box.getBoundingClientRect(), r = row.getBoundingClientRect();
+      if (r.top < l.top) box.scrollTop -= l.top - r.top + 4;
+      else if (r.bottom > l.bottom) box.scrollTop += r.bottom - l.bottom + 4;
+    });
+  });
 </script>
 
 <!-- a group's heading: its name, show / hide for the terminal, and what can be opened in it -->
@@ -106,7 +129,7 @@
   </div>
 {/snippet}
 
-<div class="tabs-list" class:wide role="listbox" tabindex="-1" aria-label="Open tabs" onkeydown={onListKey}>
+<div class="tabs-list" class:wide bind:this={list} role="listbox" tabindex="-1" aria-label="Open tabs" onkeydown={onListKey}>
   {#if wide}
     <button class="new-tab" onclick={() => openPalette("files")} data-testid="new-tab">
       <Icon name="plus" size={15} /><span>Open a file</span><kbd>{keysOf("ui.quickOpen") ?? "Ctrl+P"}</kbd>

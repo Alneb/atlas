@@ -1182,6 +1182,31 @@ async fn task_tick(State(st): S, Json(t): Json<TaskRef>) -> Result<StatusCode> {
     Ok(StatusCode::NO_CONTENT)
 }
 
+/// A task removed from its note at the person's ask (the Calendar's Delete): its line and the lines indented under it
+/// (`today::delete_ref`). Answers `{ line, text }`, what `task/restore` takes back (the undo); its notices go.
+async fn task_delete(State(st): S, Json(t): Json<TaskRef>) -> Result<Json<serde_json::Value>> {
+    let path = t.path.clone();
+    let (line, text) = with_ws(&st, move |ws| crate::today::delete_ref(&ws, &t)).await?;
+    st.bus.publish(Event::Fs { paths: vec![path.clone()] });
+    crate::notice_actions::task_done(&st.bus, &path, text.split('\n').next().unwrap_or_default());
+    Ok(Json(serde_json::json!({ "line": line, "text": text })))
+}
+
+#[derive(serde::Deserialize)]
+struct TaskRestore {
+    path: String,
+    line: u32,
+    text: String,
+}
+
+/// The undo of `task/delete`: the lines put back where they were.
+async fn task_restore(State(st): S, Json(r): Json<TaskRestore>) -> Result<StatusCode> {
+    let path = r.path.clone();
+    with_ws(&st, move |ws| crate::today::restore_lines(&ws, &r.path, r.line, &r.text)).await?;
+    st.bus.publish(Event::Fs { paths: vec![path] });
+    Ok(StatusCode::NO_CONTENT)
+}
+
 #[derive(serde::Deserialize)]
 struct TasksQuery {
     #[serde(default)]
@@ -2777,6 +2802,8 @@ fn router(state: Arc<AppState>) -> Router {
         .route("/api/device", get(device_get))
         .route("/api/task/tick", post(task_tick))
         .route("/api/task/line", post(task_line))
+        .route("/api/task/delete", post(task_delete))
+        .route("/api/task/restore", post(task_restore))
         .route("/api/notices", get(notices_get))
         .route("/api/notices/action", post(notice_press))
         .route("/api/notices/withdraw", post(notices_withdraw))

@@ -33,6 +33,12 @@ export const slug = (s: string): string =>
   s.normalize("NFD").replace(/\p{M}+/gu, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
 
 /** A picture: it opens in the image pane and keeps its extension in its name. */
+/** The wikilink to a vault file, as Obsidian writes it: its name (a note without `.md`), `![[…]]` for a picture to
+ *  show it (`embed`). Copy link, a pane's Copy link and a file dropped into a note all write this one. */
+export function wikilinkFor(path: string, opts: { embed?: boolean } = {}): string {
+  const name = basename(path).replace(/\.md$/i, "");
+  return `${opts.embed && IMAGE_RE.test(path) ? "!" : ""}[[${name}]]`;
+}
 export const IMAGE_RE = /\.(png|jpe?g|gif|svg|webp|avif|jxl|bmp|ico)$/i;
 
 /** A text note: its extension is never shown outside the file explorers. */

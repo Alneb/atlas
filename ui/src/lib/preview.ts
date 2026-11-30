@@ -212,15 +212,31 @@ let installed = false;
 export function installPreviews(): void {
   if (installed) return;
   installed = true;
+  // a mouseover with no movement is the page moving under a still pointer (a collapsed sidebar sliding open, a scroll):
+  // not a hover. Its target waits for the next real move — the bar opening under the pointer showed a tab's card.
+  // Told apart by place, not time: the bar opens within a few ms of the move that asked for it.
+  // (WebKit also sends a mousemove after a layout change, at the same place: only a change of place is a move)
+  let still: Element | null = null, lx = -1, ly = -1;
+  document.addEventListener("mousemove", (e) => {
+    if (e.clientX === lx && e.clientY === ly) return;
+    lx = e.clientX; ly = e.clientY;
+    if (still) { const el = still; still = null; if (el.contains(e.target as Node)) over(el); }
+  }, { passive: true, capture: true });
   document.addEventListener("mouseover", (e) => {
     const el = e.target as Element;
+    // a real one comes at a new place, before that place's mousemove; at the place last moved to, the page moved
+    if (e.clientX === lx && e.clientY === ly && !card.contains(el)) { still = el; return; }
+    still = null;
+    over(el);
+  });
+  function over(el: Element): void {
     if (card.contains(el)) { clearTimeout(hideT); return; }
     const t = el instanceof Element ? targetOf(el) : null;
     if (same(t, wanted) && t) { clearTimeout(hideT); return; }
     if (!t && anchor?.within?.contains(el)) return; // a terminal link's card: xterm says when the link is left
     const at = t ? (el.closest("[data-tab-id]") ?? el) : null; // beside the whole tab row, not the word under the pointer
     want(t, at && { rect: () => at.getBoundingClientRect(), inBar: !!at.closest("[data-tab-id]") });
-  });
+  }
   // a click, a key or the window losing focus ends it: the preview never stands in the way
   const off = () => { clearTimeout(showT); wanted = null; hide(); };
   document.addEventListener("mousedown", (e) => { if (!card.contains(e.target as Node)) off(); }, true);
