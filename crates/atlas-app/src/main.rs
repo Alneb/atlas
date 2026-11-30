@@ -558,7 +558,12 @@ fn main() -> anyhow::Result<()> {
     let url = std::env::var("ATLAS_UI_URL").ok().or_else(|| dev.as_ref().map(|d| d.url.clone())).unwrap_or_else(|| server.open_url());
     eprintln!("atlas-app: workspace {} served at {}; window → {url}", server.info().root.display(), server.url());
     watch_for_update(server.url());
-    let url: tauri::Url = url.parse()?;
+    let mut url: tauri::Url = url.parse()?;
+    // the first-run placeholder: the page mounts its welcome screen straight away (ui main.ts reads `#welcome`
+    // synchronously; a redirect keeps the fragment), never the workspace first
+    if root.join(atlas_core::vaults::WELCOME_MARK).is_file() {
+        url.set_fragment(Some("welcome"));
+    }
     let core = server.url();
     let server = Some(server);
     let vault = root.clone();

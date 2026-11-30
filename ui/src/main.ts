@@ -36,7 +36,7 @@ import { startTips } from "./lib/tips";
 attachPenBridge();
 startTips(); // the buttons' delayed tooltips, drawn above every panel (tips.ts)
 guardResizing(); // a divider drag whose end was lost never leaves terminals without the pointer (resize-guard.ts)
-import { mount } from "svelte";
+import { mount, unmount } from "svelte";
 import App from "./App.svelte";
 import CaptureWindow from "./CaptureWindow.svelte";
 
@@ -47,20 +47,27 @@ import WelcomeScreen from "./components/WelcomeScreen.svelte";
 import { api } from "./lib/api";
 
 /** The desktop's first-run placeholder folder (`.atlas/welcome-screen`, written by the desktop app before any vault is
- *  known): it gets the welcome screen, not a workspace over a folder nobody works in. Asked once, before mounting; an
- *  error (an older core) is a vault like any other. */
+ *  known) gets the welcome screen, not a workspace over a folder nobody works in. The desktop opens its window at
+ *  `#welcome`, read here synchronously; any other way in (the tray's window, a reload) mounts the app at once as always
+ *  — keys pressed right after the load must reach it — and swaps it for the welcome screen when the core says so. */
 async function placeholder(): Promise<boolean> {
   try { return await api.exists(".atlas/welcome-screen" as Parameters<typeof api.exists>[0]); } catch { return false; }
 }
 
-let mounted: ReturnType<typeof mount> | undefined;
+const target = document.getElementById("app")!;
+let mounted: ReturnType<typeof mount>;
 if (location.hash === "#capture") {
-  mounted = mount(CaptureWindow, { target: document.getElementById("app")! });
+  mounted = mount(CaptureWindow, { target });
+} else if (location.hash === "#welcome") {
+  mounted = mount(WelcomeScreen, { target });
 } else {
-  // the question is short (a stat on this machine's core); keys pressed meanwhile reach the screen once mounted
+  mounted = mount(App, { target });
+  void import("./lib/ui-reload").then((m) => m.watchUiBuild()); // a new UI reloads in place
   void placeholder().then((first) => {
-    mounted = mount(first ? WelcomeScreen : App, { target: document.getElementById("app")! });
-    void import("./lib/ui-reload").then((m) => m.watchUiBuild()); // a new UI reloads in place
+    if (!first) return;
+    void unmount(mounted);
+    target.replaceChildren();
+    mounted = mount(WelcomeScreen, { target });
   });
 }
 export default mounted;
