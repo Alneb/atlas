@@ -36,6 +36,9 @@ modules:
       - install -Dm644 io.github.alneb.Atlas.Capture.desktop /app/share/applications/io.github.alneb.Atlas.Capture.desktop
       - install -Dm644 io.github.alneb.Atlas.desktop /app/share/applications/io.github.alneb.Atlas.desktop
       - install -Dm644 io.github.alneb.Atlas.metainfo.xml /app/share/metainfo/io.github.alneb.Atlas.metainfo.xml
+      # the licence texts where Flatpak keeps them (Atlas's, the third-party notice)
+      - install -Dm644 LICENSE /app/share/licenses/io.github.alneb.Atlas/AGPL-3.0.txt
+      - install -Dm644 THIRD-PARTY.md /app/share/licenses/io.github.alneb.Atlas/THIRD-PARTY.md
       - install -Dm644 atlas.svg /app/share/icons/hicolor/scalable/apps/io.github.alneb.Atlas.svg
       # PNGs beside the SVG: docks and software centres that skip scalable icons (and the AppStream icon cache) find one
       - install -Dm644 128x128.png /app/share/icons/hicolor/128x128/apps/io.github.alneb.Atlas.png
@@ -61,6 +64,10 @@ modules:
         path: io.github.alneb.Atlas.metainfo.xml
       - type: file
         path: ../icon/atlas.svg
+      - type: file
+        path: ../../LICENSE
+      - type: file
+        path: ../../docs/THIRD-PARTY.md
       - type: file
         path: ../../crates/atlas-app/icons/128x128.png
       - type: file

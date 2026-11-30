@@ -5,6 +5,25 @@ and versions follow [Semantic Versioning](https://semver.org/) once 1.0 is out.
 
 ## [Unreleased]
 
+### Security
+
+- A plugin's requests (`atlas.fetch`, media) can no longer reach the vault's own Atlas nor send its headers
+  (`x-atlas…`, the proxy's user header, `Upgrade`): a plugin allowed any host could otherwise act as you through the
+  local core. Redirects into it are not followed, and a host name on its port is held to the address first found.
+
+### Added
+
+- Settings → Overview links the source of the running version (its release tag); the desktop packages and the Flatpak
+  carry the licence texts (Atlas's, the third-party notice, the vendored code's).
+- The first paint is the theme's background with "Opening Atlas…" on a slow start, never a white or empty window.
+
+### Fixed
+
+- Windows: the window no longer stays empty about 20 s at start (WebView2's own proxy discovery held the first page;
+  the system's WinHTTP service finds the proxy instead), and a touchpad pinch reaches the page.
+- The app mounts at once again, so keys pressed right after it loads are not lost (the welcome screen is chosen by the
+  window's address instead of a request).
+
 ## [0.5.1] - 2026-11-30
 
 ### Added

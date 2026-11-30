@@ -49,7 +49,8 @@ import { api } from "./lib/api";
 /** The desktop's first-run placeholder folder (`.atlas/welcome-screen`, written by the desktop app before any vault is
  *  known) gets the welcome screen, not a workspace over a folder nobody works in. The desktop opens its window at
  *  `#welcome`, read here synchronously; any other way in (the tray's window, a reload) mounts the app at once as always
- *  — keys pressed right after the load must reach it — and swaps it for the welcome screen when the core says so. */
+ *  — keys pressed right after the load must reach it — and, at the placeholder's address (`/v/Welcome/`), swaps it for
+ *  the welcome screen when the core says so. */
 async function placeholder(): Promise<boolean> {
   try { return await api.exists(".atlas/welcome-screen" as Parameters<typeof api.exists>[0]); } catch { return false; }
 }
@@ -63,7 +64,8 @@ if (location.hash === "#capture") {
 } else {
   mounted = mount(App, { target });
   void import("./lib/ui-reload").then((m) => m.watchUiBuild()); // a new UI reloads in place
-  void placeholder().then((first) => {
+  // only at the placeholder's own address (the desktop serves it as /v/Welcome/): no other start pays the request
+  if (/^\/v\/Welcome\//.test(location.pathname)) void placeholder().then((first) => {
     if (!first) return;
     void unmount(mounted);
     target.replaceChildren();

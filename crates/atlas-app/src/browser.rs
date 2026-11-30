@@ -4,7 +4,7 @@
 //! panel. Keys, from a small script in every page: Alt+← / Alt+→ back / forward, Super+Shift+O the page in the desktop's
 //! browser (Super: Atlas's own action, docs/guides/KEYS.md; Super+O is the outline), Ctrl+W close, F5 / Ctrl+R reload (a browser's usual keys). docs/WEB-WINDOWS.md.
 use atlas_core::config::WebConfig;
-use tauri::{AppHandle, Manager, WebviewUrl, WebviewWindowBuilder};
+use tauri::{AppHandle, Manager, WebviewUrl};
 
 /// The keys a browsing window adds to every page. Actions leave the page as an `atlas-browser:` address, which the
 /// window catches in `on_navigation` (a page cannot reach the app any other way).
@@ -30,7 +30,7 @@ pub fn open(app: &AppHandle, url: tauri::Url, outside: fn(&str)) {
     static N: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
     let label = format!("web-{}", N.fetch_add(1, std::sync::atomic::Ordering::Relaxed));
     let (app2, label2, app3) = (app.clone(), label.clone(), app.clone());
-    let built = WebviewWindowBuilder::new(app, &label, WebviewUrl::External(url.clone()))
+    let built = crate::window(app, &label, WebviewUrl::External(url.clone()))
         .title(url.host_str().unwrap_or("Web"))
         .inner_size(1180.0, 860.0)
         .initialization_script(KEYS)

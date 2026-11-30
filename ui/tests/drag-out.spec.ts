@@ -50,7 +50,10 @@ test("a file row dropped in a note links it; dropped at the pane's edge it opens
   await page.keyboard.press("Enter");
   await expect(page.locator(".cm-content", { hasText: "first line" })).toBeVisible();
   await page.keyboard.press("Meta+Shift+f"); // the Files pane
-  await page.locator('.row.is-dir[data-path="notes"]').first().click();
+  // opened only when it is closed: a click on an open folder (left open by another spec of the shared vault) closes it
+  const folder = page.locator('.row.is-dir[data-path="notes"]').first();
+  await folder.waitFor();
+  if (!(await folder.locator(".chev.open").count())) await folder.click();
   const row = page.locator('.row[data-path="notes/hubbard.md"]').first();
   await row.waitFor();
   const pane = page.locator(".dv-groupview", { has: page.locator(".cm-content", { hasText: "first line" }) }).first();

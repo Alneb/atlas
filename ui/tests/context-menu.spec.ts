@@ -3,7 +3,7 @@ import { openFile } from "./open";
 
 // "improve the right click modals in general, more responsive": the one menu component
 // (components/ContextMenu.svelte) — keys move in it, it stays inside the window, rows have icons.
-test("a tab's menu: arrows and a letter move, it stays in a small window, Esc closes", async ({ page }) => {
+test("a tab's menu: arrows move, typing filters, it stays in a small window, Esc closes", async ({ page }) => {
   await page.setViewportSize({ width: 900, height: 420 });
   await page.goto("/");
   await page.getByText("Finish the GW notes.").waitFor();
@@ -21,8 +21,11 @@ test("a tab's menu: arrows and a letter move, it stays in a small window, Esc cl
   expect(await focused()).toBe("Move to Trash…"); // the last row since 0ad8045 (a note's tab deletes it)
   await page.keyboard.press("ArrowDown"); // wraps
   expect(await focused()).toBe(first);
-  await page.keyboard.press("r");
-  expect(await focused()).toBe("Reveal in file tree");
+  // typing filters the rows and the first match takes the keys; Esc clears the filter, a second Esc closes
+  await page.keyboard.type("reveal");
+  await expect.poll(focused).toMatch(/Reveal in file tree$/);
+  await page.keyboard.press("Escape");
+  await expect(menu).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(menu).toBeHidden();
   await expect(tab, "Esc closed the menu and nothing else").toBeVisible();
@@ -38,8 +41,8 @@ test("a tab's menu: arrows and a letter move, it stays in a small window, Esc cl
   expect(box.y + box.height).toBeLessThanOrEqual(edge.height);
   expect(box.x + box.width).toBeLessThanOrEqual(edge.width);
   // Enter runs the row that has the keys ("Copy path": nothing of the shared fixture changes)
-  await page.keyboard.press("c");
-  expect(await focused()).toBe("Copy path");
+  await page.keyboard.type("copy path");
+  await expect.poll(focused).toMatch(/Copy path$/);
   await page.keyboard.press("Enter");
   await expect(menu).toBeHidden();
   await expect(tab, "not pinned, not closed").toBeVisible();

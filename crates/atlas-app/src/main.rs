@@ -47,6 +47,26 @@ fn webkit_rendering(root: &std::path::Path) {
     eprintln!("atlas-app: rendering {mode:?} → {}", if compatible { "compatible (no DMA-BUF)" } else { "accelerated" });
 }
 
+/// WebView2's arguments on Windows: wry's own (no mini menu, no SmartScreen, media may play unasked — they are repeated
+/// because these replace wry's), and the proxy found by Windows' WinHTTP service. Chromium's own discovery
+/// ("Automatically detect settings", WPAD) holds the first request — the core's page on 127.0.0.1 too — until it gives
+/// up, about 20 s where no proxy answers: the window stayed empty that long. WinHTTP finds the same proxy and remembers
+/// the answer, so proxies keep working.
+#[cfg(any(windows, test))]
+const WEBVIEW2_ARGS: &str = "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection --autoplay-policy=no-user-gesture-required --winhttp-proxy-resolver";
+
+/// Every window's builder (the main window, the capture box, web tabs, sign-in and remote windows): the same WebView2
+/// arguments for all, as WebView2 will not open two windows with different ones on one data folder. Zoom on, on
+/// Windows: wry turns WebView2's pinch zoom off with its zoom keys, and a touchpad pinch then never reached the page
+/// (graph, PDF, pane zoom); it must be on before the first navigation. The page keeps zoom its own: nav-input.ts
+/// `noPageZoom` cancels Ctrl+wheel after the view under it zoomed, the keymap takes Ctrl+plus/minus/0.
+pub(crate) fn window<'a, R: tauri::Runtime, M: tauri::Manager<R>>(app: &'a M, label: impl Into<String>, url: WebviewUrl) -> WebviewWindowBuilder<'a, R, M> {
+    let built = WebviewWindowBuilder::new(app, label, url);
+    #[cfg(windows)]
+    let built = built.additional_browser_args(WEBVIEW2_ARGS).zoom_hotkeys_enabled(true);
+    built
+}
+
 /// The vault to show: the folder given on the command line, else the one opened most recently, else (first run) a
 /// placeholder folder the page shows as its welcome screen (ui WelcomeScreen.svelte), not as a vault: create, open or
 /// connect. Marked by `.atlas/welcome-screen` (`atlas_core::vaults::WELCOME_MARK`), which also keeps it off the vault list.
@@ -196,7 +216,7 @@ fn capture_window(root: PathBuf) -> anyhow::Result<()> {
     tauri::Builder::default()
         .setup(move |app| {
             let handle = app.handle().clone();
-            WebviewWindowBuilder::new(app, "capture", WebviewUrl::External(url))
+            window(app, "capture", WebviewUrl::External(url))
                 .title("Atlas capture")
                 // OS file drops reach the page's own `drop` (the editor, the explorer, the capture popup); Tauri's
                 // handler would take them first (on Windows the page then never sees a dropped file)
@@ -258,7 +278,7 @@ fn remote_window(url: tauri::Url) -> anyhow::Result<()> {
         .invoke_handler(tauri::generate_handler![webauthn_get])
         .setup(move |app| {
             webauthn_capability(app, "main"); // the server's gate signs in inside this window
-            WebviewWindowBuilder::new(app, "main", WebviewUrl::External(url))
+            window(app, "main", WebviewUrl::External(url))
                 .initialization_script(WEBAUTHN_SCRIPT)
                 .title(format!("Atlas — {host}"))
                 // OS file drops reach the page's own `drop` (the editor, the explorer, the capture popup); Tauri's
@@ -735,7 +755,7 @@ impl MainSpec {
         let (handle, core, vault, vault_bg) = (app.clone(), self.core.clone(), self.vault.clone(), self.vault.clone());
         let off_app = OffApp { home: self.home.clone(), handle: handle.clone(), vault: vault.clone() };
         let spec = self.clone();
-        let main = WebviewWindowBuilder::new(app, label, WebviewUrl::External(url))
+        let main = window(app, label, WebviewUrl::External(url))
             .title(title)
             .initialization_script(frames_any_page(self.frames));
         // a web tab's frame: its address, history, find and Atlas's keys (frame_page.js; inert elsewhere), in an
@@ -926,7 +946,7 @@ fn signin_window(app: &tauri::AppHandle, page: tauri::Url, back: tauri::Url, cor
     static N: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
     let label = format!("signin-{}", N.fetch_add(1, std::sync::atomic::Ordering::Relaxed));
     let (app2, label2) = (app.clone(), label.clone());
-    let built = WebviewWindowBuilder::new(app, &label, WebviewUrl::External(page.clone()))
+    let built = window(app, &label, WebviewUrl::External(page.clone()))
         .initialization_script(WEBAUTHN_SCRIPT) // the provider's page may ask for the security key (webauthn.rs)
         .title("Sign in — Atlas")
         .inner_size(520.0, 720.0)
@@ -1047,7 +1067,7 @@ fn door_window(app: &tauri::AppHandle, page: tauri::Url, core: String) {
     let label = format!("door-{}", N.fetch_add(1, std::sync::atomic::Ordering::Relaxed));
     let host = page.host_str().unwrap_or_default().to_ascii_lowercase();
     let done = std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false));
-    let built = WebviewWindowBuilder::new(app, &label, WebviewUrl::External(page.clone()))
+    let built = window(app, &label, WebviewUrl::External(page.clone()))
         .initialization_script(WEBAUTHN_SCRIPT) // the security key (webauthn.rs)
         .title(format!("Sign in to {host} — Atlas"))
         .inner_size(520.0, 720.0)
@@ -1226,6 +1246,14 @@ fn dev_ui(core: &str, key: Option<&str>) -> anyhow::Result<DevUi> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn webview2_finds_its_proxy_through_winhttp_and_keeps_wrys_defaults() {
+        assert!(WEBVIEW2_ARGS.split(' ').any(|a| a == "--winhttp-proxy-resolver"));
+        // these replace wry's own: its defaults are repeated, first
+        assert!(WEBVIEW2_ARGS.starts_with("--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection --autoplay-policy=no-user-gesture-required "));
+        assert!(!WEBVIEW2_ARGS.contains("--no-proxy-server"), "a proxy the system names must keep working");
+    }
 
     #[test]
     fn a_vaults_address_splits_into_its_host_and_its_prefix() {

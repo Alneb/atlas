@@ -81,6 +81,11 @@ impl Media {
             None => {
                 let perm = plugins::permissions(root, id)?;
                 let url = plugin_net::checked_url(&perm, id, &req.url)?;
+                // never the core itself nor its headers (plugin_net::guard); a host name on the core's port cannot be
+                // pinned for the player's later requests, so it is refused here
+                if plugin_net::guard(root, id, &url, req.headers.keys())?.1.is_some() {
+                    return Err(crate::Error::BadRequest(format!("media: {} is on this vault's Atlas's port", url.host_str().unwrap_or_default())));
+                }
                 let mut headers = Vec::new();
                 for (name, v) in &req.headers {
                     headers.push((name.clone(), plugin_net::header_value(&perm, secrets, id, v)?));

@@ -72,7 +72,8 @@ test("the desktop's first-run placeholder shows the welcome screen, not a worksp
   mkdirSync(join(VAULT, ".atlas"), { recursive: true });
   writeFileSync(mark, "placeholder\n");
   try {
-    await page.goto(`http://127.0.0.1:${PORT}/`);
+    // as the desktop opens its placeholder: at `#welcome` (crates/atlas-app main.rs)
+    await page.goto(`http://127.0.0.1:${PORT}/#welcome`);
     const screen = page.getByTestId("welcome-screen");
     await expect(screen.getByRole("heading", { name: "Welcome to Atlas" })).toBeVisible({ timeout: 20_000 });
     await expect(screen.getByRole("button", { name: /Create a vault/ })).toBeVisible();

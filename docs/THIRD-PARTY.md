@@ -1,6 +1,8 @@
 # Third-party code inside this repository
 
-Atlas is licensed AGPL-3.0-or-later (`LICENSE`), except its plugin SDK (`crates/atlas-plugin`, `crates/atlas-core/sdk/js`), which is MIT OR Apache-2.0 so plugins may carry any licence. These parts come from elsewhere and keep their own licences:
+Atlas is licensed AGPL-3.0-or-later (`LICENSE`), except its plugin SDK (`crates/atlas-plugin`, `crates/atlas-core/sdk/js`), which is MIT OR Apache-2.0 so plugins may carry any licence. The source of each release is its tag on GitHub (`https://github.com/Alneb/atlas/tree/v<version>`, linked from
+Settings → Overview); the desktop packages carry `LICENSE`, this file and the vendored licences below in a `licenses/`
+folder, the Flatpak in `/app/share/licenses/io.github.alneb.Atlas/`. These parts come from elsewhere and keep their own licences:
 
 | path | what | licence | changes |
 |---|---|---|---|

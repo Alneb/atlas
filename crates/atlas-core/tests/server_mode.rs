@@ -213,7 +213,10 @@ async fn the_desktop_core_serves_every_vault_of_its_list_each_started_when_first
     // Busy is open in another Atlas: a live process that is not this one (a child waiting on its input; pid 1 is no
     // process on Windows)
     let mut other_atlas = if cfg!(windows) { std::process::Command::new("cmd").args(["/C", "pause"]).stdin(std::process::Stdio::piped()).stdout(std::process::Stdio::null()).spawn() } else { std::process::Command::new("cat").stdin(std::process::Stdio::piped()).spawn() }.unwrap();
-    let busy = serde_json::json!({ "port": 1, "pid": other_atlas.id(), "root": c.canonicalize().unwrap(), "path": "" });
+    // the other Atlas must also answer on its port (vaults::served_elsewhere): a listener held for the test's length,
+    // where port 1 (nothing listening) made the refusal depend on the machine
+    let other_port = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+    let busy = serde_json::json!({ "port": other_port.local_addr().unwrap().port(), "pid": other_atlas.id(), "root": c.canonicalize().unwrap(), "path": "" });
     std::fs::write(c.join(".atlas/cache/server.json"), busy.to_string()).unwrap();
     let list = home.path().join("vaults.toml");
     std::fs::write(&list, format!("[[vault]]\nname = \"My Notes\"\npath = {:?}\nlast_opened = 2\n\n[[vault]]\nname = \"Busy\"\npath = {:?}\nlast_opened = 1\n", b, c)).unwrap();
@@ -237,6 +240,7 @@ async fn the_desktop_core_serves_every_vault_of_its_list_each_started_when_first
     assert!(page.contains(r#"__ATLAS_API__="/v/My-Notes""#), "the page is told where its API is");
 
     assert_eq!(get("/v/Busy/").await.unwrap().status(), StatusCode::CONFLICT, "open in another Atlas: not started twice");
+    drop(other_port);
     let _ = other_atlas.kill();
     let _ = other_atlas.wait();
     assert_eq!(get("/v/Nowhere/").await.unwrap().status(), StatusCode::NOT_FOUND);

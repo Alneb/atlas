@@ -15,9 +15,21 @@
       // an e-ink screen in the app: black on white from the first paint, the settings still loading (or unreachable)
       try { if (window.AtlasNative && AtlasNative.eink() === "true") { document.documentElement.classList.add("eink"); document.documentElement.dataset.theme = "light"; } } catch {}
     </script>
+    <style>
+      /* the first paint, before the styles and the app load: the theme's background (tokens.css --bg-app, the same as
+         the desktop window's paint_before_page) and a quiet line while a slow start (a big vault, a phone) takes its time;
+         the line goes once the app has drawn anything. :where keeps these weaker than the real styles. */
+      :where(html) { background: #101216; color: #8a919e; }
+      :where(html[data-theme="light"]) { background: #eceef2; color: #6b7280; }
+      :where(html.eink) { background: #ffffff; color: #000000; }
+      #boot { position: fixed; inset: 0; display: grid; place-items: center; font: 14px system-ui, sans-serif; letter-spacing: 0.02em; pointer-events: none; animation: boot-in 0.3s 0.4s both; }
+      #app:not(:empty) + #boot { display: none; }
+      @keyframes boot-in { from { opacity: 0; } to { opacity: 1; } }
+    </style>
   </head>
   <body>
     <div id="app"></div>
+    <div id="boot" aria-hidden="true">Opening Atlas…</div>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>
