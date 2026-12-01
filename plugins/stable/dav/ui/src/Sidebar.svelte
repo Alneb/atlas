@@ -31,7 +31,7 @@
   async function makeCalendar(account: string) {
     const n = newName.trim();
     naming = null; newName = "";
-    if (n) await cal.addLocalCalendar(account, n);
+    if (n) await cal.addLocalCalendar(account || null, n);
   }
   function label(s: Source) { return s.error ? `${s.name} — ${s.error}` : s.writable ? s.name : `${s.name} (read-only)`; }
 </script>
@@ -105,7 +105,16 @@
       </li>
     {/if}
   </ul>
-  <button class="link add" onclick={() => cal.atlas.plugin.openSettings()}><Icon name="plus" size={13} />Add an account, a local calendar or a subscription…</button>
+  <!-- a calendar of your own, kept as a .ics file in the vault: no account to set up first (the local account is made
+       the first time) -->
+  {#if naming === "\u0000new"}
+    <!-- svelte-ignore a11y_autofocus -->
+    <input class="newcal" placeholder="New calendar's name, Enter" aria-label="New calendar's name" bind:value={newName} autofocus
+      onkeydown={(ev) => { if (ev.key === "Enter") void makeCalendar(""); else if (ev.key === "Escape") naming = null; }} onblur={() => (naming = null)} />
+  {:else}
+    <button class="link add" onclick={() => { naming = "\u0000new"; newName = ""; }} title="A calendar kept in the vault (calendars/<name>.ics), readable by any calendar app"><Icon name="plus" size={13} />New calendar</button>
+  {/if}
+  <button class="link add" onclick={() => cal.atlas.plugin.openSettings()}><Icon name="gear" size={13} />Connect an account or subscribe…</button>
 </div>
 
 <style>

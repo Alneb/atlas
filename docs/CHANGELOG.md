@@ -5,6 +5,8 @@ and versions follow [Semantic Versioning](https://semver.org/) once 1.0 is out.
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-01
+
 ### Added
 - An agent's conversation, rendered, in its own terminal tab: a switch at the top of a Claude or Codex tab goes between the terminal and the **Rendered** chat (Super+Alt+K too). The chat was rewritten from scratch, one for both agents: steps on a rail of dots that open on their diff or output, reads and searches folded into one "Explored" line, the files each turn changed, the plan pinned while unfinished, the context used, and a live bar with the agent's own status line, the time and Stop. Its prompt types into the running agent (`/` completes its commands; a message sent while it works waits and goes when the turn ends), and a permission it asks shows with Yes / No. New lines show within a moment (the helper waits on the file instead of looking once a second).
 - Plugins: `atlas.terminal.face({ id, title, icon, view })` (API 39), another face of a plugin's agent tabs drawn in the tab, with `atlas.pane.terminal` to type into the program (`submit`, `keys`, `screen`, `started`).
@@ -17,6 +19,8 @@ and versions follow [Semantic Versioning](https://semver.org/) once 1.0 is out.
 - Bases: a column can say how its values read — "Format…" in a number or date column's menu (`properties: {note.x: {format: "#,##0.00"}}`, an Atlas addition Obsidian ignores): a number pattern (`0`, `0.00`, `#,##0`, `0%`, `$0.00`, `0 kg`) or a date pattern (`MMM YYYY`, `YY.MM-DD`), in place of a `date(…).format()` formula per column. Sorting, filters and edits keep the value; agents' `atlas_base` gets the formatted text.
 - "Properties: values written several ways": a view listing each property whose values differ only in case or a plural, with how many notes use each spelling; pick one, see which notes would change, then write it. A note's properties say "Also written “Report” (2)" under such a value.
 - Property values in several spellings, found and made one: the MCP's `atlas_property_variants` lists a property's values that differ only in case or a plural ending (`Report` / `report`, `collection` / `collections`), the commonest spelling first; `atlas_rename_property_value` writes one spelling into every note that uses another (a dry run listing the notes unless `apply`).
+
+- Calendar 1.17.0: Settings open on "Your calendars" — every calendar in one list with shown, colour, where new events go and deadlines, and buttons to make a calendar in the vault, connect Google / Outlook / a CalDAV server, or subscribe. A calendar in the vault needs no account set up first, and the pane's side panel always offers "New calendar". The form below is regrouped (View, Reminders, Notes; sync and ntfy details folded as advanced).
 
 ### Fixed
 - Calendar 1.16.1: the quick add bar can be put away — its toolbar button (and `q`) now hide it again, it has a ✕, and Escape closes it wherever the focus is in the calendar (it closed only from its own box).

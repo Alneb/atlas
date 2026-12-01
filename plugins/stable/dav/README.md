@@ -24,6 +24,10 @@ subscriptions; invitations answered from the Email plugin; and tools for agents.
 - **Quick add** (`q`): a line in English, Spanish or French ("lunch with Ana tomorrow 13:00"), previewed as you type.
 - **The side panel**: a mini month, one heading per account with its calendars (show / hide, colour), the
   subscriptions, and — when switched on — your important notes as a calendar.
+- **Your calendars** (first on its Settings page): every calendar in one list — the vault's own, each account's,
+  the subscriptions — with shown / hidden, its colour, where new events go and which hold deadlines; and three
+  buttons: **New calendar in the vault**, **Connect an account** (Google, Outlook / Microsoft 365, or a CalDAV
+  server), **Subscribe by address**. The side panel of the pane has **New calendar** too.
 - **Local calendars, with no server**: an account card with Server `local` (the "Local (files in the vault)"
   preset) makes every `.ics` file in its folder (`calendars/` by default) a calendar. The file is the truth: one
   `VCALENDAR` holding every event, readable by Thunderbird, GNOME Calendar or any other app, synced with the vault like

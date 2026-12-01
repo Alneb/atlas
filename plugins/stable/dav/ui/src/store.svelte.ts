@@ -2,7 +2,7 @@
 // the view and the day it is on, and every change — made on screen first (optimistic), written behind, with an Undo
 // in the toast and a roll-back with the reason when the server refuses (UI-STYLE §4).
 import { Steps } from "../../../../../ui/src/lib/pane-nav";
-import { addDays, addMonths, agendaRange, agendaStep, call, evEnd, evStart, hourCycle, hueColor, isSpan, sameDay, startOfDay, startOfWeek, wall, weekStart, ymd, TASKS, type Account, type Answer, type Ev, type PluginApi, type Source, type Span, type TaskRow } from "./api";
+import { addDays, addMonths, agendaRange, agendaStep, call, evEnd, evStart, hourCycle, hueColor, isSpan, localAccount, sameDay, startOfDay, startOfWeek, wall, weekStart, ymd, TASKS, type Account, type Answer, type Ev, type PluginApi, type Source, type Span, type TaskRow } from "./api";
 
 export type View = "day" | "week" | "workweek" | "month" | "agenda" | "year";
 export type Scope = "this" | "following" | "all";
@@ -331,9 +331,11 @@ export class Cal {
   // ----- changes
 
   /** A new calendar of a local account: a `.ics` file in its folder (the engine's `new_calendar`), then listed. */
-  async addLocalCalendar(account: string, name: string): Promise<void> {
+  /** A new `.ics` calendar in a local account (`account`; none: the local account, made first when there is none). */
+  async addLocalCalendar(account: string | null, name: string): Promise<void> {
     try {
-      const r = await call<{ id: string | null; path: string; errors: string[] }>(this.atlas, "new_calendar", { account, name });
+      const into = account ?? (await localAccount(this.atlas.plugin.settings, (patch) => this.atlas.plugin.saveSettings(patch)));
+      const r = await call<{ id: string | null; path: string; errors: string[] }>(this.atlas, "new_calendar", { account: into, name });
       await this.loadSources();
       await this.load(true);
       this.toast(`New calendar “${name}” · ${r.path}`, "success", undefined, { label: "Open the file", run: () => this.atlas.open(r.path) });

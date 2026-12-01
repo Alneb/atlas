@@ -2473,8 +2473,19 @@ function sa(e) {
 		return null;
 	}
 }
+async function ca(e, t) {
+	let n = Array.isArray(e.accounts) ? e.accounts : [], r = n.find((e) => e.server === "local");
+	if (r?.name) return String(r.name);
+	let i = new Set(n.map((e) => String(e.name ?? ""))), a = "local";
+	for (let e = 2; i.has(a); e++) a = `local-${e}`;
+	return await t({ accounts: [...n, {
+		name: a,
+		server: "local",
+		folder: "calendars"
+	}] }), a;
+}
 // plugins/stable/dav/ui/src/Icon.svelte
-var ca = {
+var la = {
 	calendar: "M4 6h16v14H4zM4 10h16M8 3v4M16 3v4",
 	back: "M15 18l-6-6 6-6",
 	right: "M9 6l6 6-6 6",
@@ -2499,20 +2510,20 @@ var ca = {
 	link: "M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1",
 	backlink: "M21 3L11 13M11 7v6h6M19 14v6H4V5h6",
 	sparkle: "M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"
-}, la = /* @__PURE__ */ _r("<svg class=\"icon svelte-16m1c18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path></path></svg>"), ua = {
+}, ua = /* @__PURE__ */ _r("<svg class=\"icon svelte-16m1c18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path></path></svg>"), da = {
 	hash: "svelte-16m1c18",
 	code: ".icon.svelte-16m1c18 {flex:none;display:block;}"
 };
-function da(e, t) {
-	Gr(e, ua);
+function fa(e, t) {
+	Gr(e, da);
 	let n = Ei(t, "size", 3, 16), r = Ei(t, "title", 3, "");
-	var i = la(), a = rn(i);
+	var i = ua(), a = rn(i);
 	xn(() => {
-		fi(i, "width", n()), fi(i, "height", n()), fi(i, "aria-hidden", r() ? void 0 : "true"), fi(i, "role", r() ? "img" : void 0), fi(i, "aria-label", r() || void 0), fi(a, "d", ca[t.name] ?? ca.calendar);
+		fi(i, "width", n()), fi(i, "height", n()), fi(i, "aria-hidden", r() ? void 0 : "true"), fi(i, "role", r() ? "img" : void 0), fi(i, "aria-label", r() || void 0), fi(a, "d", la[t.name] ?? la.calendar);
 	}), br(e, i);
 }
-function fa(e, t, n = 30, r = 14) {
-	let i = Pi(t).getTime(), a = Fi(Pi(t), 1).getTime(), o = new ma(), s = e.filter((e) => !Wi(e)).map((e) => ({
+function pa(e, t, n = 30, r = 14) {
+	let i = Pi(t).getTime(), a = Fi(Pi(t), 1).getTime(), o = new ha(), s = e.filter((e) => !Wi(e)).map((e) => ({
 		e,
 		s: Hi(e).getTime(),
 		t: Math.max(Ui(e).getTime(), Hi(e).getTime() + 9e5)
@@ -2527,9 +2538,9 @@ function fa(e, t, n = 30, r = 14) {
 		col: 0,
 		span: 1,
 		cols: 1,
-		box: pa,
+		box: ma,
 		among: o,
-		over: new ma()
+		over: new ha()
 	})).sort((e, t) => e.top - t.top || t.bottom - e.bottom), c = [];
 	for (let e of s) {
 		c = c.filter((t) => t.bottom > e.top);
@@ -2545,7 +2556,7 @@ function fa(e, t, n = 30, r = 14) {
 			xpx: e.host.box.xpx + r,
 			w: e.host.box.w,
 			wpx: e.host.box.wpx - r
-		} : pa, n = e.col / e.cols, i = e.span / e.cols;
+		} : ma, n = e.col / e.cols, i = e.span / e.cols;
 		e.box = {
 			x: t.x + n * t.w,
 			xpx: t.xpx + n * t.wpx,
@@ -2563,12 +2574,12 @@ function fa(e, t, n = 30, r = 14) {
 		endsAfter: e.endsAfter
 	}));
 }
-var pa = {
+var ma = {
 	x: 0,
 	xpx: 0,
 	w: 1,
 	wpx: 0
-}, ma = class {
+}, ha = class {
 	cluster = [];
 	ends = [];
 	end = -Infinity;
@@ -2586,13 +2597,13 @@ var pa = {
 		for (let n of this.cluster) {
 			n.cols = e;
 			let r = n.col + 1;
-			for (; r < e && !ha(t[r], n);) r++;
+			for (; r < e && !ga(t[r], n);) r++;
 			n.span = r - n.col;
 		}
 		this.cluster = [], this.ends = [], this.end = -Infinity;
 	}
 };
-function ha(e, t) {
+function ga(e, t) {
 	let n = 0, r = e.length;
 	for (; n < r;) {
 		let i = n + r >> 1;
@@ -2600,7 +2611,7 @@ function ha(e, t) {
 	}
 	return n < e.length && e[n].top < t.bottom;
 }
-function ga(e, t) {
+function _a(e, t) {
 	if (!t.length) return [];
 	let n = Pi(t[0]).getTime(), r = (e) => Math.round((e - n) / Ni), i = e.filter(Wi).map((e) => {
 		let t = Hi(e).getTime(), n = Ui(e).getTime() - 1;
@@ -2622,11 +2633,11 @@ function ga(e, t) {
 		};
 	});
 }
-function _a(e, t) {
+function va(e, t) {
 	let n = Pi(t).getTime(), r = Fi(Pi(t), 1).getTime();
 	return e.filter((e) => {
 		let t = Hi(e).getTime(), i = Math.max(Ui(e).getTime(), t + 1);
 		return t < r && i > n;
 	});
 }
-export { Tr as $, Bi as A, fi as B, ra as C, nt as Ct, Pi as D, Te as Dt, ea as E, Ee as Et, Ci as F, $r as G, ii as H, xi as I, zr as J, Zr as K, _i as L, zi as M, Di as N, Ki as O, m as Ot, Ei as P, Er as Q, gi as R, na as S, tt as St, Li as T, Ge as Tt, ri as U, di as V, ni as W, Pr as X, Fr as Y, Mr as Z, Ji as _, an as _t, aa as a, vr as at, oa as b, P as bt, Fi as c, or as ct, Xi as d, xn as dt, Ar as et, Mi as f, hn as ft, ta as g, rn as gt, Zi as h, nn as ht, da as i, _r as it, Gi as j, $i as k, Ii as l, Q as lt, Hi as m, tn as mt, ga as n, yr as nt, qi as o, cr as ot, Ui as p, Xt as pt, Gr as q, _a as r, hr as rt, Oi as s, sr as st, fa as t, br as tt, Yi as u, $n as ut, Wi as v, qt as vt, ia as w, Ke as wt, sa as x, mt as xt, Ai as y, F as yt, ui as z };
+export { Er as $, $i as A, ui as B, na as C, tt as Ct, ea as D, Ee as Dt, Li as E, Ge as Et, Ei as F, ni as G, di as H, Ci as I, Gr as J, $r as K, xi as L, Gi as M, zi as N, Pi as O, Te as Ot, Di as P, Mr as Q, _i as R, sa as S, mt as St, ia as T, Ke as Tt, ii as U, fi as V, ri as W, Fr as X, zr as Y, Pr as Z, Ji as _, rn as _t, aa as a, _r as at, Ai as b, F as bt, Fi as c, sr as ct, Xi as d, $n as dt, Tr as et, Mi as f, xn as ft, ta as g, nn as gt, Zi as h, tn as ht, fa as i, hr as it, Bi as j, Ki as k, m as kt, Ii as l, or as lt, Hi as m, Xt as mt, _a as n, br as nt, qi as o, vr as ot, Ui as p, hn as pt, Zr as q, va as r, yr as rt, Oi as s, cr as st, pa as t, Ar as tt, Yi as u, Q as ut, Wi as v, an as vt, ra as w, nt as wt, oa as x, P as xt, ca as y, qt as yt, gi as z };

@@ -185,3 +185,20 @@ export function newEventSeed(arg: unknown): NewEventSeed | null {
     return a?.dialog === "new-event" ? { title: a.title, guests: a.guests, description: a.description } : null;
   } catch { return null; }
 }
+
+/** An account card as the settings keep it (`accounts`, a records list). */
+type Card = Record<string, unknown> & { name?: string; server?: string };
+
+/** The local account new calendars go to: the first card with `server = "local"`, else one added now (`local`,
+ *  folder `calendars/`) — so a calendar can be made from the pane or the settings without setting an account up
+ *  first. `save` writes settings (the section's `ctx.save`, the pane's `saveSettings`). */
+export async function localAccount(settings: Record<string, unknown>, save: (patch: Record<string, unknown>) => Promise<unknown>): Promise<string> {
+  const cards = (Array.isArray(settings.accounts) ? settings.accounts : []) as Card[];
+  const found = cards.find((c) => c.server === "local");
+  if (found?.name) return String(found.name);
+  const taken = new Set(cards.map((c) => String(c.name ?? "")));
+  let name = "local";
+  for (let n = 2; taken.has(name); n++) name = `local-${n}`;
+  await save({ accounts: [...cards, { name, server: "local", folder: "calendars" }] });
+  return name;
+}
