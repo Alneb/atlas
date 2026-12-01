@@ -3,7 +3,7 @@
   // are saved only by Ctrl+S (`[editor] autosave_code`, off); their unsaved text is kept meanwhile in a
   // recovery copy (.atlas/cache/recovery/<path>), offered back when the file is opened again.
   import { errText } from "../lib/text";
-  import { inPhoneApp } from "../lib/eink";
+  import { readFirst } from "../lib/touch";
   import { shownPath } from "../lib/paths";
   import PathCrumbs from "../components/PathCrumbs.svelte";
   import { keepRecovery as rescueCopy, recoveryPath } from "../lib/recovery";
@@ -365,11 +365,11 @@
         // palette or a search box opened meanwhile keeps its keys (vim would read them as commands)
         const a = document.activeElement;
         const asked = openIntent.path === path && Date.now() - openIntent.t < 5000;
-        // the app on a phone or a Boox: a note opens to be read; the keyboard comes with a tap in the text (it covered
+        // a phone, a Boox, a tablet: a note opens to be read; the keyboard comes with a tap in the text (it covered
         // half the screen at every open)
         // asked for, it still leaves a menu or a dialog the user opened while its code loaded
         const elsewhere = a instanceof HTMLElement && !!a.closest('[role="menu"], [role="dialog"]');
-        if (!inPhoneApp() && ((asked && !elsewhere) || !a || a === document.body || host.contains(a))) ed.view.focus();
+        if (!readFirst() && ((asked && !elsewhere) || !a || a === document.body || host.contains(a))) ed.view.focus();
         app.vimMode = ed.vimMode();
         noteEditorActive(panel.id);
       }
@@ -393,7 +393,7 @@
     // linked, unlinked or linked elsewhere in the vault switcher: the chip follows
     window.addEventListener("atlas-mirror-unlinked", askMirror);
     const offActive = panel.onDidActiveChange((e) => {
-      if (e.isActive && ed) { app.vimMode = ed.vimMode(); app.problems = ed.problems(); if (!inPhoneApp()) requestAnimationFrame(() => ed?.view.focus()); }
+      if (e.isActive && ed) { app.vimMode = ed.vimMode(); app.problems = ed.problems(); if (!readFirst()) requestAnimationFrame(() => ed?.view.focus()); }
     });
 
     return () => {

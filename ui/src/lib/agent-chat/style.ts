@@ -27,6 +27,10 @@ export const STYLE = `
 .ac-you { align-self: flex-end; max-width: 85%; background: var(--bg-elev, var(--bg-alt)); border: 1px solid var(--border); border-radius: .9em .9em .25em .9em;
   padding: .45em .85em; }
 .ac-you .ac-text > :first-child { margin-top: 0; } .ac-you .ac-text > :last-child { margin-bottom: 0; }
+.ac-pics { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: .4em; }
+.ac-pic { max-width: 160px; max-height: 120px; border-radius: 6px; border: 1px solid var(--border); cursor: zoom-in; object-fit: cover; }
+.ac-pic.big { max-width: 100%; max-height: none; cursor: zoom-out; }
+.ac-pic-gone { font-size: .85em; color: var(--text-muted); font-style: italic; }
 
 /* the agent's text */
 .ac-text { min-width: 0; overflow-wrap: anywhere; }

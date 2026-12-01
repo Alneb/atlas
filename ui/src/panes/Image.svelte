@@ -7,6 +7,7 @@
   import { onMount } from "svelte";
   import { blobUrl } from "../lib/raw";
   import { wheelPixels, wheelXY } from "../lib/wheel";
+  import { attachTouchPinch } from "../lib/touch-pinch";
   import type { PaneProps } from "../lib/dock";
 
   let { spec }: PaneProps<"image"> = $props();
@@ -61,7 +62,7 @@
 
   let drag = $state<{ x: number; y: number } | null>(null);
   function onDown(e: PointerEvent): void {
-    if (e.button !== 0) return;
+    if (e.button !== 0 || !e.isPrimary) return; // a second finger pinches (attachTouchPinch), it does not drag
     drag = { x: e.clientX - view.x, y: e.clientY - view.y };
     (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
   }
@@ -74,6 +75,14 @@
     zoomAt(1, e.clientX - r.left, e.clientY - r.top);
   }
 
+  /** Drawn, or drawn again after the file changed on disk (lib/raw.ts gives the <img> the new file): the same
+   *  picture size keeps the view where it was, a new one is fitted. */
+  function loaded(i: HTMLImageElement): void {
+    const same = i.naturalWidth === natural.w && i.naturalHeight === natural.h;
+    natural = { w: i.naturalWidth, h: i.naturalHeight };
+    if (!same || view.fit) fitView();
+  }
+
   onMount(() => {
     blobUrl(spec.path).then((u) => (src = u), (err) => (error = String(err)));
   });
@@ -84,18 +93,24 @@
     f.addEventListener("wheel", onWheel, { passive: false });
     const ro = new ResizeObserver(() => { if (view.fit) fitView(); });
     ro.observe(f);
-    return () => { f.removeEventListener("wheel", onWheel); ro.disconnect(); };
+    // two fingers on a touchscreen zoom as a touchpad pinch does; the finger that was dragging stops
+    const offPinch = attachTouchPinch(f, (k, at) => {
+      drag = null;
+      const r = f.getBoundingClientRect();
+      zoomAt(view.s * k, at.x - r.left, at.y - r.top);
+    });
+    return () => { f.removeEventListener("wheel", onWheel); ro.disconnect(); offPinch(); };
   });
 </script>
 
 <!-- svelte-ignore a11y_no_static_element_interactions -->
-<div class="image-pane checker" bind:this={frame} data-wheel onpointerdown={onDown} onpointermove={onMove} onpointerup={() => (drag = null)} ondblclick={onDouble}>
+<div class="image-pane checker" bind:this={frame} data-wheel onpointerdown={onDown} onpointermove={onMove} onpointerup={() => (drag = null)} onpointercancel={() => (drag = null)} ondblclick={onDouble}>
   {#if error}
     <div class="pane-empty"><p class="muted">Could not load image.</p><p class="faint small">{error}</p></div>
   {:else if src}
     <img {src} alt={spec.path} draggable="false" class:grab={!!drag}
       style:transform="translate({view.x}px, {view.y}px) scale({view.s})"
-      onload={(e) => { const i = e.currentTarget as HTMLImageElement; natural = { w: i.naturalWidth, h: i.naturalHeight }; fitView(); }} />
+      onload={(e) => loaded(e.currentTarget as HTMLImageElement)} />
   {/if}
   {#if natural.w}<div class="dims">{natural.w} × {natural.h} · {Math.round(view.s * 100)} % · Ctrl+wheel zooms · double-click: {view.fit ? "100 %" : "fit"}</div>{/if}
 </div>

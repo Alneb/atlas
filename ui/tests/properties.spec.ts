@@ -244,3 +244,18 @@ test("the properties turn into raw text only on purpose", async ({ page }) => {
   await content.getByText("The body.").click();
   await expect(content).not.toContainText("type: Concept");
 });
+
+test.describe("on a touchscreen", () => {
+  test.use({ hasTouch: true });
+  test("inline: a tap on a value edits it, Enter writes it to the file", async ({ page, request }) => {
+    await request.put("/api/file", { headers: H, data: { path: "props/touch.md", text: "---\ntype: Concept\nsummary: a short one\n---\n# Touch\n\nThe body.\n" } });
+    const ed = await note(page, "props/touch.md", "inline");
+    await ed.locator('.note-properties [data-key="summary"] .prop-value').tap();
+    const field = ed.locator('.cm-properties-edit [data-key="summary"] input');
+    await expect(field).toBeFocused();
+    await page.keyboard.type(", tapped");
+    await page.keyboard.press("Enter");
+    await expect.poll(() => read(page, "props/touch.md")).toContain("summary: a short one, tapped\n");
+    await request.post(`/api/fs/trash?path=${encodeURIComponent("props/touch.md")}`, { headers: H });
+  });
+});

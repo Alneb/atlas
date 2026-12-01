@@ -31,6 +31,8 @@ const TAIL_BYTES = 6 << 20;
 const WAIT_MS = 800;
 /** Past this long without the file growing, a turn that looks unfinished is taken as over (the program stopped). */
 const STALE_MS = 10 * 60_000;
+/** How long the agent must stay idle before what waits is sent (sendQueued). */
+const IDLE_HOLD_MS = 2000;
 
 type Step = { row: HTMLElement; body: HTMLElement; kind: ToolKind; done: boolean; open: boolean; input?: Input };
 
@@ -296,6 +298,7 @@ export function mountChat(host: HTMLElement, atlas: PluginApi, source: ChatSourc
     }
     if (!answers.size && result.trim()) step.body.append(toolResult(result, false)); // a shape not known: as it came
   }
+  const queuedSaid = new Set<string>();
   function add(e: Entry): void {
     if (e.role === "user") {
       // background-task / monitor notices the harness injected: an event line in the running turn, not the person's
@@ -306,11 +309,29 @@ export function mountChat(host: HTMLElement, atlas: PluginApi, source: ChatSourc
         group = null; rail = null;
         ensureTurn().append(d);
       }
-      const said = e.blocks.filter((b) => b.kind === "text").map((b) => cleanUser((b as { text: string }).text)).filter(Boolean).join("\n\n");
-      if (!said || isNoise(said)) return;
+      const pics = e.blocks.filter((b): b is Extract<Block, { kind: "image" }> => b.kind === "image");
+      // the program's own placeholders for the pictures ("[Image #1]"): the pictures are drawn instead
+      const said = e.blocks.filter((b) => b.kind === "text").map((b) => cleanUser((b as { text: string }).text))
+        .map((t) => (pics.length ? t.replace(/\[Image #\d+\]\s?/g, "").trim() : t)).filter(Boolean).join("\n\n");
+      if ((!said || isNoise(said)) && !pics.length) return;
+      // a message sent while a turn ran, drawn when it was handed over: its plain line later is the same words
+      if (e.queued) queuedSaid.add(said);
+      else if (queuedSaid.delete(said)) return;
       const t = newTurn();
       const bubble = el("div", "ac-you");
-      bubble.append(text(said, "ac-text"));
+      if (pics.length) {
+        const row = el("div", "ac-pics");
+        for (const p of pics) {
+          if (!p.data) { row.append(el("span", "ac-pic-gone", "a picture (too big to show here)")); continue; }
+          const img = el("img", "ac-pic");
+          img.src = `data:${p.media};base64,${p.data}`;
+          img.alt = "a picture you gave";
+          img.addEventListener("click", () => img.classList.toggle("big"));
+          row.append(img);
+        }
+        bubble.append(row);
+      }
+      if (said) bubble.append(text(said, "ac-text"));
       const when = clock(e.time);
       if (when) bubble.title = when;
       t.append(bubble);
@@ -339,7 +360,7 @@ export function mountChat(host: HTMLElement, atlas: PluginApi, source: ChatSourc
           d.append(el("summary", "", "Thinking"), text(b.text, "ac-text ac-think-text"));
           ensureTurn().append(d);
         } else if (b.kind === "tool") addStep(b);
-        else answer(b);
+        else if (b.kind === "result") answer(b);
         lastBlock = b.kind;
       }
     }
@@ -394,10 +415,13 @@ export function mountChat(host: HTMLElement, atlas: PluginApi, source: ChatSourc
     sendQueued();
   }
   let askDrawn = "";
+  /** A question without a menu (another agent's "Allow this command? (y/n)"): its words, and asked — a "?" or a y/n.
+   *  Not a step's note under a tool ("⎿ Allowed by auto mode": Claude Code's past tense, which was shown as a question). */
+  const asksInLine = (l: string) => !/^\s*[⎿└]/.test(l) && /do you want|allow|approve|proceed|permission/i.test(l) && /\?|\(y\/n\)|\[y\/n\]/i.test(l);
   /** A question the program asks in its terminal: said here, answered by its menu's numbers (each option a button). */
   function drawAsk(lines: string[]): void {
     const menu = screenMenu(lines);
-    const at = menu ? -1 : lines.findIndex((l) => /do you want|allow|approve|proceed\?|permission/i.test(l));
+    const at = menu ? -1 : lines.findIndex(asksInLine);
     const key = menu ? JSON.stringify(menu) : at >= 0 ? lines[at] : "";
     if (key === askDrawn) return;
     askDrawn = key;
@@ -460,6 +484,19 @@ export function mountChat(host: HTMLElement, atlas: PluginApi, source: ChatSourc
     foot.append(chips, hints, prompt);
     const grow = () => { box.style.height = "auto"; box.style.height = `${Math.min(box.scrollHeight, 220)}px`; };
     box.addEventListener("input", () => { grow(); suggest(); });
+    // a picture pasted (a screenshot): saved in the vault's cache and its path put in the prompt, which the program
+    // takes as a picture the way it takes one dragged into its terminal (Claude Code: "[Image #1]")
+    box.addEventListener("paste", (e) => {
+      const pics = [...(e.clipboardData?.files ?? [])].filter((f) => f.type.startsWith("image/"));
+      if (!pics.length) return;
+      e.preventDefault();
+      void pastePictures(pics).then((paths) => {
+        const at = box.selectionStart ?? box.value.length, text = paths.map((p) => `${p} `).join("");
+        box.setRangeText(text, at, box.selectionEnd ?? at, "end");
+        grow();
+        box.focus();
+      }, (err) => { atlas.toast("The picture was not pasted", err instanceof Error ? err.message : String(err), "error"); });
+    });
     box.addEventListener("keydown", (e) => {
       if (e.key === "Enter" && !e.shiftKey && !e.isComposing) {
         e.preventDefault();
@@ -521,6 +558,19 @@ export function mountChat(host: HTMLElement, atlas: PluginApi, source: ChatSourc
       return b;
     }));
   }
+  /** Pictures saved under `.atlas/cache/agent-pictures/` → their paths as the program takes them: absolute (v40
+   *  `vaultRoot`), else from the vault's folder, the agent's working folder. */
+  async function pastePictures(pics: File[]): Promise<string[]> {
+    const root = atlas.version >= 40 ? await atlas.vaultRoot() : "";
+    const out: string[] = [];
+    for (const [i, f] of pics.entries()) {
+      const ext = (f.type.split("/")[1] || "png").replace("jpeg", "jpg").replace("svg+xml", "svg");
+      const rel = `.atlas/cache/agent-pictures/${new Date().toISOString().replace(/[:.]/g, "-")}-${i}.${ext}`;
+      await atlas.writeBytes(rel, f);
+      out.push(root ? `${root}/${rel}` : rel);
+    }
+    return out;
+  }
   function drawQueue(): void {
     chips.replaceChildren(...queue.map((t, i) => {
       const chip = el("div", "ac-queued");
@@ -535,10 +585,19 @@ export function mountChat(host: HTMLElement, atlas: PluginApi, source: ChatSourc
       return chip;
     }));
   }
+  /** What waits is sent once the agent has been idle for IDLE_HOLD_MS: between a turn's steps the screen's
+   *  "esc to interrupt" drops for a moment, and a queue sent then landed inside the running turn (handed to it as a
+   *  message "while you were working", not as the next prompt). setWorking calls this on every screen read. */
+  let idleTimer = 0;
   function sendQueued(): void {
-    if (working || !queue.length || !link) return;
-    link.submit(queue.splice(0, queue.length).join("\n\n"));
-    drawQueue();
+    if (working || !queue.length || !link) { clearTimeout(idleTimer); idleTimer = 0; return; }
+    if (idleTimer) return;
+    idleTimer = window.setTimeout(() => {
+      idleTimer = 0;
+      if (working || !queue.length || !link) return;
+      link.submit(queue.splice(0, queue.length).join("\n\n"));
+      drawQueue();
+    }, IDLE_HOLD_MS);
   }
 
   // --- the agent's controls (ChatSource.controls): buttons, and menus for a choice ----------------------------------
@@ -672,5 +731,5 @@ export function mountChat(host: HTMLElement, atlas: PluginApi, source: ChatSourc
   void loop();
   queueMicrotask(() => (link ? box : root).focus({ preventScroll: true }));
 
-  return () => { gone = true; clearInterval(live); sizeWatch.disconnect(); root.remove(); };
+  return () => { gone = true; clearInterval(live); clearTimeout(idleTimer); sizeWatch.disconnect(); root.remove(); };
 }

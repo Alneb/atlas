@@ -3,7 +3,7 @@
 // one), and the vault's words counted per language, a chunk of notes per call so no call nears the helper's time
 // limit. The only write: `keep`, the dictionaries in use copied into the vault for the devices that have none.
 import type { Params } from "atlas-helper";
-import { guessLanguage, ownWriting, plainProse, withoutLongRuns, wordsOf } from "../../../../ui/src/lib/editor/prose";
+import { LEARN_MAX, guessLanguage, ownWriting, plainProse, withoutLongRuns, wordsOf } from "../../../../ui/src/lib/editor/prose";
 import { dictionaryFile, installedDictionaries, keepInVault, machineFiles, vaultFiles, type Exec } from "../../../../ui/src/lib/editor/dictionaries";
 
 const exec: Exec = (cmd, args, opts) => atlas.exec(cmd, args, opts) as unknown as ReturnType<Exec>;
@@ -39,7 +39,7 @@ async function count(p: Params) {
   for (const path of paths) {
     let text: string;
     try { text = withoutLongRuns(await atlas.read(path), false); } catch { continue; } // gone since the list
-    if (!ownWriting(text)) continue;
+    if (text.length > LEARN_MAX || !ownWriting(text)) continue;
     const lang = guessLanguage(text, langs, fallback, /^---[\s\S]*?^lang:\s*([\w-]+)/m.exec(text)?.[1]);
     const words: Record<string, number> = {};
     for (const { word } of wordsOf(plainProse(text))) words[word] = (words[word] ?? 0) + 1;

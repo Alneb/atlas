@@ -223,7 +223,7 @@
 			} catch {
 				continue;
 			}
-			if (!ownWriting(text)) continue;
+			if (text.length > 5e5 || !ownWriting(text)) continue;
 			out[path] = {
 				lang: guessLanguage(text, langs, fallback, /^---[\s\S]*?^lang:\s*([\w-]+)/m.exec(text)?.[1]),
 				text: packSentences(sentences(plainProse(text), wordsOf))

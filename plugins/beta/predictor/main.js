@@ -197,30 +197,31 @@ function y(e, t, n, r) {
 	} : null;
 }
 // ui/src/lib/editor/vault-count.ts
-function b(e, t, n, r = 20) {
-	let i = /* @__PURE__ */ new Map(), a = !1, o = (e, n) => {
+var b = 3;
+function x(e, t, n, r = 20) {
+	let i = /* @__PURE__ */ new Map(), a = !1, o = 0, s = () => o >= b, c = (e, n) => {
 		for (let r of n) {
 			let n = i.get(r);
 			n && t(n, -1);
 			let a = e[r];
 			a ? (i.set(r, a), t(a, 1)) : i.delete(r);
 		}
-	}, s = async (t) => {
-		if (t.length) try {
-			o(await e(t), t);
+	}, l = async (t) => {
+		if (t.length && !s()) try {
+			c(await e(t), t), o = 0;
 		} catch (e) {
 			if (t.length === 1) {
-				console.warn(`${n}: ${t[0]} was not counted:`, e);
+				console.warn(`${n}: ${t[0]} was not counted:`, e), ++o === b && console.warn(`${n}: its helper fails on every note: learning stops until a reload`);
 				return;
 			}
 			let r = Math.ceil(t.length / 2);
-			await s(t.slice(0, r)), await s(t.slice(r));
+			await l(t.slice(0, r)), await l(t.slice(r));
 		}
 	};
 	return {
-		count: s,
+		count: l,
 		async countAll(e, t) {
-			for (let n = 0; n < e.length; n += r) await s(e.slice(n, n + r)), t?.(Math.min(n + r, e.length));
+			for (let n = 0; n < e.length && !s(); n += r) await l(e.slice(n, n + r)), t?.(Math.min(n + r, e.length));
 			a = !0;
 		},
 		get counted() {
@@ -229,26 +230,26 @@ function b(e, t, n, r = 20) {
 	};
 }
 // plugins/beta/predictor/ui/src/main.ts
-var x = [
+var S = [
 	"en",
 	"es",
 	"fr",
 	"de"
 ];
-async function S(e) {
+async function C(e) {
 	let { state: r, view: a, language: d } = e.editor.codemirror, f = (t) => e.plugin.settings[t], p = () => ({
 		min: Number(f("min_count") ?? 3),
 		nextWord: f("next_word") !== !1
-	}), m = () => String(f("language") || "en"), h = /* @__PURE__ */ new Map(), g = b(async (t) => await e.helper.call("count", {
+	}), m = () => String(f("language") || "en"), h = /* @__PURE__ */ new Map(), g = x(async (t) => await e.helper.call("count", {
 		paths: t,
-		langs: x,
+		langs: S,
 		fallback: m()
 	}), (e, t) => u(h.get(e.lang) ?? h.set(e.lang, s()).get(e.lang), l(e.text), t), "predictor"), _ = async () => g.countAll(await e.helper.call("notes"));
 	e.onFilesChanged((e) => {
 		let t = e.filter((e) => /\.md$/i.test(e) && !e.startsWith(".atlas/"));
 		g.counted && t.length && g.count(t);
 	});
-	let v = /* @__PURE__ */ new Map(), S = (t) => {
+	let v = /* @__PURE__ */ new Map(), b = (t) => {
 		if (f("dictionary") === !1) return;
 		let n = v.get(t);
 		if (n) return n === "loading" ? void 0 : n;
@@ -322,9 +323,9 @@ async function S(e) {
 		if (!n.empty) return null;
 		let r = n.head, a = e.state.doc.lineAt(r);
 		if (/^[\p{L}\p{N}]/u.test(e.state.sliceDoc(r, r + 1)) || !M(e, r)) return null;
-		let c = e.state.doc.sliceString(0, 2e4), l = o(c, x, m(), /^---[\s\S]*?^lang:\s*([\w-]+)/m.exec(c.slice(0, t(c)))?.[1]), u = h.get(l) ?? s(), d = E(r <= c.length ? c.slice(0, r).replace(/[\p{L}\p{N}'’-]+$/u, "") + c.slice(r) : c), f = y(u, e.state.sliceDoc(Math.max(a.from, r - 300), r), i, {
+		let c = e.state.doc.sliceString(0, 2e4), l = o(c, S, m(), /^---[\s\S]*?^lang:\s*([\w-]+)/m.exec(c.slice(0, t(c)))?.[1]), u = h.get(l) ?? s(), d = E(r <= c.length ? c.slice(0, r).replace(/[\p{L}\p{N}'’-]+$/u, "") + c.slice(r) : c), f = y(u, e.state.sliceDoc(Math.max(a.from, r - 300), r), i, {
 			...p(),
-			lexicon: S(l),
+			lexicon: b(l),
 			general: w(l),
 			note: d
 		});
@@ -385,4 +386,4 @@ async function S(e) {
 		} })
 	]), _().catch((e) => console.warn("predictor: the vault was not learned:", e));
 }
-export { S as register };
+export { C as register };

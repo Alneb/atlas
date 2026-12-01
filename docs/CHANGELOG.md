@@ -8,6 +8,8 @@ and versions follow [Semantic Versioning](https://semver.org/) once 1.0 is out.
 ## [0.6.1] - 2026-12-01
 
 ### Added
+- Pictures and PDFs follow their file: a picture rewritten on disk (a plot a script saves again, a sync) is drawn again wherever it is shown — its tab, a note's embed, a Base's cards, a tab in the background when it comes back — and a PDF rewritten (by LaTeX, a download) opens again at the same page, its marks with it.
+- Two fingers on a touchscreen zoom a picture, as they zoom a PDF.
 - A **notification inbox** behind a bell in the sidebar's footer, with the count of what came since you last looked: the core's notices, errors and anything with a button (Open, Undo) stay there after their toast has gone, with their buttons, and it says how many sync conflicts and captures are waiting, one click from their views.
 - The **graph** looks and works like Obsidian's: grey notes sized by their links, the hovered note and its neighbours lit, names fading in as you zoom, and Obsidian's settings card (Filters, Groups, Display, Forces) with its search language (`path:`, `tag:`, `[property:value]`, `OR`, `-`). A vault's `.obsidian/graph.json` (colour groups, search, forces) is read the first time; changes are kept in `.atlas/graph.json`. Notes can be dragged; tags and attachments can be shown as nodes; links can show arrows.
 - Libraries can be shown as a **sortable, resizable column table** (Zotero/Calibre-style), beside the covers and list layouts: click a header to sort, drag its edge to resize, pick which columns show, and choose a comfortable or compact density — all kept per library. References leads with Title, Authors, Year, Venue, Citekey and PDF; every kind's library gets a table built from its own columns, and a kind can open on it.
@@ -29,6 +31,16 @@ and versions follow [Semantic Versioning](https://semver.org/) once 1.0 is out.
 - **Smaller packages**: each desktop package carries one copy of Atlas's core instead of two (its `atlas` command runs the app's own program), the interface is stored compressed, and Excalidraw's Chinese/Japanese handwriting font is no longer bundled (a drawing's CJK text uses a system font). Release builds for x86-64 need a processor with SSE4.2 (x86-64-v2: Intel from 2008, AMD from 2011).
 
 ### Fixed
+- A touchpad pinch zooms a PDF, a picture, a drawing or the graph again in the Linux app: the window now asks GTK for touchpad gestures, without which none arrived.
+- Two fingers on a touchscreen zoom the PDF's pages around them, instead of WebKit scaling the whole window (the bars too), which left the app slow and seemingly frozen.
+- A picture zoomed in keeps its place when its file is drawn again at the same size.
+- In tablet mode (KDE's, or any touch screen) a note opened or a tab switched to no longer focuses the text by itself, which brought the on-screen keyboard up over what was being read; a tap in the text brings it.
+- A finger tapping beside a focused text field (a PDF's page beside a note, a picture, the Home page) no longer flashes the on-screen keyboard: the field lets go at touch-down. Home's capture box no longer takes the cursor at startup in tablet mode.
+- Ctrl+Shift+V in a terminal pastes text copied in another app (it is now WebKit's own paste: the page reading the clipboard was refused in the desktop window, silently); the terminal menu's Paste says so when it cannot read the clipboard.
+- A picture shown alone pans with two fingers on a touchpad once zoomed in (Ctrl+wheel and the pinch still zoom), instead of zooming at every scroll; a picture drag interrupted by the system no longer sticks.
+- A PDF reopens only when its file really changed (its time on disk), not for the write that made it just before it was opened.
+- Claude 0.11.3, Codex 0.3.3: a message typed while the agent works reaches the terminal (the queue waits two seconds of real idleness, not a pause between two tools) and is shown once in the conversation; a tool's result line (`⎿ Allowed by auto mode`) is no longer taken for a question to answer in the terminal.
+- Spelling 0.4.3 and the Predictor 0.3.3 no longer slow the whole app down on a vault with a huge note that keeps changing (an agent's transcript saved after every turn): a note past 500,000 characters of text is not learnt from, and when their helper fails on note after note, learning stops instead of asking for every note of the vault one by one.
 - SSH 0.9.3: **uploading a file to a host no longer fails with "Connection closed"** — the file goes over the sftp channel the explorer already keeps open (pipelined 32 KiB writes) instead of a new sftp session, which a host already carrying many sessions (several agents' terminals) refuses; a plain sftp session only when that channel cannot be had.
 - Changing the shape (cards ↔ paper) lays the panes out again at once: the space between them used to keep the old shape's until the window was resized.
 - "One tab per pane" acts as soon as it is switched on: each editor pane keeps the tab it shows (terminals, unsaved and pinned tabs stay), instead of only on the next file opened.

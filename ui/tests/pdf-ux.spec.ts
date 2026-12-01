@@ -277,3 +277,27 @@ test("a page's right-click: the mark under it (its link, delete it), the page's 
   await pane.locator(".toolbar").getByRole("button", { name: "Marks", exact: true }).click();
   await expect(pane.getByRole("navigation", { name: "Marks" }).locator('.mark[data-kind="bookmark"]')).toHaveCount(1);
 });
+
+test("two fingers on a touchscreen zoom the pages, not the window", async ({ page }) => {
+  const pane = await openPdf(page);
+  const view = pane.locator(".viewer-container");
+  const scale = () => pane.locator(".pdfViewer").evaluate((e) => Number(getComputedStyle(e).getPropertyValue("--s")));
+  const before = await scale();
+  // fingers moving apart: each step's events cancelled (WebKitGTK's own pinch scaled the whole window)
+  const cancelled = await view.evaluate(async (el) => {
+    const r = el.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + 150;
+    const touch = (id: number, x: number) => new Touch({ identifier: id, target: el, clientX: x, clientY: cy });
+    const fire = (type: string, gap: number) => {
+      const ts = [touch(1, cx - gap), touch(2, cx + gap)];
+      const e = new TouchEvent(type, { touches: ts, targetTouches: ts, changedTouches: ts, bubbles: true, cancelable: true });
+      el.dispatchEvent(e);
+      return e.defaultPrevented;
+    };
+    let all = fire("touchstart", 40);
+    for (let gap = 50; gap <= 120; gap += 10) { all = fire("touchmove", gap) && all; await new Promise((f) => setTimeout(f, 16)); }
+    el.dispatchEvent(new TouchEvent("touchend", { touches: [], changedTouches: [], bubbles: true }));
+    return all;
+  });
+  expect(cancelled).toBe(true);
+  await expect.poll(scale).toBeGreaterThan(before * 1.5);
+});

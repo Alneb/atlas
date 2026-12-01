@@ -408,6 +408,7 @@ Every `register…` / `on…` returns a function that undoes it (rarely needed).
 | `await atlas.exists(path)` | whether a file or folder is there — never an error and never a 404 in the console; ask it before `list` of a folder that may be missing |
 | `await atlas.writeText(path, text, { baseMtime? })` | write a file whole → `{ mtime }`; with `baseMtime`, a 409 when it changed on disk since. For the plugin's own files (a `reading.json`), never the user's notes |
 | `await atlas.writeBytes(path, blob)` (v23) | write bytes whole (a picture the plugin made); the same rule as `writeText`: the plugin's own files |
+| `await atlas.vaultRoot()` (v40) | the vault's folder on the machine running the core (absolute): for a program started there that takes files by path — the agents' rendered view hands a pasted picture to the program this way |
 | `await atlas.capture(text)` | capture as the capture box does (today's log, or a note); `[] ` makes a to-do |
 | `await atlas.createFile(path, text)` | a new file; `false` (nothing written) when it exists |
 | `await atlas.noteProps(path)` | a note's frontmatter as an object |

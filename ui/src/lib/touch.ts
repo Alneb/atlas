@@ -3,12 +3,37 @@
 // (styles/touch.css, `pointer: coarse`). Links in notes are taken at the tap by the editor itself (editor/create.ts).
 // A picture held is shown alone, to zoom (image-viewer.ts), in a note too: it has no menu of its own.
 import { showImage } from "./image-viewer";
+import { inPhoneApp } from "./eink";
+
+/** Whether a text field focused by the app itself (a note opened, a tab switched to) would raise an on-screen keyboard
+ *  over what is being read: the phone app, or touch mode (a tablet, KDE's tablet mode). There the keyboard comes with
+ *  a tap in the text. */
+export function readFirst(): boolean {
+  return inPhoneApp() || document.documentElement.hasAttribute("data-touch");
+}
 
 /** The picture under a long press, when it is one worth enlarging (not an icon). */
 function heldImage(el: Element | null): HTMLImageElement | null {
   const img = el?.closest("img");
   return img && img.complete && img.naturalWidth > 48 && (img.currentSrc || img.src) ? img : null;
 }
+/** Where a finger keeps the text field's cursor: in a text field, on a control (its click decides), or in the same
+ *  editor or terminal as the field (a note's gutter, a rendered widget, xterm's canvas over its hidden textarea). */
+const KEEPS_FIELD = "input, textarea, select, [contenteditable], button, a[href], label, summary, [role=button], [role=menuitem], [role=option], [role=tab], [role=checkbox], [role=switch]";
+const FIELD_HOST = ".cm-editor, .xterm";
+
+/** A finger landing beside the focused text field takes the cursor out of it at once, not at the click.
+ *  WebKitGTK on Wayland (GTK's text-input) asks the compositor for the on-screen keyboard again at every tap while a
+ *  field holds the input method, before the page has seen the tap: the keyboard flashed up over a PDF or a picture
+ *  tapped beside a note, then went as the click moved the focus. A field let go at touch-down asks nothing.
+ *  Not on the phone: Android's own keyboard has no such flash, and a finger scrolling there keeps the typing. */
+function letGoOnTapAway(e: PointerEvent): void {
+  const a = document.activeElement as HTMLElement | null, t = e.target instanceof Element ? e.target : null;
+  if (!a || !t || inPhoneApp() || !(a.isContentEditable || a.matches("input, textarea"))) return;
+  if (t.closest(KEEPS_FIELD) || a.closest(FIELD_HOST)?.contains(t)) return;
+  a.blur();
+}
+
 const HOLD_MS = 500;
 const SLOP = 10;
 
@@ -34,6 +59,7 @@ export function attachTouch(): () => void {
   const cancel = () => { clearTimeout(timer); timer = undefined; start = null; };
   const down = (e: PointerEvent) => {
     if (e.pointerType !== "touch" || !e.isPrimary) return;
+    letGoOnTapAway(e);
     fired = false;
     start = { x: e.clientX, y: e.clientY, target: e.target };
     clearTimeout(timer);

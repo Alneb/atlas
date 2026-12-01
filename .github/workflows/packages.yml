@@ -39,7 +39,7 @@ env:
 jobs:
   linux:
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    timeout-minutes: 90  # a release on a cold cache: fat LTO for the CLI and the capture box (v0.6.1 ran out at 60)
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/system-libs
@@ -164,7 +164,7 @@ jobs:
     name: plugin engines (${{ matrix.targets }})
     runs-on: ${{ matrix.os }}
     continue-on-error: true
-    timeout-minutes: 60
+    timeout-minutes: 90  # both Macs' engines on one runner, a cold cache (v0.6.1 ran out at 60)
     strategy:
       fail-fast: false
       matrix:

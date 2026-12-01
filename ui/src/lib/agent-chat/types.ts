@@ -8,13 +8,16 @@ export type Block =
   /** a tool asked for: its name, one line of what (a command, a file), its input as the agent gave it; `id` pairs it
    *  with its answer; `note`: the agent's own one line on why (omp's tool intents: "Reading the build script") */
   | { kind: "tool"; name: string; what: string; input?: Record<string, unknown>; id?: string; note?: string }
-  | { kind: "result"; text: string; error: boolean; for?: string };
+  | { kind: "result"; text: string; error: boolean; for?: string }
+  /** a picture the person gave (pasted, dragged in): `data` base64, left out when too big to carry */
+  | { kind: "image"; media: string; data?: string };
 
 export type Role = "user" | "assistant" | "tool" | "summary";
 /** What one of the agent's requests cost, when its transcript says: USD and tokens (in: fresh input, cached: read from
  *  the provider's cache, out: written). Summed per turn and shown at the turn's end. */
 export interface Usage { cost?: number; input?: number; cached?: number; output?: number }
-export interface Entry { role: Role; time: string; id: string; blocks: Block[]; usage?: Usage }
+/** `queued`: a message the person sent while a turn ran (its words may come again as a plain user line: drawn once). */
+export interface Entry { role: Role; time: string; id: string; blocks: Block[]; usage?: Usage; queued?: boolean }
 
 /** One read of a conversation, from byte `from` of its file: whole lines only. */
 export interface Piece {

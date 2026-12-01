@@ -133,6 +133,7 @@ export function pluginApi(p: Plugin, at: PaneAt = {}): PluginApi {
     list: async (dir) => (await api.tree(dir)).map((e) => ({ name: e.name, path: e.path, dir: e.kind === "dir", ignored: e.ignored, ...(e.size === undefined ? {} : { size: e.size }), ...(e.modified === undefined ? {} : { mtime: e.modified }) })),
     writeText: async (path, text, opts) => ({ mtime: (await api.putFile(path, String(text), opts?.baseMtime)).mtime }),
     writeBytes: (path, data) => api.upload(path, data, true),
+    vaultRoot: async () => (await api.workspace()).root.replace(/[\\/]+$/, ""),
     // a picture named the way a note names it ("poster.png", "[[Frances Ha.png]]") is found where it is, as a link is
     fileUrl: async (path) => blobUrl(await vaultPath(path)),
     assetUrl: (rel) => { if (p.id === INIT_ID) throw new Error("init.js has no folder of its own: assetUrl is a plugin's"); return pluginAssetUrl(p.id, rel); },

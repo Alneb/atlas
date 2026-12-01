@@ -11,6 +11,8 @@ use std::path::{Path, PathBuf};
 pub const PIECE: u64 = 4 << 20;
 /// A tool's answer is cut to this many characters (a file read whole, a long build log).
 const RESULT_CHARS: usize = 4000;
+/// A picture of the person's up to this much base64 (~3 MB of image) is carried to the view; a bigger one is only said.
+const IMAGE_CHARS: usize = 4_000_000;
 /// A tool call's strings, as long as the view shows them (an edit's old and new text, a file written).
 const INPUT_CHARS: usize = 6000;
 
@@ -192,6 +194,9 @@ pub fn context_used(usage: &Value, model: &str) -> Option<f64> {
 
 /// One line of the file as an entry, or None for bookkeeping (titles, modes, snapshots, a sub-agent's own lines).
 pub fn entry(v: &Value) -> Option<Value> {
+    if v["type"] == "attachment" {
+        return sent_while_working(v);
+    }
     let role = v["type"].as_str().filter(|t| *t == "user" || *t == "assistant")?;
     if v["isMeta"] == true || v["isSidechain"] == true {
         return None;
@@ -217,9 +222,38 @@ pub fn entry(v: &Value) -> Option<Value> {
     Some(json!({ "role": role, "time": v["timestamp"].as_str().unwrap_or_default(), "id": v["message"]["id"].as_str().or(v["uuid"].as_str()).unwrap_or_default(), "blocks": blocks }))
 }
 
+/// A message the person sent while a turn ran: Claude Code keeps it as an attachment line (`queued_command`, from a
+/// human) and hands it to the turn, not as a user line — it was missing from the conversation.
+fn sent_while_working(v: &Value) -> Option<Value> {
+    let a = &v["attachment"];
+    if a["type"] != "queued_command" || a["origin"]["kind"].as_str().is_some_and(|k| k != "human") {
+        return None;
+    }
+    let blocks: Vec<Value> = match &a["prompt"] {
+        Value::String(s) if !s.trim().is_empty() => vec![json!({ "kind": "text", "text": s })],
+        Value::Array(list) => list.iter().filter_map(block).collect(),
+        _ => vec![],
+    };
+    if blocks.is_empty() {
+        return None;
+    }
+    let time = a["timestamp"].as_str().or(v["timestamp"].as_str()).unwrap_or_default();
+    // `queued`: the same words may come again as a plain user line (when it waited for the turn's end): drawn once
+    Some(json!({ "role": "user", "time": time, "id": v["uuid"].as_str().unwrap_or_default(), "blocks": blocks, "queued": true }))
+}
+
 fn block(b: &Value) -> Option<Value> {
     match b["type"].as_str()? {
         "text" => Some(json!({ "kind": "text", "text": b["text"].as_str()? })),
+        // a picture the person gave (pasted into the prompt): drawn in their message; too big a one only said
+        "image" => {
+            let media = b["source"]["media_type"].as_str().filter(|m| matches!(*m, "image/png" | "image/jpeg" | "image/gif" | "image/webp"))?;
+            let data = b["source"]["data"].as_str().filter(|d| d.len() <= IMAGE_CHARS);
+            Some(match data {
+                Some(d) => json!({ "kind": "image", "media": media, "data": d }),
+                None => json!({ "kind": "image", "media": media }),
+            })
+        }
         "thinking" => b["thinking"].as_str().filter(|t| !t.trim().is_empty()).map(|t| json!({ "kind": "thinking", "text": t })),
         // the call's own input too (its strings cut), so the view draws each tool in its shape (a command, an edit's
         // diff, a file written, a to-do list); its id pairs it with its answer when several run at once
@@ -295,6 +329,33 @@ mod tests {
         assert_eq!(piece(&file, 0).unwrap()["turn"], "idle", "Escape ends it");
         write(&[json!({ "type": "system", "subtype": "turn_duration" }), user("<command-name>/model</command-name>")]);
         assert_eq!(piece(&file, 0).unwrap()["turn"], "idle", "a slash command is no turn");
+    }
+
+    #[test]
+    fn a_message_sent_while_a_turn_ran_is_the_persons() {
+        let line = json!({ "type": "attachment", "uuid": "a1", "timestamp": "t0", "attachment": { "type": "queued_command",
+            "prompt": "also the seminars", "commandMode": "prompt", "origin": { "kind": "human" }, "timestamp": "t1" } });
+        let e = entry(&line).unwrap();
+        assert_eq!(e, json!({ "role": "user", "time": "t1", "id": "a1", "blocks": [{ "kind": "text", "text": "also the seminars" }], "queued": true }));
+        let other = json!({ "type": "attachment", "attachment": { "type": "queued_command", "prompt": "x", "origin": { "kind": "task" } } });
+        assert!(entry(&other).is_none(), "not the person's");
+        assert!(entry(&json!({ "type": "attachment", "attachment": { "type": "file" } })).is_none());
+    }
+
+    #[test]
+    fn a_picture_the_person_pasted_is_carried_with_their_words() {
+        let line = json!({ "type": "user", "uuid": "u1", "timestamp": "t", "message": { "role": "user", "content": [
+            { "type": "text", "text": "[Image #1] put ours side by side" },
+            { "type": "image", "source": { "type": "base64", "media_type": "image/png", "data": "iVBORw0KGgo=" } },
+            { "type": "image", "source": { "type": "base64", "media_type": "image/png", "data": "A".repeat(IMAGE_CHARS + 1) } },
+            { "type": "image", "source": { "type": "base64", "media_type": "text/html", "data": "PGI+" } },
+        ] } });
+        let e = entry(&line).unwrap();
+        assert_eq!(e["role"], "user");
+        let b = e["blocks"].as_array().unwrap();
+        assert_eq!(b.len(), 3, "an image of another type is not carried");
+        assert_eq!(b[1], json!({ "kind": "image", "media": "image/png", "data": "iVBORw0KGgo=" }));
+        assert_eq!(b[2], json!({ "kind": "image", "media": "image/png" }), "too big: said, not carried");
     }
 
     #[test]

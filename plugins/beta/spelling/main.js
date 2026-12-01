@@ -442,30 +442,31 @@ function oe(e, t) {
 	return n.length === t.usual.length && n.every((e) => t.usual.includes(e)) ? null : n;
 }
 // ui/src/lib/editor/vault-count.ts
+var B = 3;
 function se(e, t, n, r = 20) {
-	let i = /* @__PURE__ */ new Map(), a = !1, o = (e, n) => {
+	let i = /* @__PURE__ */ new Map(), a = !1, o = 0, s = () => o >= B, c = (e, n) => {
 		for (let r of n) {
 			let n = i.get(r);
 			n && t(n, -1);
 			let a = e[r];
 			a ? (i.set(r, a), t(a, 1)) : i.delete(r);
 		}
-	}, s = async (t) => {
-		if (t.length) try {
-			o(await e(t), t);
+	}, l = async (t) => {
+		if (t.length && !s()) try {
+			c(await e(t), t), o = 0;
 		} catch (e) {
 			if (t.length === 1) {
-				console.warn(`${n}: ${t[0]} was not counted:`, e);
+				console.warn(`${n}: ${t[0]} was not counted:`, e), ++o === B && console.warn(`${n}: its helper fails on every note: learning stops until a reload`);
 				return;
 			}
 			let r = Math.ceil(t.length / 2);
-			await s(t.slice(0, r)), await s(t.slice(r));
+			await l(t.slice(0, r)), await l(t.slice(r));
 		}
 	};
 	return {
-		count: s,
+		count: l,
 		async countAll(e, t) {
-			for (let n = 0; n < e.length; n += r) await s(e.slice(n, n + r)), t?.(Math.min(n + r, e.length));
+			for (let n = 0; n < e.length && !s(); n += r) await l(e.slice(n, n + r)), t?.(Math.min(n + r, e.length));
 			a = !0;
 		},
 		get counted() {
@@ -474,7 +475,7 @@ function se(e, t, n, r = 20) {
 	};
 }
 // plugins/beta/spelling/ui/src/judge.ts
-function ce(e, t) {
+function V(e, t) {
 	let n = e.replace(/['’]s$/u, "");
 	if (n.length < 3 || /\p{Lu}/u.test(n.slice(1))) return !1;
 	let r = (e) => t(e) || /s$/.test(e) && t(e.slice(0, -1)), i = (e) => e.length < 3 || /\p{Lu}/u.test(e.slice(1)) || r(e) || /^\p{Lu}/u.test(e) && r(e.toLowerCase());
@@ -483,7 +484,7 @@ function ce(e, t) {
 	return a.length < 2 || !a.every(i);
 }
 // ui/src/lib/editor/spell-rank.ts
-var B = {
+var H = {
 	substitute: .38,
 	nearKey: .2,
 	accent: .03,
@@ -491,12 +492,12 @@ var B = {
 	extra: .73,
 	double: .3,
 	swap: .35
-}, V = [
+}, U = [
 	"qwertyuiop",
 	"asdfghjklñ",
 	"zxcvbnm"
-], H = /* @__PURE__ */ new Map();
-V.forEach((e, t) => [...e].forEach((e, n) => {
+], W = /* @__PURE__ */ new Map();
+U.forEach((e, t) => [...e].forEach((e, n) => {
 	let r = /* @__PURE__ */ new Set();
 	for (let i of [
 		-1,
@@ -507,26 +508,26 @@ V.forEach((e, t) => [...e].forEach((e, n) => {
 		0,
 		1
 	]) {
-		let o = V[t + i]?.[n + a];
+		let o = U[t + i]?.[n + a];
 		o && o !== e && r.add(o);
 	}
-	H.set(e, r);
+	W.set(e, r);
 }));
-var U = (e) => e === "ñ" ? e : e.normalize("NFD").replace(/\p{M}/gu, "");
-function W(e, t) {
-	return e === t ? 0 : U(e) === U(t) ? B.accent : H.get(U(e))?.has(U(t)) ? B.nearKey : B.substitute;
+var G = (e) => e === "ñ" ? e : e.normalize("NFD").replace(/\p{M}/gu, "");
+function K(e, t) {
+	return e === t ? 0 : G(e) === G(t) ? H.accent : W.get(G(e))?.has(G(t)) ? H.nearKey : H.substitute;
 }
-function G(e, t) {
+function q(e, t) {
 	let n = [...e.toLowerCase()], r = [...t.toLowerCase()], i = Array.from({ length: n.length + 1 }, () => Array(r.length + 1).fill(0));
-	for (let e = 1; e <= n.length; e++) i[e][0] = i[e - 1][0] + B.extra;
-	for (let e = 1; e <= r.length; e++) i[0][e] = i[0][e - 1] + B.omit;
+	for (let e = 1; e <= n.length; e++) i[e][0] = i[e - 1][0] + H.extra;
+	for (let e = 1; e <= r.length; e++) i[0][e] = i[0][e - 1] + H.omit;
 	for (let e = 1; e <= n.length; e++) for (let t = 1; t <= r.length; t++) {
-		let a = n[e - 1] === n[e - 2] || n[e - 1] === r[t - 1] ? B.double : B.extra, o = Math.min(i[e - 1][t] + a, i[e][t - 1] + B.omit, i[e - 1][t - 1] + W(n[e - 1], r[t - 1]));
-		e > 1 && t > 1 && n[e - 1] === r[t - 2] && n[e - 2] === r[t - 1] && n[e - 1] !== n[e - 2] && (o = Math.min(o, i[e - 2][t - 2] + B.swap)), i[e][t] = o;
+		let a = n[e - 1] === n[e - 2] || n[e - 1] === r[t - 1] ? H.double : H.extra, o = Math.min(i[e - 1][t] + a, i[e][t - 1] + H.omit, i[e - 1][t - 1] + K(n[e - 1], r[t - 1]));
+		e > 1 && t > 1 && n[e - 1] === r[t - 2] && n[e - 2] === r[t - 1] && n[e - 1] !== n[e - 2] && (o = Math.min(o, i[e - 2][t - 2] + H.swap)), i[e][t] = o;
 	}
 	return i[n.length][r.length];
 }
-function K(e, t) {
+function J(e, t) {
 	let n = e.toLowerCase(), r = /* @__PURE__ */ new Set();
 	for (let e = 0; e <= n.length; e++) {
 		let [i, a] = [n.slice(0, e), n.slice(e)];
@@ -535,51 +536,51 @@ function K(e, t) {
 	}
 	return r.delete(n), [...r];
 }
-var le = {
+var ce = {
 	en: "abcdefghijklmnopqrstuvwxyz",
 	es: "abcdefghijklmnopqrstuvwxyzáéíóúüñ"
-}, q = .9;
-function ue(e, t, n, r, i = 6) {
+}, Y = .9;
+function le(e, t, n, r, i = 6) {
 	let a = e.toLowerCase(), o = /* @__PURE__ */ new Map();
 	for (let e of t) {
 		let t = e.toLowerCase();
 		if (t === a || o.has(t)) continue;
 		let i = Math.max(n(t), r(e) || r(t) ? 4 + Math.log2(1 + (r(e) || r(t))) : 0);
-		o.set(t, G(a, t) + q * (1 - Math.min(i, 8) / 8));
+		o.set(t, q(a, t) + Y * (1 - Math.min(i, 8) / 8));
 	}
 	let s = /^\p{Lu}/u.test(e) && !/\p{Lu}/u.test(e.slice(1));
 	return [...o].sort((e, t) => e[1] - t[1]).slice(0, i).map(([e]) => s ? e[0].toUpperCase() + e.slice(1) : e);
 }
-function de(e) {
+function ue(e) {
 	let t = [];
 	for (let n = 0; n + 1 < e.length; n++) e[n] !== e[n + 1] && t.push(e.slice(0, n) + e[n + 1] + e[n] + e.slice(n + 2));
 	return t;
 }
-function fe(e, t, n = 6) {
-	let r = t.zipf ?? (() => 0), i = /* @__PURE__ */ new Set([...de(e).filter(t.correct), ...t.dictionary(e)]);
-	if (t.zipf && t.letters) for (let n of K(e, t.letters)) {
+function de(e, t, n = 6) {
+	let r = t.zipf ?? (() => 0), i = /* @__PURE__ */ new Set([...ue(e).filter(t.correct), ...t.dictionary(e)]);
+	if (t.zipf && t.letters) for (let n of J(e, t.letters)) {
 		let e = r(n);
 		(t.uses(n) > 0 || e >= 3.5 || e > 0 && t.correct(n)) && i.add(n);
 	}
-	return ue(e, i, r, t.uses, n);
+	return le(e, i, r, t.uses, n);
 }
 // plugins/beta/spelling/ui/src/words.ts
-var pe = ".atlas/spelling/words.md", J = /^```words[ \t]*\n([\s\S]*?)^```/m;
-function me(e) {
-	let t = J.exec(e)?.[1] ?? "";
+var fe = ".atlas/spelling/words.md", X = /^```words[ \t]*\n([\s\S]*?)^```/m;
+function pe(e) {
+	let t = X.exec(e)?.[1] ?? "";
 	return new Set(t.split("\n").map((e) => e.trim()).filter(Boolean));
 }
-function he(e, t) {
-	let n = [...me(e)].filter((e) => e !== t);
-	return e.replace(J, "```words\n" + n.map((e) => e + "\n").join("") + "```");
+function me(e, t) {
+	let n = [...pe(e)].filter((e) => e !== t);
+	return e.replace(X, "```words\n" + n.map((e) => e + "\n").join("") + "```");
 }
-function ge(e, t) {
-	let n = "```words\n" + [...me(e), t].filter((e, t, n) => n.indexOf(e) === t).sort((e, t) => e.localeCompare(t)).join("\n") + "\n```";
-	return J.test(e) ? e.replace(J, n + "\n").replace(/```\n\n$/, "```\n") : (e.trim() ? e.replace(/\s*$/, "\n\n") : "# This vault's words\n\nWords the spell checker takes as right here, one per line.\n\n") + n + "\n";
+function he(e, t) {
+	let n = "```words\n" + [...pe(e), t].filter((e, t, n) => n.indexOf(e) === t).sort((e, t) => e.localeCompare(t)).join("\n") + "\n```";
+	return X.test(e) ? e.replace(X, n + "\n").replace(/```\n\n$/, "```\n") : (e.trim() ? e.replace(/\s*$/, "\n\n") : "# This vault's words\n\nWords the spell checker takes as right here, one per line.\n\n") + n + "\n";
 }
 // plugins/beta/spelling/ui/src/panel.ts
-var Y = "\n.sp { display: flex; flex-direction: column; gap: 12px; padding: 4px 2px; }\n.sp h3 { margin: 0 0 6px; font-size: 11px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--text-faint); }\n.sp .langs { display: flex; flex-wrap: wrap; gap: 4px; }\n.sp button { font: inherit; color: var(--text); background: none; border: 1px solid var(--border); border-radius: 6px; padding: 2px 8px; cursor: pointer; }\n.sp button:hover { background: var(--bg-hover); }\n.sp .langs button.on, .sp table button.on { border-color: var(--accent); color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, transparent); }\n.sp .about { margin-top: 4px; color: var(--text-faint); font-size: 11.5px; }\n.sp ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; max-height: 240px; overflow: auto; }\n.sp li.word { display: flex; align-items: center; gap: 6px; padding: 2px 0; }\n.sp li.word .w { border: none; padding: 1px 4px; text-decoration: underline wavy var(--red); text-decoration-thickness: 1px; text-underline-offset: 3px; }\n.sp li.word .line { color: var(--text-faint); font-size: 11px; min-width: 44px; }\n.sp li.word .fix { border-color: transparent; background: var(--bg-hover); padding: 1px 6px; }\n.sp li.word .fix:hover { border-color: var(--accent); }\n.sp li.word .keep { margin-left: auto; color: var(--text-faint); border-color: transparent; padding: 1px 5px; }\n.sp .none { color: var(--text-faint); }\n.sp .chips { display: flex; flex-wrap: wrap; gap: 4px; max-height: 120px; overflow: auto; }\n.sp .chip { display: inline-flex; align-items: center; gap: 2px; padding: 1px 2px 1px 7px; border-radius: 10px; background: var(--bg-hover); }\n.sp .chip button { border: none; padding: 0 5px; color: var(--text-faint); border-radius: 10px; }\n.sp .chip.plain { padding: 1px 7px; color: var(--text-muted); }\n.sp .foot { display: flex; justify-content: flex-end; }\n.sp table { border-collapse: collapse; }\n.sp td { padding: 3px 12px 3px 0; vertical-align: baseline; }\n.sp td.dict { color: var(--text-muted); font-family: var(--font-mono); font-size: 12px; }\n.sp form { display: flex; gap: 6px; margin-top: 6px; }\n.sp tr.off td { color: var(--text-faint); }\n.sp label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }\n.sp label.main { color: var(--text-muted); font-size: 12px; }\n.sp input[type=checkbox], .sp input[type=radio] { width: auto; margin: 0; accent-color: var(--accent); }\n.sp select { font: inherit; font-family: var(--font-mono); font-size: 12px; padding: 2px 6px; border: 1px solid var(--border); border-radius: 6px; background: var(--bg); color: var(--text); }\n.sp select:disabled { opacity: .7; }\n.sp input[type=text], .sp form input { font: inherit; padding: 2px 8px; border: 1px solid var(--border); border-radius: 6px; background: var(--bg); color: var(--text); width: 14em; }\n";
-function X(e, t = {}, ...n) {
+var ge = "\n.sp { display: flex; flex-direction: column; gap: 12px; padding: 4px 2px; }\n.sp h3 { margin: 0 0 6px; font-size: 11px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--text-faint); }\n.sp .langs { display: flex; flex-wrap: wrap; gap: 4px; }\n.sp button { font: inherit; color: var(--text); background: none; border: 1px solid var(--border); border-radius: 6px; padding: 2px 8px; cursor: pointer; }\n.sp button:hover { background: var(--bg-hover); }\n.sp .langs button.on, .sp table button.on { border-color: var(--accent); color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, transparent); }\n.sp .about { margin-top: 4px; color: var(--text-faint); font-size: 11.5px; }\n.sp ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; max-height: 240px; overflow: auto; }\n.sp li.word { display: flex; align-items: center; gap: 6px; padding: 2px 0; }\n.sp li.word .w { border: none; padding: 1px 4px; text-decoration: underline wavy var(--red); text-decoration-thickness: 1px; text-underline-offset: 3px; }\n.sp li.word .line { color: var(--text-faint); font-size: 11px; min-width: 44px; }\n.sp li.word .fix { border-color: transparent; background: var(--bg-hover); padding: 1px 6px; }\n.sp li.word .fix:hover { border-color: var(--accent); }\n.sp li.word .keep { margin-left: auto; color: var(--text-faint); border-color: transparent; padding: 1px 5px; }\n.sp .none { color: var(--text-faint); }\n.sp .chips { display: flex; flex-wrap: wrap; gap: 4px; max-height: 120px; overflow: auto; }\n.sp .chip { display: inline-flex; align-items: center; gap: 2px; padding: 1px 2px 1px 7px; border-radius: 10px; background: var(--bg-hover); }\n.sp .chip button { border: none; padding: 0 5px; color: var(--text-faint); border-radius: 10px; }\n.sp .chip.plain { padding: 1px 7px; color: var(--text-muted); }\n.sp .foot { display: flex; justify-content: flex-end; }\n.sp table { border-collapse: collapse; }\n.sp td { padding: 3px 12px 3px 0; vertical-align: baseline; }\n.sp td.dict { color: var(--text-muted); font-family: var(--font-mono); font-size: 12px; }\n.sp form { display: flex; gap: 6px; margin-top: 6px; }\n.sp tr.off td { color: var(--text-faint); }\n.sp label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }\n.sp label.main { color: var(--text-muted); font-size: 12px; }\n.sp input[type=checkbox], .sp input[type=radio] { width: auto; margin: 0; accent-color: var(--accent); }\n.sp select { font: inherit; font-family: var(--font-mono); font-size: 12px; padding: 2px 6px; border: 1px solid var(--border); border-radius: 6px; background: var(--bg); color: var(--text); }\n.sp select:disabled { opacity: .7; }\n.sp input[type=text], .sp form input { font: inherit; padding: 2px 8px; border: 1px solid var(--border); border-radius: 6px; background: var(--bg); color: var(--text); width: 14em; }\n";
+function Z(e, t = {}, ...n) {
 	let r = document.createElement(e);
 	for (let [e, n] of Object.entries(t)) if (e === "onclick") r.addEventListener("click", n);
 	else if (typeof n == "function") continue;
@@ -588,81 +589,81 @@ function X(e, t = {}, ...n) {
 	return r;
 }
 function _e(e, t, n) {
-	e.replaceChildren(X("style", {}, Y));
-	let r = e.appendChild(X("div", { class: "sp" })), i = () => a(t()), a = (e) => {
-		let t = X("section", {}, X("h3", {}, "Language of this note"), X("div", { class: "langs" }, ...e.choices.map((t) => X("button", {
+	e.replaceChildren(Z("style", {}, ge));
+	let r = e.appendChild(Z("div", { class: "sp" })), i = () => a(t()), a = (e) => {
+		let t = Z("section", {}, Z("h3", {}, "Language of this note"), Z("div", { class: "langs" }, ...e.choices.map((t) => Z("button", {
 			class: t.lang === e.lang ? "on" : "",
 			"aria-pressed": String(t.lang === e.lang),
 			title: t.lang === e.lang ? e.source : `Set lang: ${t.lang} in this note's properties`,
 			onclick: () => {
 				n.setLang(t.lang);
 			}
-		}, t.name))), X("div", { class: "about" }, `${e.source} · ${e.dictionaries}${e.loading ? " · loading the dictionary…" : ""}`)), a = X("section", {}, X("h3", {}, `Marked in this note (${e.marked.length})`), e.marked.length ? X("ul", {}, ...e.marked.map((e) => X("li", { class: "word" }, X("button", {
+		}, t.name))), Z("div", { class: "about" }, `${e.source} · ${e.dictionaries}${e.loading ? " · loading the dictionary…" : ""}`)), a = Z("section", {}, Z("h3", {}, `Marked in this note (${e.marked.length})`), e.marked.length ? Z("ul", {}, ...e.marked.map((e) => Z("li", { class: "word" }, Z("button", {
 			class: "w",
 			title: "Select it in the note",
 			onclick: () => n.select(e)
-		}, e.word), X("span", { class: "line" }, `line ${e.line}`), ...e.fixes.length ? e.fixes.slice(0, 3).map((t) => X("button", {
+		}, e.word), Z("span", { class: "line" }, `line ${e.line}`), ...e.fixes.length ? e.fixes.slice(0, 3).map((t) => Z("button", {
 			class: "fix",
 			title: `Replace with “${t}”`,
 			onclick: () => {
 				n.fix(e, t), i();
 			}
-		}, t)) : [X("span", { class: "none" }, "no suggestions")], X("button", {
+		}, t)) : [Z("span", { class: "none" }, "no suggestions")], Z("button", {
 			class: "keep",
 			title: `Add “${e.word}” to this vault's words`,
 			onclick: () => void n.add(e.word).then(i)
-		}, "+ add")))) : X("div", { class: "none" }, e.loading ? "Waiting for the dictionary." : "Nothing marked: every word is known.")), o = X("section", {}, X("h3", {}, `Added by you (${e.added.length})`), e.added.length ? X("div", { class: "chips" }, ...e.added.map((e) => X("span", { class: "chip" }, e, X("button", {
+		}, "+ add")))) : Z("div", { class: "none" }, e.loading ? "Waiting for the dictionary." : "Nothing marked: every word is known.")), o = Z("section", {}, Z("h3", {}, `Added by you (${e.added.length})`), e.added.length ? Z("div", { class: "chips" }, ...e.added.map((e) => Z("span", { class: "chip" }, e, Z("button", {
 			title: `Take “${e}” out of this vault's words`,
 			"aria-label": `Remove ${e}`,
 			onclick: () => void n.remove(e).then(i)
-		}, "×")))) : X("div", { class: "none" }, "None yet: “+ add” here or a right-click on a marked word adds one.")), s = X("section", {}, X("h3", {}, `Learned from the vault (${e.learned.count})`), e.learned.terms.length ? X("div", {}, X("div", { class: "about" }, "Not in the dictionary, the most used first:"), X("div", { class: "chips" }, ...e.learned.terms.map((e) => X("span", { class: "chip plain" }, e)))) : X("div", { class: "none" }, e.learned.count ? "All of them are in the dictionary too." : "Still counting the vault's notes."));
-		r.replaceChildren(t, a, o, s, X("div", { class: "foot" }, X("button", { onclick: () => n.settings() }, "Spelling settings…")));
+		}, "×")))) : Z("div", { class: "none" }, "None yet: “+ add” here or a right-click on a marked word adds one.")), s = Z("section", {}, Z("h3", {}, `Learned from the vault (${e.learned.count})`), e.learned.terms.length ? Z("div", {}, Z("div", { class: "about" }, "Not in the dictionary, the most used first:"), Z("div", { class: "chips" }, ...e.learned.terms.map((e) => Z("span", { class: "chip plain" }, e)))) : Z("div", { class: "none" }, e.learned.count ? "All of them are in the dictionary too." : "Still counting the vault's notes."));
+		r.replaceChildren(t, a, o, s, Z("div", { class: "foot" }, Z("button", { onclick: () => n.settings() }, "Spelling settings…")));
 	};
 	a(t());
 }
 function ve(e, t, n) {
-	e.replaceChildren(X("style", {}, Y));
-	let r = e.appendChild(X("div", { class: "sp" })), i = () => {
-		let e = t(), a = e.langs.filter((e) => e.on).length, o = X("section", {}, X("h3", {}, "Languages"), e.langs.length ? X("table", {}, ...e.langs.map((t) => {
-			let r = X("input", {
+	e.replaceChildren(Z("style", {}, ge));
+	let r = e.appendChild(Z("div", { class: "sp" })), i = () => {
+		let e = t(), a = e.langs.filter((e) => e.on).length, o = Z("section", {}, Z("h3", {}, "Languages"), e.langs.length ? Z("table", {}, ...e.langs.map((t) => {
+			let r = Z("input", {
 				type: "checkbox",
 				"aria-label": `Check ${t.name}`,
 				title: t.on && a === 1 ? "At least one language stays on" : t.on ? `Stop checking ${t.name}` : `Check ${t.name} too`
 			});
 			r.checked = t.on, r.disabled = t.on && a === 1, r.addEventListener("change", () => void n.setOn(t.lang, r.checked).then(i));
-			let o = X("input", {
+			let o = Z("input", {
 				type: "radio",
 				name: "sp-main",
 				"aria-label": `${t.name} as the main language`,
 				title: t.lang === e.main ? "The main language: used when a note says too little to tell" : `Make ${t.name} the main language`
 			});
 			o.checked = t.on && t.lang === e.main, o.disabled = !t.on, o.addEventListener("change", () => void n.setMain(t.lang).then(i));
-			let s = X("select", {
+			let s = Z("select", {
 				"aria-label": `${t.name}'s dictionary`,
 				title: "Which installed dictionary checks it"
-			}, ...t.variants.map((e) => X("option", { value: e.value }, e.label)));
-			return s.value = t.variant, s.disabled = t.variants.length < 2, s.addEventListener("change", () => void n.setVariant(t.lang, s.value).then(i)), X("tr", { class: t.on ? "" : "off" }, X("td", {}, X("label", { class: "lang" }, r, t.name)), X("td", {}, X("label", { class: "main" }, o, "main")), X("td", { class: "dict" }, s), X("td", { class: "none" }, t.on ? `${t.learned} words learned from the vault` : "not checked"));
-		})) : X("div", { class: "none" }, "No Hunspell dictionary here, nor in the vault's .atlas/dictionaries: install one (hunspell-en, hunspell-es…) on a computer that opens this vault, or name a folder below."), X("div", { class: "about" }, "Checked: the languages a note may be in. A note's language is its lang: property, else guessed among the checked ones; the main one is used when a note says too little. A word right in any checked language is not marked.")), s = X("input", {
+			}, ...t.variants.map((e) => Z("option", { value: e.value }, e.label)));
+			return s.value = t.variant, s.disabled = t.variants.length < 2, s.addEventListener("change", () => void n.setVariant(t.lang, s.value).then(i)), Z("tr", { class: t.on ? "" : "off" }, Z("td", {}, Z("label", { class: "lang" }, r, t.name)), Z("td", {}, Z("label", { class: "main" }, o, "main")), Z("td", { class: "dict" }, s), Z("td", { class: "none" }, t.on ? `${t.learned} words learned from the vault` : "not checked"));
+		})) : Z("div", { class: "none" }, "No Hunspell dictionary here, nor in the vault's .atlas/dictionaries: install one (hunspell-en, hunspell-es…) on a computer that opens this vault, or name a folder below."), Z("div", { class: "about" }, "Checked: the languages a note may be in. A note's language is its lang: property, else guessed among the checked ones; the main one is used when a note says too little. A word right in any checked language is not marked.")), s = Z("input", {
 			"aria-label": "A word to add",
 			placeholder: "a word…",
 			spellcheck: "false"
-		}), c = X("form", {}, s, X("button", {}, "Add"));
+		}), c = Z("form", {}, s, Z("button", {}, "Add"));
 		c.addEventListener("submit", (e) => {
 			e.preventDefault();
 			let t = s.value.trim();
 			t && n.add(t).then(i);
 		});
-		let l = X("section", {}, X("h3", {}, `Your words (${e.added.length})`), e.added.length ? X("div", { class: "chips" }, ...e.added.map((e) => X("span", { class: "chip" }, e, X("button", {
+		let l = Z("section", {}, Z("h3", {}, `Your words (${e.added.length})`), e.added.length ? Z("div", { class: "chips" }, ...e.added.map((e) => Z("span", { class: "chip" }, e, Z("button", {
 			title: `Take “${e}” out of this vault's words`,
 			"aria-label": `Remove ${e}`,
 			onclick: () => void n.remove(e).then(i)
-		}, "×")))) : X("div", { class: "none" }, "None yet. A word added here, from the lower bar's panel or by a right-click on a marked word is never marked again in this vault."), c);
+		}, "×")))) : Z("div", { class: "none" }, "None yet. A word added here, from the lower bar's panel or by a right-click on a marked word is never marked again in this vault."), c);
 		r.replaceChildren(o, l);
 	};
 	return i(), i;
 }
 // plugins/beta/spelling/ui/src/main.ts
-async function ye(e) {
+async function Q(e) {
 	let { state: t, view: n, language: r } = e.editor.codemirror, i = (t) => e.plugin.settings[t], a = () => Number(i("min_uses") ?? 3), o = () => Number(i("min_notes") ?? 2), s = (t, n) => {
 		let r = `atlas.spelling.told.${t}`;
 		try {
@@ -721,15 +722,15 @@ async function ye(e) {
 		if (e.editor.words) return v.has(t) || (v.set(t, null), e.editor.words(t).then((e) => v.set(t, e)).catch(() => {})), v.get(t) ?? void 0;
 	}, b = (e, t) => {
 		let n = y(e);
-		return (r) => fe(r, {
+		return (r) => de(r, {
 			correct: (e) => t.correct(e),
 			dictionary: (e) => t.suggest(e),
 			uses: (t) => x.get(e)?.get(t)?.[0] ?? 0,
 			zipf: n?.zipf,
-			letters: le[e]
+			letters: ce[e]
 		});
 	}, x = /* @__PURE__ */ new Map(), S = /* @__PURE__ */ new Set(), C = async () => {
-		S = await e.exists(".atlas/spelling/words.md") ? me(await e.readText(pe)) : /* @__PURE__ */ new Set(), L();
+		S = await e.exists(".atlas/spelling/words.md") ? pe(await e.readText(fe)) : /* @__PURE__ */ new Set(), L();
 	}, w = se(async (t) => await e.helper.call("count", {
 		paths: t,
 		langs: d.length ? d : [f],
@@ -749,9 +750,9 @@ async function ye(e) {
 		return !!r && (r[0] >= a() && r[1] >= o() || r[0] >= 8);
 	}, D = /* @__PURE__ */ new Map(), k = (e, t) => {
 		let n = (t) => S.has(t) || S.has(t.toLowerCase()) || E(e, t) || (D.get(t) ?? 0) >= 8;
-		if (!ce(t, n)) return !1;
+		if (!V(t, n)) return !1;
 		let r = _(e);
-		return r ? ce(t, (e) => n(e) || r.correct(e)) ? !d.filter((t) => t !== e).map(_).some((e) => e && !ce(t, e.correct)) : !1 : null;
+		return r ? V(t, (e) => n(e) || r.correct(e)) ? !d.filter((t) => t !== e).map(_).some((e) => e && !V(t, e.correct)) : !1 : null;
 	}, M = n.Decoration.mark({ class: "cm-spell-miss" }), P = /* @__PURE__ */ new Set(), F = t.StateEffect.define(), I = /* @__PURE__ */ new Set();
 	function L() {
 		for (let e of P) e.dispatch({ effects: F.of(null) });
@@ -763,43 +764,43 @@ async function ye(e) {
 	}, B = (e) => {
 		let t = R(e), n = t ? z(t) : "";
 		return u.has(n) ? n : ee(e.state.doc.sliceString(0, 2e4), d.length ? d : [f], f);
-	}, V = null, H = null, U = /* @__PURE__ */ new WeakMap(), W = e.context(), G = null, K = "", q = (t, n = "") => {
-		t + "\n" + n !== K && (K = t + "\n" + n, t ? G ? G.set(t, n) : G = e.shell.statusItem({
+	}, H = null, U = null, W = /* @__PURE__ */ new WeakMap(), G = e.context(), K = null, q = "", J = (t, n = "") => {
+		t + "\n" + n !== q && (q = t + "\n" + n, t ? K ? K.set(t, n) : K = e.shell.statusItem({
 			id: "spelling",
 			text: t,
 			title: n,
 			panelWidth: 420,
 			run: () => e.plugin.openSettings(),
 			panel: (e, t) => {
-				V && _e(e, () => ye(V), xe(V, t));
+				H && _e(e, () => Z(H), be(H, t));
 			}
-		}) : (G?.remove(), G = null));
-	}, ue = (e) => !!e && P.has(e) && e.dom.isConnected, de = (e) => W.open.some((t) => t.path === e) || W.active?.path === e;
-	function J() {
-		let t = [...P].filter(ue), n = t.find((e) => e.hasFocus);
-		if (n) return Q(n) ? n : null;
-		let r = W.active;
+		}) : (K?.remove(), K = null));
+	}, Y = (e) => !!e && P.has(e) && e.dom.isConnected, le = (e) => G.open.some((t) => t.path === e) || G.active?.path === e;
+	function ue() {
+		let t = [...P].filter(Y), n = t.find((e) => e.hasFocus);
+		if (n) return $(n) ? n : null;
+		let r = G.active;
 		if (r?.kind === "editor") {
-			let n = t.filter((t) => e.editor.path(t) === r.path && Q(t));
-			return n.find((e) => e === H) ?? n.find((e) => e.dom.offsetParent !== null) ?? n[0] ?? null;
+			let n = t.filter((t) => e.editor.path(t) === r.path && $(t));
+			return n.find((e) => e === U) ?? n.find((e) => e.dom.offsetParent !== null) ?? n[0] ?? null;
 		}
-		return r?.kind === "plugin" && ue(H) && H.dom.offsetParent !== null && Q(H) && !de(e.editor.path(H)) ? H : null;
+		return r?.kind === "plugin" && Y(U) && U.dom.offsetParent !== null && $(U) && !le(e.editor.path(U)) ? U : null;
 	}
-	function Y() {
-		let t = J(), n = t && U.get(t);
-		if (V = t, !t || !n) {
-			q("");
+	function X() {
+		let t = ue(), n = t && W.get(t);
+		if (H = t, !t || !n) {
+			J("");
 			return;
 		}
-		let { lang: r, marked: i } = n, a = e.editor.path(t), o = de(a) ? `“${ne(a)}”` : "the text being written", s = g.get(r) === "loading", c = u.get(r)?.join(" + ") ?? "no dictionary";
-		q(`${r.toUpperCase()} ${s ? "…" : i ? `· ${i} misspelled` : "✓"}`, `Spelling of ${o}: ${m(r)} (${c}), ${R(t) ? "from its lang: property" : "guessed from its words"}. ${i} word${i === 1 ? "" : "s"} marked on screen; ${be(r)} words learned from the vault, ${S.size} added by you. Click for the panel: the language, the marked words and their fixes, your words.`);
+		let { lang: r, marked: i } = n, a = e.editor.path(t), o = le(a) ? `“${ne(a)}”` : "the text being written", s = g.get(r) === "loading", c = u.get(r)?.join(" + ") ?? "no dictionary";
+		J(`${r.toUpperCase()} ${s ? "…" : i ? `· ${i} misspelled` : "✓"}`, `Spelling of ${o}: ${m(r)} (${c}), ${R(t) ? "from its lang: property" : "guessed from its words"}. ${i} word${i === 1 ? "" : "s"} marked on screen; ${ye(r)} words learned from the vault, ${S.size} added by you. Click for the panel: the language, the marked words and their fixes, your words.`);
 	}
 	e.onContext((e) => {
-		W = e, Y();
+		G = e, X();
 	});
-	function X(e, t) {
+	function ge(e, t) {
 		let n = r.syntaxTree(e.state), i = A(e.state.doc.sliceString(0, 4e3)), a = _(t), o = a ? b(t, a) : null, s = [];
-		for (let [r, a] of j((e) => n.iterate(e), 0, e.state.doc.length, i)) for (let n of N(e.state.sliceDoc(r, a), r)) !Ce(e, n) && k(t, n.word) && s.push({
+		for (let [r, a] of j((e) => n.iterate(e), 0, e.state.doc.length, i)) for (let n of N(e.state.sliceDoc(r, a), r)) !Se(e, n) && k(t, n.word) && s.push({
 			word: n.word,
 			from: n.from,
 			to: n.to,
@@ -809,7 +810,7 @@ async function ye(e) {
 		for (let e of s.slice(0, 60)) e.fixes = o ? o(e.word).slice(0, 3) : [];
 		return s;
 	}
-	function ye(e) {
+	function Z(e) {
 		let t = B(e), n = _(t), r = [...x.get(t)?.entries() ?? []].filter(([, [e, t]]) => e >= a() && t >= o() || e >= 8), i = n ? r.filter(([e]) => !n.correct(e) && !n.correct(e.toLowerCase())).sort((e, t) => t[1][0] - e[1][0]).slice(0, 40).map(([e]) => e) : [];
 		return {
 			lang: t,
@@ -820,7 +821,7 @@ async function ye(e) {
 			source: R(e) ? "set for this note (lang: property)" : "guessed from its words",
 			dictionaries: u.get(t)?.join(" + ") ?? "no dictionary installed",
 			loading: g.get(t) === "loading",
-			marked: X(e, t),
+			marked: ge(e, t),
 			added: [...S].sort((e, t) => e.localeCompare(t)),
 			learned: {
 				count: r.length,
@@ -828,10 +829,10 @@ async function ye(e) {
 			}
 		};
 	}
-	let Z = async (t) => {
-		let n = await e.exists(".atlas/spelling/words.md") ? await e.readText(pe) : "";
-		await e.writeText(pe, t(n)), await C();
-	}, be = (e) => [...x.get(e)?.values() ?? []].filter(([e, t]) => e >= a() && t >= o() || e >= 8).length;
+	let Q = async (t) => {
+		let n = await e.exists(".atlas/spelling/words.md") ? await e.readText(fe) : "";
+		await e.writeText(fe, t(n)), await C();
+	}, ye = (e) => [...x.get(e)?.values() ?? []].filter(([e, t]) => e >= a() && t >= o() || e >= 8).length;
 	e.plugin.registerSettingsSection?.({
 		id: "words",
 		title: "Languages and words",
@@ -859,7 +860,7 @@ async function ye(e) {
 							on: e.langs.includes(t),
 							variant: o,
 							variants: s,
-							learned: be(t)
+							learned: ye(t)
 						};
 					}),
 					added: [...S].sort((e, t) => e.localeCompare(t))
@@ -879,15 +880,15 @@ async function ye(e) {
 					let r = ie(t.settings().dictionaries);
 					n ? r.set(e, n) : r.delete(e), await t.save({ dictionaries: ae(r) });
 				},
-				add: (e) => Z((t) => ge(t, e)),
-				remove: (e) => Z((t) => he(t, e))
+				add: (e) => Q((t) => he(t, e)),
+				remove: (e) => Q((t) => me(t, e))
 			});
 			return I.add(i), () => {
 				I.delete(i);
 			};
 		}
 	});
-	let xe = (t, n) => ({
+	let be = (t, n) => ({
 		setLang: (r) => {
 			n();
 			let i = e.editor.path(t);
@@ -912,39 +913,39 @@ async function ye(e) {
 				userEvent: "input.spelling"
 			});
 		},
-		add: (e) => Z((t) => ge(t, e)),
-		remove: (e) => Z((t) => he(t, e)),
+		add: (e) => Q((t) => he(t, e)),
+		remove: (e) => Q((t) => me(t, e)),
 		settings: () => {
 			n(), e.plugin.openSettings();
 		}
-	}), Q = (t) => /\.(md|markdown)$/i.test(e.editor.path(t));
-	function Se(e) {
-		if (!Q(e)) return U.delete(e), Y(), n.Decoration.none;
+	}), $ = (t) => /\.(md|markdown)$/i.test(e.editor.path(t));
+	function xe(e) {
+		if (!$(e)) return W.delete(e), X(), n.Decoration.none;
 		let t = B(e);
 		D = /* @__PURE__ */ new Map();
 		for (let { word: t } of N(e.state.doc.sliceString(0, 2e5))) D.set(t, (D.get(t) ?? 0) + 1);
 		let i = r.syntaxTree(e.state), a = e.state.selection.main.head, o = A(e.state.doc.sliceString(0, 4e3)), s = [];
-		for (let { from: n, to: r } of e.visibleRanges) for (let [c, l] of j((e) => i.iterate(e), n, r, o)) for (let n of N(e.state.sliceDoc(c, l), c)) n.to === a || Ce(e, n) || k(t, n.word) && s.push(M.range(n.from, n.to));
-		return U.set(e, {
+		for (let { from: n, to: r } of e.visibleRanges) for (let [c, l] of j((e) => i.iterate(e), n, r, o)) for (let n of N(e.state.sliceDoc(c, l), c)) n.to === a || Se(e, n) || k(t, n.word) && s.push(M.range(n.from, n.to));
+		return W.set(e, {
 			lang: t,
 			marked: s.length
-		}), Y(), n.Decoration.set(s, !0);
+		}), X(), n.Decoration.set(s, !0);
 	}
-	function Ce(e, t) {
+	function Se(e, t) {
 		return /^\p{Lu}/u.test(t.word);
 	}
-	let $ = null, we = n.ViewPlugin.fromClass(class {
+	let Ce = null, we = n.ViewPlugin.fromClass(class {
 		view;
 		decorations;
 		timer = 0;
 		constructor(e) {
-			this.view = e, P.add(e), this.decorations = Se(e);
+			this.view = e, P.add(e), this.decorations = xe(e);
 		}
 		update(e) {
-			e.transactions.some((e) => e.effects.some((e) => e.is(F))) ? this.decorations = Se(e.view) : (e.focusChanged && (e.view.hasFocus && (H = e.view), Y()), e.docChanged && (this.decorations = this.decorations.map(e.changes)), (e.docChanged || e.viewportChanged || e.selectionSet) && (clearTimeout(this.timer), this.timer = window.setTimeout(() => this.view.dispatch({ effects: F.of(null) }), e.docChanged ? 400 : 120)));
+			e.transactions.some((e) => e.effects.some((e) => e.is(F))) ? this.decorations = xe(e.view) : (e.focusChanged && (e.view.hasFocus && (U = e.view), X()), e.docChanged && (this.decorations = this.decorations.map(e.changes)), (e.docChanged || e.viewportChanged || e.selectionSet) && (clearTimeout(this.timer), this.timer = window.setTimeout(() => this.view.dispatch({ effects: F.of(null) }), e.docChanged ? 400 : 120)));
 		}
 		destroy() {
-			clearTimeout(this.timer), P.delete(this.view), H === this.view && (H = null), queueMicrotask(Y);
+			clearTimeout(this.timer), P.delete(this.view), U === this.view && (U = null), queueMicrotask(X);
 		}
 	}, {
 		decorations: (e) => e.decorations,
@@ -958,14 +959,14 @@ async function ye(e) {
 		}
 	});
 	function Te(e, t) {
-		$ = null;
+		Ce = null;
 		let n = t.posAtCoords({
 			x: e.clientX,
 			y: e.clientY
 		});
 		if (n === null) return;
 		let r = t.state.doc.lineAt(n), i = N(r.text, r.from).find((e) => e.from <= n && n <= e.to), a = B(t);
-		i && Q(t) && !Ce(t, i) && k(a, i.word) && ($ = {
+		i && $(t) && !Se(t, i) && k(a, i.word) && (Ce = {
 			view: t,
 			word: i,
 			lang: a
@@ -977,7 +978,7 @@ async function ye(e) {
 		textUnderlineOffset: "3px",
 		textDecorationSkipInk: "none"
 	} })]), e.shell.menu("editor", () => {
-		let e = $;
+		let e = Ce;
 		if (!e) return [];
 		let t = _(e.lang), n = (t) => () => e.view.dispatch({
 			changes: {
@@ -1004,7 +1005,7 @@ async function ye(e) {
 				label: `Add “${e.word.word}” to this vault's words`,
 				icon: "plus",
 				top: !0,
-				run: () => Z((t) => ge(t, e.word.word))
+				run: () => Q((t) => he(t, e.word.word))
 			}
 		];
 	}), e.onFilesChanged((e) => {
@@ -1013,4 +1014,4 @@ async function ye(e) {
 		w.counted && t.length && w.count(t).then(L);
 	}), await C(), T().catch((e) => console.warn("spelling: the vault's words were not counted:", e));
 }
-export { ye as register };
+export { Q as register };

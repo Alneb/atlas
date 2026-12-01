@@ -41,6 +41,7 @@ import { isApp } from "./apps.svelte";
 import { putBackScrolls } from "./pane-scroll";
 import { librariesSpec } from "./libraries.svelte";
 import { SveltePane, setOpening, type AnyLoader, type PaneComponents } from "./pane-host";
+import { readFirst } from "./touch";
 
 export type { PaneProps, PaneComponents } from "./pane-host";
 
@@ -241,7 +242,7 @@ export function initDock(el: HTMLElement, components: PaneComponents): DockviewA
   el.addEventListener("pointerup", (e) => {
     const tab = (e.target as HTMLElement).closest?.(".dv-tab.dv-active-tab");
     const id = dock.activePanel?.id;
-    if (!tab || !id || e.button !== 0) return;
+    if (!tab || !id || e.button !== 0 || readFirst()) return;
     requestAnimationFrame(() => {
       const a = document.activeElement;
       if (!a || a === document.body || tab.contains(a)) giveKeys(id);

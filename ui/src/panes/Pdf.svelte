@@ -11,6 +11,8 @@
 <script lang="ts">
   import { errText } from "../lib/text";
   import { attachPan } from "../lib/pdf-pan";
+  import { attachTouchPinch } from "../lib/touch-pinch";
+  import { reloadOnChange } from "../lib/reload-on-change";
   import { giveWay } from "../lib/give-way";
   import { shownName } from "../lib/paths";
   // PDF reader + annotator on PDFium (lib/pdf-reader.ts): highlight (H, or H over selected text), pen/stylus ink (P),
@@ -131,11 +133,41 @@
     clearTimeout(posTimer);
     posTimer = window.setTimeout(() => {
       if (!r || !container?.clientWidth) return;
-      const at = r.where();
-      save(posKey(), { page: at.page, y: at.y, scale: String(r.zoom), t: Date.now() });
+      const at = savePosition(r);
       notePlace(at.page);
       if (panel.isActive) tellWhere({ path: spec.path, page: r.page }); // the page, for a device that follows this one
     }, 400);
+  }
+  /** Where the reader is, kept for the next opening (this one's, or a reopening after the file changed). */
+  function savePosition(reader: Reader) {
+    const at = reader.where();
+    save(posKey(), { page: at.page, y: at.y, scale: String(reader.zoom), t: Date.now() });
+    return at;
+  }
+
+  /** The file changed on disk (written again by LaTeX, a download, a sync): the same place in the new file. Its
+   *  marks live in its note, so they come back with it; a pen stroke being drawn is saved first. */
+  let reopening = false;
+  /** The file's last change on disk when it was opened: an event for a write already read (the one that made it, just
+   *  before it was opened) opens nothing again. */
+  let openedChanged = 0;
+  const changedOnDisk = () => api.fileMade(spec.path).then((m) => m?.changed ?? 0, () => 0);
+  async function reopen(): Promise<void> {
+    if (reopening || disposed) return;
+    reopening = true;
+    try {
+      const now = await changedOnDisk();
+      if (now && now === openedChanged) return;
+      const reader = r;
+      if (reader) savePosition(reader);
+      marks?.stop(); marks = null;
+      await (tools?.destroy() ?? Promise.resolve());
+      tools = null;
+      reader?.destroy(); r = null;
+      releaseCanvases(container);
+      error = "";
+      await openViewer();
+    } finally { reopening = false; }
   }
   // where you are, also in the PDF's note when it has one (lib/pdf-reading.ts): a page held a while, then written once
   let readingAt: Promise<string | null> | null = null;
@@ -362,6 +394,7 @@
   let disposed = false;
   async function openViewer(): Promise<void> {
     try {
+      const stamp = changedOnDisk(); // beside the opening, never before it
       const was = savedPosition();
       // read further on another device (its note's place newer than this viewer's): opened there
       const noted = spec.page ? null : await noteOfPdf().then((n) => (n ? notedPlace(n) : null));
@@ -369,6 +402,7 @@
       if (noted) notedPage = noted.page;
       const reader = await openReader(container, spec.path, await engine(engineName), { zoom: was.zoom ?? openZoom(), page: spec.page ?? was.page, y: spec.page ? null : was.y });
       if (disposed) { reader.destroy(); return; }
+      openedChanged = await stamp;
       r = reader;
       pages = reader.pages;
       outline = reader.outline;
@@ -406,6 +440,9 @@
     // width — refitting then re-laid out every page on each tab switch
     let fittedAt = 0;
     const offPan = attachPan(container, () => tool === "select" && !erasing);
+    const offPinch = attachTouchPinch(container, (f, at) => r?.zoomBy(f, at));
+    // waits while the tab is hidden: a background PDF is opened again when it is looked at
+    const offChange = reloadOnChange(() => void reopen(), { wait: 500, wants: (p) => p === spec.path, host: () => container });
     let hidden = false;
     const ro = new ResizeObserver(() => {
       const w = container.clientWidth;
@@ -419,7 +456,7 @@
     ro.observe(container);
     return () => {
       disposed = true;
-      marks?.stop(); offPan(); offActive.dispose(); pdfPages.delete(panel.id); ro.disconnect(); clearTimeout(posTimer); clearTimeout(exportTimer);
+      marks?.stop(); offPan(); offPinch(); offChange(); offActive.dispose(); pdfPages.delete(panel.id); ro.disconnect(); clearTimeout(posTimer); clearTimeout(exportTimer);
       if (noteTimer) flushPlace(); // closed while a page was being held: its place still goes to the note
       // closed within the export's wait: the note still follows the last marks, once they are saved
       const reader = r;
@@ -603,6 +640,8 @@
   .viewer-container { position: absolute; inset: 0; overflow: auto; background: var(--pdf-bg); outline: none; }
   .icon-btn .count { font-size: 10px; margin-left: 2px; color: var(--text-faint); }
   .tool.stamp { font-size: 13px; font-weight: 700; min-width: 22px; }
+  /* one finger scrolls, two zoom the pages (lib/touch-pinch.ts), never WebKit's own pinch of the whole window */
+  .viewer-container { touch-action: pan-x pan-y; }
   .viewer-container.inking { touch-action: none; } /* stylus strokes are not scroll gestures */
   /* the pen and the text note take a press on text or a link too (lib/pdf-tools.ts) */
   .viewer-container.inking :global(.pageLayers > div), .viewer-container.noting :global(.pageLayers > div),

@@ -2,7 +2,7 @@
 // language, a chunk of notes per call so no call nears the helper's time limit; and a Hunspell dictionary's word list,
 // for finishing words the vault does not write often. Nothing is written; the page keeps the model in memory.
 import type { Params } from "atlas-helper";
-import { guessLanguage, ownWriting, plainProse, withoutLongRuns, wordsOf } from "../../../../ui/src/lib/editor/prose";
+import { LEARN_MAX, guessLanguage, ownWriting, plainProse, withoutLongRuns, wordsOf } from "../../../../ui/src/lib/editor/prose";
 import { chooseDictionaries, dicStems, dictionaryFile, installedDictionaries, machineFiles, vaultFiles, type Exec } from "../../../../ui/src/lib/editor/dictionaries";
 import { packSentences, sentences } from "../ui/src/model";
 
@@ -22,7 +22,7 @@ async function count(p: Params) {
   for (const path of (p.paths as string[]) ?? []) {
     let text: string;
     try { text = withoutLongRuns(await atlas.read(path), false); } catch { continue; } // gone since the list
-    if (!ownWriting(text)) continue;
+    if (text.length > LEARN_MAX || !ownWriting(text)) continue;
     const lang = guessLanguage(text, langs, fallback, /^---[\s\S]*?^lang:\s*([\w-]+)/m.exec(text)?.[1]);
     out[path] = { lang, text: packSentences(sentences(plainProse(text), wordsOf)) };
   }

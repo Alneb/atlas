@@ -886,14 +886,20 @@ fn stay_in_atlas(view: &webkit2gtk::WebView, off: OffApp) {
 fn pinch_to_wheel(view: &webkit2gtk::WebView) {
     use gtk::prelude::WidgetExt;
     use webkit2gtk::WebViewExt;
+    use gtk::prelude::WidgetExtManual;
+    // GTK sends a window touchpad gestures only when it asks for them: without the mask no pinch arrived at all, here
+    // or in WebKit (the pages did not zoom, nor did the window)
+    view.add_events(gtk::gdk::EventMask::TOUCHPAD_GESTURE_MASK);
     let last = std::cell::Cell::new(1.0f64);
     view.connect_event(move |v, ev| {
         let Some(p) = ev.downcast_ref::<gtk::gdk::EventTouchpadPinch>() else { return gtk::glib::Propagation::Proceed };
-        let scale = p.scale();
-        if (scale - 1.0).abs() < 1e-6 {
-            last.set(1.0); // a pinch begins (or ends) at scale 1
+        // gdk 0.18's `is_phase` reads the phase as a bool: the C field, BEGIN 0, UPDATE 1, END 2, CANCEL 3
+        let phase: &gtk::gdk::ffi::GdkEventTouchpadPinch = p.as_ref();
+        if i32::from(phase.phase) != gtk::gdk::ffi::GDK_TOUCHPAD_GESTURE_PHASE_UPDATE {
+            last.set(1.0); // a pinch's scale is counted from its beginning
             return gtk::glib::Propagation::Stop;
         }
+        let scale = p.scale();
         let ratio = scale / last.replace(scale);
         let delta = -ratio.ln() * 400.0; // fingers apart: zoom in, as a Ctrl+wheel up
         if delta.abs() > 0.01 {

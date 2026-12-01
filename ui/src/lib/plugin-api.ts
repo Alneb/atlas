@@ -20,7 +20,7 @@ import type { EmbedRender } from "./embed-registry";
 import type { Live, LiveHandlers } from "./live";
 import type { Player } from "./player.svelte";
 
-export const PLUGIN_API_VERSION = 39;
+export const PLUGIN_API_VERSION = 40;
 
 /** What a plugin's view gets. Kept small and stable: plugins outlive app refactors. */
 export interface PluginApi {
@@ -82,6 +82,9 @@ export interface PluginApi {
   writeText(path: string, text: string, opts?: { baseMtime?: number }): Promise<{ mtime: number }>;
   /** (v23) Write bytes whole (a picture the plugin made), the same rule as `writeText`: the plugin's own files. */
   writeBytes(path: string, data: Blob): Promise<void>;
+  /** (v40) The vault's folder on the machine running the core (absolute, no trailing slash): for a program started there
+   *  that takes files by path — a picture pasted into an agent's prompt. */
+  vaultRoot(): Promise<string>;
   /** An object URL for a workspace file (images, PDFs) — fetched with the API header. */
   fileUrl(path: string): Promise<string>;
   /** (v9) The URL of a file of this plugin's own folder (`fonts/serif.woff2`, `cover.png`, `worker.js`) for anything

@@ -213,7 +213,7 @@
 			} catch {
 				continue;
 			}
-			if (!ownWriting(text)) continue;
+			if (text.length > 5e5 || !ownWriting(text)) continue;
 			const lang = guessLanguage(text, langs, fallback, /^---[\s\S]*?^lang:\s*([\w-]+)/m.exec(text)?.[1]);
 			const words = {};
 			for (const { word } of wordsOf(plainProse(text))) words[word] = (words[word] ?? 0) + 1;

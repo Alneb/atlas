@@ -78,7 +78,7 @@ export function invalidateAll(): void {
   for (const path of new Set([...ready.keys(), ...[...cache.keys()].map((k) => k.split("\u0000")[0])])) invalidate(path);
 }
 
-/** Drop a cached file (it changed on disk). */
+/** Drop a cached file (it changed on disk); the pictures on screen showing it are drawn again from the new file. */
 export function invalidate(path: string): void {
   ready.delete(path);
   if (/\.pdf$/i.test(path)) void import("./pdf-pages").then((m) => m.forgetPdf(path));
@@ -86,6 +86,67 @@ export function invalidate(path: string): void {
     if (k !== path && !k.startsWith(`${path}\u0000`)) continue; // the file and its thumbnails
     cache.delete(k);
     forget(p); // a pasted picture's own write: its <img> was handed the URL just before
+    redrawLater(k, p);
+  }
+}
+
+/** The URL a cache key stands for, made again (the key's shape says which: the file, a thumbnail, a PDF's cover). */
+function remake(key: string): Promise<string> {
+  const [path, size] = key.split("\u0000");
+  if (size === undefined) return warm(path);
+  return size.startsWith("pdf") ? pdfThumbUrl(path, Number(size.slice(3))) : thumbUrl(path, Number(size));
+}
+
+/** A file being written sends several changes: it is read again once they have stopped. */
+const REDRAW_WAIT = 300;
+const redraws = new Map<string, { t: ReturnType<typeof setTimeout>; olds: Promise<string>[] }>();
+
+/** Every <img> still showing one of the key's old URLs is given its new one, once the file has settled. One place for
+ *  every view — an Image tab, a note's embed, a Base's cards, a plugin's picture: none of them follows the file itself.
+ *  Pictures nobody shows are not read again. */
+function redrawLater(key: string, old: Promise<string>): void {
+  const was = redraws.get(key);
+  clearTimeout(was?.t);
+  const olds = [...(was?.olds ?? []), old];
+  redraws.set(key, { olds, t: setTimeout(() => {
+    redraws.delete(key);
+    void Promise.allSettled(olds).then((rs) => {
+      for (const r of rs) if (r.status === "fulfilled") supersede(r.value, key);
+      swapIn(document);
+    });
+  }, REDRAW_WAIT) });
+}
+
+/** Old URL → the key it showed, for pictures out of the page when their file changed: a hidden tab's content is taken
+ *  out of the page (dock.ts `onlyWhenVisible`) and put back as it was, its <img> still on the old picture. Kept a
+ *  while, then forgotten; watched only while there is one. */
+const superseded = new Map<string, { key: string; at: number }>();
+const SUPERSEDED_MS = 30 * 60_000;
+let returning: MutationObserver | null = null;
+
+function supersede(url: string, key: string): void {
+  const now = Date.now();
+  for (const [u, v] of superseded) if (now - v.at > SUPERSEDED_MS) superseded.delete(u);
+  superseded.set(url, { key, at: now });
+  if (!returning && typeof MutationObserver !== "undefined") {
+    returning = new MutationObserver((ms) => {
+      if (!superseded.size) { returning?.disconnect(); returning = null; return; }
+      for (const m of ms) for (const n of m.addedNodes) if (n instanceof Element) swapIn(n);
+    });
+    returning.observe(document.body, { childList: true, subtree: true });
+  }
+}
+
+/** The pictures under `root` showing a superseded URL, each given its key's current one. */
+function swapIn(root: ParentNode): void {
+  const byKey = new Map<string, HTMLImageElement[]>();
+  const imgs = root instanceof HTMLImageElement ? [root] : [...root.querySelectorAll<HTMLImageElement>("img[src^='blob:']")];
+  for (const i of imgs) {
+    const key = superseded.get(i.src)?.key;
+    if (key) byKey.set(key, [...(byKey.get(key) ?? []), i]);
+  }
+  for (const [key, shown] of byKey) {
+    void remake(key).then((u) => shown.forEach((i) => { if (superseded.get(i.src)?.key === key) i.src = u; }), () => {});
   }
 }
 

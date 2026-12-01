@@ -95,6 +95,12 @@ export function withoutLongRuns(text: string, keepOffsets: boolean): string {
   return from ? out + text.slice(from) : text;
 }
 
+/** Past this many characters (pictures already out: `withoutLongRuns`) a note is not learnt from: such a note is a
+ *  transcript, a log or an export, not the owner's prose, and counting it costs a helper more than its 5 s of CPU — a
+ *  4.2 MB agent transcript took 0.66 s in V8, many times that in QuickJS, and as it was saved after every turn each
+ *  recount killed Spelling's and the Predictor's helpers until they were left stopped. */
+export const LEARN_MAX = 500_000;
+
 /** A note's text with what is not prose blanked out, for counting without a syntax tree (a plugin's helper): the
  *  front matter, fences, `$$…$$` and `$…$`, inline code, links' targets, wikilinks, embeds, tags, HTML and URLs.
  *  Blanked with spaces (a line's breaks kept) so sentences do not join across what was removed. */

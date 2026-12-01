@@ -8,7 +8,7 @@
   import { Unicode11Addon } from "@xterm/addon-unicode11";
   import { WebglAddon } from "@xterm/addon-webgl";
   import { openPty, ptyResize, ptyEnd, vaultScoped } from "../lib/api";
-  import { app } from "../lib/state.svelte";
+  import { app, toast } from "../lib/state.svelte";
   import { settings, onSettings } from "../lib/settings.svelte";
   import type { PaneProps } from "../lib/dock";
   import { terminals } from "../lib/registry";
@@ -209,17 +209,22 @@
       lastCopy = { text: sel, at: Date.now() };
       void navigator.clipboard.writeText(sel);
     };
-    const pasteIn = () => void navigator.clipboard.readText().then((t) => term.paste(t), () => {});
+    // the menu's paste: the page reading the clipboard, which WebKitGTK may refuse (the window does not give pages the
+    // clipboard: web tabs live in it) — then said, not swallowed. The keys paste natively instead (below).
+    const pasteIn = () => void navigator.clipboard.readText().then((t) => term.paste(t),
+      () => toast("Paste", "This window may not read the clipboard here — paste with Ctrl+Shift+V."));
     // Konsole's keys: Ctrl+Shift+C copies the selection, Ctrl+Shift+V pastes (plain Ctrl+C / V stay the shell's)
     term.attachCustomKeyEventHandler((e) => {
       // the zoom chords (Ctrl+= / Ctrl+- / Ctrl+0, with Alt: everything) are the app's: xterm sent them to the shell
       // and stopped them, so a terminal never zoomed
       if (zoomChord(e)) return false;
       if (e.type !== "keydown" || !e.ctrlKey || !e.shiftKey || e.altKey) return true;
-      // cancelled as well as kept from xterm (`false` only does the latter): left alone, the browser's own Ctrl+Shift+V
-      // pastes into xterm's textarea too, and the text arrived twice
+      // cancelled as well as kept from xterm (`false` only does the latter)
       if (e.code === "KeyC") { e.preventDefault(); if (!e.repeat) copySel(); return false; }
-      if (e.code === "KeyV") { e.preventDefault(); pasteIn(); return false; }
+      // kept from xterm but not cancelled: WebKit's own paste (Ctrl+Shift+V, as plain text) into xterm's textarea, whose
+      // paste event xterm sends on. A key the person pressed needs no permission; reading the clipboard from the page
+      // (navigator.clipboard) did, and text copied in another app silently never came.
+      if (e.code === "KeyV") return false;
       return true;
     });
     // OSC 10 / 11 "what are your colours?": answered with the theme's own, so a program that picks

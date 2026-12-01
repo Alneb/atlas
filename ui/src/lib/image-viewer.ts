@@ -2,7 +2,7 @@
 // their middle, one finger pans a zoomed picture, a double tap goes fit ⇄ 2.5×, a tap that moved nothing closes it, as
 // do Back (back.ts) and Escape. The desktop's own viewer is the Image pane; this is for a picture inside a note.
 import { closable } from "./back";
-import { wheelPixels } from "./wheel";
+import { wheelPixels, wheelXY } from "./wheel";
 
 const MAX = 8;
 
@@ -70,7 +70,14 @@ export function showImage(src: string, alt = ""): void {
   let closing: ReturnType<typeof setTimeout> | undefined;
   box.addEventListener("pointerup", up);
   box.addEventListener("pointercancel", (e) => { pts.delete(e.pointerId); pinch = null; tap = null; });
-  box.addEventListener("wheel", (e) => { e.preventDefault(); zoomAt(v.s * Math.exp(-wheelPixels(e) / 300), e.clientX, e.clientY); }, { passive: false });
+  // Ctrl+wheel and a touchpad pinch (atlas-app sends it as one) zoom; zoomed in, two fingers on a touchpad move the
+  // picture, as a finger does; at its whole size a mouse wheel zooms it (there is nothing to move)
+  box.addEventListener("wheel", (e) => {
+    e.preventDefault();
+    if (e.ctrlKey || v.s <= 1) return zoomAt(v.s * Math.exp(-wheelPixels(e) / 300), e.clientX, e.clientY);
+    const d = wheelXY(e);
+    v.x -= d.x; v.y -= d.y; clamp(); paint();
+  }, { passive: false });
   box.addEventListener("contextmenu", (e) => e.preventDefault());
   const key = (e: KeyboardEvent) => { if (e.key === "Escape") { e.stopPropagation(); close(); } };
   addEventListener("keydown", key, true);
