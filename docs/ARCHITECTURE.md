@@ -240,5 +240,9 @@ returns the state PUT into a live server on a real vault.
   (DOI/arXiv id from the PDF's text, read in Rust by pdf_oxide → metadata, else named after the file). **Tables**: quick SVG plot
   (`components/Plot.svelte`; X = an increasing column else the row number). **Scheduled commands**:
   `schedule = "daily 03:00" | "every 2h" | "hourly"` (`schedule.rs`, `[automation] run_schedules`).
-  **Graph** (`panes/Graph.svelte`, `GET /api/graph`).
+  **Graph** (`panes/Graph.svelte`): the notes from one Bases query (`lib/graph/data.ts`: path, tags, `file.links`,
+  the properties the queries name), a Barnes–Hut layout with Obsidian's four forces (`lib/graph/sim.ts`), Obsidian's
+  settings card (`components/GraphControls.svelte`) kept in `.atlas/graph.json` and first read from the vault's
+  `.obsidian/graph.json` (never written), search and colour groups in Obsidian's search language (`lib/graph/query.ts`).
+  `GET /api/graph` stays for the CLI and agents.
 - UX audit after: 116 steps, 0 broken, 0 slow, 0 missing; pane kinds 21/21.

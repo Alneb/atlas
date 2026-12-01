@@ -358,7 +358,7 @@ export function mountChat(host: HTMLElement, atlas: PluginApi, source: ChatSourc
     box.rows = 1;
     box.placeholder = `Message ${source.name}…`;
     // the key hints live in the tooltip so the placeholder never wraps or clips in a narrow pane
-    box.title = "Enter sends · Shift+Enter: a new line · / for commands";
+    box.title = "Enter sends · Shift+Enter: a new line · / for commands (Tab completes one)";
     send.title = "Send (Enter)";
     const prompt = el("div", "ac-prompt");
     prompt.append(box, send);
@@ -371,6 +371,11 @@ export function mountChat(host: HTMLElement, atlas: PluginApi, source: ChatSourc
         const pick = hints.querySelector<HTMLElement>(".on");
         if (!hints.hidden && pick) { box.value = `${pick.dataset.cmd} `; hints.hidden = true; grow(); return; }
         submit();
+      } else if (e.key === "Tab" && !e.shiftKey && !hints.hidden) {
+        // Tab completes the chosen command, as in the terminal (`/compac` Tab → `/compact `)
+        e.preventDefault();
+        const pick = hints.querySelector<HTMLElement>(".on") ?? hints.querySelector<HTMLElement>("button");
+        if (pick) { box.value = `${pick.dataset.cmd} `; hints.hidden = true; grow(); }
       } else if (e.key === "Escape") {
         if (!hints.hidden) { hints.hidden = true; e.preventDefault(); }
         else if (working) { link.keys(source.stopKeys ?? "\x1b"); e.preventDefault(); }

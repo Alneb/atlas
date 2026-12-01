@@ -743,3 +743,8 @@ Start at [INDEX.md](../INDEX.md). The ones that bind every change: [PHILOSOPHY.m
 **Typst in the core** (`typst_doc.rs`): a `World` over the vault (the project root is the vault; packages only from the local Typst package folders, never downloaded), fonts embedded plus the machine's, scanned once. Two doors: `POST /api/typst/svg` draws a ```typst fence (`ui/src/lib/typst-fence.ts`, beside ```tikz), and the native op `convert.typst` (`atlas.convert.typstPdf`) compiles a vault `.typ`, or a source standing at a vault path, into a PDF (the Export plugin).
 
 **Tests never change the process's environment.** Rust tests of one crate share a process and run in parallel: a test that replaced `PATH` for a moment made `git` vanish for the git tests (once: `git: No such file or directory`). Pass the value in instead — `detect::claude_on(path)` takes the search path as a parameter.
+
+**A pane's path header** is one component, `ui/src/components/PathCrumbs.svelte` (`[editor] breadcrumbs`): the folders
+open the explorer there, the file last with its icon, and what the pane adds goes in as its children (a note's date and
+Properties toggle in `Editor.svelte`, a base's "Edit YAML" in `Base.svelte`). A new pane over a file uses it rather
+than drawing its own header.

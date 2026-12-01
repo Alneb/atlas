@@ -765,7 +765,7 @@ views:
         assert_eq!(number_text(1234567.0, "#,##0"), "1,234,567");
         assert_eq!(number_text(0.426, "0%"), "43%");
         assert_eq!(number_text(0.425, "0.0%"), "42.5%");
-        assert_eq!(number_text(3.14159, "$0.00"), "$3.14");
+        assert_eq!(number_text(1.23456, "$0.00"), "$1.23");
         assert_eq!(number_text(72.0, "0 kg"), "72 kg");
         assert_eq!(number_text(-2.5, "0.0"), "-2.5");
         assert_eq!(number_text(-0.04, "0.0"), "0.0", "no sign on a number that rounds to zero");

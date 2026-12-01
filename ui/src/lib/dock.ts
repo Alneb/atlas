@@ -262,8 +262,22 @@ export function initDock(el: HTMLElement, components: PaneComponents): DockviewA
   let lastPos: string | undefined;
   onSettings(moveSidePanel);
   onWide(moveSidePanel);
+  // `ui.one_tab` switched on: each editor pane keeps the tab it shows at once (terminals, unsaved and pinned ones stay)
+  // — before, the setting only acted on the next file opened, so turning it on seemed to do nothing
+  let lastOneTab: boolean | undefined;
+  onSettings((c) => {
+    if (lastOneTab === false && c.ui.one_tab) for (const g of dock.groups) if (g.activePanel && panelZone(g.activePanel) === "main") replaceInGroup(g.activePanel);
+    lastOneTab = c.ui.one_tab;
+  });
   let lastShape = "cards";
-  onSettings((c) => { if (c.ui.shape !== lastShape) dock.updateOptions({ theme: dockTheme(lastShape = c.ui.shape) }); });
+  onSettings((c) => {
+    if (c.ui.shape === lastShape) return;
+    dock.updateOptions({ theme: dockTheme(lastShape = c.ui.shape) });
+    // dockview takes the new gap between groups without laying them out again (its gridview's `margin` setter only
+    // stores it): until the window was resized, the groups kept the old shape's spacing and overlapped or left a seam.
+    // Laid out once more, forced, after the shape's CSS has applied.
+    requestAnimationFrame(() => { try { dock.layout(dock.width, dock.height, true); } catch { /* closing */ } });
+  });
   onSettings((c) => {
     if (lastPos !== undefined && lastPos !== c.terminal.position) placeTerminalPanel(c.terminal.position);
     lastPos = c.terminal.position;

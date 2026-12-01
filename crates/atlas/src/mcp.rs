@@ -146,14 +146,14 @@ async fn call(ws: &Workspace, local: &atlas_core::helper::Helpers, server: Optio
             let per = a["limit"].as_u64().unwrap_or(10) as usize;
             let want = a["key"].as_str().map(str::to_lowercase);
             let mut all = atlas_core::property_spec::known(ws.root(), &ws.config()?);
-            all.retain(|p| want.as_deref().map_or(true, |w| p.key.to_lowercase().contains(w)));
+            all.retain(|p| want.as_deref().is_none_or(|w| p.key.to_lowercase().contains(w)));
             for p in &mut all { p.values.truncate(per); }
             serde_json::to_value(all)?
         }
         "atlas_property_variants" => {
             let want = a["key"].as_str().map(str::to_lowercase);
             let mut all = atlas_core::property_variants::find(ws.root(), &ws.config()?);
-            all.retain(|v| want.as_deref().map_or(true, |w| v.key.to_lowercase().contains(w)));
+            all.retain(|v| want.as_deref().is_none_or(|w| v.key.to_lowercase().contains(w)));
             serde_json::to_value(all)?
         }
         "atlas_rename_property_value" => {

@@ -39,7 +39,19 @@ function genres(subjects: unknown[] | undefined): string[] | undefined {
     const t = atlas.text.title(s.trim()); // "Arrakis (Imaginary place)" → "Arrakis (Imaginary Place)"
     if (!out.includes(t)) out.push(t);
   }
-  return out.length ? out.slice(0, 5) : undefined;
+  return out.length ? out : undefined;
+}
+
+/** The plugin's settings (Settings → Catalog · Books), read leniently: a missing or odd value is the default. */
+function prefs(params: Params) {
+  const st = (params.settings ?? {}) as Record<string, unknown>;
+  const n = (v: unknown, d: number, max: number) => { const x = Number(v); return v === undefined || v === "" || !Number.isFinite(x) ? d : Math.max(0, Math.min(max, Math.round(x))); };
+  return {
+    genres: n(st.genres, 5, 20),
+    authors: n(st.authors, 4, 12) || 4,
+    description: st.description !== false,
+    cover: st.cover === "medium" ? "M" : st.cover === "none" ? "" : "L",
+  };
 }
 
 interface Edition { title?: string; works?: { key?: string }[]; authors?: { key?: string }[]; covers?: number[]; number_of_pages?: number;
@@ -83,10 +95,11 @@ export async function lookup(params: Params) {
     return ids.goodreads && !isbn ? { later: true } : { fields: {}, skipped: "Open Library does not know this book" };
   }
   const work: Work = (workId ? await get<Work>(`${OL}/works/${workId}.json`) : null) ?? {};
-  let authors = await Promise.all((work.authors ?? []).slice(0, 4).map((a) => nameOf(a.author?.key)));
-  if (!authors.some(Boolean) && edition) authors = await Promise.all((edition.authors ?? []).slice(0, 4).filter((a) => a.key).map((a) => nameOf(a.key)));
+  const want = prefs(params);
+  let authors = await Promise.all((work.authors ?? []).slice(0, want.authors).map((a) => nameOf(a.author?.key)));
+  if (!authors.some(Boolean) && edition) authors = await Promise.all((edition.authors ?? []).slice(0, want.authors).filter((a) => a.key).map((a) => nameOf(a.key)));
   const ed: Edition = edition ?? {};
-  authors = withCoauthors(authors.filter((a): a is string => !!a), ed).slice(0, 4);
+  authors = withCoauthors(authors.filter((a): a is string => !!a), ed).slice(0, want.authors);
   const cover = (ed.covers ?? work.covers ?? []).find((c) => Number.isInteger(c) && c > 0);
   const fields: Record<string, unknown> = {
     title: work.title || ed.title,
@@ -94,9 +107,9 @@ export async function lookup(params: Params) {
     year: yearOf(work.first_publish_date) ?? yearOf(ed.publish_date),
     pages: ed.number_of_pages,
     publisher: publisherOf(ed.publishers ?? []),
-    genres: genres(work.subjects),
-    description: textOf(work.description) ?? textOf(ed.description),
-    cover: cover !== undefined ? `https://covers.openlibrary.org/b/id/${cover}-L.jpg` : undefined,
+    genres: want.genres ? genres(work.subjects)?.slice(0, want.genres) : undefined,
+    description: want.description ? textOf(work.description) ?? textOf(ed.description) : undefined,
+    cover: cover !== undefined && want.cover ? `https://covers.openlibrary.org/b/id/${cover}-${want.cover}.jpg` : undefined,
   };
   const outIds: Record<string, string> = {};
   if (workId) outIds.openlibrary = workId;

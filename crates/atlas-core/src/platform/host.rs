@@ -258,7 +258,9 @@ fn has_dir(path: &str, dir: &Path) -> bool {
 
 /// The marker the launchers written by [`write_command_launchers`] carry: one without it is the user's own and is left.
 #[cfg(target_os = "linux")]
-const LAUNCHER_MARK: &str = "# Written by Atlas's Flatpak";
+/// The first words of every launcher Atlas writes (the Flatpak's, the AppImage's): a file of that name without them
+/// is the user's own and never touched.
+const LAUNCHER_MARK: &str = "# Written by Atlas";
 
 /// Inside the Flatpak: `atlas` and `atlas-capture` made callable from any terminal, agent or shortcut on the host —
 /// a two-line script each in `~/.local/bin` running the sandbox's own (`flatpak run --command=…`), never a build of
@@ -268,17 +270,37 @@ const LAUNCHER_MARK: &str = "# Written by Atlas's Flatpak";
 #[cfg(target_os = "linux")]
 pub fn write_command_launchers() {
     if !sandboxed() {
+        appimage_launchers();
         return;
     }
     let (Some(home), Some(bin), Ok(id)) = (crate::platform::dirs::home(), launcher_dir(), std::env::var("FLATPAK_ID")) else { return };
     for name in ["atlas", "atlas-capture"] {
-        let text = format!("#!/bin/sh\n{LAUNCHER_MARK} ({id}): `{name}` from the app's sandbox. Removing it is fine: the app writes it again when it starts.\nexec flatpak run --command={name} {id} \"$@\"\n");
+        let text = format!("#!/bin/sh\n{LAUNCHER_MARK}'s Flatpak ({id}): `{name}` from the app's sandbox. Removing it is fine: the app writes it again when it starts.\nexec flatpak run --command={name} {id} \"$@\"\n");
         write_marked(&bin.join(name), &text, 0o755);
     }
     if session_path().is_some_and(|p| !has_dir(p, &bin)) {
         let text = format!("{LAUNCHER_MARK} ({id}): the folder of its `atlas` command on the session's PATH, which lacked it.\n# Read at login (systemd environment.d); a file of this name without this line is left alone.\nPATH=${{HOME}}/.local/bin:${{PATH}}\n");
         write_marked(&home.join(".config/environment.d/60-atlas-path.conf"), &text, 0o644);
     }
+}
+
+/// From an AppImage (`APPIMAGE`, the file itself, set by its runtime): `atlas-capture` in `~/.local/bin`, a two-line
+/// script starting the AppImage's capture box (`atlas-app --capture`), rewritten at each start so it follows an update
+/// or a moved file. The AppImage carries only the app, not the `atlas` command line, so no `atlas` is written.
+#[cfg(target_os = "linux")]
+fn appimage_launchers() {
+    let (Some(image), Some(bin)) = (std::env::var_os("APPIMAGE").map(PathBuf::from), launcher_dir()) else { return };
+    if !image.is_file() {
+        return;
+    }
+    let text = format!("#!/bin/sh\n{LAUNCHER_MARK}'s AppImage: `atlas-capture` opens its capture box. Removing it is fine: the app writes it again when it starts.\nexec {} --capture \"$@\"\n", sh_quote(&image.to_string_lossy()));
+    write_marked(&bin.join("atlas-capture"), &text, 0o755);
+}
+
+/// `s` as one sh word: single-quoted, a quote inside written `'\''`.
+#[cfg(target_os = "linux")]
+fn sh_quote(s: &str) -> String {
+    format!("'{}'", s.replace('\'', "'\\''"))
 }
 
 /// Writes `text` to `path` (a file of the user's own folders, outside any vault) unless it already holds it or is a
@@ -438,5 +460,13 @@ mod tests {
         let text = String::from_utf8_lossy(&out.stdout);
         assert_eq!(text, "[--env-fd=3][--host][--watch-bus][--][prog][a b]\nA=1 2\nB=x=y\n");
         assert!(!file.exists(), "the file is gone once handed over");
+    }
+
+    /// A path with blanks and a quote stays one word for sh.
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn an_appimage_path_is_quoted_for_sh() {
+        assert_eq!(sh_quote("/home/u/Apps/Atlas 0.6.AppImage"), "'/home/u/Apps/Atlas 0.6.AppImage'");
+        assert_eq!(sh_quote("/a/it's"), "'/a/it'\\''s'");
     }
 }

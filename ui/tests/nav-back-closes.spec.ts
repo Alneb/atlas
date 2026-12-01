@@ -19,6 +19,7 @@ test("back closes the tab it leaves; forward opens it again", async ({ page, req
   await put(request, "notes/back-a.md", "# a\n");
   await put(request, "notes/back-b.md", "# b\n");
   await page.goto("/");
+  await page.getByText("Finish the GW notes.").waitFor(); // the app is up before the switcher is asked
   await openFile(page, "back-a");
   await openFile(page, "back-b");
   await back(page);

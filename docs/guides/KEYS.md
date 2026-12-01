@@ -152,3 +152,5 @@ Settings → Keyboard marks, in red beside the command, a key that another comma
 
 
 **Closing tabs**: "Close others in this group" and **"Close all tabs"** (`ui.tabs.closeAll`, in the tab menu and the palette) close documents only — never a terminal, never a pinned tab. When the last document tab is gone, Home opens by itself (`tabs.svelte.ts` `whenNoTabs`).
+
+**The command palette's prefixes** (Super+E / F1): `#` the open note's headings, `%` the open tabs (chosen, not opened again), `~` what is near the open note — the notes linking to it, then the related ones (shared links and tags) — `>` commands only, `+` capture (`ui/src/components/Palette.svelte`).

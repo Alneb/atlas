@@ -33,7 +33,8 @@
   let selId = $state<string | null>(untrack(() => place.get(source.id)?.selId ?? null));
   // a page's source never changes: its defaults are read once. The catalog plugin's own "Libraries" settings
   // (default_layout, default_density) seed a source the page has not been on yet; a per-source choice always wins.
-  const viewDefaults = untrack(() => (typeof atlas.settings === "function" ? atlas.settings() : {}) as { default_layout?: Layout; default_density?: Density });
+  // (the pane's API carries `settings` as a property, kept current after a save; an older app has none)
+  const viewDefaults = untrack(() => ((atlas as unknown as { settings?: Record<string, unknown> }).settings ?? {}) as { default_layout?: Layout; default_density?: Density });
   let sortId = $state(untrack(() => place.get(source.id)?.sortId ?? source.sorts[0]?.id ?? ""));
   let layout = $state<Layout>(untrack(() => {
     const saved = place.get(source.id)?.layout, d = viewDefaults.default_layout;
@@ -460,7 +461,8 @@
           <button class="trow" class:sel={isPicked(i)} data-pick={i.id} draggable={source.regroup ? "true" : undefined} ondragstart={(e) => dragItem(e, i)} onclick={(e) => click(e, i)} ondblclick={() => source.open?.(i)} oncontextmenu={(e) => void menu(e, i)}>
             {#each shownCols as c, ci (c.key)}
               {#if ci === 0}
-                <span class="td t">{#if c.icon?.(i)}<Icon name={c.icon(i)} size={13} />{/if}<span class="td-tt">{@html richTitle(i.title)}</span></span>
+                {@const glyph = c.icon?.(i)}
+                <span class="td t">{#if glyph}<Icon name={glyph} size={13} />{/if}<span class="td-tt">{@html richTitle(i.title)}</span></span>
               {:else}
                 <span class="td" class:num={c.align === "right"} title={c.value(i)}>{c.value(i)}</span>
               {/if}

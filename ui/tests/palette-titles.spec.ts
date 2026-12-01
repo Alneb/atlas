@@ -26,3 +26,24 @@ test("the Search pane lists a note found by its title, under the names", async (
   await expect(hit).toBeVisible();
   await expect(hit.locator(".fdir")).toHaveText("doe2021y");
 });
+
+test("the palette's % lists the open tabs and ~ the notes linking to the open one", async ({ page, request }) => {
+  await request.put("/api/file", { headers: H, data: { path: "near/target.md", text: "# target\n" } });
+  await request.put("/api/file", { headers: H, data: { path: "near/linker.md", text: "see [[target]]\n" } });
+  await page.goto("/");
+  await page.getByText("Finish the GW notes.").waitFor();
+  await page.keyboard.press("Control+p");
+  await page.keyboard.type("target");
+  await expect(page.getByTestId("palette").getByText("target", { exact: true }).first()).toBeVisible();
+  await page.keyboard.press("Enter");
+  await page.locator(".dv-active-group .cm-editor").first().waitFor();
+  await page.keyboard.press("F1");
+  await page.keyboard.type("%");
+  await expect(page.getByTestId("palette").getByText("Open tabs")).toBeVisible();
+  await expect(page.getByTestId("palette").getByText("target", { exact: true }).first()).toBeVisible();
+  await page.keyboard.press("Backspace");
+  await page.keyboard.type("~");
+  await expect(page.getByTestId("palette").getByText("Linking here")).toBeVisible();
+  await expect(page.getByTestId("palette").getByText("linker", { exact: true })).toBeVisible();
+  for (const p of ["near/target.md", "near/linker.md"]) await request.post(`/api/fs/trash?path=${encodeURIComponent(p)}`, { headers: H });
+});

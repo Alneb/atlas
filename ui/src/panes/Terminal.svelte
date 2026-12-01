@@ -44,7 +44,8 @@
   function showFace(id: string): void {
     face = id;
     keepFace(panel.id, id);
-    if (!id) requestAnimationFrame(() => terminals.get(panel.id)?.focus());
+    // back to the terminal: drawn again (a face covered it — a prompt waiting there must show), then the keys
+    if (!id) requestAnimationFrame(() => { const t = terminals.get(panel.id); t?.repaint?.(); t?.focus(); });
   }
   /** What a face is handed: the keys into this tab's program (a prompt sent as one paste, then Enter). */
   const link: TerminalLink = {
@@ -280,6 +281,10 @@
       input: (d) => term.input(d),
       run: (cmd) => { term.paste(cmd); term.input("\r"); },
       focus,
+      repaint: () => {
+        try { fit.fit(); } catch { /* hidden */ }
+        try { term.refresh(0, term.rows - 1); } catch { /* closed */ }
+      },
       title: () => screenTitle,
       lines: (n) => {
         const b = term.buffer.active, end = b.baseY + b.cursorY + 1;

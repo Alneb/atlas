@@ -88,12 +88,12 @@ Text search still finds both: searching is asking for files, not for knowledge.
 
 Properties are hidden by default, with a setting to show them in a right panel and edit them visually, and they follow a written spec (inspired by a real Obsidian vault) so they do not become a mess.
 
-**The setting** `[editor] properties` (Settings → Writing → Properties; also the palette commands *Properties: show / hide the panel beside the note* (`ui.properties`) and *Properties: show them in the note, to read* (`ui.properties.inline`), *Properties: edit them in the note* (`ui.properties.editable`), *Properties: edit them in a panel beside the note* (`ui.properties.panel`)):
+**The setting** `[editor] properties` (Settings → Writing → Properties; also the palette commands *Properties: show / hide the panel beside the note* (`ui.properties`) and *Properties: show them in the note (a click edits them)* (`ui.properties.inline`), *Properties: edit them in the note* (`ui.properties.editable`), *Properties: edit them in a panel beside the note* (`ui.properties.panel`)):
 
 | value | what a note with frontmatter looks like |
 |---|---|
 | `hidden` (default) | one faint "PROPERTIES n" line above the text; a click on it shows the YAML to edit by hand. The file is never changed by the look. |
-| `inline` | Obsidian's table in the note: a row per key, the kind's icon, links and tags as pills, read-only (a click shows the YAML). The audits (`npm run audit:md`, the look parity) run with this value, since they compare with Obsidian (`ui/audit/props-inline.ts`). |
+| `inline` | Obsidian's table in the note: a row per key, the kind's icon, links and tags as pills. A click on a value (not a link or a tag, which open) turns the table into the `editable` rows below, its field focused, until Escape or a click in the text brings the table back (`note-extensions.ts` `editOnClick` / `leaveOnExit`; a picker the rows open keeps them); Alt+click shows the YAML. The audits (`npm run audit:md`, the look parity) run with this value, since they compare with Obsidian (`ui/audit/props-inline.ts`). |
 | `editable` | the panel's rows in the note itself, above the text, as Obsidian and Notion show them: each value edited in place with its control, "Add a property…" under them, Alt+click (or broken YAML) for the text. `ui/src/lib/editor/inline-properties.svelte.ts` mounts `PropertiesPanel.svelte` (`inline`) in the frontmatter's widget; the widget is keyed by the mode only, so a new value never redraws it (the field keeps its focus) and the new text reaches the rows through that module's state. Edits are written as the panel's (below). |
 | `panel` | the faint line in the note, and a panel at the right of the note with one control per property. |
 

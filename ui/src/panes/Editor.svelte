@@ -4,12 +4,12 @@
   // recovery copy (.atlas/cache/recovery/<path>), offered back when the file is opened again.
   import { errText } from "../lib/text";
   import { inPhoneApp } from "../lib/eink";
-  import { shownName, shownPath } from "../lib/paths";
+  import { shownPath } from "../lib/paths";
+  import PathCrumbs from "../components/PathCrumbs.svelte";
   import { keepRecovery as rescueCopy, recoveryPath } from "../lib/recovery";
   import { openLintPanel } from "@codemirror/lint";
   import { workspaceSymbols } from "../lib/editor/lsp";
   import { settings } from "../lib/settings.svelte";
-  import { fileIcon } from "../lib/panes";
   import Icon from "../components/Icon.svelte";
   import { onMount } from "svelte";
   import { api, ApiError } from "../lib/api";
@@ -442,20 +442,7 @@
     <button class="note-view-switch" onclick={() => (drawn ? shownAsNote.add(path) : shownAsNote.delete(path))}
       title={drawn ? "The note's markdown, to edit" : `Drawn as ${noteView.title.toLowerCase()}`}>{drawn ? "Show as note" : `Show as ${noteView.title.toLowerCase()}`}</button>
   {/if}
-  {#if settings.config?.editor.breadcrumbs ?? true}
-    <nav class="crumbs" aria-label="Path">
-      <span class="trail">
-      {#each path.split("/") as seg, i}
-        {#if i > 0}<span class="sep">›</span>{/if}
-        {#if i < path.split("/").length - 1}
-          <!-- a folder of the path: the explorer there, the next step down (the folder or this note) selected -->
-          <button class="seg" title="Show {path.split("/").slice(0, i + 1).join("/")} in the explorer"
-            onclick={() => open({ kind: "explorer", source: "vault", place: "", path: path.split("/").slice(0, i + 1).join("/"), select: path.split("/")[i + 1] })}>{seg}</button>
-        {:else}
-          <span class="seg file"><Icon name={fileIcon(path)} size={13} />{shownName(seg)}</span>
-        {/if}
-      {/each}
-      </span>
+  <PathCrumbs {path}>
       {#if made}<span class="crumb-date" title={madeTip(made)} onmouseenter={askMade} role="note">{madeDay(made)}</span>{/if}
       <!-- the Properties panel's toggle, the same one as the command and the note's "Properties" line; only where the
            setting lets the panel come and go (`panel` keeps it open, `inline` shows the properties in the text) -->
@@ -464,8 +451,7 @@
           title={tipFor(propsPanel.open ? "Hide the properties" : "Show the properties", "ui.properties")} aria-label="Properties"
           onclick={() => toggleProperties()}><Icon name="panel-right" size={14} /></button>
       {/if}
-    </nav>
-  {/if}
+  </PathCrumbs>
   {#if conflict}
     <div class="banner banner-warn" role="alert">
       <span><strong>{shownPath(path)}</strong> changed on disk while you were editing.</span>
@@ -529,13 +515,6 @@
   .editor-col { grid-column: 1; grid-row: 1 / -1; min-width: 0; min-height: 0; display: grid; grid-template-rows: subgrid; }
   .editor-host { grid-row: 2; min-width: 0; min-height: 0; }
   .editor-host:first-child { grid-row: 1 / -1; } /* no format bar: the text takes both rows */
-  .crumbs { flex: none; display: flex; align-items: center; gap: 2px; padding: 4px calc(14px + var(--half-close-room, 0px)) 4px 14px; min-height: 26px; overflow: hidden; white-space: nowrap;
-    font-size: calc(12px * var(--ui-scale, 1)); color: var(--text-faint); border-bottom: 1px solid var(--border); }
-  .crumbs .seg { padding: 1px 4px; border-radius: 4px; color: var(--text-muted); }
-  .crumbs button.seg:hover { background: var(--bg-hover); color: var(--text); }
-  .crumbs .seg.file { display: inline-flex; gap: 5px; align-items: center; color: var(--text); }
-  .crumbs .sep { opacity: .6; }
-  .crumbs .trail { flex: 1; min-width: 0; display: flex; align-items: center; gap: 2px; overflow: hidden; }
   .crumb-date { flex: none; padding: 0 6px; color: var(--text-faint); font-variant-numeric: tabular-nums; cursor: default; }
   .crumb-btn { flex: none; display: grid; place-items: center; width: calc(24px * var(--ui-scale, 1)); height: calc(22px * var(--ui-scale, 1)); padding: 0; margin-right: -6px; border-radius: var(--radius-sm); color: var(--text-faint); }
   .crumb-btn:hover { background: var(--bg-hover); color: var(--text); }

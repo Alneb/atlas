@@ -3078,7 +3078,7 @@ function ns(e, t) {
 				danger: t().danger
 			}), n.disabled = t().disabled, Q(n, "title", t().title), J(o, ` ${t().label ?? ""}`);
 		}), G("click", n, () => void je(t())), q(e, n);
-	}, r = (e, n, r = "info", i) => t.atlas.toast(e, n, r, { timeout: i }), i = (e) => t.atlas.richTitle(e), a = /* @__PURE__ */ P(I(W(() => ia.get(t.source.id) ?? []))), o = /* @__PURE__ */ P(""), s = /* @__PURE__ */ P(I(W(() => aa.get(t.source.id)?.q ?? ""))), c = W(() => aa.get(t.source.id)), l = /* @__PURE__ */ P(I(c?.scope ?? { kind: "all" })), u = /* @__PURE__ */ P(I(c?.tab ?? null)), f = /* @__PURE__ */ P(!1), p = /* @__PURE__ */ P(I(W(() => aa.get(t.source.id)?.selId ?? null))), h = W(() => typeof t.atlas.settings == "function" ? t.atlas.settings() : {}), g = /* @__PURE__ */ P(I(W(() => aa.get(t.source.id)?.sortId ?? t.source.sorts[0]?.id ?? ""))), _ = /* @__PURE__ */ P(I(W(() => {
+	}, r = (e, n, r = "info", i) => t.atlas.toast(e, n, r, { timeout: i }), i = (e) => t.atlas.richTitle(e), a = /* @__PURE__ */ P(I(W(() => ia.get(t.source.id) ?? []))), o = /* @__PURE__ */ P(""), s = /* @__PURE__ */ P(I(W(() => aa.get(t.source.id)?.q ?? ""))), c = W(() => aa.get(t.source.id)), l = /* @__PURE__ */ P(I(c?.scope ?? { kind: "all" })), u = /* @__PURE__ */ P(I(c?.tab ?? null)), f = /* @__PURE__ */ P(!1), p = /* @__PURE__ */ P(I(W(() => aa.get(t.source.id)?.selId ?? null))), h = W(() => t.atlas.settings ?? {}), g = /* @__PURE__ */ P(I(W(() => aa.get(t.source.id)?.sortId ?? t.source.sorts[0]?.id ?? ""))), _ = /* @__PURE__ */ P(I(W(() => {
 		let e = aa.get(t.source.id)?.layout, n = h.default_layout;
 		return e ?? (n && t.source.layouts.includes(n) ? n : t.source.layouts[0]);
 	}))), v = /* @__PURE__ */ P(I(W(() => aa.get(t.source.id)?.density ?? h.default_density ?? "comfortable"))), y = /* @__PURE__ */ P(I([])), b, x = /* @__PURE__ */ M(() => t.source.columns ?? []), S = /* @__PURE__ */ M(() => U(x)[0]), ee = () => U(x).filter((e) => e.on !== !1).map((e) => e.key), C = /* @__PURE__ */ P(I(W(() => aa.get(t.source.id)?.table ?? {
@@ -3844,22 +3844,20 @@ function ns(e, t) {
 			let a;
 			X(r, 23, () => U(te), (e) => e.key, (e, t, r) => {
 				var a = Fr(), o = sn(a), s = (e) => {
-					var r = vo(), a = L(r), o = (e) => {
-						{
-							let r = /* @__PURE__ */ M(() => U(t).icon(U(n)));
-							$(e, {
-								get name() {
-									return U(r);
-								},
-								size: 13
-							});
-						}
-					}, s = /* @__PURE__ */ M(() => U(t).icon?.(U(n)));
-					Y(a, (e) => {
-						U(s) && e(o);
+					let r = /* @__PURE__ */ M(() => U(t).icon?.(U(n)));
+					var a = vo(), o = L(a), s = (e) => {
+						$(e, {
+							get name() {
+								return U(r);
+							},
+							size: 13
+						});
+					};
+					Y(o, (e) => {
+						U(r) && e(s);
 					});
-					var c = z(a);
-					ri(c, () => i(U(n).title), !0), O(c), O(r), q(e, r);
+					var c = z(o);
+					ri(c, () => i(U(n).title), !0), O(c), O(a), q(e, a);
 				}, c = (e) => {
 					var r = yo();
 					let i;

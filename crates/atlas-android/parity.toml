@@ -52,6 +52,7 @@
 "ui.properties" = "page"
 "ui.properties.inline" = "page"
 "ui.properties.editable" = "page"
+"ui.property-variants" = "page"
 "ui.properties.panel" = "page"
 "ui.trash" = "page"
 "ui.paper.notes" = "page"

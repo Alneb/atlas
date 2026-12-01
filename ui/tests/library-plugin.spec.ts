@@ -82,8 +82,9 @@ test("an old layout's Library panes become the one Libraries page, the Catalog's
   await fresh.getByText("Finish the GW notes.").waitFor();
   const apps = fresh.getByTestId("sidebar").getByTestId("apps");
   await expect(apps.locator(".app.open")).not.toHaveCount(0);
-  const labels = await apps.evaluate((el) => [...el.querySelectorAll("button")].map((n) => n.getAttribute("aria-label") ?? ""));
-  expect(labels.filter((l) => /^Librar/.test(l))).toEqual(["Library"]);
+  // the Library tile stands once the Catalog's page is listed (the plugins arrive after the first paint)
+  const libraryTiles = () => apps.evaluate((el) => [...el.querySelectorAll("button")].map((n) => n.getAttribute("aria-label") ?? "").filter((l) => /^Librar/.test(l)));
+  await expect.poll(libraryTiles).toEqual(["Library"]);
   // the page itself, at References (Home is the first screen after a restore: the Library's tile brings its tab forward)
   await apps.getByRole("button", { name: /^Library/ }).click();
   await expect(fresh.locator(".libraries .library[data-source=\"references\"] .row")).not.toHaveCount(0);

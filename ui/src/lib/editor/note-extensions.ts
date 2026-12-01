@@ -96,6 +96,41 @@ export function noteExtensions(path: string, viewRef: { view: EditorView | null 
   };
   const unmount = new WeakMap<HTMLElement, () => void>(); // a rendered block's views, per widget host
   const editableProps = inlineProperties(() => viewRef.view ?? null, (t) => onOpenLink?.(t)); // `[editor] properties = editable`
+  // `[editor] properties = inline`: the read-only table becomes the editable rows while one is being edited
+  let editingInline = false;
+  const setEditingInline = (on: boolean) => {
+    if (editingInline === on) return;
+    editingInline = on;
+    redraw();
+  };
+  /** The inline table: a click on a value (not on a link or a tag, which open) edits the properties in place. */
+  const editOnClick = (table: HTMLElement): HTMLElement => {
+    table.addEventListener("click", (e) => {
+      const t = e.target as HTMLElement;
+      if (e.button !== 0 || e.altKey || t.closest("a, .tag, .internal-link, .prop-error")) return;
+      e.preventDefault();
+      setEditingInline(true);
+      // the rows are drawn on the next update: the clicked key's field (else the first) takes the keys
+      const key = t.closest<HTMLElement>("[data-key]")?.dataset.key;
+      requestAnimationFrame(() => {
+        const rows = viewRef.view?.dom.querySelector<HTMLElement>(".cm-properties-edit");
+        const field = (key && rows?.querySelector<HTMLElement>(`[data-key="${CSS.escape(key)}"] input, [data-key="${CSS.escape(key)}"] textarea`)) || rows?.querySelector<HTMLElement>("input, textarea");
+        field?.focus();
+      });
+    });
+    table.title = "Click a value to edit the properties here (Alt+click: the YAML)";
+    return table;
+  };
+  /** The editable rows of an `inline` note go back to the table when the text is clicked or Escape is pressed; a
+   *  picker or menu the rows open (outside them, on the page) keeps them open. */
+  const leaveOnExit = (host: HTMLElement) => {
+    host.addEventListener("keydown", (e) => { if (e.key === "Escape") { e.preventDefault(); setEditingInline(false); viewRef.view?.focus(); } });
+    host.addEventListener("focusout", () => setTimeout(() => {
+      const now = document.activeElement;
+      if (!host.isConnected || host.contains(now)) return;
+      if (now && viewRef.view?.contentDOM.contains(now)) setEditingInline(false);
+    }, 150));
+  };
   const [liveField, liveKeys] = livePreview({
     renderMath: renderMathInto,
     highlightCode,
@@ -116,13 +151,15 @@ export function noteExtensions(path: string, viewRef: { view: EditorView | null 
     // Keyed by mode + text, except the editable rows: never drawn again for a value (inline-properties.svelte.ts).
     noteProperties: (fm: string) => {
       const mode = settings.config?.editor.properties ?? "hidden";
-      if (mode === "editable") {
+      // `inline` is Obsidian's table to read until a value is clicked: then the same editable rows, until left
+      if (mode === "editable" || (mode === "inline" && editingInline)) {
         editableProps.update(fm);
-        return { key: `editable:${propertySpec.version}`, render: () => editableProps.render(fm), release: editableProps.release };
+        const render = () => { const host = editableProps.render(fm); if (mode === "inline") leaveOnExit(host); return host; };
+        return { key: `editable:${mode}:${propertySpec.version}`, render, release: editableProps.release };
       }
       const yaml = fm.replace(/^---\r?\n/, "").replace(/\r?\n(---|\.\.\.)\s*$/, "");
       return mode === "inline"
-        ? { key: `inline:${propertySpec.version}:${fm}`, render: () => propertiesElement(yaml, dir, (t) => onOpenLink?.(t)) }
+        ? { key: `inline:${propertySpec.version}:${fm}`, render: () => editOnClick(propertiesElement(yaml, dir, (t) => onOpenLink?.(t))) }
         : { key: `folded:${fm}`, render: () => propertiesChip(yaml) };
     },
     // a log entry with a file under it stays a timeline line, its embed a chip (log-lines.ts), not the reader's block

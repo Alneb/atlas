@@ -32,17 +32,28 @@
 		const all = [...new Set(names.filter((n) => !!n))];
 		return all.length === 1 ? all[0] : all.length ? all : void 0;
 	}
-	function fieldsOf(kind, m) {
+	/** The plugin's settings (Settings → Catalog · Anime & manga), read leniently. */
+	function prefs(params) {
+		const st = params.settings ?? {};
+		const g = Number(st.genres);
+		return {
+			title: st.title === "romaji" || st.title === "native" ? st.title : "english",
+			genres: st.genres === void 0 || st.genres === "" || !Number.isFinite(g) ? 5 : Math.max(0, Math.min(20, Math.round(g))),
+			description: st.description !== false
+		};
+	}
+	function fieldsOf(kind, m, want) {
 		const title = m.title ?? {};
+		const shown = want.title === "native" ? title.native || title.romaji : want.title === "romaji" ? title.romaji || title.english : title.english || title.romaji;
 		const authors = (m.staff?.edges ?? []).filter((e) => /story|art|original/i.test(e.role ?? "")).map((e) => e.node.name.full);
 		const f = {
-			title: title.english || title.romaji,
-			original_title: title.native,
+			title: shown,
+			original_title: want.title === "native" ? title.romaji : title.native,
 			language: title.native ? "ja" : void 0,
 			year: m.startDate?.year,
 			publication: STATUS[m.status ?? ""],
-			genres: (m.genres ?? []).slice(0, 5),
-			description: plain(m.description),
+			genres: (m.genres ?? []).slice(0, want.genres),
+			description: want.description ? plain(m.description) : void 0,
 			cover: m.coverImage?.extraLarge || m.coverImage?.large
 		};
 		if (kind === "manga") Object.assign(f, {
@@ -88,7 +99,7 @@
 		if (m.idMal) outIds.myanimelist = String(m.idMal);
 		return {
 			ids: outIds,
-			fields: fieldsOf(kind, m)
+			fields: fieldsOf(kind, m, prefs(params))
 		};
 	}
 	atlas.methods({ lookup });

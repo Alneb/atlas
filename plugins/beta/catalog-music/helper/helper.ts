@@ -29,9 +29,16 @@ function artists(credit: Credit[] | undefined): string | string[] | undefined {
 
 const yearOf = (date: unknown) => (typeof date === "string" && /^\d{4}/.test(date) ? Number(date.slice(0, 4)) : undefined);
 
-function genres(e: Entity): string[] | undefined {
+/** The most voted of MusicBrainz's genres, `max` of them (the setting "Genres kept"; 0: none). */
+function genres(e: Entity, max: number): string[] | undefined {
   const gs = [...(e.genres ?? [])].sort((a, b) => (b.count ?? 0) - (a.count ?? 0));
-  return gs.length ? gs.slice(0, 5).map((g) => atlas.text.title(g.name)) : undefined;
+  return gs.length && max ? gs.slice(0, max).map((g) => atlas.text.title(g.name)) : undefined;
+}
+
+/** "Genres kept" (Settings → Catalog · Music): 5 unless set; a missing or odd value is the default. */
+function genresWanted(params: Params): number {
+  const v = (params.settings as Record<string, unknown> | undefined)?.genres, n = Number(v);
+  return v === undefined || v === "" || !Number.isFinite(n) ? 5 : Math.max(0, Math.min(20, Math.round(n)));
 }
 
 function duration(length: number | undefined): string | undefined {
@@ -63,16 +70,16 @@ export function firstAlbum(releases: Release[] | undefined): string | undefined 
   return (releases ?? []).filter(studio).sort((a, b) => (a.date || "9999").localeCompare(b.date || "9999"))[0]?.title;
 }
 
-function fieldsOf(kind: Kind, e: Entity): Record<string, unknown> {
+function fieldsOf(kind: Kind, e: Entity, g: number): Record<string, unknown> {
   if (kind === "album") {
     const withMedia = (e.releases ?? []).find((r) => r.media?.length);
     const tracks = withMedia?.media?.reduce((n, m) => n + (m["track-count"] ?? 0), 0);
-    return { title: e.title, artist: artists(e["artist-credit"]), year: yearOf(e["first-release-date"]), genres: genres(e), tracks: tracks || undefined, cover: `${COVERS}/release-group/${e.id}/front-500` };
+    return { title: e.title, artist: artists(e["artist-credit"]), year: yearOf(e["first-release-date"]), genres: genres(e, g), tracks: tracks || undefined, cover: `${COVERS}/release-group/${e.id}/front-500` };
   }
   if (kind === "song") {
-    return { title: e.title, artist: artists(e["artist-credit"]), album: firstAlbum(e.releases), year: yearOf(e["first-release-date"]), duration: duration(e.length), genres: genres(e) };
+    return { title: e.title, artist: artists(e["artist-credit"]), album: firstAlbum(e.releases), year: yearOf(e["first-release-date"]), duration: duration(e.length), genres: genres(e, g) };
   }
-  return { title: e.name, genres: genres(e), country: e.country, description: e.disambiguation || undefined };
+  return { title: e.name, genres: genres(e, g), country: e.country, description: e.disambiguation || undefined };
 }
 
 /** The entity MusicBrainz has linked to this address (a Spotify album, a Bandcamp page), if any. */
@@ -121,7 +128,7 @@ export async function lookup(params: Params) {
   }
   const e: Entity | null = await get(`${API}/${ENTITY[k]}/${mbid}?inc=${INC[k]}&fmt=json`);
   if (!e) return { fields: {}, skipped: `MusicBrainz has no ${ENTITY[k]} ${mbid}` };
-  const fields = Object.fromEntries(Object.entries(fieldsOf(k, e)).filter(([, v]) => v !== undefined && v !== null && v !== ""));
+  const fields = Object.fromEntries(Object.entries(fieldsOf(k, e, genresWanted(params))).filter(([, v]) => v !== undefined && v !== null && v !== ""));
   return { ids: { musicbrainz: mbid }, fields };
 }
 

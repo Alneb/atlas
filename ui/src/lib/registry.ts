@@ -53,6 +53,8 @@ export interface TerminalHandle {
   /** Typed and entered: the command runs (as if the user had typed it and pressed Enter). */
   run(command: string): void;
   focus(): void;
+  /** Laid out again and every row drawn: after a face (the rendered chat) covered it, the screen shows what it holds. */
+  repaint?(): void;
   /** The last `n` lines up to the cursor, as text (hover previews). */
   lines(n: number): string[];
   /** The title the program running in it set (OSC 0/2), "" when none. */

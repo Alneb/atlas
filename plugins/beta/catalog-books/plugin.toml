@@ -6,7 +6,7 @@ title = "Catalog · Books"
 description = "books by ISBN, Open Library or Goodreads, filled in by Open Library"
 phone = true # runs in the phone apps too: its helper is JavaScript in the core (QuickJS), no program of its own
 icon = "book"
-version = "0.4.1"
+version = "0.5.0"
 # the merged Catalog · Open sources is split again into its five plugins; a vault that had it keeps nothing of it
 # but its settings (sources, contact), which these do not need
 api = 19
@@ -23,6 +23,39 @@ idle = "10m"                       # it only answers: stopped when unused, start
 name = "lookup"
 description = "A book's details from Open Library by ISBN or Open Library id: title, authors, year, pages, publisher, subjects, description, cover."
 input = { kind = "string", ids = "object?", url = "string?", hints = "object?" }
+
+[[setting]]
+key = "genres"
+label = "Genres kept"
+kind = "number"
+default = 5
+group = "What is filled in"
+hint = "how many of Open Library's subjects become the book's genres (its bookkeeping subjects are always left out); 0: none"
+
+[[setting]]
+key = "authors"
+label = "Authors kept"
+kind = "number"
+default = 4
+group = "What is filled in"
+hint = "the most authors (and co-authors, translators named as such) written on a book's note"
+
+[[setting]]
+key = "description"
+label = "Description"
+kind = "toggle"
+default = true
+group = "What is filled in"
+hint = "Open Library's description of the book as the note's description; off to keep notes short"
+
+[[setting]]
+key = "cover"
+label = "Cover"
+kind = "choice"
+choices = ["large", "medium", "none"]
+default = "large"
+group = "What is filled in"
+hint = "the cover's size as linked from the note (medium loads faster on a phone or a slow line); none: no cover"
 
 [contributes.catalog]
 recognize = [

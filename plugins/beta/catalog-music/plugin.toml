@@ -6,7 +6,7 @@ title = "Catalog · Music"
 description = "albums, songs and artists from any music link, filled in by MusicBrainz"
 phone = true # runs in the phone apps too: its helper is JavaScript in the core (QuickJS), no program of its own
 icon = "music"
-version = "0.4.0"
+version = "0.5.0"
 api = 19
 requires = ["catalog"]
 
@@ -21,6 +21,14 @@ idle = "10m"                       # it only answers: stopped when unused, start
 name = "lookup"
 description = "An album's, song's or artist's details from MusicBrainz: by its MusicBrainz id, by the link it was captured from, or by the artist and title a page gave."
 input = { kind = "string", ids = "object?", url = "string?", hints = "object?" }
+
+[[setting]]
+key = "genres"
+label = "Genres kept"
+kind = "number"
+default = 5
+group = "What is filled in"
+hint = "how many of MusicBrainz's genres (the most voted first) are written on an album's, song's or artist's note; 0: none"
 
 [contributes.catalog]
 recognize = [

@@ -38,7 +38,21 @@
 			const t = atlas.text.title(s.trim());
 			if (!out.includes(t)) out.push(t);
 		}
-		return out.length ? out.slice(0, 5) : void 0;
+		return out.length ? out : void 0;
+	}
+	/** The plugin's settings (Settings → Catalog · Books), read leniently: a missing or odd value is the default. */
+	function prefs(params) {
+		const st = params.settings ?? {};
+		const n = (v, d, max) => {
+			const x = Number(v);
+			return v === void 0 || v === "" || !Number.isFinite(x) ? d : Math.max(0, Math.min(max, Math.round(x)));
+		};
+		return {
+			genres: n(st.genres, 5, 20),
+			authors: n(st.authors, 4, 12) || 4,
+			description: st.description !== false,
+			cover: st.cover === "medium" ? "M" : st.cover === "none" ? "" : "L"
+		};
 	}
 	/** The edition's co-authors that the work's author list leaves out (Open Library links one author to a work and keeps
 	*  the others as `contributors` with an author role, or only in the title page's `by_statement`, "[by] A [and] B"). A
@@ -70,10 +84,11 @@
 			skipped: "Open Library does not know this book"
 		};
 		const work = (workId ? await get(`${OL}/works/${workId}.json`) : null) ?? {};
-		let authors = await Promise.all((work.authors ?? []).slice(0, 4).map((a) => nameOf(a.author?.key)));
-		if (!authors.some(Boolean) && edition) authors = await Promise.all((edition.authors ?? []).slice(0, 4).filter((a) => a.key).map((a) => nameOf(a.key)));
+		const want = prefs(params);
+		let authors = await Promise.all((work.authors ?? []).slice(0, want.authors).map((a) => nameOf(a.author?.key)));
+		if (!authors.some(Boolean) && edition) authors = await Promise.all((edition.authors ?? []).slice(0, want.authors).filter((a) => a.key).map((a) => nameOf(a.key)));
 		const ed = edition ?? {};
-		authors = withCoauthors(authors.filter((a) => !!a), ed).slice(0, 4);
+		authors = withCoauthors(authors.filter((a) => !!a), ed).slice(0, want.authors);
 		const cover = (ed.covers ?? work.covers ?? []).find((c) => Number.isInteger(c) && c > 0);
 		const fields = {
 			title: work.title || ed.title,
@@ -81,9 +96,9 @@
 			year: yearOf(work.first_publish_date) ?? yearOf(ed.publish_date),
 			pages: ed.number_of_pages,
 			publisher: publisherOf(ed.publishers ?? []),
-			genres: genres(work.subjects),
-			description: textOf(work.description) ?? textOf(ed.description),
-			cover: cover !== void 0 ? `https://covers.openlibrary.org/b/id/${cover}-L.jpg` : void 0
+			genres: want.genres ? genres(work.subjects)?.slice(0, want.genres) : void 0,
+			description: want.description ? textOf(work.description) ?? textOf(ed.description) : void 0,
+			cover: cover !== void 0 && want.cover ? `https://covers.openlibrary.org/b/id/${cover}-${want.cover}.jpg` : void 0
 		};
 		const outIds = {};
 		if (workId) outIds.openlibrary = workId;

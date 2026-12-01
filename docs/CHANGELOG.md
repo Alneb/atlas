@@ -8,16 +8,28 @@ and versions follow [Semantic Versioning](https://semver.org/) once 1.0 is out.
 ## [0.6.1] - 2026-12-01
 
 ### Added
+- The **graph** looks and works like Obsidian's: grey notes sized by their links, the hovered note and its neighbours lit, names fading in as you zoom, and Obsidian's settings card (Filters, Groups, Display, Forces) with its search language (`path:`, `tag:`, `[property:value]`, `OR`, `-`). A vault's `.obsidian/graph.json` (colour groups, search, forces) is read the first time; changes are kept in `.atlas/graph.json`. Notes can be dragged; tags and attachments can be shown as nodes; links can show arrows.
 - Libraries can be shown as a **sortable, resizable column table** (Zotero/Calibre-style), beside the covers and list layouts: click a header to sort, drag its edge to resize, pick which columns show, and choose a comfortable or compact density — all kept per library. References leads with Title, Authors, Year, Venue, Citekey and PDF; every kind's library gets a table built from its own columns, and a kind can open on it.
 - Catalog settings: **Libraries** view defaults (the layout and density a library opens with, a type icon in mixed views) and **Catalog · Science** display settings (how authors are shown — "Dirac et al.", "Dirac, Paul", "P. Dirac" or every surname — and whether the abstract shows in the detail panel), applied in the view at once.
 - **Sync from Zotero** moved from the library header to a button on the Catalog · Science settings page (an occasional action, not daily chrome); it still runs from the command palette.
+- Catalog · Anime & manga 0.5.0: the title a note gets (English, romanised or the original script), genres kept, the description on or off. Catalog · Music 0.5.0: genres kept.
+- Catalog · Books 0.5.0 settings, "What is filled in": how many genres and authors are kept, the description on or off, the cover's size (large, medium, none).
 - References: **Status** and **Rating** columns, read from each paper's note (`status`, `rating` — a number or stars); sorting by status puts what is being read first.
+- A base opened on its own has the same path header as a note (its folders open the explorer there), with "Edit YAML" at its right.
+- Command palette prefixes **`%`** (the open tabs) and **`~`** (the notes linking to the open one, then the related ones).
+- Properties shown **inline** are editable: a click on a value turns Obsidian's table into the editable rows in place (its field focused); Escape or a click in the text gives the table back.
+- Callouts show their type's icon (Obsidian's: a pencil for a note, a flame for a tip, a triangle for a warning…) in the reading view and the live editor, and the maths callouts get theirs and a colour: Σ in the accent for a theorem, lemma, proposition or corollary, a book in green for a definition, ∎ and a speech bubble, quiet, for a proof and a remark.
 - Catalog · Science reads a PDF's **XMP metadata** (title, authors, date, and the DOI a publisher declares only there) where its Info dictionary is silent, and **cleans PDF text** (ligatures like "ﬁ", soft hyphens, expert-set capitals, full-width letters) before naming it, so titles match Crossref.
+
+- The AppImage puts an `atlas-capture` command in `~/.local/bin` (its capture box), rewritten at each start so it follows an update or a moved file.
 
 ### Fixed
 - SSH 0.9.3: **uploading a file to a host no longer fails with "Connection closed"** — the file goes over the sftp channel the explorer already keeps open (pipelined 32 KiB writes) instead of a new sftp session, which a host already carrying many sessions (several agents' terminals) refuses; a plain sftp session only when that channel cannot be had.
+- Changing the shape (cards ↔ paper) lays the panes out again at once: the space between them used to keep the old shape's until the window was resized.
+- "One tab per pane" acts as soon as it is switched on: each editor pane keeps the tab it shows (terminals, unsaved and pinned tabs stay), instead of only on the next file opened.
+- Back from the rendered chat to the Terminal face, the terminal is laid out and redrawn (a prompt waiting there could show blank).
 - With horizontal tabs, the side column shows its row of tools only, no longer a strip of tabs repeating the same choice (which also pushed its buttons over the panel).
-- The rendered agent chat shows a background task's or monitor's report as a quiet event line in the conversation, not as a message the person typed; the input's placeholder no longer overflows (the key hints moved to its tooltip); permission chips wrap in a narrow pane; sizes scale with the zoom.
+- The rendered agent chat shows a background task's or monitor's report as a quiet event line in the conversation, not as a message the person typed; the input's placeholder no longer overflows (the key hints moved to its tooltip); permission chips wrap in a narrow pane; sizes scale with the zoom; Tab completes a `/` command (`/compac` → `/compact`).
 - Sign-ins: **"Sign in" opens the service's gate in a window of Atlas's own** instead of leaking to the system browser, where Atlas's own-apps guard then blocked it.
 
 ## [0.6.0] - 2026-12-01

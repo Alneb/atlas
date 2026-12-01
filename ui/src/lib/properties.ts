@@ -54,7 +54,7 @@ export function propertiesElement(yamlText: string, dir: string, onLink: (target
   const rows = data
     ? Object.entries(data).map(([k, v]) => {
         const kind = kindOf(propertySpec.spec, k, v);
-        return `<div class="prop-row"><span class="prop-key" title="${esc(k)}">${propertyIcon(kind)}<span>${esc(k)}</span></span><span class="prop-value prop-${kind}">${valueHtml(v, kind, dir)}</span></div>`;
+        return `<div class="prop-row" data-key="${esc(k)}"><span class="prop-key" title="${esc(k)}">${propertyIcon(kind)}<span>${esc(k)}</span></span><span class="prop-value prop-${kind}">${valueHtml(v, kind, dir)}</span></div>`;
       }).join("")
     : `<div class="prop-row prop-error">Frontmatter is not valid YAML — click to edit it.</div>`;
   const count = data ? Object.keys(data).length : 0;

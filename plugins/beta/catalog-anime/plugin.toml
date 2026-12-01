@@ -5,7 +5,7 @@ title = "Catalog · Manga and anime"
 description = "manga and anime from AniList, MyAnimeList and MangaDex links, filled in by AniList"
 phone = true # runs in the phone apps too: its helper is JavaScript in the core (QuickJS), no program of its own
 icon = "book"
-version = "0.4.0"
+version = "0.5.0"
 api = 19
 requires = ["catalog"]
 
@@ -20,6 +20,31 @@ idle = "10m"                       # it only answers: stopped when unused, start
 name = "lookup"
 description = "A manga's or anime's details from AniList by its AniList, MyAnimeList or MangaDex id: title, original title, author or studio, year, chapters, volumes or episodes, status, genres, description, cover."
 input = { kind = "string", ids = "object?", url = "string?" }
+
+[[setting]]
+key = "title"
+label = "Title in"
+kind = "choice"
+choices = ["english", "romaji", "native"]
+default = "english"
+group = "What is filled in"
+hint = "the title a note gets: AniList's English one (else the romanised), the romanised one (Shingeki no Kyojin), or the original script; another of them is kept as original_title"
+
+[[setting]]
+key = "genres"
+label = "Genres kept"
+kind = "number"
+default = 5
+group = "What is filled in"
+hint = "how many of AniList's genres are written on the note; 0: none"
+
+[[setting]]
+key = "description"
+label = "Description"
+kind = "toggle"
+default = true
+group = "What is filled in"
+hint = "AniList's synopsis as the note's description; off to keep notes short"
 
 [contributes.catalog]
 recognize = [

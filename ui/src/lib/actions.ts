@@ -334,7 +334,7 @@ export const actions: Action[] = [
   { id: "ui.sidePanel.move", title: "Move side panel (beside the editors ↔ in the left bar)", run: () => placeSidePanel(sideInBar() ? "dock" : "sidebar") },
   { id: "ui.panel", title: "Show / hide terminal panel", icon: "terminal", label: "Terminal (show / hide)", keys: "Super+J", run: () => toggleTerminalPanel() },
   { id: "ui.panel.move", title: "Move terminal panel (bottom ↔ right)", run: () => setTerminalPosition(settings.config?.terminal.position === "right" ? "bottom" : "right") },
-  { id: "ui.properties.inline", title: "Properties: show them in the note, to read", run: () => setPropertiesView("inline") },
+  { id: "ui.properties.inline", title: "Properties: show them in the note (a click edits them)", run: () => setPropertiesView("inline") },
   { id: "ui.properties.editable", title: "Properties: edit them in the note (as Obsidian and Notion)", run: () => setPropertiesView("editable") },
   { id: "ui.properties.panel", title: "Properties: edit them in a panel beside the note", run: () => setPropertiesView("panel") },
   { id: "ui.web", title: "Open web page…", run: () => openPalette("url") },

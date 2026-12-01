@@ -15,7 +15,7 @@
   import { editors } from "../lib/registry";
   import { fuzzy, highlightMatch } from "../lib/fuzzy";
   import { chordLabel, keyText, superOf } from "../lib/keys";
-  import { fileIcon, type IconName } from "../lib/panes";
+  import { fileIcon, paneIcon, type IconName, type PaneSpec } from "../lib/panes";
   import { basename, shownName } from "../lib/paths";
   import { toast } from "../lib/state.svelte";
   import { complete } from "../lib/textarea-complete";
@@ -111,7 +111,7 @@
   $effect(() => {
     const query = q.trim();
     const mode = palette.mode;
-    if (!palette.open || (mode !== "all" && mode !== "files") || !query || query.startsWith("#") || query.startsWith(">")) { fileSearches.stop(); fileHits = []; lineHits = []; titledHits = []; hitsFor = ""; busy = false; return; } // one still answering is now stale; the same query typed again waits for its own answer (else "Create note" shows before the file is found)
+    if (!palette.open || (mode !== "all" && mode !== "files") || !query || /^[#>%~]/.test(query)) { fileSearches.stop(); fileHits = []; lineHits = []; titledHits = []; hitsFor = ""; busy = false; return; } // one still answering is now stale; the same query typed again waits for its own answer (else "Create note" shows before the file is found)
     fileSearches.run(async (still) => {
       busy = true;
       try {
@@ -206,6 +206,8 @@
       }
       case "all": {
         if (query.startsWith("#")) return headingItems(query.slice(1).trim());
+        if (query.startsWith("%")) return tabItems(query.slice(1).trim());
+        if (query.startsWith("~")) return nearItems(query.slice(1).trim());
         const cq = query.startsWith(">") ? query.slice(1).trim() : query;
         // the palette's own command is no use from inside it; with nothing typed, the ones run lately lead
         const ran = cq ? [] : recentCommands();
@@ -238,6 +240,35 @@
       }
     }
   });
+
+  /** `%`: the open tabs, by their title (a tab is chosen, not opened again). */
+  function tabItems(query: string): Item[] {
+    const dock = getDock();
+    if (!dock) return [];
+    return score(dock.panels, (p) => p.title ?? p.id, query).map(({ item: p, score: s, hl }) => {
+      const path = (p.params as { path?: string } | undefined)?.path;
+      return { key: `tab:${p.id}`, section: "Open tabs", title: p.title ?? p.id, detail: path && path.includes("/") ? path.slice(0, path.lastIndexOf("/")) : undefined,
+        icon: p.params ? paneIcon(p.params as PaneSpec) : "file", score: s, hl, run: () => { p.api.setActive(); } };
+    });
+  }
+
+  /** `~`: what is near the open note — the notes linking to it, then the related ones (shared links and tags). */
+  let near = $state<{ path: string; links: string[]; related: { path: string; reason: string }[] } | null>(null);
+  $effect(() => {
+    if (!palette.open || palette.mode !== "all" || !q.trim().startsWith("~")) return;
+    const id = activeEditorId(), path = id ? (getDock()?.getPanel(id)?.params as { path?: string } | undefined)?.path : undefined;
+    if (!path || near?.path === path) return;
+    void api.backlinks(path).then((b) => {
+      near = { path, links: [...new Set(b.links.map((l) => l.source))], related: b.related };
+    }).catch(() => { near = { path, links: [], related: [] }; });
+  });
+  function nearItems(query: string): Item[] {
+    if (!near) return [];
+    const linked = fileItems(near.links, query, "Linking here");
+    const why = new Map(near.related.map((r) => [r.path, r.reason]));
+    const related = fileItems(near.related.map((r) => r.path).filter((p) => !near!.links.includes(p)), query, "Related").map((it) => ({ ...it, detail: why.get(it.path ?? "") ?? it.detail }));
+    return [...linked, ...related];
+  }
 
   function headingItems(query: string): Item[] {
     const id = activeEditorId();
@@ -303,7 +334,7 @@
       </div>
       <div class="foot">
         <span class="keys-only"><kbd>↑</kbd><kbd>↓</kbd> move</span><span class="keys-only"><kbd>Enter</kbd> run</span>{#if items[sel]?.beside}<span class="keys-only"><kbd>Ctrl</kbd><kbd>Enter</kbd> open beside</span>{/if}<span class="keys-only"><kbd>Esc</kbd> close</span>
-        {#if palette.mode === "all"}<span class="faint"><kbd>#</kbd> headings · <kbd>&gt;</kbd> commands only · <kbd>+</kbd> capture</span>{/if}
+        {#if palette.mode === "all"}<span class="faint"><kbd>#</kbd> headings · <kbd>%</kbd> tabs · <kbd>~</kbd> linked here · <kbd>&gt;</kbd> commands only · <kbd>+</kbd> capture</span>{/if}
         {#if palette.mode === "capture"}<span class="faint">{#if !q.trim()}<CaptureGuides box={input} /> · {/if}<kbd>⌫</kbd> back to commands</span>{/if}
       </div>
     </div>

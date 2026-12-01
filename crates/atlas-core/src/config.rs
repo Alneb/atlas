@@ -485,7 +485,8 @@ pub enum TabSwitcher {
 pub enum PropertiesView {
     /// Out of the way: a faint "Properties" line above the note; a click shows the YAML.
     Hidden,
-    /// In the note, above its text, as Obsidian shows them: a table to read (Alt+click edits the YAML).
+    /// In the note, above its text, as Obsidian shows them: a table; a click on a value edits them in place (Escape or
+    /// a click in the text: the table again; Alt+click edits the YAML).
     Inline,
     /// In the note, above its text, each one edited in place with a control of its kind (Obsidian's and Notion's way).
     Editable,

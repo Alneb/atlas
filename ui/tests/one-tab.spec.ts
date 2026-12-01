@@ -47,3 +47,16 @@ test("one tab per pane: a note opened replaces the one shown, a split keeps its 
   await expect(tab("one-b")).toHaveCount(1);
   await expect(tab("one-a")).toHaveCount(1);
 });
+
+test("switching one tab on leaves each pane with the tab it shows", async ({ page, request }) => {
+  await setOneTab(request, false);
+  await page.goto("/");
+  await page.getByText("Finish the GW notes.").waitFor();
+  const tab = (n: string) => page.getByTestId("sidebar").locator(".tab", { hasText: n });
+  await openNote(page, "one-a");
+  await openNote(page, "one-b");
+  await expect(tab("one-a")).toHaveCount(1);
+  await setOneTab(request, true);
+  await expect(tab("one-a"), "closed as soon as the setting is on").toHaveCount(0);
+  await expect(tab("one-b")).toHaveCount(1);
+});

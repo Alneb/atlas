@@ -75,6 +75,18 @@ test("inline: the properties are a table in the note, with the spec's kinds", as
   await expect(page.getByTestId("properties-panel")).toHaveCount(0);
 });
 
+test("inline: a click on a value edits the properties in place; Escape gives the table back", async ({ page }) => {
+  const ed = await note(page, "props/hidden.md", "inline");
+  const props = ed.locator(".note-properties");
+  await props.locator(".prop-value.prop-enum").click();
+  await expect(ed.locator(".cm-properties-edit"), "the table became the editable rows").toBeVisible();
+  await expect(ed.locator('.cm-properties-edit [data-key="type"]')).toBeVisible();
+  await expect(ed.locator(".note-properties")).toHaveCount(0);
+  await page.keyboard.press("Escape");
+  await expect(ed.locator(".note-properties .prop-row")).toHaveCount(3);
+  await expect(ed.locator(".cm-properties-edit")).toHaveCount(0);
+});
+
 test("panel: a date, a tag and a link are edited with controls; only the frontmatter changes, and undo is the editor's", async ({ page, request }) => {
   // written here, not only in the fixture: a rerun (or --repeat-each) starts from the same note
   await request.put("/api/file", { headers: H, data: { path: "props/panel.md", text: PANEL } });

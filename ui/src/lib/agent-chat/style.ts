@@ -113,6 +113,8 @@ export const STYLE = `
 .ac-jump { position: absolute; left: 50%; transform: translateX(-50%); bottom: 7.5em; border: 1px solid var(--border); background: var(--bg-elev, var(--bg)); color: var(--text); border-radius: 1em;
   padding: .15em .9em; font: inherit; font-size: .85em; cursor: pointer; box-shadow: var(--shadow-sm, none); display: none; z-index: 2; }
 .ac-jump.on { display: block; }
+/* an author display rule beats the hidden attribute: hidden always hides inside the chat */
+.ac [hidden] { display: none !important; }
 .ac-status { display: flex; align-items: center; gap: .6em; font-size: .88em; color: var(--text-muted); }
 .ac-status-text { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ac-status-time { font-variant-numeric: tabular-nums; color: var(--text-faint); }

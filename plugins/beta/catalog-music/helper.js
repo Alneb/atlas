@@ -31,9 +31,15 @@
 		return names.length === 1 ? names[0] : names.length ? names : void 0;
 	}
 	const yearOf = (date) => typeof date === "string" && /^\d{4}/.test(date) ? Number(date.slice(0, 4)) : void 0;
-	function genres(e) {
+	/** The most voted of MusicBrainz's genres, `max` of them (the setting "Genres kept"; 0: none). */
+	function genres(e, max) {
 		const gs = [...e.genres ?? []].sort((a, b) => (b.count ?? 0) - (a.count ?? 0));
-		return gs.length ? gs.slice(0, 5).map((g) => atlas.text.title(g.name)) : void 0;
+		return gs.length && max ? gs.slice(0, max).map((g) => atlas.text.title(g.name)) : void 0;
+	}
+	/** "Genres kept" (Settings → Catalog · Music): 5 unless set; a missing or odd value is the default. */
+	function genresWanted(params) {
+		const v = params.settings?.genres, n = Number(v);
+		return v === void 0 || v === "" || !Number.isFinite(n) ? 5 : Math.max(0, Math.min(20, Math.round(n)));
 	}
 	function duration(length) {
 		if (!length) return void 0;
@@ -59,14 +65,14 @@
 		const studio = (r) => r["release-group"]?.["primary-type"] === "Album" && !r["release-group"]?.["secondary-types"]?.length && r.status === "Official";
 		return (releases ?? []).filter(studio).sort((a, b) => (a.date || "9999").localeCompare(b.date || "9999"))[0]?.title;
 	}
-	function fieldsOf(kind, e) {
+	function fieldsOf(kind, e, g) {
 		if (kind === "album") {
 			const tracks = (e.releases ?? []).find((r) => r.media?.length)?.media?.reduce((n, m) => n + (m["track-count"] ?? 0), 0);
 			return {
 				title: e.title,
 				artist: artists(e["artist-credit"]),
 				year: yearOf(e["first-release-date"]),
-				genres: genres(e),
+				genres: genres(e, g),
 				tracks: tracks || void 0,
 				cover: `${COVERS}/release-group/${e.id}/front-500`
 			};
@@ -77,11 +83,11 @@
 			album: firstAlbum(e.releases),
 			year: yearOf(e["first-release-date"]),
 			duration: duration(e.length),
-			genres: genres(e)
+			genres: genres(e, g)
 		};
 		return {
 			title: e.name,
-			genres: genres(e),
+			genres: genres(e, g),
 			country: e.country,
 			description: e.disambiguation || void 0
 		};
@@ -132,7 +138,7 @@
 			fields: {},
 			skipped: `MusicBrainz has no ${ENTITY[k]} ${mbid}`
 		};
-		const fields = Object.fromEntries(Object.entries(fieldsOf(k, e)).filter(([, v]) => v !== void 0 && v !== null && v !== ""));
+		const fields = Object.fromEntries(Object.entries(fieldsOf(k, e, genresWanted(params))).filter(([, v]) => v !== void 0 && v !== null && v !== ""));
 		return {
 			ids: { musicbrainz: mbid },
 			fields
