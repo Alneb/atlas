@@ -1,4 +1,5 @@
 // Built-in UI actions: one table drives the palette, the global keymap and the key hints.
+import { inbox, openInbox, closeInbox, unread } from "./inbox.svelte";
 import { builtinOn, type BuiltinId } from "./builtin-plugins";
 import { openCaptures, openQuickCapture } from "./quick-capture.svelte";
 import { errText } from "./text";
@@ -48,6 +49,8 @@ export interface Action {
   /** As a toolbar button (lib/toolbar.ts): its icon, and a short name when the title is a sentence. */
   icon?: IconName | (() => IconName);
   label?: string;
+  /** A count shown on its toolbar button (the inbox's unread notices); 0 shows none. */
+  badge?: () => number;
   run(): void | Promise<void>;
 }
 
@@ -312,6 +315,7 @@ export const actions: Action[] = [
   { id: "ui.close", title: "Close tab", keys: "Super+Q", alsoKeys: ["Ctrl+W"], run: () => closeActive() },
   { id: "ui.reload", title: "Reload the interface", run: () => { void reloadInterface(); } },
   { id: "ui.vim", title: "Toggle vim mode", run: () => { toggleVim(); toast(`Vim mode ${app.vimEnabled ? "off" : "on"}`); } },
+  { id: "ui.inbox", title: "Notifications: the notices of this session, sync conflicts, open captures", icon: "bell", label: "Notifications", badge: unread, run: () => (inbox.open ? closeInbox() : openInbox()) },
   { id: "ui.theme", title: "Toggle light / dark theme", icon: () => (app.theme === "dark" ? "sun" : "moon"), label: "Toggle theme", run: () => toggleTheme() },
   { id: "ui.settings", title: "Settings", icon: "settings", keys: "Super+,", run: () => { open({ kind: "settings" }); } },
   // the keys zoom the tab they are in (lib/pane-zoom.ts); everything at once is its own trio

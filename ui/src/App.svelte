@@ -58,6 +58,7 @@
   import Palette from "./components/Palette.svelte";
   import QuickCapture from "./components/QuickCapture.svelte";
   import Toasts from "./components/Toasts.svelte";
+  import Inbox from "./components/Inbox.svelte";
   import GuestBar from "./components/GuestBar.svelte";
   import { guest, loadGuest } from "./lib/guest.svelte";
   import { startWhere } from "./lib/where.svelte";
@@ -264,6 +265,7 @@
 <Palette />
 <QuickCapture />
 <Toasts />
+<Inbox />
 
 <style>
   /* clip: the shell never scrolls, not even programmatically (focus/scrollIntoView) */

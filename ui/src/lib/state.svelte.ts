@@ -1,4 +1,5 @@
 // App-wide reactive state (Svelte 5 runes). Mutate fields; never reassign the objects.
+import { keepNotice, withdrawNotice } from "./inbox.svelte";
 import type { ConnState } from "./api";
 import type { Workspace } from "./types";
 import { load, loadRaw, saveRaw, KEYS } from "./prefs";
@@ -62,9 +63,11 @@ export function noticeToast(title: string, body: string | undefined, kind: Toast
 /** `Event::Withdraw`: the toasts of this notice id, or about this subject, go. */
 export function withdrawToasts(id: string): void {
   for (const t of toasts.filter((t) => t.notice === id || t.subject === id)) dismissToast(t.id);
+  withdrawNotice(id);
 }
 
 function showToast(title: string, body: string | undefined, kind: ToastKind, ms: number, actions: ToastAction[], keys: { notice?: string; subject?: string }): void {
+  keepNotice({ title, body, kind, actions, ...keys }); // the inbox keeps it after the toast goes (lib/inbox.svelte.ts)
   const life = actions.length ? Math.max(ms, 9000) : kind === "error" ? Math.max(ms, 8000) : ms;
   const again = keys.notice ? toasts.find((t) => t.notice === keys.notice) : undefined;
   if (again) {

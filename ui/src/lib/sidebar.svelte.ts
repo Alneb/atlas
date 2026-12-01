@@ -4,7 +4,7 @@
 // Also here: what the sidebar's own blocks share — the keyboard cursor, the filter, drag state, menu.
 import { renameFile } from "./rename-file";
 import { errText } from "./text";
-import { atPointer, type MenuAt } from "./menu";
+import { atPointer, type MenuAt, type MenuHead, type MenuItem } from "./menu";
 import { dirOf, shownName, wikilinkFor } from "./paths";
 import { revealItems } from "./reveal-items";
 import { fullscreen } from "./fullscreen.svelte";
@@ -43,7 +43,7 @@ rows:
   - [pins]
   - [bookmarks]
   - [tabs]
-  - [{view: toolbar, items: [ui.new, ui.sidePanel, spacer, ui.commands, ui.settings, ui.theme]}]
+  - [{view: toolbar, items: [ui.new, ui.sidePanel, spacer, ui.inbox, ui.commands, ui.settings, ui.theme]}]
 `;
 
 const blocksOf = (text: string): PageBlock[] => parsePage(text).model.rows.flatMap((r) => r.columns.flat()); // one column: a sidebar has no rows
@@ -194,12 +194,21 @@ export function trashFile(path: string): void {
   }));
 }
 
-export function openMenu(e: MouseEvent, t: { id: string; path?: string; kind?: string }): void {
+type TabRef = { id: string; path?: string; kind?: string };
+
+/** A tab's right-click menu. */
+export function openMenu(e: MouseEvent, t: TabRef): void {
   e.preventDefault();
+  const m = tabMenu(t);
+  side.menu = atPointer(e, m.items, m.head);
+}
+
+/** The rows of a tab's menu and its head — the tab's right-click and the ⋯ in a pane's path header (PathCrumbs). */
+export function tabMenu(t: TabRef): { items: MenuItem[]; head: MenuHead } {
   const isOpen = tabs.open.includes(t.id), pinned = isPinned(t.id);
   const title = tabs.groups.flatMap((g) => g.tabs).find((x) => x.id === t.id)?.title ?? (t.path ? shownName(t.path) : "Tab");
   const folder = t.path ? dirOf(t.path) : "";
-  side.menu = atPointer(e, [
+  const items: MenuItem[] = [
     { label: pinned ? "Unpin" : "Pin", icon: "pin" as const, hint: keysOf("ui.tabs.pin"), run: () => (pinned ? unpin(t.id) : pin(t.id)) },
     ...(isOpen && canSplit(t.id) ? [{ label: "Split right", icon: "panel-right" as const, run: () => splitRight(t.id) }] : []),
     ...(t.path ? [
@@ -214,7 +223,8 @@ export function openMenu(e: MouseEvent, t: { id: string; path?: string; kind?: s
     ...(isOpen ? ["sep" as const, { label: "Close", icon: "close" as const, hint: keysOf("ui.close"), run: () => closeTab(t.id) }, { label: "Close others in this group", icon: "minus" as const, run: () => closeOthers(t.id) }, { label: "Close all tabs", icon: "close" as const, run: closeAllTabs }] : []),
     ...(t.path ? ["sep" as const, { label: "Move to Trash…", icon: "trash" as const, danger: true, run: () => trashFile(t.path!) }] : []),
     ...pluginMenu("tab", { path: t.path, kind: t.kind }),
-  ], { title, detail: t.path ? (folder ? `${folder}/` : "the vault's top folder") : t.kind === "terminal" ? "a terminal" : undefined, icon: t.path ? fileIcon(t.path) : t.kind === "terminal" ? "terminal" : "file" });
+  ];
+  return { items, head: { title, detail: t.path ? (folder ? `${folder}/` : "the vault's top folder") : t.kind === "terminal" ? "a terminal" : undefined, icon: t.path ? fileIcon(t.path) : t.kind === "terminal" ? "terminal" : "file" } };
 }
 
 // terminals; double-click. The double-click also activates the terminal, which takes the focus a frame

@@ -57,6 +57,7 @@
 "ui.trash" = "page"
 "ui.paper.notes" = "page"
 "ui.theme" = "page"
+"ui.inbox" = "page"
 "ui.vim" = "page"
 "ui.reload" = "page"
 "ui.resetLayout" = "page"

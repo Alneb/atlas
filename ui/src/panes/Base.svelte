@@ -6,12 +6,12 @@
   import { open } from "../lib/dock";
   import type { PaneProps } from "../lib/dock";
 
-  let { spec }: PaneProps<"base"> = $props();
+  let { spec, panel }: PaneProps<"base"> = $props();
 </script>
 
 <div class="base-pane">
   <!-- the same header as a note's (PathCrumbs): its path, then what a base adds -->
-  <PathCrumbs path={spec.path}>
+  <PathCrumbs path={spec.path} tab={panel.id} kind="base">
     <button class="btn" onclick={() => open({ kind: "editor", path: spec.path })} title="Edit the base's filters, formulas and views (YAML)"><Icon name="file-code" size={13} /> Edit YAML</button>
   </PathCrumbs>
   <BaseTable path={spec.path} view={spec.view} />

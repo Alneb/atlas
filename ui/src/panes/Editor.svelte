@@ -442,7 +442,7 @@
     <button class="note-view-switch" onclick={() => (drawn ? shownAsNote.add(path) : shownAsNote.delete(path))}
       title={drawn ? "The note's markdown, to edit" : `Drawn as ${noteView.title.toLowerCase()}`}>{drawn ? "Show as note" : `Show as ${noteView.title.toLowerCase()}`}</button>
   {/if}
-  <PathCrumbs {path}>
+  <PathCrumbs {path} tab={panel.id} kind="editor">
       {#if made}<span class="crumb-date" title={madeTip(made)} onmouseenter={askMade} role="note">{madeDay(made)}</span>{/if}
       <!-- the Properties panel's toggle, the same one as the command and the note's "Properties" line; only where the
            setting lets the panel come and go (`panel` keeps it open, `inline` shows the properties in the text) -->

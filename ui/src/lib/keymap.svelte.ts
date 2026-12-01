@@ -29,6 +29,7 @@ export interface Cmd {
   /** For a toolbar button (lib/toolbar.ts): UI actions that have one. */
   icon?: Action["icon"];
   label?: string;
+  badge?: Action["badge"];
   run(): void | Promise<void>;
 }
 
@@ -52,7 +53,7 @@ const told = <R>(id: string, run: () => R) => (): R => { emitPluginEvent({ type:
 export function allCommands(): Cmd[] {
   const ui: Cmd[] = actions.filter((a) => !a.plugin || builtinOn(a.plugin)).map((a) => ({
     id: a.id, title: a.title, source: "ui", defaultKeys: a.keys, keys: effective(a.id, a.keys),
-    fromTerminal: !!a.fromTerminal, alsoKeys: a.alsoKeys, where: a.where, yieldTo: a.yieldTo, icon: a.icon, label: a.label, run: told(a.id, a.run),
+    fromTerminal: !!a.fromTerminal, alsoKeys: a.alsoKeys, where: a.where, yieldTo: a.yieldTo, icon: a.icon, label: a.label, badge: a.badge, run: told(a.id, a.run),
   }));
   const server: Cmd[] = keymap.server
     .filter((c) => !c.needs_args && !(c.id in serverBuiltinToUi)) // needs arguments, or fronted by a UI action

@@ -8,6 +8,7 @@ and versions follow [Semantic Versioning](https://semver.org/) once 1.0 is out.
 ## [0.6.1] - 2026-12-01
 
 ### Added
+- A **notification inbox** behind a bell in the sidebar's footer, with the count of what came since you last looked: the core's notices, errors and anything with a button (Open, Undo) stay there after their toast has gone, with their buttons, and it says how many sync conflicts and captures are waiting, one click from their views.
 - The **graph** looks and works like Obsidian's: grey notes sized by their links, the hovered note and its neighbours lit, names fading in as you zoom, and Obsidian's settings card (Filters, Groups, Display, Forces) with its search language (`path:`, `tag:`, `[property:value]`, `OR`, `-`). A vault's `.obsidian/graph.json` (colour groups, search, forces) is read the first time; changes are kept in `.atlas/graph.json`. Notes can be dragged; tags and attachments can be shown as nodes; links can show arrows.
 - Libraries can be shown as a **sortable, resizable column table** (Zotero/Calibre-style), beside the covers and list layouts: click a header to sort, drag its edge to resize, pick which columns show, and choose a comfortable or compact density — all kept per library. References leads with Title, Authors, Year, Venue, Citekey and PDF; every kind's library gets a table built from its own columns, and a kind can open on it.
 - Catalog settings: **Libraries** view defaults (the layout and density a library opens with, a type icon in mixed views) and **Catalog · Science** display settings (how authors are shown — "Dirac et al.", "Dirac, Paul", "P. Dirac" or every surname — and whether the abstract shows in the detail panel), applied in the view at once.
@@ -15,6 +16,7 @@ and versions follow [Semantic Versioning](https://semver.org/) once 1.0 is out.
 - Catalog · Anime & manga 0.5.0: the title a note gets (English, romanised or the original script), genres kept, the description on or off. Catalog · Music 0.5.0: genres kept.
 - Catalog · Books 0.5.0 settings, "What is filled in": how many genres and authors are kept, the description on or off, the cover's size (large, medium, none).
 - References: **Status** and **Rating** columns, read from each paper's note (`status`, `rating` — a number or stars); sorting by status puts what is being read first.
+- A note's path header ends with **Share** (copy its link, a Markdown link or its path; Export… and Print from their plugins) and **⋯**, the tab's menu (pin, split, reveal, rename, close, trash…), at hand without a right-click.
 - A base opened on its own has the same path header as a note (its folders open the explorer there), with "Edit YAML" at its right.
 - Command palette prefixes **`%`** (the open tabs) and **`~`** (the notes linking to the open one, then the related ones).
 - Properties shown **inline** are editable: a click on a value turns Obsidian's table into the editable rows in place (its field focused); Escape or a click in the text gives the table back.

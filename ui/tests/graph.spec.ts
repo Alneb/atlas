@@ -20,15 +20,17 @@ test("graph of notes: counts, local neighbourhood of the active note, hover show
   // Local: hubbard.md and the two notes that link to it
   await pane.getByLabel("Local (active note)").check();
   await expect(pane.locator(".meta")).toHaveText("3 notes · 2 links");
-  // the layout settles around the centre: hovering it finds a note
+  // the layout settles around the centre (Obsidian's forces: notes ~250 apart, so the hub is not at the centroid):
+  // hovering outwards from the centre finds a note
   await page.waitForTimeout(1500);
   const box = (await page.getByTestId("graph-canvas").boundingBox())!;
+  const spots: [number, number][] = [];
+  for (let dx = -240; dx <= 240; dx += 8) for (let dy = -240; dy <= 240; dy += 8) spots.push([dx, dy]);
+  spots.sort((a, b) => a[0] ** 2 + a[1] ** 2 - (b[0] ** 2 + b[1] ** 2));
   let found = false;
-  for (let dx = -60; dx <= 60 && !found; dx += 6) {
-    for (let dy = -60; dy <= 60 && !found; dy += 6) {
-      await page.mouse.move(box.x + box.width / 2 + dx, box.y + box.height / 2 + dy);
-      found = await pane.locator(".tip").isVisible();
-    }
+  for (const [dx, dy] of spots) {
+    await page.mouse.move(box.x + box.width / 2 + dx, box.y + box.height / 2 + dy);
+    if ((found = await pane.locator(".tip").isVisible())) break;
   }
   expect(found).toBe(true);
   await expect(pane.locator(".tip")).toContainText("click to open");

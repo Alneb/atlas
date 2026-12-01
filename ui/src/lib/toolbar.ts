@@ -7,7 +7,8 @@ import { allCommands } from "./keymap.svelte";
 import { isIconName } from "./icons";
 import { appLaunchers } from "./apps.svelte";
 
-export type ToolItem = { icon: IconName; label: string; keys?: string; run: () => void };
+/** `badge`: a count drawn on the button (the command's own, read as the toolbar draws). */
+export type ToolItem = { icon: IconName; label: string; keys?: string; badge?: () => number; run: () => void };
 export type ToolEntry = ToolItem | "spacer" | "divider";
 
 /** The apps as buttons, but those the toolbar names by their command already (an older file lists ui.today). */
@@ -42,7 +43,7 @@ export function toolItems(items: unknown, { skip = new Set(), after, appsShown =
     const c = cmds.find((x) => x.id === o.command);
     if (!c) return [];
     const own = typeof c.icon === "function" ? c.icon() : c.icon;
-    return [{ icon: typeof o.icon === "string" && isIconName(o.icon) ? o.icon : own ?? "command", label: typeof o.title === "string" ? o.title : c.label ?? c.title, keys: c.keys, run: () => void c.run() }];
+    return [{ icon: typeof o.icon === "string" && isIconName(o.icon) ? o.icon : own ?? "command", label: typeof o.title === "string" ? o.title : c.label ?? c.title, keys: c.keys, badge: c.badge, run: () => void c.run() }];
   }
 }
 

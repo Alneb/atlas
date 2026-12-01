@@ -30,6 +30,8 @@ test("the Search pane lists a note found by its title, under the names", async (
 test("the palette's % lists the open tabs and ~ the notes linking to the open one", async ({ page, request }) => {
   await request.put("/api/file", { headers: H, data: { path: "near/target.md", text: "# target\n" } });
   await request.put("/api/file", { headers: H, data: { path: "near/linker.md", text: "see [[target]]\n" } });
+  // the palette asks for the backlinks once per note: wait until the link index has the new note
+  await expect.poll(async () => JSON.stringify(await (await request.get("/api/backlinks?path=near%2Ftarget.md", { headers: H })).json())).toContain("near/linker.md");
   await page.goto("/");
   await page.getByText("Finish the GW notes.").waitFor();
   await page.keyboard.press("Control+p");

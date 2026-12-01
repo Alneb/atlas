@@ -44,7 +44,8 @@ test("Graph: Local follows the active note; Enter in the filter opens the match"
 test("Graph: an empty drawing explains itself", async ({ page }) => {
   await page.goto("/");
   await page.getByText("Finish the GW notes.").waitFor();
-  await page.route("**/api/graph*", (r) => r.fulfill({ json: { nodes: [], edges: [] } }));
+  // the graph reads its notes with a Bases query (lib/graph/data.ts): only that query answers "no notes"
+  await page.route("**/api/base/query", (r) => (r.request().postData()?.includes("name: graph") ? r.fulfill({ json: { views: [{ name: "graph", rows: [] }] } }) : r.fallback()));
   await page.keyboard.press("Meta+Shift+G");
   await expect(page.locator(".graph-pane .empty")).toContainText("No notes yet");
 });
