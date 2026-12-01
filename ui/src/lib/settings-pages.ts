@@ -10,10 +10,10 @@ import type { BuiltinId } from "./builtin-plugins";
 
 export type PageId =
   | "overview" | "appearance" | "writing" | "today" | "code" | "files" | "web" | "server" | "papers" | "drawing"
-  | "terminal" | "desktop" | "keyboard" | "plugins" | "automation" | "agents" | "advanced" | "latex" | "vaults" | "signins" | "libraries";
+  | "terminal" | "desktop" | "keyboard" | "plugins" | "automation" | "agents" | "advanced" | "latex" | "vaults" | "signins" | "libraries" | "formatbar";
 
 /** Custom panels drawn by the Settings UI beside the generated fields. */
-export type Panel = "overview" | "device" | "preview" | "apps" | "snippets" | "keys" | "plugins" | "scripts" | "drafts" | "openwith" | "capturekey" | "server" | "agents" | "templates" | "file" | "syncconflicts" | "vaults" | "webdata" | "signins" | "libraries";
+export type Panel = "overview" | "device" | "preview" | "apps" | "snippets" | "keys" | "plugins" | "scripts" | "drafts" | "openwith" | "capturekey" | "server" | "agents" | "templates" | "file" | "syncconflicts" | "vaults" | "webdata" | "signins" | "libraries" | "formatbar";
 
 /** The nav's groups, in this order: Accounts stands above them all (the services' accounts; getting past a gate in
  *  front of a service is Connections → Sign-ins). */
@@ -77,10 +77,10 @@ export const PAGES: PageDef[] = [
   },
   {
     id: "writing", title: "Writing", group: "working", icon: "edit", blurb: "Notes in markdown: vim, links, citations, math, the / menu, properties, capture and templates. A plain note starts from the default template, which the New… list leaves out; a template's `template_title:` names it there and is never copied into its notes. A note open on two devices is edited together, live, and each device shows what the others have open (the lower bar's device chips; the phone's Files): one click opens it there. In a note Ctrl+B is bold, Ctrl+I italic, Ctrl+K a link, Ctrl+Q turns a line into a list item or a to-do.",
-    fields: ["vim", "editor.vim_keys", "editor.vim_clipboard", "editor.format_bar", "editor.math_preview", "editor.link_preview", "editor.task_chips", "editor.task_suggest", "editor.task_short_forms", "editor.properties", "editor.properties_spec", "editor.link_completion", "editor.citation_completion", "editor.slash_menu", "editor.fold_headings", "editor.typewriter", "editor.live", "ui.share_place",
+    fields: ["vim", "editor.vim_keys", "editor.vim_clipboard", "editor.format_bar", "editor.math_preview", "editor.link_preview", "editor.task_chips", "editor.task_suggest", "editor.task_short_forms", "editor.properties", "editor.properties_spec", "editor.link_completion", "editor.citation_completion", "editor.slash_menu", "editor.block_handles", "editor.paste_html", "editor.fold_headings", "editor.typewriter", "editor.live", "ui.share_place",
       "editor.backlinks",
       "editor.attachment_folder", "editor.date_names", "editor.date_format", "editor.strict_line_breaks", "notes.*", "player.*"],
-    features: ["ui.vim", "ui.new", "ui.note.new", "note.cycle", "note.insert-template", "ui.properties", "ui.properties.inline", "ui.kit.install", "ui.outline", "ui.graph"], panels: ["templates"],
+    features: ["ui.vim", "ui.new", "ui.note.new", "note.cycle", "note.insert-template", "ui.properties", "ui.properties.inline", "ui.kit.install", "ui.outline", "ui.graph"], panels: ["formatbar", "templates"],
     next: [{ label: "Put a live view in a note", why: "A ```view block (calendar, list, table) over the note's own tasks or a folder.", run: "settings.viewHelp" }],
   },
   {
@@ -171,7 +171,7 @@ export const PAGES: PageDef[] = [
 ];
 
 /** Fields edited by a custom panel, never as a raw row. */
-export const HIDDEN = new Set(["ui.css_snippets_off", "ui.apps_order", "ui.apps_hidden", "ui.libraries", "plugins.off", "files.open_with",
+export const HIDDEN = new Set(["editor.format_bar_buttons", "ui.css_snippets_off", "ui.apps_order", "ui.apps_hidden", "ui.libraries", "plugins.off", "files.open_with",
   // where each background job runs: in the vault's config.toml for now (docs/design/DESIGN-server-role.md), a panel is to come
   "automation.background",
   // Sign-ins → "Signed in with OpenID" edits these, with plain labels (components/settings/SigninsPanel.svelte)

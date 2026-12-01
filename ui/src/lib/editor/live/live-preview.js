@@ -120,6 +120,40 @@ class KeyedWidget extends WidgetType {
 }
 
 /**
+ * The Copy button of a fenced code block: copies the code between the fences as it is when clicked (found from the
+ * button's place in the document, so the widget is one for every block and never redrawn as the code is typed).
+ */
+class CodeCopyWidget extends KeyedWidget {
+  constructor() {
+    super("code-copy");
+  }
+  toDOM(view) {
+    const b = document.createElement("button");
+    b.className = "cm-code-copy";
+    b.type = "button";
+    b.textContent = "Copy";
+    b.title = "Copy the code";
+    b.addEventListener("mousedown", (e) => e.preventDefault()); // the caret stays where it was
+    b.addEventListener("click", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      let node = syntaxTree(view.state).resolveInner(view.posAtDOM(b), -1);
+      while (node && node.name !== "FencedCode") node = node.parent;
+      const text = node?.getChild("CodeText");
+      if (!text) return;
+      void navigator.clipboard.writeText(view.state.doc.sliceString(text.from, text.to)).then(
+        () => { b.textContent = "Copied"; setTimeout(() => (b.textContent = "Copy"), 1200); },
+        () => { b.textContent = "Not copied"; },
+      );
+    });
+    return b;
+  }
+  ignoreEvent() {
+    return true;
+  }
+}
+
+/**
  * An Iconize icon: `:LiInbox:` becomes the glyph the reader draws.
  *
  * The DOM comes from the app (see the `icon` option) rather than being built
@@ -281,8 +315,78 @@ class ImageWidget extends KeyedWidget {
       } else host.replaceChildren(chip("cm-embed-missing", this.src));
     });
     host.appendChild(img);
+    if (view && !view.state.readOnly) addResizeGrip(view, host, img);
     return host;
   }
+  // the grip's drag is the grip's own: the editor neither moves the caret nor starts a selection for it
+  ignoreEvent(e) {
+    return !!e.target?.closest?.(".cm-img-resize");
+  }
+}
+
+/**
+ * A picture's resize grip, at its bottom right corner: dragged, the picture follows; let go, its width is written
+ * into the link as Obsidian writes it — `![[pic.png|420]]`, `![alt|420](src)` — the other options (`center`) kept.
+ */
+function addResizeGrip(view, host, img) {
+  const grip = document.createElement("span");
+  grip.className = "cm-img-resize";
+  grip.title = "Drag to resize (the width is written into the link)";
+  host.classList.add("cm-img-resizable");
+  const place = () => {
+    grip.style.left = `${img.offsetLeft + img.offsetWidth - 12}px`;
+    grip.style.top = `${img.offsetTop + img.offsetHeight - 12}px`;
+  };
+  host.addEventListener("mouseenter", place);
+  img.addEventListener("load", place);
+  grip.addEventListener("pointerdown", (e) => {
+    if (e.button !== 0) return;
+    e.preventDefault();
+    e.stopPropagation();
+    grip.setPointerCapture(e.pointerId);
+    const x0 = e.clientX, w0 = img.getBoundingClientRect().width;
+    const max = view.contentDOM.getBoundingClientRect().width;
+    let w = Math.round(w0);
+    const move = (ev) => {
+      w = Math.round(Math.max(40, Math.min(max, w0 + ev.clientX - x0)));
+      img.style.width = `${w}px`;
+      place();
+    };
+    const up = () => {
+      grip.removeEventListener("pointermove", move);
+      grip.removeEventListener("pointerup", up);
+      if (Math.abs(w - w0) >= 2) writeWidth(view, host, w);
+    };
+    grip.addEventListener("pointermove", move);
+    grip.addEventListener("pointerup", up);
+  });
+  host.appendChild(grip);
+}
+
+/** `parts` (a target or alt text and its `|` options) with its size set to `w`, any old size dropped. */
+function sized(text, w) {
+  const [first, ...rest] = text.split("|");
+  return [first, ...rest.filter((p) => !/^\s*\d+(?:x\d+)?\s*$/.test(p)), String(w)].join("|");
+}
+
+/** The width `w` written into the link the picture `host` stands for (the widget replaces it, or follows it). */
+function writeWidth(view, host, w) {
+  const pos = view.posAtDOM(host);
+  const find = (side) => {
+    for (let n = syntaxTree(view.state).resolveInner(pos, side); n; n = n.parent) if (n.name === "Embed" || n.name === "Image") return n;
+    return null;
+  };
+  const n = find(1) ?? find(-1);
+  if (!n) return;
+  const text = view.state.sliceDoc(n.from, n.to);
+  let insert;
+  if (n.name === "Embed") insert = `![[${sized(text.slice(3, -2), w)}]]`;
+  else {
+    const m = /^!\[([^\]]*)\]\(([\s\S]*)\)$/.exec(text);
+    if (!m) return;
+    insert = `![${sized(m[1], w)}](${m[2]})`;
+  }
+  if (insert !== text) view.dispatch({ changes: { from: n.from, to: n.to, insert }, userEvent: "input.resize" });
 }
 
 /** `![[pic.png | center | 600]]` → the size/placement options after the target. */
@@ -1353,14 +1457,16 @@ export function buildDecorations(state, ranges, options = {}) {
           const url = node.node.getChild("URL");
           if (!url) return;
           const src = state.doc.sliceString(url.from, url.to);
+          // `![alt|300](src)`: Obsidian's width in the alt text
+          const size = embedOptions(/^!\[([^\]]*)\]/.exec(state.doc.sliceString(node.from, node.to))?.[1] ?? "");
           if (revealed(state, node.from, node.to)) {
-            add(node.to, node.to, Decoration.widget({ widget: new ImageWidget(src, opts.resolveAttachment), side: 1 }));
+            add(node.to, node.to, Decoration.widget({ widget: new ImageWidget(src, opts.resolveAttachment, size), side: 1 }));
             return;
           }
           add(
             node.from,
             node.to,
-            Decoration.replace({ widget: new ImageWidget(src, opts.resolveAttachment) })
+            Decoration.replace({ widget: new ImageWidget(src, opts.resolveAttachment, size) })
           );
           return false;
         }
@@ -1575,6 +1681,13 @@ export function buildDecorations(state, ranges, options = {}) {
             add(line.from, line.from, Decoration.line({ class: `cm-codeblock${edge}` }));
             if (line.to >= node.to) break;
             pos = line.to + 1;
+          }
+
+          // a Copy button on the fence's first line: the code alone, without its fences (the language is already
+          // there, the info string drawn faint, so no second label)
+          if (node.node.getChild("CodeText")) {
+            const first = state.doc.lineAt(node.from);
+            add(first.to, first.to, Decoration.widget({ widget: new CodeCopyWidget(), side: 1 }));
           }
 
           // Syntax highlighting, with the READER'S highlighter, so a code block

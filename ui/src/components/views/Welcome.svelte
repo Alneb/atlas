@@ -8,7 +8,7 @@
   import { api } from "../../lib/api";
   import { errText } from "../../lib/text";
   import { toast } from "../../lib/state.svelte";
-  import { installFrom } from "../../lib/plugin-manage";
+  import { installFrom, mayOf } from "../../lib/plugin-manage";
   import type { Available } from "../../lib/gen/Available";
 
   let { doc }: { doc?: string } = $props();
@@ -105,7 +105,7 @@
       <ul class="plugins">
         {#each g.items as p (p.id)}
           <li>
-            <button class="plugin" class:on={chosen.has(p.id)} aria-pressed={chosen.has(p.id)} disabled={busy} onclick={() => toggle(p.id)} title={p.description ?? p.title}>
+            <button class="plugin" class:on={chosen.has(p.id)} aria-pressed={chosen.has(p.id)} disabled={busy} onclick={() => toggle(p.id)} title={[p.description ?? p.title, mayOf(p.permissions, p.has_helper) && `May ${mayOf(p.permissions, p.has_helper)}.`].filter(Boolean).join("\n")}>
               <span class="pic"><Icon name={(p.icon ?? "plugin") as IconName} size={18} /></span>
               <span class="ptitle">{p.title}</span>
               <span class="check" aria-hidden="true">{#if chosen.has(p.id)}<Icon name="check" size={13} />{/if}</span>

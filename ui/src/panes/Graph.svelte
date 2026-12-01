@@ -32,6 +32,7 @@
   let edges: [number, number][] = [];
   let adj: Set<number>[] = [];
   let view = { x: 0, y: 0, k: 1 };
+  let zoomShown = $state("1.0000");
   let heat = 1; // the layout cools down, then stops (no CPU when nothing moves)
   const FEW = 40; // up to this many notes, every name is drawn
   let moved = false; // the reader panned or zoomed: the view is theirs, not fitted again
@@ -139,6 +140,8 @@
     c.clearRect(0, 0, w, h);
     c.translate(w / 2 + view.x, h / 2 + view.y);
     c.scale(view.k, view.k);
+    const z = view.k.toFixed(4);
+    if (z !== zoomShown) zoomShown = z; // the scale as drawn, on the canvas (`data-zoom`): what a test can read
     const q = filter.trim().toLowerCase();
     const match = (n: N) => !q || n.path.toLowerCase().includes(q);
     const lit = (i: number) => hover === null || i === hover || adj[hover]?.has(i);
@@ -224,9 +227,14 @@
     if (drag && !drag.moved) { const h = pick(e); if (h !== null) openPath(nodes[h].path); }
     drag = null;
   }
+  // Zoom in proportion to the wheel's distance, under the pointer: a mouse notch (~100 px) is about 16 %, and a
+  // touchpad's pinch (Ctrl+wheel, many small steps) zooms smoothly instead of 12 % per event (far too fast). Ctrl+wheel
+  // is the graph's own zoom, never the pane's text size.
+  const WHEEL_ZOOM = 0.0015;
   function wheel(e: WheelEvent) {
     e.preventDefault();
-    const k = Math.min(6, Math.max(0.15, view.k * (e.deltaY < 0 ? 1.12 : 1 / 1.12)));
+    const px = e.deltaMode === 1 ? e.deltaY * 33 : e.deltaMode === 2 ? e.deltaY * 400 : e.deltaY; // lines, pages → px
+    const k = Math.min(6, Math.max(0.15, view.k * Math.exp(-px * WHEEL_ZOOM)));
     const r = canvas.getBoundingClientRect(), mx = e.clientX - r.left - r.width / 2, my = e.clientY - r.top - r.height / 2;
     view.x = mx - ((mx - view.x) / view.k) * k; view.y = my - ((my - view.y) / view.k) * k; view.k = k; moved = true;
     kick();
@@ -274,7 +282,7 @@
   <div class="canvas-wrap" bind:this={wrap}>
     <!-- svelte-ignore a11y_no_static_element_interactions -->
     <canvas bind:this={canvas} onmousedown={down} onmousemove={move} onmouseup={up} onmouseleave={() => { drag = null; hover = null; tip = ""; kick(); }} onwheel={wheel}
-      aria-label="Graph of {count.nodes} notes" data-testid="graph-canvas"></canvas>
+      aria-label="Graph of {count.nodes} notes" data-testid="graph-canvas" data-zoom={zoomShown}></canvas>
     {#if tip}<div class="tip">{tip}</div>{/if}
     {#if failed}<p class="empty">The graph could not be read: {failed}</p>
     {:else if graph && !count.nodes}<p class="empty">{graph.nodes.length ? "No note here: turn on Orphans, or open a note with links for Local." : "No notes yet: write a note, and link it to another with [[its name]]."}</p>{/if}

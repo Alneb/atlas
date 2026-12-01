@@ -3,10 +3,12 @@
 // out. A fence opens with three or more backticks or tildes (up to three spaces in) and closes with a run of the same
 // mark at least as long, with nothing after it: a ``` inside a ```` block, a ~~~ inside a ``` one, or ```js, do not.
 
-/** A walk over a note's lines: `code(line)` for each in order says whether it is code (a fence line or inside one). */
-export function fences(): { code: (line: string) => boolean } {
+/** A walk over a note's lines: `code(line)` for each in order says whether it is code (a fence line or inside one);
+ *  `inside()` whether a fence is open after the lines read so far (the next line is still its code). */
+export function fences(): { code: (line: string) => boolean; inside: () => boolean } {
   let open: { mark: string; n: number } | null = null;
   return {
+    inside: () => open !== null,
     code(line: string): boolean {
       const t0 = line.replace(/^ +/, "");
       const indented = line.length - t0.length > 3;

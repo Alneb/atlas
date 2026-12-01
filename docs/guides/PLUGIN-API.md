@@ -352,7 +352,7 @@ Every `register…` / `on…` returns a function that undoes it (rarely needed).
 | | |
 |---|---|
 | `atlas.version` | the API number (14; test it before using something newer) |
-| `atlas.plugin` | your manifest as Atlas read it: `id`, `title`, `version`, `settings` (with defaults filled in), `fields`, … |
+| `atlas.plugin` | your manifest as Atlas read it: `id`, `title`, `version`, `settings` (with defaults filled in; read live since Atlas 0.5.3 — after a save, yours or the Settings form's, it has the new values, and a `$effect` reading it runs again), `fields`, … |
 | `await atlas.plugin.saveSettings(values)` / `atlas.plugin.openSettings()` | save your settings as the form does (see "Settings") / open your page in Settings: your form inline, your problems, your actions |
 | `atlas.path` | in a pane opened on a file ("Open with…"): that file |
 | `atlas.arg` | in a pane opened by `openView(arg)`: that string (a host, an account; JSON for more) |
@@ -714,8 +714,10 @@ line calling it):
 - `node scripts/dev/plugin-pack.mjs pack [--out dir] [--bins dir]` makes one `atlas-plugin-<id>.tar.gz` per plugin of
   `plugins/stable` and `plugins/beta`: its tracked files without its sources (`engine/`, `ui/`), plus every platform's
   `bin/` that was built, in one archive for every desktop. Beside them, `plugins.json` lists each one's id, title,
-  description, icon, version, tier, platforms (`"any"` for a plugin with no engine), size and sha256 — what the Plugin
-  store in Settings shows on each card (an older index without description, icon or size still reads).
+  description, icon, version, tier, platforms (`"any"` for a plugin with no engine), size, sha256, its `[permissions]`
+  (`net`, `secrets`, `exec`; null when it asks for nothing) and `has_helper` — what the Plugin store in Settings shows
+  on each card, the permissions as "May …" before the plugin is installed (an older index without these still reads;
+  an unknown permission key is ignored there, never the whole index).
 
 CI builds the engines on Linux (x86_64 and arm64), macOS (both) and Windows, packs them, and keeps the archives as the
 run's artifact `plugins`; a release attaches them (`.github/workflows/packages.yml`). Atlas installs an archive from a

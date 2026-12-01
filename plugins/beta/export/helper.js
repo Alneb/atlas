@@ -92,36 +92,40 @@
 		return `\\begin{${m[1]}}${lines.length ? `\n${lines.map(alignLine).join(" \\\\\n")}\n` : ""}\\end{${m[1]}}`;
 	}
 	// ui/src/lib/fence-walk.ts
-	/** A walk over a note's lines: `code(line)` for each in order says whether it is code (a fence line or inside one). */
+	/** A walk over a note's lines: `code(line)` for each in order says whether it is code (a fence line or inside one);
+	*  `inside()` whether a fence is open after the lines read so far (the next line is still its code). */
 	function fences$1() {
 		let open = null;
-		return { code(line) {
-			const t0 = line.replace(/^ +/, "");
-			const indented = line.length - t0.length > 3;
-			const t = t0.replace(/[\r\n]+$/, "");
-			const run = (c) => {
-				let r = 0;
-				while (t[r] === c) r++;
-				return r;
-			};
-			if (open) {
-				const r = run(open.mark);
-				if (!indented && r >= open.n && !t.slice(r).trim()) open = null;
-				return true;
-			}
-			for (const mark of ["`", "~"]) {
-				const r = run(mark);
-				if (r >= 3 && (mark === "~" || !t.slice(r).includes("`"))) {
-					if (indented) return false;
-					open = {
-						mark,
-						n: r
-					};
+		return {
+			inside: () => open !== null,
+			code(line) {
+				const t0 = line.replace(/^ +/, "");
+				const indented = line.length - t0.length > 3;
+				const t = t0.replace(/[\r\n]+$/, "");
+				const run = (c) => {
+					let r = 0;
+					while (t[r] === c) r++;
+					return r;
+				};
+				if (open) {
+					const r = run(open.mark);
+					if (!indented && r >= open.n && !t.slice(r).trim()) open = null;
 					return true;
 				}
+				for (const mark of ["`", "~"]) {
+					const r = run(mark);
+					if (r >= 3 && (mark === "~" || !t.slice(r).includes("`"))) {
+						if (indented) return false;
+						open = {
+							mark,
+							n: r
+						};
+						return true;
+					}
+				}
+				return false;
 			}
-			return false;
-		} };
+		};
 	}
 	// ui/src/lib/equations.ts
 	const ID_AFTER_CLOSE = /\$\$[ \t]*\^([A-Za-z0-9-]+)[ \t]*$/;

@@ -56,6 +56,16 @@ How (`desktopKeys` in `ui/src/lib/editor/create.ts`, placed before vim in the ed
 
 Settings → Writing → **Format bar** (`[editor] format_bar`, off by default): a row of buttons above a note — **B**, *I*, `<>` · H, •, 1., ☐, ❝ · Link, Table. Each does what the key does, with the same function (`formatNote` in `ui/src/lib/editor/md-format.ts`), and the keyboard stays in the text (a button does not take the selection). H cycles # → ## → ### → none; •, 1. and ❝ switch the line's start on and off (a list item becomes a numbered one, not both); Table puts a 2 × 2 table under the caret's line with the first header selected. A button's tooltip names its key where it has one. Component: `ui/src/components/FormatBar.svelte`. Test: `format-bar.spec.ts`. Looked at in both themes.
 
+Its buttons come from one catalogue (`ui/src/lib/editor/format-buttons.ts`), in the spirit of Obsidian's Editing Toolbar plugin: the default set adds highlight, strikethrough, a Note and a Question callout, Callout… (a menu of every type), a math block, undo and redo; the others — underline, clear formatting, cycle, indent/outdent, code block, inline math, comment `%%`, embed, footnote, divider, today's date, a template, warning and tip callouts — are switched on and ordered in Settings → Writing → **Format bar buttons** (`[editor] format_bar_buttons`, the ids in order; empty: the default set).
+
+## Moving a block
+
+**Alt+Shift+↑ / ↓** in a note move the block the caret is in (a paragraph, a list item with what is under it, a table,
+a code or math block, a callout) past the one above or below it, as Notion's Ctrl+Shift+↑/↓ do; moving text is
+editing text, so it is not on Super, and Alt+Shift+arrows are free in KDE and in Atlas. Settings → Writing → **Block
+handles** (`[editor] block_handles`, off by default) adds a `⋮⋮` handle beside the block under the pointer: drag it,
+or click it for Move up / Move down / Duplicate / Copy link to block / Delete (`ui/src/lib/editor/block-handles.ts`).
+
 ## Decided — Super is Atlas's key, Ctrl is for text
 
 The rule: Super is the main key for the app, Ctrl is for the classic things (text editing and the like), and nothing conflicts with KDE, whose bindings can be read; the old Ctrl+Shift / Ctrl+Alt app keys were dropped. Every Super key was checked against KDE's **active** bindings (`kglobalshortcutsrc` in the config folder, first field of each entry). KDE keeps Super alone (the launcher), Super+A (launches Atlas), D, L, R, T, W, Tab, Return, Backspace, the digits and Shift+A/E/I/P/Q/T, so none of those is used.

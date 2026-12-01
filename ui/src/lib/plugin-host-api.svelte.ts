@@ -99,6 +99,9 @@ export function pluginApi(p: Plugin, at: PaneAt = {}): PluginApi {
     version: PLUGIN_API_VERSION,
     plugin: {
       ...p,
+      // the settings as they are now, not as they were when the pane opened: after a save (the pane's own, or the
+      // Settings form's) the pane saw the old values until it was opened again
+      get settings() { return plugins.list.find((x) => x.id === p.id)?.settings ?? p.settings; },
       saveSettings: async (values) => { await api.pluginSettings(p.id, values); await (await import("./plugins.svelte")).loadPlugins(); }, // a cycle closed at run time only
       openSettings: () => void import("./plugin-settings.svelte").then((m) => m.openPluginSettings(p.id)),
       registerSettingsSection: (s) => own(p.id, addSettingsSection(p.id, s)),

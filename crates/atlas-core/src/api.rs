@@ -1453,6 +1453,13 @@ pub struct PropertyEdit {
     pub value: Option<serde_json::Value>,
 }
 
+/// A number written as an integer when it is a whole one (a year read from YAML is an f64 here, and serde_json would
+/// write `1996.0`, which agents and scripts then show as such); any other as it is.
+fn whole_or_fraction<S: serde::Serializer>(n: &f64, s: S) -> Result<S::Ok, S::Error> {
+    // below 2^53 every whole f64 is exactly an i64
+    if n.fract() == 0.0 && n.abs() < 9_007_199_254_740_992.0 { s.serialize_i64(*n as i64) } else { s.serialize_f64(*n) }
+}
+
 /// One cell of a Bases table, typed so the UI picks the widget.
 #[derive(Debug, Clone, Serialize, Deserialize, TS)]
 #[serde(tag = "t", rename_all = "lowercase")]
@@ -1463,6 +1470,8 @@ pub enum BaseCell {
         value: bool,
     },
     Num {
+        /// a whole number goes out as one (`1996`, not `1996.0`)
+        #[serde(serialize_with = "whole_or_fraction")]
         value: f64,
     },
     Text {
@@ -1862,6 +1871,17 @@ pub struct Backlinks {
     pub links: Vec<Backlink>,
     /// Lines naming the note without linking to it (Obsidian's "unlinked mentions"), max 200.
     pub unlinked: Vec<Backlink>,
+    /// Notes near it with no link between them (shared links, shared tags), the closest first, max 8.
+    pub related: Vec<RelatedNote>,
+}
+
+/// A note related to another (links.rs `related`): its path and why, in words.
+#[derive(Debug, Clone, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct RelatedNote {
+    pub path: String,
+    /// "links to 2 notes it links to · #physics"
+    pub reason: String,
 }
 
 /// `POST /api/link-mention`: turn the mention of `target` on `line` of `source` into a link.

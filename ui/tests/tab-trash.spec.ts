@@ -23,7 +23,8 @@ test("a note's tab moves it to the Trash, after a yes, and closes", async ({ pag
 // The vault's trash (`.atlas/trash/<stamp>/<path>`; the tests' deletes go there, ATLAS_VAULT_TRASH): the Trash view
 // lists what went there by its old path and Restore puts it back.
 test("the Trash view lists a deleted note by its old path and restores it there", async ({ page, request }) => {
-  const path = "notes/restore-me-from-trash.md";
+  const stamp = Date.now().toString(36); // its own name each attempt: a retry finds its own item, not the last one's
+  const path = `notes/restore-me-${stamp}.md`;
   await request.put("/api/file", { headers: H, data: { path, text: "# Back\n" } });
   expect((await request.post(`/api/fs/trash?path=${encodeURIComponent(path)}`, { headers: H })).ok()).toBe(true);
   await page.goto("/");
@@ -32,11 +33,11 @@ test("the Trash view lists a deleted note by its old path and restores it there"
   await page.keyboard.type(">Trash: show");
   await page.keyboard.press("Enter");
   const view = page.getByTestId("trash-view");
-  await view.getByLabel("Filter the trash").fill("restore-me");
+  await view.getByLabel("Filter the trash").fill(`restore-me-${stamp}`);
   const row = view.locator(".row", { hasText: path });
   await expect(row).toHaveCount(1);
   await row.hover();
-  await row.getByRole("button", { name: "Restore" }).click();
+  await row.getByRole("button", { name: "Restore", exact: true }).click();
   await expect.poll(async () => (await request.get(`/api/file?path=${encodeURIComponent(path)}`, { headers: H })).status()).toBe(200);
   await expect(row).toHaveCount(0);
   await request.post(`/api/fs/trash?path=${encodeURIComponent(path)}`, { headers: H });

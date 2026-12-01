@@ -150,10 +150,15 @@ for (const plugin of plugins) {
     });
     continue;
   }
-  log(`${name}: types (svelte-check)`);
+  // svelte-check for a UI with components; plain TypeScript (a main.ts alone, the Mermaid plugin) through tsc, as
+  // svelte-check warns, and so fails, when it finds no component
+  const ui = join(plugin, "ui");
+  const svelteIn = (d) => readdirSync(d, { withFileTypes: true }).some((e) => e.name !== "node_modules" && (e.isDirectory() ? svelteIn(join(d, e.name)) : e.name.endsWith(".svelte")));
+  const components = svelteIn(join(ui, "src"));
+  log(`${name}: types (${components ? "svelte-check" : "tsc"})`);
   try {
-    const ui = join(plugin, "ui");
-    execFileSync(join(appUi, "node_modules/.bin/svelte-check"), ["--workspace", ui, "--tsconfig", join(ui, "tsconfig.json"), "--fail-on-warnings"], { stdio: "inherit" });
+    if (components) execFileSync(join(appUi, "node_modules/.bin/svelte-check"), ["--workspace", ui, "--tsconfig", join(ui, "tsconfig.json"), "--fail-on-warnings"], { stdio: "inherit" });
+    else execFileSync(join(appUi, "node_modules/.bin/tsc"), ["-p", join(ui, "tsconfig.json"), "--noEmit"], { stdio: "inherit" });
   } catch {
     failed++;
     log(`${name}: FAIL types`);

@@ -152,7 +152,7 @@ fn connect(p: &Value) -> Answer {
     if s.bring_up(&host) {
         return Ok(json!({ "connected": host }));
     }
-    ssh::login(&s, &host, Duration::ZERO, ssh::Asker::User("you (Connect)"));
+    ssh::login(&s, &host, Duration::ZERO, ssh::Asker::Click("you (Connect)"));
     Ok(json!({ "waiting_for_login": host, "message": format!("Log in to {host} in the terminal tab that opened (passphrase / 2FA); it closes once connected.") }))
 }
 

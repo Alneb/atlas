@@ -300,12 +300,23 @@ impl Imap {
 
     /// The header and state of messages (by uid) in the open folder, for the index.
     pub async fn headers(&mut self, uids: &[u32]) -> Result<Vec<Incoming>, String> {
+        self.headers_in(uids, "HEADER").await
+    }
+
+    /// Only the header fields that carry no names (date, subject, ids, list): for a message whose whole header the
+    /// IMAP parser could not read (a sender's name a server sends mis-sized, as Exchange does with raw UTF-8), so it is
+    /// still listed, from an unknown sender, instead of missing.
+    pub async fn basic_headers(&mut self, uids: &[u32]) -> Result<Vec<Incoming>, String> {
+        self.headers_in(uids, "HEADER.FIELDS (DATE SUBJECT MESSAGE-ID IN-REPLY-TO REFERENCES LIST-ID LIST-UNSUBSCRIBE)").await
+    }
+
+    async fn headers_in(&mut self, uids: &[u32], section: &str) -> Result<Vec<Incoming>, String> {
         if uids.is_empty() {
             return Ok(vec![]);
         }
         let gm = if self.gmail() { " X-GM-THRID X-GM-LABELS" } else { "" };
         let obj = if self.has("OBJECTID") { " THREADID" } else { "" };
-        let cmd = format!("UID FETCH {} (UID FLAGS INTERNALDATE RFC822.SIZE BODY.PEEK[HEADER]{gm}{obj})", set(uids));
+        let cmd = format!("UID FETCH {} (UID FLAGS INTERNALDATE RFC822.SIZE BODY.PEEK[{section}]{gm}{obj})", set(uids));
         let mut got: Vec<Fetched> = vec![];
         self.raw_each(&cmd, |r| {
             if let Response::Fetch(_, attrs) = r {
@@ -569,11 +580,23 @@ impl Imap {
 
 /// What a failed command says. A connection that died reads the same however it died: a server that simply hangs up
 /// skips TLS's goodbye, which rustls reports as a sentence with a link to its manual, and the sync must recognise it.
+/// The words of an answer the IMAP parser could not read ([`unreadable`] looks for them).
+const UNREADABLE: &str = "could not be read";
+
 fn failed(cmd: &str, e: async_imap::error::Error) -> String {
     match e {
+        // async-imap's words for an answer imap-proto rejects (followed by the whole buffer, never shown): the
+        // connection is alive but stuck on those bytes, so only a new one goes on — yet it is no network failure
+        async_imap::error::Error::Io(io) if io.to_string().contains("during parsing of") => format!("the server's answer to {cmd} {UNREADABLE}"),
         async_imap::error::Error::Io(_) | async_imap::error::Error::ConnectionLost => format!("the server closed the connection during {cmd}"),
         e => format!("{cmd}: {e}"),
     }
+}
+
+/// An answer the IMAP parser could not read: the connection is stuck on it (a new one is needed), and a retry of
+/// the same message fails the same way, so the caller narrows it down instead of trying it again.
+pub fn unreadable(e: &str) -> bool {
+    e.contains(UNREADABLE)
 }
 
 /// The connection itself is gone or stuck (not one command refused): only a new connection can go on.

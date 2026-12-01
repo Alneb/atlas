@@ -423,6 +423,13 @@ pub struct Available {
     pub size: Option<u64>,
     /// Installed here at an older version than the release's: an update is there to take (never a downgrade).
     pub update: bool,
+    /// What it may do outside its page (its manifest's `[permissions]`), when the index says it: shown before it is
+    /// installed.
+    #[ts(optional)]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub permissions: Option<crate::plugins::Permissions>,
+    /// It has a `[helper]`: a program of its own that the core runs.
+    pub has_helper: bool,
 }
 
 #[derive(Deserialize)]
@@ -439,6 +446,11 @@ struct IndexEntry {
     icon: Option<String>,
     #[serde(default)]
     size: Option<u64>,
+    /// its `[permissions]`, read leniently: a key a newer Atlas added must not hide the whole index from this one
+    #[serde(default)]
+    permissions: Option<serde_json::Value>,
+    #[serde(default)]
+    has_helper: bool,
 }
 
 /// `"any"` (plain files) or the platforms an engine was built for.
@@ -471,7 +483,20 @@ pub fn available(root: &Path, index: &str) -> Result<Vec<Available>> {
     let work = vault_write::cache::unique(&root.join(format!(".atlas/cache/plugin-index-{}", stamp()))).with_extension("json");
     let got = download(index, &work).and_then(|_| Ok(std::fs::read_to_string(&work)?));
     let _ = vault_write::cache::remove_file(&work);
-    let entries: Vec<IndexEntry> = serde_json::from_str(&got?).map_err(|e| Error::BadRequest(format!("{index}: not a plugin index: {e}")))?;
+    // the last list read is kept: offline (a train, a 404 while a release is being published) the catalog shows it
+    // instead of an error; with none kept yet, the error says why
+    let kept = root.join(".atlas/cache/plugin-index.json");
+    let text = match got {
+        Ok(t) if serde_json::from_str::<Vec<IndexEntry>>(&t).is_ok() => {
+            let _ = vault_write::cache::write(&kept, t.as_bytes());
+            t
+        }
+        other => match std::fs::read_to_string(&kept) {
+            Ok(t) => t,
+            Err(_) => other?,
+        },
+    };
+    let entries: Vec<IndexEntry> = serde_json::from_str(&text).map_err(|e| Error::BadRequest(format!("{index}: not a plugin index: {e}")))?;
     let base = index.rsplit_once('/').map(|(b, _)| b).unwrap_or(index);
     let here = plugins::target();
     let have = plugins::list(root);
@@ -494,6 +519,8 @@ pub fn available(root: &Path, index: &str) -> Result<Vec<Available>> {
                 description: e.description,
                 icon: e.icon,
                 size: e.size,
+                permissions: e.permissions.and_then(|p| serde_json::from_value(p).ok()),
+                has_helper: e.has_helper,
             }
         })
         .collect())
@@ -1117,7 +1144,8 @@ mod tests {
         source(elsewhere.path(), "1.0.0");
         install(vault.path(), &Source::Folder(elsewhere.path().join("dice-plugin")), Some("dice"), false).unwrap();
         let index = serde_json::json!([
-            {"id": "dice", "title": "Dice", "version": "1.1.0", "tier": "beta", "file": "atlas-plugin-dice.tar.gz", "platforms": "any", "size": 1, "sha256": "x"},
+            {"id": "dice", "title": "Dice", "version": "1.1.0", "tier": "beta", "file": "atlas-plugin-dice.tar.gz", "platforms": "any", "size": 1, "sha256": "x",
+             "permissions": {"net": ["dice.example.org"], "secrets": true, "exec": []}, "has_helper": true},
             {"id": "nowhere", "title": "Nowhere", "version": null, "tier": "stable", "file": "atlas-plugin-nowhere.tar.gz", "platforms": ["sparc-plan9"], "size": 1, "sha256": "x"},
         ]);
         let port = serve_once(index.to_string().into_bytes());
@@ -1126,7 +1154,18 @@ mod tests {
         assert_eq!(got[0].url, format!("http://127.0.0.1:{port}/releases/latest/download/atlas-plugin-dice.tar.gz"));
         assert_eq!((got[0].runs_here, got[0].installed.as_deref()), (true, Some("1.0.0")));
         assert_eq!((got[1].runs_here, got[1].installed.as_deref()), (false, None));
+        // what it may do, before it is installed (an older index says nothing: none)
+        let may = got[0].permissions.as_ref().unwrap();
+        assert_eq!((may.net.as_slice(), may.secrets, got[0].has_helper), (&["dice.example.org".to_string()][..], true, true));
+        assert!(got[1].permissions.is_none() && !got[1].has_helper);
         assert!(available(vault.path(), "").unwrap().is_empty(), "no index set: nothing offered");
+        // no server there (offline): the list read last, not an error
+        let closed = std::net::TcpListener::bind("127.0.0.1:0").unwrap().local_addr().unwrap().port(); // freed at once
+        let gone = format!("http://127.0.0.1:{closed}/releases/latest/download/plugins.json");
+        assert_eq!(available(vault.path(), &gone).unwrap().len(), 2, "the kept list");
+        // a vault that never read one: the error says why
+        let fresh = tempfile::tempdir().unwrap();
+        assert!(available(fresh.path(), &gone).is_err());
     }
 
     /// Updating by itself: a newer release over an unchanged plugin (its own files kept, its `.source` still the folder

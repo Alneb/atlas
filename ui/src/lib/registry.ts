@@ -33,7 +33,9 @@ export const placeHooks = new Set<(path: string, line: number) => void>();
 
 /** Bold / italic / link on the note that has the keys. Set by lib/editor/md-format.ts when the
  *  editor's code loads, so the commands (lib/actions.ts) run it at once, without importing CodeMirror. */
-export type MdFormat = "bold" | "italic" | "link" | "task" | "cycle" | "heading" | "bullet" | "number" | "quote" | "code" | "table" | "taskDialog" | "insertTemplate";
+export type MdFormat = "bold" | "italic" | "link" | "task" | "cycle" | "heading" | "bullet" | "number" | "quote" | "code" | "table" | "taskDialog" | "insertTemplate"
+  | "highlight" | "strike" | "underline" | "math" | "mathBlock" | "codeBlock" | "callout" | "embed" | "footnote" | "divider" | "comment"
+  | "indent" | "outdent" | "undo" | "redo" | "date" | "clear";
 export const noteFormat: { run: ((kind: MdFormat) => void) | null } = { run: null };
 
 /** Live terminals (keyed by panel id): enough for "send the selection" to type into one. */

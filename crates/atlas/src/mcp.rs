@@ -2,6 +2,7 @@
 //! Hand-rolled JSON-RPC (tools only) — small enough that an SDK dependency would cost more than it saves.
 use crate::Server;
 use anyhow::{anyhow, Result};
+use std::{cell::RefCell, collections::HashMap, rc::Rc};
 use atlas_core::{commands, notes, plugin_tools, search, today, Workspace};
 use serde_json::{json, Value};
 use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader};
@@ -69,13 +70,19 @@ fn builtin_tools() -> Value {
         {"name": "atlas_ui_command", "description": "Run one of the window's commands by id (from atlas_ui_commands), as the user's key or the palette would: open a pane, toggle a panel, start a plugin's dialog. It acts on what the user is looking at (atlas_context). A command that deletes, sends or asks something shows its question to the user in the window; you cannot answer it. Only when the user asked for what it does. Needs the Atlas window.", "inputSchema": s(json!({"id": {"type": "string"}}), &["id"])},
         {"name": "atlas_backlinks", "description": "The notes that link to a note (wikilinks and Markdown links), each with the lines that link, and its unlinked mentions.", "inputSchema": s(json!({"path": {"type": "string", "description": "workspace-relative note path"}}), &["path"])},
         {"name": "atlas_tags", "description": "Every #tag of the vault's notes (inline and in properties) with how many notes use it.", "inputSchema": s(json!({}), &[])},
-        {"name": "atlas_properties", "description": "The properties the vault's notes use (frontmatter keys), each with its type and commonest values: which names and values to use with atlas_set_property or atlas_new_note's fields.", "inputSchema": s(json!({}), &[])},
+        {"name": "atlas_properties", "description": "The properties the vault's notes use (frontmatter keys), each with how many notes use it and its commonest values: which names and values to use with atlas_set_property or atlas_new_note's fields.", "inputSchema": s(json!({
+            "key": {"type": "string", "description": "only properties whose name contains this (any case)"},
+            "limit": {"type": "integer", "description": "values listed per property (default 10, at most 40)"}
+        }), &[])},
         {"name": "atlas_set_property", "description": "Set one property in a note's frontmatter (made when missing), as the properties panel does; open editors follow. `value` is text, a number, a boolean, a list, or null (the key left empty). Only when the user asked for this change.", "inputSchema": s(json!({
             "path": {"type": "string", "description": "workspace-relative .md note"}, "key": {"type": "string"}, "value": {"description": "text | number | boolean | list | null"}
         }), &["path", "key", "value"])},
         {"name": "atlas_base", "description": "Run a Bases query (Obsidian's .base format: filters, formulas, views) as the vault's Base panes do: the rows (each note's path and its columns) of each view. Give the path of a .base file, or its YAML text in `src`.", "inputSchema": s(json!({
             "path": {"type": "string", "description": "a .base file"}, "src": {"type": "string", "description": "the base's YAML, instead of a file"},
-            "this": {"type": "string", "description": "the note it is embedded in (its `this.file`)"}
+            "this": {"type": "string", "description": "the note it is embedded in (its `this.file`)"},
+            "view": {"type": "string", "description": "only the view with this name"},
+            "limit": {"type": "integer", "description": "at most this many rows per view (`count` still says how many matched)"},
+            "compact": {"type": "boolean", "description": "per view only its column labels and each row's path, group and cell texts — far smaller; default true"}
         }), &[])},
         {"name": "atlas_view", "description": "Run a ```view block (the vault's views: tasks, notes, deadlines, a plugin's rows such as `from: plugin:dav/events`) as a note shows it: its rows. `src` is the block's text, `path` the note it lives in.", "inputSchema": s(json!({"src": {"type": "string"}, "path": {"type": "string", "description": "the note the block is in (relative paths and `this` resolve from it)"}}), &["src", "path"])},
         {"name": "atlas_captures", "description": "What was captured (the capture box, the phone, the share sheet): each capture with its text, where it was written and whether it is triaged yet.", "inputSchema": s(json!({}), &[])},
@@ -127,7 +134,15 @@ async fn call(ws: &Workspace, local: &atlas_core::helper::Helpers, server: Optio
         }
         "atlas_backlinks" => serde_json::to_value(atlas_core::links::backlinks(ws.root(), &ws.config()?, &str_arg("path")?))?,
         "atlas_tags" => serde_json::to_value(atlas_core::tags::all(ws.root(), &ws.config()?))?,
-        "atlas_properties" => serde_json::to_value(atlas_core::property_spec::known(ws.root(), &ws.config()?))?,
+        "atlas_properties" => {
+            // the whole list was over the MCP answer size on a large vault: few values per property unless asked
+            let per = a["limit"].as_u64().unwrap_or(10) as usize;
+            let want = a["key"].as_str().map(str::to_lowercase);
+            let mut all = atlas_core::property_spec::known(ws.root(), &ws.config()?);
+            all.retain(|p| want.as_deref().map_or(true, |w| p.key.to_lowercase().contains(w)));
+            for p in &mut all { p.values.truncate(per); }
+            serde_json::to_value(all)?
+        }
         "atlas_set_property" => {
             let e = atlas_core::api::PropertyEdit { path: str_arg("path")?, key: str_arg("key")?, text: String::new(), list: false, value: Some(a.get("value").cloned().unwrap_or(Value::Null)) };
             atlas_core::frontmatter::set_in_note(ws, &e)?;
@@ -139,7 +154,10 @@ async fn call(ws: &Workspace, local: &atlas_core::helper::Helpers, server: Optio
                 (None, Some(p)) => std::fs::read_to_string(ws.resolve(p)?)?,
                 (None, None) => return Err(anyhow!("give `path` (a .base file) or `src` (its YAML)")),
             };
-            serde_json::to_value(atlas_core::bases::evaluate(ws.root(), &ws.config()?, &src, a["this"].as_str()))?
+            let r = atlas_core::bases::evaluate(ws.root(), &ws.config()?, &src, a["this"].as_str());
+            let r = atlas_core::bases::narrowed(r, a["view"].as_str(), a["limit"].as_u64().map(|n| n as usize));
+            // compact unless asked otherwise: the editors' fields and the vault's kinds are of no use to an agent
+            if a["compact"].as_bool().unwrap_or(true) { atlas_core::bases::compact(&r) } else { serde_json::to_value(r)? }
         }
         "atlas_view" => {
             let (src, path) = (str_arg("src")?, str_arg("path")?);
@@ -362,21 +380,105 @@ pub async fn serve(ws: Workspace) -> Result<()> {
     if let crate::Reach::Refused(why) = Server::reach(&ws).await {
         anyhow::bail!("the Atlas serving this vault turned this agent away: {why}");
     }
-    let mut lines = BufReader::new(tokio::io::stdin()).lines();
-    let mut out = tokio::io::stdout();
-    let local = atlas_core::helper::Helpers::new(ws.root(), atlas_core::events::EventBus::default());
-    while let Some(line) = lines.next_line().await? {
+    // a plugin's helper started here answers its calls back through the vault's own routes, in-process; stopped
+    // (and the routes let go) when the agent goes, whichever way this returns
+    let local = atlas_core::server::standalone_helpers(ws.root()).unwrap_or_else(|e| {
+        eprintln!("atlas mcp: plugins' helpers cannot call back ({e})");
+        atlas_core::helper::Helpers::new(ws.root(), atlas_core::events::EventBus::default())
+    });
+    let _stop = StopHelpers(local.clone());
+    // local tasks: the tools' futures need not be Send
+    let ended = tokio::task::LocalSet::new().run_until(session(ws, local)).await;
+    if let Err(e) = &ended {
+        eprintln!("atlas mcp: the session ended: {e}");
+    }
+    ended
+}
+
+/// The stdio session. Each request runs as its own task, so a slow tool never holds up the requests behind it (an
+/// agent's client times out calls queued behind a long one and may give the server up), and a panic in one tool
+/// becomes that request's error instead of ending the process, which the agent sees as the server gone for the rest
+/// of its session. Replies go out through one writer, whole lines, never interleaved.
+async fn session(ws: Workspace, local: atlas_core::helper::Helpers) -> Result<()> {
+    let ws = Rc::new(ws);
+    let (tx, mut rx) = tokio::sync::mpsc::unbounded_channel::<Value>();
+    let writer = tokio::task::spawn_local(async move {
+        let mut out = tokio::io::stdout();
+        while let Some(r) = rx.recv().await {
+            let sent = async {
+                out.write_all(format!("{r}\n").as_bytes()).await?;
+                out.flush().await
+            };
+            if let Err(e) = sent.await {
+                eprintln!("atlas mcp: the agent stopped reading ({e})");
+                return;
+            }
+        }
+    });
+    // the requests still running, by their id as JSON text, so the agent's `notifications/cancelled` can stop one
+    let running: Rc<RefCell<HashMap<String, tokio::task::AbortHandle>>> = Rc::default();
+    let mut input = BufReader::new(tokio::io::stdin());
+    let mut buf = Vec::new();
+    loop {
+        buf.clear();
+        // bytes, not `lines()`: a line that is not UTF-8 is answered as a parse error instead of ending the session
+        if input.read_until(b'\n', &mut buf).await? == 0 {
+            // the agent closed stdin: answer what is still running, then end (the writer ends with the last reply)
+            drop(tx);
+            let _ = writer.await;
+            return Ok(());
+        }
+        let line = String::from_utf8_lossy(&buf);
         if line.trim().is_empty() {
             continue;
         }
-        let reply = match serde_json::from_str::<Value>(&line) {
-            Ok(msg) => handle(&ws, &local, &msg).await,
-            Err(e) => Some(json!({"jsonrpc": "2.0", "id": null, "error": {"code": -32700, "message": e.to_string()}})),
+        let msg = match serde_json::from_str::<Value>(&line) {
+            Ok(msg) => msg,
+            Err(e) => {
+                let _ = tx.send(json!({"jsonrpc": "2.0", "id": null, "error": {"code": -32700, "message": e.to_string()}}));
+                continue;
+            }
         };
-        if let Some(r) = reply {
-            out.write_all(format!("{r}\n").as_bytes()).await?;
-            out.flush().await?;
+        if msg["method"] == "notifications/cancelled" {
+            if let Some(h) = running.borrow_mut().remove(&msg["params"]["requestId"].to_string()) {
+                h.abort();
+            }
+            continue;
         }
+        let Some(id) = msg.get("id").cloned() else { continue }; // other notifications get no reply
+        let key = id.to_string();
+        let (ws_, local_) = (ws.clone(), local.clone());
+        let work = tokio::task::spawn_local(async move { handle(&ws_, &local_, &msg).await });
+        running.borrow_mut().insert(key.clone(), work.abort_handle());
+        let (tx, running) = (tx.clone(), running.clone());
+        tokio::task::spawn_local(async move {
+            let reply = match work.await {
+                Ok(reply) => reply,
+                Err(e) if e.is_cancelled() => None, // a cancelled request is not answered (MCP)
+                Err(e) => {
+                    let why = panic_text(e.into_panic());
+                    eprintln!("atlas mcp: request {key} failed inside Atlas: {why}");
+                    Some(json!({"jsonrpc": "2.0", "id": id, "error": {"code": -32603, "message": format!("Atlas failed on this request: {why}")}}))
+                }
+            };
+            running.borrow_mut().remove(&key);
+            if let Some(r) = reply {
+                let _ = tx.send(r);
+            }
+        });
     }
-    Ok(())
+}
+
+/// A panic's message, as far as it has one.
+fn panic_text(p: Box<dyn std::any::Any + Send>) -> String {
+    p.downcast_ref::<&str>().map(|s| s.to_string()).or_else(|| p.downcast_ref::<String>().cloned()).unwrap_or_else(|| "a panic".into())
+}
+
+/// Stops the helpers `atlas mcp` started when it ends (its stdin closed, or an error): they would outlive it.
+struct StopHelpers(atlas_core::helper::Helpers);
+
+impl Drop for StopHelpers {
+    fn drop(&mut self) {
+        self.0.shutdown();
+    }
 }

@@ -7,6 +7,7 @@ import { indentLess, indentMore, insertTab } from "@codemirror/commands";
 import { indentUnit } from "@codemirror/language";
 import { acceptCompletion, closeCompletion, completionStatus, currentCompletions, selectedCompletionIndex, moveCompletionSelection, hasNextSnippetField, hasPrevSnippetField } from "@codemirror/autocomplete";
 import type { TaskCompletion } from "./md-complete";
+import { cellAt, tabInTable, tableAt } from "./table-md";
 import { tabOverList, tabWhileAsking } from "./plugin-hooks";
 
 // a completion list open: Tab and Shift+Tab walk it, Enter takes the entry — over indentation, but never in math or
@@ -16,13 +17,30 @@ import { tabOverList, tabWhileAsking } from "./plugin-hooks";
 // autocompletion are still kind of broken"); no list: the key goes on to snippets and indentation.
 const LIST_WAIT_MS = 250;
 let replaying = false;
-// Tab as in Obsidian (notes) and VS Code (code): a selection's lines, or a list item, are indented; anywhere
-// else a tab (a note) or the way to the next indent stop (code) is typed at the caret. CodeMirror's indentWithTab indented the
-// whole line from anywhere in it, instead of typing a tab character.
+// Tab as in Obsidian (notes) and VS Code (code): in a table's source, the next cell; a selection's lines, or a list
+// item, are indented; anywhere else a tab (a note) or the way to the next indent stop (code) is typed at the caret.
+// CodeMirror's indentWithTab indented the whole line from anywhere in it, instead of typing a tab character.
 const LIST_ITEM = /^\s*(?:[-*+]|\d+[.)])\s/;
+/** Tab (1) or Shift+Tab (-1) with the caret in a pipe table's source line: to the next or previous cell, the table
+ *  aligned (one change, one undo; table-md.ts `tabInTable`). False when the caret is in no table. */
+function tableTab(v: EditorView, dir: 1 | -1): boolean {
+  const sel = v.state.selection;
+  if (sel.ranges.length !== 1 || !sel.main.empty) return false;
+  const head = sel.main.head, line = v.state.doc.lineAt(head);
+  if (!line.text.trimStart().startsWith("|")) return false;
+  const t = tableAt(v.state.doc, head);
+  if (!t) return false;
+  const r = tabInTable(t, line.number - t.first, cellAt(line.text, head - line.from), dir);
+  const from = v.state.doc.line(t.first).from, to = v.state.doc.line(t.last).to;
+  const anchor = from + r.lines.slice(0, r.line).reduce((n, l) => n + l.length + 1, 0) + r.col;
+  v.dispatch({ changes: { from, to, insert: r.lines.join("\n") }, selection: { anchor }, userEvent: "input.table", scrollIntoView: true });
+  return true;
+}
+
 export const tabKey = (md: boolean): KeyBinding => ({
   key: "Tab",
   run: (v) => {
+    if (md && tableTab(v, 1)) return true;
     const { ranges } = v.state.selection;
     if (ranges.some((r) => !r.empty) || (md && ranges.every((r) => LIST_ITEM.test(v.state.doc.lineAt(r.head).text)))) return indentMore(v);
     if (md) return insertTab(v);
@@ -36,7 +54,7 @@ export const tabKey = (md: boolean): KeyBinding => ({
     v.dispatch(change, { scrollIntoView: true, userEvent: "input" });
     return true;
   },
-  shift: indentLess,
+  shift: (v) => (md && tableTab(v, -1)) || indentLess(v),
 });
 
 // every task field, offered because nothing typed matched one (Obsidian Tasks' list): Tab there indents

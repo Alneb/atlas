@@ -92,6 +92,8 @@ pub fn call(m: &Arc<Mail>, f: Method, p: &Value) -> Result<Value, String> {
     m.remember(p);
     let mut out = f(m, p)?;
     let rotated = crate::oauth::take_rotated();
+    // in force for the background work at once, not only once the page has saved them and a call carries them back
+    m.keep_secrets(&rotated);
     if !rotated.is_empty() {
         if !out.is_object() {
             out = json!({ "result": out });
@@ -931,9 +933,9 @@ fn signin_reopen(_: &Arc<Mail>, p: &Value) -> Result<Value, String> {
 fn signin_finish(m: &Arc<Mail>, p: &Value) -> Result<Value, String> {
     let wait = p.get("wait").and_then(Value::as_u64).unwrap_or(600);
     let r = crate::oauth::finish(Some(s(p, "redirect")).filter(|x| !x.is_empty()), wait, &*m.post)?;
-    // the next calls use the new sign-in: kept connections and loops start over
+    // the next calls use the new sign-in: kept connections start over, and the error that asked for it is gone
     for a in m.accounts().into_iter().flatten() {
-        m.drop_conns(&a.name);
+        m.fresh_start(&a.name);
     }
     Ok(r)
 }

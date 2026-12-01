@@ -16,11 +16,14 @@ import { blobUrl } from "./raw";
 let installed = false;
 const HOLD_MS = 140;
 
+/** The pictures shown large while Ctrl is held over them (the link hover card leaves these alone: preview.ts). */
+export const PEEK_PICTURES = "img.cm-embed-image, .markdown img, .md-render img, img[data-peek], .tikz-figure > svg";
+
 export function installImagePeek(): void {
   if (installed) return;
   installed = true;
   let over: Element | null = null, big: HTMLElement | null = null;
-  const pictures = "img.cm-embed-image, .markdown img, .md-render img, img[data-peek], .tikz-figure > svg";
+  const pictures = PEEK_PICTURES;
   // display formulas, wherever drawn (the editor's math and rendered blocks, the reading view, the edit preview)
   const formulas = ".katex-display, .cm-math-block";
   const peekable = `${pictures}, ${formulas}`;

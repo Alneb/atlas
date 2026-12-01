@@ -5,6 +5,86 @@ and versions follow [Semantic Versioning](https://semver.org/) once 1.0 is out.
 
 ## [Unreleased]
 
+## [0.5.3] - 2026-12-01
+
+### Added
+- Bases formulas: Obsidian's `link(path, display)` and `file.asLink(display)`, so a table can lead with a paper's title or a run's alias as the clickable cell.
+- The MCP's `atlas_base` takes `view`, `limit` and `compact` (default: each view's column labels and each row's path, group and cell texts, without the editors' fields or the vault's property kinds); `atlas_properties` takes `key` and `limit` (10 values per property by default), so a large vault's answer fits. `atlas base <file> [--this <note>] [--view <name>] [--limit N] [--json]` prints the same rows in the shell.
+
+- The format bar has more buttons, as Obsidian's Editing Toolbar plugin: highlight, strikethrough, a Note and a
+  Question callout, Callout… with every type, a math block, undo and redo join the default set; underline, clear
+  formatting, cycle, indent, code block, inline math, comment, embed, footnote, divider, today's date, templates and
+  more callouts can be switched on and ordered in Settings → Writing → Format bar buttons.
+
+- Claude's rendered conversation draws each tool in its shape — a command, an edit as a red/green diff, a file
+  written, a to-do checklist, a search's pattern, any other tool's input as a table — with JSON answers indented and
+  long ones folded; each answer goes under its own call even when several ran at once; the reminders and command tags
+  Claude Code wraps around your lines are gone from your bubbles; wider, steadier margins.
+
+- Related notes under Backlinks: notes near this one with no link between them (they link to the same notes, are
+  linked from the same notes, or share tags), each with why; a note everything links to counts for little.
+- Pictures in a note resize by their corner: the width is written into the link as Obsidian writes it
+  (`![[pic.png|420]]`, `![alt|420](url)`), and `![alt|420](url)` is now read too.
+- A rich paste becomes Markdown, as in Obsidian: a web page's, Google Docs' or Word's headings, lists, links,
+  emphasis, quotes, code and tables (Settings → Writing → Paste rich text as Markdown, on by default). Code copied
+  from an editor stays its plain text; nothing is converted inside code or math.
+- Mermaid plugin (beta): ```` ```mermaid ```` fences drawn as diagrams in notes, as Obsidian draws them, in the app's
+  theme; a mistake shows Mermaid's message. The library is bundled and loaded only when a note has a diagram.
+
+- The plugin store says what a plugin may do before it is installed (the servers it may reach, secrets, programs it
+  runs), in the same words Settings uses for installed plugins: the release's plugin index now carries each
+  plugin's permissions.
+
+- Movable blocks in notes: Alt+Shift+↑/↓ move the caret's block (a paragraph, a list item with what is under it, a
+  table, a code or math block, a callout) past its neighbour, one undo each. Settings → Writing → Block handles (off
+  by default) adds a handle beside the block under the pointer: drag it to move the block, click it for Move,
+  Duplicate, Copy link to block (writes Obsidian's `^id`) and Delete.
+- The `/` menu offers more of what Obsidian reads: theorem, lemma, definition and proof callouts, a folded callout
+  as a toggle, a highlight, Properties (makes the frontmatter and puts the caret in it), a base embed, and every
+  Atlas block (views, Captures, Trash…) as the `view` fence a note embeds it with.
+- A fenced code block has a Copy button at its top right: it copies the code between the fences.
+- Tab in a table's source lines goes to the next cell (Shift+Tab back, a new row after the last cell) and aligns the
+  table's columns, as Obsidian's table editor does.
+
+### Fixed
+- SSH 0.9.2: Connect on a host that asks for 2FA opens a login tab every time. A second click within five minutes of the last tab opened nothing, so a closed tab or a timed-out 2FA prompt left Connect looking dead.
+- `atlas mcp` keeps its connection: each request runs on its own, so a slow tool no longer holds up the calls behind it (an agent's client gave up on those and could drop the server); a failure inside one tool answers that request with an error instead of ending the server; a cancelled request stops; a line that is not UTF-8 no longer ends the session; and a core slow to answer is waited for 3 s, not 0.8 s, before the tools fall back to the files.
+- A whole number in a Bases answer goes out as `1996`, not `1996.0`.
+
+- A day's log zoomed in (Ctrl++): the times no longer break onto a second row; the timeline (time column, line, dots)
+  grows with the text.
+- Claude's rendered conversation keeps its proportions when the tab is zoomed (its column and spacing follow the text).
+
+- Adding or changing a mail account no longer needs a reset (email 1.13.3):
+  - a new sign-in's token is used at once (an older renewed token used to win until the plugin restarted, and could
+    be saved back over the new one);
+  - an account removed and added again, or edited to another address or server under the same name, no longer shows
+    the old mailbox's folders and messages;
+  - an account's old error and connections go when its card changes;
+  - a card added while the mail pane is open is synced and listed at once.
+- A plugin's `atlas.plugin.settings` is read live: after a save it has the new values, not those from when the pane
+  opened.
+
+- The graph zooms in proportion to the wheel: a touchpad's pinch is smooth instead of 12 % per event.
+- The plugin catalog works offline: it shows the list it read last instead of an error.
+- On Windows, what a plugin's helper started (a worker, a `cmd /c` child) ends with it, and every helper ends with
+  Atlas even when Atlas is killed (a job object, as the process group does on Linux and macOS).
+- Closing a vault (a guest folder) now stops its plugins' helpers; before, they and the vault's state lived on.
+- A plugin helper started by `atlas mcp` with no Atlas running can call back into the vault (read a file, a setting)
+  instead of being told to start Atlas.
+- The font pickers list the system's fonts on Windows and macOS (no fontconfig there).
+- A base's table no longer shows an older answer over a newer one when two reloads overlap, and a double click on
+  "+ New" makes one note.
+- Ctrl over a picture shows only the large view, not its link's hover card on top of it.
+- A plugin's `cache.head` refuses Windows paths (`C:/…`, `..\…`) as it refuses `..`.
+- An installed interface left by an old install (no `core-types` stamp) no longer shadows the one built into Atlas.
+
+- Email 1.13.2: one message whose header the IMAP parser cannot read (a long non-ASCII sender's name a server sends
+  mis-sized) no longer keeps its whole batch of 250, and every older message, out of the list on every sync. The
+  batch is fetched again in halves on a new connection; that one message is listed from its date, subject and ids,
+  and the rest arrive as usual. The stuck connection is no longer reused for the next folders, and a body the parser
+  cannot read no longer stops the prefetch of the others.
+
 ## [0.5.2] - 2026-11-30
 
 ### Security

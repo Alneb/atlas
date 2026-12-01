@@ -1,45 +1,37 @@
 <script lang="ts">
   // The optional formatting bar above a note (`[editor] format_bar`): each button does what its key
-  // does — the same functions (lib/editor/md-format.ts) — and hands the keyboard back to the text.
+  // does — the same functions (lib/editor/md-format.ts) — and hands the keyboard back to the text. Which buttons and
+  // in what order: lib/editor/format-buttons.ts (`[editor] format_bar_buttons`, Settings → Writing).
   import type { EditorView } from "@codemirror/view";
   import { formatNote } from "../lib/editor/md-format";
+  import { CALLOUT_TYPES, shownButtons, type FormatButton } from "../lib/editor/format-buttons";
   import { tipFor } from "../lib/keymap.svelte";
-  import type { MdFormat } from "../lib/registry";
-  import type { IconName } from "../lib/panes";
+  import { popMenu } from "../lib/menu";
   import Icon from "./Icon.svelte";
 
   let { view }: { view: () => EditorView | null } = $props();
-  type Button = { kind: MdFormat; icon: IconName; title: string; command?: string };
-  // icons in one style; the name and key on hover
-  const GROUPS: Button[][] = [
-    [{ kind: "bold", icon: "bold", title: "Bold", command: "note.bold" },
-     { kind: "italic", icon: "italic", title: "Italic", command: "note.italic" },
-     { kind: "code", icon: "code", title: "Code" }],
-    [{ kind: "heading", icon: "heading", title: "Heading (again: a smaller one, then none)" },
-     { kind: "bullet", icon: "list", title: "List" },
-     { kind: "number", icon: "list-ordered", title: "Numbered list" },
-     { kind: "task", icon: "list-todo", title: "To-do (again: done)", command: "note.task" },
-     { kind: "taskDialog", icon: "calendar", title: "Task: dates, priority, repeat…", command: "note.task-edit" },
-     { kind: "quote", icon: "quote", title: "Quote" }],
-    [{ kind: "link", icon: "link", title: "Link", command: "note.link" },
-     { kind: "table", icon: "table", title: "Insert a table" }],
-  ];
-  function run(kind: MdFormat) {
+  const buttons = $derived(shownButtons());
+
+  function run(b: FormatButton, e: MouseEvent) {
     const v = view();
     if (!v) return;
-    formatNote(v, kind);
+    if (b.kind === "callout" && !b.arg) {
+      // the type chosen from a menu under the button, the text keeping its selection meanwhile
+      const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
+      popMenu({ x: r.left, y: r.bottom + 2, items: CALLOUT_TYPES.map((t) => ({ label: t[0].toUpperCase() + t.slice(1), run: () => { formatNote(v, "callout", t); v.focus(); } })) }, () => v.focus());
+      return;
+    }
+    formatNote(v, b.kind, b.arg);
     v.focus();
   }
 </script>
 
 <div class="format-bar" role="toolbar" aria-label="Formatting" data-testid="format-bar">
-  {#each GROUPS as group, i (i)}
-    {#if i}<span class="gap"></span>{/if}
-    {#each group as b (b.kind)}
-      <!-- mousedown is stopped so the text keeps its selection while the button is pressed -->
-      <button onmousedown={(e) => e.preventDefault()} onclick={() => run(b.kind)} aria-label={b.title}
-        title={b.command ? tipFor(b.title, b.command) : b.title}><Icon name={b.icon} size={16} /></button>
-    {/each}
+  {#each buttons as b, i (b.id)}
+    {#if i && buttons[i - 1].group !== b.group}<span class="gap"></span>{/if}
+    <!-- mousedown is stopped so the text keeps its selection while the button is pressed -->
+    <button onmousedown={(e) => e.preventDefault()} onclick={(e) => run(b, e)} aria-label={b.title} data-button={b.id}
+      title={b.command ? tipFor(b.title, b.command) : b.title}><Icon name={b.icon} size={16} /></button>
   {/each}
 </div>
 

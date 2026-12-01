@@ -14,6 +14,7 @@ import { settings } from "./settings.svelte";
 import { tabs } from "./tabs.svelte";
 import { paneElement } from "./dock-panels";
 import { terminals } from "./registry";
+import { PEEK_PICTURES } from "./image-peek";
 
 export type PreviewTarget =
   /** `anchor`: a heading or `^block` of a note — the card shows that section (an equation with its number) */
@@ -42,6 +43,8 @@ export function targetOf(el: Element): PreviewTarget | null {
     return t ? { kind: "tab", id: t.id, title: t.title, detail: t.tip, path: t.path?.endsWith(".page") ? undefined : t.path } : null;
   }
   if (!on("link_preview")) return null;
+  // a picture is image-peek's: its own link's card would open over the large view and close it
+  if (el.closest(PEEK_PICTURES)) return null;
   const wiki = el.closest<HTMLElement>(".cm-hmd-internal-link[data-target], a.internal-link[data-href]");
   if (wiki) {
     const [target, anchor] = linkParts(wiki.dataset.target ?? wiki.dataset.href ?? "");

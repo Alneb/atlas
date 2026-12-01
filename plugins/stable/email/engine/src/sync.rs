@@ -10,7 +10,7 @@
 
 use crate::account::Account;
 use crate::imap::Imap;
-use crate::index::Folder;
+use crate::index::{Folder, Incoming};
 use crate::mail::Mail;
 use crate::trouble::{Fail, Trouble};
 use serde_json::json;
@@ -108,6 +108,10 @@ fn unreachable_status(account: &str, e: &Fail) -> serde_json::Value {
 }
 
 async fn account_inner(m: &Mail, acc: &Account, only: Option<&[String]>) -> Result<Report, Fail> {
+    // another mailbox under this name than the index holds: the old one's rows go, the folders are read afresh
+    if m.index.claim_mailbox(&acc.name, &format!("{}@{}", acc.user.to_lowercase(), acc.imap.host.to_lowercase()))? {
+        m.event("changed", json!({ "account": acc.name }));
+    }
     let mut c = m.conn(acc).await?;
     let first = m.index.folders(Some(&acc.name)).is_empty();
     let round = {
@@ -199,7 +203,7 @@ pub async fn folder(m: &Mail, c: &mut Imap, acc: &Account, f: &Folder, own: &[St
         new.sort_unstable_by(|a, b| b.cmp(a));
         let total = new.len();
         for (i, chunk) in new.chunks(BATCH).enumerate() {
-            let msgs = c.headers(chunk).await?;
+            let msgs = headers_of(m, c, acc, f, chunk).await?;
             added.extend(m.index.add(&acc.name, &f.path, own, &msgs)?);
             if total > BATCH {
                 m.event("progress", json!({ "account": acc.name, "folder": f.label, "done": ((i + 1) * BATCH).min(total), "total": total }));
@@ -228,6 +232,60 @@ pub async fn folder(m: &Mail, c: &mut Imap, acc: &Account, f: &Folder, own: &[St
     Ok((added, removed, changed))
 }
 
+/// The headers of `uids`, one message the IMAP parser cannot read never holding back the rest. Such a message fails
+/// its whole FETCH (and leaves the connection stuck on its bytes), so before this one bad header in a batch of 250
+/// kept that batch and every older one out of the index, round after round. A batch that fails so is fetched again
+/// in halves on a new connection, down to the one message, which is listed from its basic fields (no sender), or
+/// else from nothing but its uid — shown, and readable on the server's webmail, rather than missing.
+async fn headers_of(m: &Mail, c: &mut Imap, acc: &Account, f: &Folder, uids: &[u32]) -> Result<Vec<Incoming>, String> {
+    let mut out = vec![];
+    let mut todo: Vec<&[u32]> = vec![uids];
+    while let Some(part) = todo.pop() {
+        match c.headers(part).await {
+            Ok(v) => out.extend(v),
+            Err(e) if crate::imap::unreadable(&e) => {
+                renew(m, c, acc, &f.path).await?;
+                if part.len() > 1 {
+                    let (newer, older) = part.split_at(part.len() / 2);
+                    todo.push(older);
+                    todo.push(newer);
+                    continue;
+                }
+                let uid = part[0];
+                eprintln!("email: {} / {}: the header of message {uid} could not be read; listed from its basic fields", acc.name, f.label);
+                match c.basic_headers(part).await {
+                    Ok(v) if !v.is_empty() => out.extend(v),
+                    r => {
+                        if r.as_ref().is_err_and(|e| crate::imap::unreadable(e)) {
+                            renew(m, c, acc, &f.path).await?;
+                        }
+                        out.push(unreadable_stub(acc, f, uid));
+                    }
+                }
+            }
+            Err(e) => return Err(e),
+        }
+    }
+    Ok(out)
+}
+
+/// A new connection in place of one stuck on an answer it could not read, with `folder` open again.
+async fn renew(m: &Mail, c: &mut Imap, acc: &Account, folder: &str) -> Result<(), String> {
+    let fresh = m.conn(acc).await.map_err(|e| e.text)?;
+    drop(std::mem::replace(c, fresh)); // the stuck one is only closed: a LOGOUT would wait on the same bytes
+    c.ensure(folder, false).await
+}
+
+/// A message known only by its uid: listed, so it is not missing, and saying why it has no sender or subject.
+fn unreadable_stub(acc: &Account, f: &Folder, uid: u32) -> Incoming {
+    let mut envelope = crate::parse::envelope(b"", None);
+    envelope.subject = "(this message's header could not be read: open it on the server's webmail)".into();
+    // an id of its own, so it never joins another message's conversation
+    let plain = |s: &str| s.replace(|ch: char| !ch.is_ascii_alphanumeric(), "-");
+    envelope.message_id = format!("atlas.unreadable.{uid}.{}.{}@{}", f.uidvalidity, plain(&f.path), plain(&acc.name));
+    Incoming { uid, flags: vec![], labels: vec![], gm_thread: None, size: 0, envelope }
+}
+
 /// Fetches the bodies of the account's newest messages that have none yet (up to `n`).
 pub async fn bodies(m: &Mail, c: &mut Imap, acc: &Account, n: usize) -> Result<(), String> {
     let missing = m.index.missing_bodies(&acc.name, n);
@@ -243,7 +301,24 @@ pub async fn bodies(m: &Mail, c: &mut Imap, acc: &Account, n: usize) -> Result<(
         c.ensure(&folder, false).await?;
         for chunk in items.chunks(25) {
             let uids: Vec<u32> = chunk.iter().map(|x| x.1).collect();
-            for (uid, raw) in c.bodies(&uids).await? {
+            let got = match c.bodies(&uids).await {
+                Ok(v) => v,
+                // one message the parser cannot read: the others one by one, that one left to be opened alone
+                Err(e) if crate::imap::unreadable(&e) => {
+                    renew(m, c, acc, &folder).await?;
+                    let mut v = vec![];
+                    for uid in &uids {
+                        match c.bodies(std::slice::from_ref(uid)).await {
+                            Ok(x) => v.extend(x),
+                            Err(e) if crate::imap::unreadable(&e) => renew(m, c, acc, &folder).await?,
+                            Err(e) => return Err(e),
+                        }
+                    }
+                    v
+                }
+                Err(e) => return Err(e),
+            };
+            for (uid, raw) in got {
                 if let Some((id, _)) = chunk.iter().find(|x| x.1 == uid) {
                     m.index.set_body(*id, &raw)?;
                     done.push(*id);
@@ -472,6 +547,31 @@ mod tests {
         s.hang_up_on_list.store(2, std::sync::atomic::Ordering::SeqCst);
         let e = m.rt.block_on(account(&m, &acc, None)).unwrap_err();
         assert!(crate::imap::connection_lost(&e), "{e}");
+    }
+
+    /// A header the IMAP parser cannot read (a long non-ASCII sender's name sent mis-sized) used to fail its whole
+    /// batch, round after round, so that batch and every older message never arrived: now only that one message is
+    /// listed from its basic fields, and the others arrive as usual.
+    #[test]
+    fn a_message_whose_header_cannot_be_read_does_not_keep_the_others_out() {
+        let (m, s, _events, _d) = harness(true);
+        let acc = m.account(None).unwrap();
+        {
+            let mut st = s.store.lock().unwrap();
+            let name = "Département de la Coordination Générale des Systèmes d'Information et de la Communication Électronique";
+            st.add("INBOX", format!("From: \"{name}\" <dcg@example.org>\r\nSubject: Réunion annuelle\r\nMessage-ID: <long-name@x>\r\nDate: Tue, 20 Oct 2026 10:00:00 +0000\r\nX-Fake-Missized: yes\r\n\r\nbonjour\r\n").into_bytes(), &[]);
+            st.add("INBOX", b"From: After <after@example.org>\r\nSubject: After it\r\nMessage-ID: <after@x>\r\nDate: Tue, 20 Oct 2026 11:00:00 +0000\r\n\r\nhi\r\n".to_vec(), &[]);
+        }
+        let rep = m.rt.block_on(account(&m, &acc, None)).unwrap();
+        assert!(rep.errors.is_empty(), "{:?}", rep.errors);
+        assert_eq!(rep.added, 8, "the six of the fixture, the unreadable one and the one after it");
+        let rows = m.index.list(&Scope { folders: vec![("fake".into(), "INBOX".into())], ..Default::default() }, 50, 0);
+        let subjects: Vec<&str> = rows.iter().map(|r| r.subject.as_str()).collect();
+        assert!(subjects.contains(&"Réunion annuelle"), "listed from its basic fields: {subjects:?}");
+        assert!(subjects.contains(&"After it") && subjects.contains(&"Séminaire jeudi"), "{subjects:?}");
+        // the next round has nothing left to fetch: no batch fails again
+        let again = m.rt.block_on(account(&m, &acc, None)).unwrap();
+        assert!(again.errors.is_empty() && again.added == 0, "{:?}", again.errors);
     }
 
     #[test]

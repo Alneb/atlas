@@ -57,6 +57,16 @@ citation_completion: boolean,
  */
 slash_menu: boolean, 
 /**
+ * A handle beside the block under the pointer (a paragraph, a list item, a table, a code block…): drag it to move
+ * the block, click it for its menu. Alt+Shift+↑/↓ move the caret's block either way.
+ */
+block_handles: boolean, 
+/**
+ * A rich paste (a web page, Google Docs, Word) becomes Markdown — headings, lists, links, emphasis, tables — as
+ * in Obsidian. Off: the plain text only.
+ */
+paste_html: boolean, 
+/**
  * Fold markdown sections under their heading (gutter arrow, Ctrl+Shift+[ / ]).
  */
 fold_headings: boolean, 
@@ -96,6 +106,11 @@ code_bar: boolean,
  * link, table) — for when the keys are not in the fingers yet.
  */
 format_bar: boolean, 
+/**
+ * The format bar's buttons, by id, in order (Settings → Writing lists them all with a switch each); empty: the
+ * default set — marks, headings, lists, tasks, callouts, link, table, math, undo.
+ */
+format_bar_buttons: Array<string>, 
 /**
  * While the caret is inside a formula — in a note or a .tex file — show it drawn, updated as it is
  * typed: display math (`$$…$$`, `\[…\]`, equation environments) under it in the text, inline math in a

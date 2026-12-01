@@ -5,8 +5,11 @@
 // conversation and "Terminal" goes back to it; opened elsewhere it follows the conversation Claude wrote to last.
 import type { PluginApi } from "../../../../../ui/src/lib/plugin-api";
 import { markdown } from "./md";
+import { cleanUser, toolInput, toolResult } from "./tools";
 
-type Block = { kind: "text"; text: string } | { kind: "thinking"; text: string } | { kind: "tool"; name: string; what: string } | { kind: "result"; text: string; error: boolean };
+type Block = { kind: "text"; text: string } | { kind: "thinking"; text: string }
+  | { kind: "tool"; name: string; what: string; input?: Record<string, unknown>; id?: string }
+  | { kind: "result"; text: string; error: boolean; for?: string };
 type Entry = { role: "user" | "assistant" | "tool" | "summary"; time: string; id: string; blocks: Block[] };
 type Piece = { id: string; size: number; length: number; skipped: number; restart: boolean; more: boolean; entries: Entry[] };
 type Conversation = { id: string; modified: number; size: number; title: string };
@@ -20,26 +23,28 @@ const EVERY_MS = 1000;
 const TAIL_BYTES = 6 << 20;
 
 const STYLE = `
-  .cc { --cc-w: 780px; display: flex; flex-direction: column; height: 100%; min-height: 0; background: var(--bg); color: var(--text); outline: none;
+  .cc { --cc-w: 60em; /* in em: a tab zoomed (Ctrl++, --ui-scale) grows the column with its text */ display: flex; flex-direction: column; height: 100%; min-height: 0; background: var(--bg); color: var(--text); outline: none;
     font-family: var(--font-ui); font-size: calc(14px * var(--ui-scale, 1)); line-height: 1.6; }
-  .cc-bar { display: flex; align-items: center; gap: 10px; padding: 8px 16px; border-bottom: 1px solid var(--border); background: var(--bg-alt, var(--bg)); }
+  .cc-bar { display: flex; align-items: center; gap: .7em; padding: .55em 1.15em; border-bottom: 1px solid var(--border); background: var(--bg-alt, var(--bg)); }
   .cc-title { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.25; }
   .cc-title b { font-weight: 600; color: var(--heading, var(--text)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .cc-title small { color: var(--text-faint); font-size: .8em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .cc-bar select { max-width: 40%; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 7px; padding: 4px 8px; font: inherit; font-size: .9em; }
-  .cc-bar label { display: flex; gap: 5px; align-items: center; color: var(--text-muted); font-size: .88em; white-space: nowrap; cursor: pointer; }
-  .cc-btn { display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 7px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font: inherit; font-size: .88em; cursor: pointer; white-space: nowrap; }
+  .cc-bar select { max-width: 40%; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 0.5em; padding: 0.29em 0.57em; font: inherit; font-size: .9em; }
+  .cc-bar label { display: flex; gap: 0.36em; align-items: center; color: var(--text-muted); font-size: .88em; white-space: nowrap; cursor: pointer; }
+  .cc-btn { display: inline-flex; align-items: center; gap: 0.43em; padding: 0.29em 0.86em; border-radius: 0.5em; border: 1px solid var(--border); background: var(--bg); color: var(--text); font: inherit; font-size: .88em; cursor: pointer; white-space: nowrap; }
   .cc-btn:hover { background: var(--bg-hover); }
   .cc-btn kbd { font-family: var(--font-mono); font-size: .85em; color: var(--text-faint); }
   .cc-scroll { flex: 1; min-height: 0; overflow: auto; position: relative; }
-  .cc-list { max-width: var(--cc-w); margin: 0 auto; padding: 20px 20px 30vh; display: flex; flex-direction: column; gap: 14px; }
+  /* the column: as wide as reads well, with room at the sides that grows with the pane (none lost on a narrow one) */
+  .cc-list { max-width: var(--cc-w); margin: 0 auto; padding: 1.7em clamp(1em, 5%, 3.4em) 30vh; display: flex; flex-direction: column; gap: 1.4em; }
   .cc-msg { content-visibility: auto; contain-intrinsic-size: auto 120px; min-width: 0; }
-  .cc-you { align-self: flex-end; max-width: 82%; background: var(--accent-soft); border: 1px solid color-mix(in srgb, var(--accent) 22%, transparent);
-    border-radius: 16px 16px 4px 16px; padding: 8px 14px; }
+  .cc-you { align-self: flex-end; max-width: min(82%, 44em); background: var(--accent-soft); border: 1px solid color-mix(in srgb, var(--accent) 22%, transparent);
+    border-radius: 1.15em 1.15em .3em 1.15em; padding: .55em 1em; }
   .cc-you > :first-child { margin-top: 0; } .cc-you > :last-child { margin-bottom: 0; }
-  .cc-claude { display: grid; grid-template-columns: 26px 1fr; gap: 0 10px; }
-  .cc-avatar { width: 24px; height: 24px; border-radius: 50%; background: color-mix(in srgb, #d97757 85%, var(--bg)); color: #fff; display: grid; place-items: center;
-    font-size: 12px; font-weight: 700; margin-top: 2px; }
+  .cc-claude { display: grid; grid-template-columns: 1.85em 1fr; gap: 0 .85em; }
+  .cc-body > .cc-text + .cc-text, .cc-body > .cc-steps + .cc-text { margin-top: .4em; }
+  .cc-avatar { width: 1.7em; height: 1.7em; border-radius: 50%; background: color-mix(in srgb, #d97757 85%, var(--bg)); color: #fff; display: grid; place-items: center;
+    font-size: .85em; font-weight: 700; margin-top: .15em; }
   .cc-body { min-width: 0; }
   .cc-meta { color: var(--text-faint); font-size: .78em; margin-bottom: 2px; }
   .cc-body > .cc-text > :first-child { margin-top: 0; }
@@ -52,58 +57,78 @@ const STYLE = `
   .cc-text a.internal-link { border-bottom: 1px solid color-mix(in srgb, var(--accent) 35%, transparent); cursor: pointer; }
   .cc-text a.internal-link:hover { color: var(--accent-strong, var(--accent)); border-bottom-color: var(--accent-strong, var(--accent)); text-decoration: none; }
   .cc-text a.internal-link.is-unresolved { color: var(--red, #c33); opacity: .85; }
-  .cc-summary { align-self: stretch; margin: 6px 0; padding: 6px 12px; border: 1px dashed var(--border); border-radius: 10px; color: var(--text-muted); }
+  .cc-summary { align-self: stretch; margin: 0.43em 0; padding: 0.43em 0.86em; border: 1px dashed var(--border); border-radius: 0.71em; color: var(--text-muted); }
   .cc-summary > summary { cursor: pointer; font-size: .86em; }
   .cc-summary[open] { color: var(--text); }
-  .cc-text :not(pre) > code { overflow-wrap: anywhere; font-family: var(--font-mono); font-size: .86em; background: var(--code-bg, var(--bg-hover)); border: 1px solid var(--border); border-radius: 5px; padding: .05em .35em; }
-  .cc-text blockquote { border-left: 3px solid var(--accent); margin-left: 0; padding: 2px 12px; color: var(--text-muted); }
+  .cc-text :not(pre) > code { overflow-wrap: anywhere; font-family: var(--font-mono); font-size: .86em; background: var(--code-bg, var(--bg-hover)); border: 1px solid var(--border); border-radius: 0.36em; padding: .05em .35em; }
+  .cc-text blockquote { border-left: 0.21em solid var(--accent); margin-left: 0; padding: 2px 0.86em; color: var(--text-muted); }
   .cc-text table { border-collapse: collapse; font-size: .92em; display: block; overflow-x: auto; max-width: 100%; }
   .cc-text th { background: var(--bg-hover); font-weight: 600; text-align: left; }
-  .cc-text th, .cc-text td { border: 1px solid var(--border); padding: 4px 10px; }
-  .cc-code { margin: .6em 0; border: 1px solid var(--border); border-radius: 9px; overflow: hidden; background: var(--code-bg, var(--bg-hover)); }
-  .cc-code-head { display: flex; justify-content: space-between; align-items: center; padding: 3px 6px 3px 12px; font-size: .76em; color: var(--text-faint); border-bottom: 1px solid var(--border); }
-  .cc-copy { border: 0; background: none; color: var(--text-muted); font: inherit; cursor: pointer; padding: 2px 6px; border-radius: 5px; }
+  .cc-text th, .cc-text td { border: 1px solid var(--border); padding: 0.29em 0.71em; }
+  .cc-code { margin: .6em 0; border: 1px solid var(--border); border-radius: 0.64em; overflow: hidden; background: var(--code-bg, var(--bg-hover)); }
+  .cc-code-head { display: flex; justify-content: space-between; align-items: center; padding: 0.21em 0.43em 0.21em 0.86em; font-size: .76em; color: var(--text-faint); border-bottom: 1px solid var(--border); }
+  .cc-copy { border: 0; background: none; color: var(--text-muted); font: inherit; cursor: pointer; padding: 2px 0.43em; border-radius: 0.36em; }
   .cc-copy:hover { background: var(--bg-hover); color: var(--text); }
-  .cc-code pre { margin: 0; padding: 10px 12px; overflow: auto; font-family: var(--font-mono); font-size: .84em; line-height: 1.5; }
-  .cc-display { display: block; overflow-x: auto; overflow-y: hidden; margin: .7em 0; padding: 4px 0; text-align: center; }
-  .cc-steps { margin: 6px 0; }
-  .cc-steps > summary { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; list-style: none; cursor: pointer; padding: 2px 10px; border-radius: 999px;
+  .cc-code pre { margin: 0; padding: 0.71em 0.86em; overflow: auto; font-family: var(--font-mono); font-size: .84em; line-height: 1.5; }
+  .cc-display { display: block; overflow-x: auto; overflow-y: hidden; margin: .7em 0; padding: 0.29em 0; text-align: center; }
+  .cc-steps { margin: 0.43em 0; }
+  .cc-steps > summary { display: inline-flex; align-items: center; gap: 0.43em; max-width: 100%; list-style: none; cursor: pointer; padding: 2px 0.71em; border-radius: 71.36em;
     background: var(--bg-hover); color: var(--text-muted); font-size: .8em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .cc-steps > summary::-webkit-details-marker { display: none; }
   .cc-steps > summary:hover { color: var(--text); background: var(--bg-active); }
   .cc-steps > summary::before { content: "›"; font-size: 1.2em; line-height: 1; transition: transform .12s; }
   .cc-steps[open] > summary::before { transform: rotate(90deg); }
   .cc-steps.failed > summary { color: var(--red, #c33); }
-  .cc-step-list { margin: 6px 0 4px 6px; padding-left: 12px; border-left: 2px solid var(--border); display: flex; flex-direction: column; gap: 2px; }
-  .cc-step > summary { list-style: none; cursor: pointer; display: flex; gap: 8px; align-items: baseline; padding: 2px 6px; border-radius: 6px; font-size: .84em; color: var(--text-muted); min-width: 0; }
+  .cc-step-list { margin: 0.43em 0 0.29em 0.43em; padding-left: 0.86em; border-left: 2px solid var(--border); display: flex; flex-direction: column; gap: 2px; }
+  .cc-step > summary { list-style: none; cursor: pointer; display: flex; gap: 0.57em; align-items: baseline; padding: 2px 0.43em; border-radius: 0.43em; font-size: .84em; color: var(--text-muted); min-width: 0; }
   .cc-step > summary::-webkit-details-marker { display: none; }
   .cc-step > summary:hover { background: var(--bg-hover); color: var(--text); }
   .cc-tool { flex: none; font-family: var(--font-mono); font-size: .9em; color: var(--accent); }
   .cc-step.failed .cc-tool { color: var(--red, #c33); }
   .cc-what { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .cc-step pre { margin: 4px 0 6px 6px; max-height: 280px; overflow: auto; padding: 8px 10px; border-radius: 7px; background: var(--code-bg, var(--bg-hover));
-    font-family: var(--font-mono); font-size: .8em; line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere; }
+  /* a tool's input and its answer, under its line */
+  .cc-input, .cc-io { margin: 0.29em 0 0.43em 0.43em; min-width: 0; }
+  .cc-io { border: 1px solid var(--border); border-radius: 0.5em; background: var(--code-bg, var(--bg-hover)); overflow: hidden; }
+  .cc-io pre { margin: 0; max-height: 26em; overflow: auto; padding: 0.57em 0.71em; font-family: var(--font-mono); font-size: .8em; line-height: 1.45;
+    white-space: pre-wrap; overflow-wrap: anywhere; }
+  .cc-io.cc-cmd pre { color: var(--text); }
+  .cc-io.cc-out { border-style: dashed; }
+  .cc-io.failed { border-color: color-mix(in srgb, var(--red, #c33) 50%, var(--border)); }
+  .cc-io.failed pre { color: var(--red, #c33); }
+  .cc-more { display: block; width: 100%; border: 0; border-top: 1px solid var(--border); background: none; color: var(--accent); font: inherit; font-size: .78em; padding: 0.21em; cursor: pointer; }
+  .cc-more:hover { background: var(--bg-hover); }
+  .cc-diff .del { display: block; background: color-mix(in srgb, var(--red, #c33) 14%, transparent); }
+  .cc-diff .add { display: block; background: color-mix(in srgb, var(--green, #2a2) 14%, transparent); }
+  .cc-diff .ctx { display: block; color: var(--text-faint); }
+  .cc-field { display: flex; gap: 0.57em; align-items: baseline; font-size: .82em; padding: 1px 0; min-width: 0; }
+  .cc-key { flex: none; color: var(--text-faint); min-width: 4.5em; }
+  .cc-key-block { font-size: .82em; margin-top: 0.29em; }
+  .cc-val { min-width: 0; overflow-wrap: anywhere; }
+  code.cc-val { font-family: var(--font-mono); font-size: .95em; }
+  .cc-todos { list-style: none; margin: 2px 0; padding: 0; font-size: .86em; }
+  .cc-todo { display: flex; gap: 0.57em; } .cc-todo.completed { color: var(--text-faint); text-decoration: line-through; }
+  .cc-todo.in_progress { color: var(--accent); } .cc-box { flex: none; }
   .cc-thinking > summary .cc-tool { color: var(--text-faint); font-style: italic; font-family: inherit; }
-  .cc-thinking .cc-text { margin: 2px 0 6px 6px; color: var(--text-muted); font-style: italic; font-size: .9em; }
+  .cc-thinking .cc-text { margin: 2px 0 0.43em 0.43em; color: var(--text-muted); font-style: italic; font-size: .9em; }
   .cc-earlier { align-self: center; }
-  .cc-empty { color: var(--text-muted); text-align: center; padding: 48px 16px; }
-  .cc-state { display: inline-flex; align-items: center; gap: 6px; }
+  .cc-empty { color: var(--text-muted); text-align: center; padding: 3.4em 1.15em; }
+  .cc-state { display: inline-flex; align-items: center; gap: 0.43em; }
   .cc-state.working { color: var(--accent); }
-  .cc-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--text-faint); flex: none; }
+  .cc-dot { width: 0.5em; height: 0.5em; border-radius: 50%; background: var(--text-faint); flex: none; }
   .cc-state.working .cc-dot { background: var(--accent); animation: cc-pulse 1.2s ease-in-out infinite; }
   @keyframes cc-pulse { 50% { opacity: .3; } }
-  .cc-typing { display: none; gap: 4px; padding: 4px 0 0 36px; }
+  .cc-typing { display: none; gap: .3em; padding: .3em 0 0 2.7em; }
   .cc-typing.on { display: flex; }
-  .cc-typing i { width: 6px; height: 6px; border-radius: 50%; background: var(--text-faint); animation: cc-pulse 1s ease-in-out infinite; }
+  .cc-typing i { width: .43em; height: .43em; border-radius: 50%; background: var(--text-faint); animation: cc-pulse 1s ease-in-out infinite; }
   .cc-typing i:nth-child(2) { animation-delay: .15s; } .cc-typing i:nth-child(3) { animation-delay: .3s; }
   @media (prefers-reduced-motion: reduce) { .cc-state.working .cc-dot, .cc-typing i { animation: none; } }
-  .cc-meta { display: flex; align-items: center; gap: 8px; }
-  .cc-meta .cc-copy { visibility: hidden; font-size: .95em; padding: 0 6px; }
+  .cc-meta { display: flex; align-items: center; gap: 0.57em; }
+  .cc-meta .cc-copy { visibility: hidden; font-size: .95em; padding: 0 0.43em; }
   .cc-claude:hover .cc-meta .cc-copy, .cc-meta .cc-copy:focus-visible { visibility: visible; }
   .cc-text code.cc-path { cursor: pointer; color: var(--accent); border-color: color-mix(in srgb, var(--accent) 35%, var(--border)); }
   .cc-text code.cc-path:hover { text-decoration: underline; }
   .cc-you.cc-here { outline: 2px solid var(--accent); outline-offset: 2px; }
-  .cc-jump { position: absolute; right: 24px; bottom: 20px; box-shadow: var(--shadow-sm, 0 1px 4px rgba(0,0,0,.2)); display: none; }
+  .cc-jump { position: absolute; right: 1.7em; bottom: 1.4em; box-shadow: var(--shadow-sm, 0 1px 0.29em rgba(0,0,0,.2)); display: none; }
   .cc-jump.on { display: inline-flex; }
 `;
 
@@ -173,7 +198,7 @@ export default function (host: HTMLElement, atlas: PluginApi) {
   // --- the messages ----------------------------------------------------------------------------------------------
   // a reply of Claude's runs on across its lines (text, steps, text…) until the person speaks again
   let reply: HTMLElement | null = null;
-  type Steps = { box: HTMLDetailsElement; head: HTMLElement; list: HTMLElement; names: Map<string, number>; waiting: HTMLDetailsElement[]; failed: boolean };
+  type Steps = { box: HTMLDetailsElement; head: HTMLElement; list: HTMLElement; names: Map<string, number>; waiting: HTMLDetailsElement[]; byId: Map<string, HTMLDetailsElement>; failed: boolean };
   let steps: Steps | null = null;
 
   /** What each reply said, as Markdown: its Copy button copies it (the steps left out). */
@@ -193,7 +218,7 @@ export default function (host: HTMLElement, atlas: PluginApi) {
     const box = el("details", { className: "cc-steps" }), head = el("summary"), inner = el("div", { className: "cc-step-list" });
     box.append(head, inner);
     body.append(box);
-    return (steps = { box, head, list: inner, names: new Map(), waiting: [], failed: false });
+    return (steps = { box, head, list: inner, names: new Map(), waiting: [], byId: new Map(), failed: false });
   }
   function label(s: Steps) {
     const n = s.list.childElementCount;
@@ -220,7 +245,11 @@ export default function (host: HTMLElement, atlas: PluginApi) {
     }
     if (e.role === "user") {
       reply = null; steps = null;
-      for (const b of e.blocks) if (b.kind === "text") list.append(el("div", { className: "cc-msg cc-you", title: clock(e.time) }, [text(b.text)]));
+      for (const b of e.blocks) {
+        if (b.kind !== "text") continue;
+        const said = cleanUser(b.text); // without Claude Code's reminders and command tags
+        if (said) list.append(el("div", { className: "cc-msg cc-you", title: clock(e.time) }, [text(said)]));
+      }
       return;
     }
     const body = claudeReply(e.time);
@@ -229,12 +258,15 @@ export default function (host: HTMLElement, atlas: PluginApi) {
       const s = stepsHere(body);
       if (b.kind === "thinking") s.list.append(step("cc-thinking", "Thinking", b.text.split("\n")[0], text(b.text)));
       else if (b.kind === "tool") {
-        const d = step("", b.name, b.what, null);
+        const d = step("", b.name, b.what, toolInput(b.name, b.input));
         s.list.append(d); s.waiting.push(d);
+        if (b.id) s.byId.set(b.id, d);
         s.names.set(b.name, (s.names.get(b.name) ?? 0) + 1);
       } else {
-        const answer = el("pre", { textContent: b.text || "(nothing)" });
-        const to = s.waiting.shift();
+        const answer = toolResult(b.text, b.error);
+        // its own call by id (several tools run at once answer in any order), else the oldest waiting
+        const to = (b.for && s.byId.get(b.for)) || s.waiting[0];
+        if (to) s.waiting.splice(s.waiting.indexOf(to), 1);
         if (to) to.append(answer); else s.list.append(step("", "Answer", b.text.split("\n")[0], answer));
         if (b.error) { (to ?? s.list.lastElementChild)?.classList.add("failed"); s.failed = true; }
       }

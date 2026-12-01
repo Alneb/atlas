@@ -112,7 +112,9 @@ fn zip_read(file: &Path, name: &str) -> Result<Value, String> {
 /// The first bytes of a file of the plugin's cache (what `atlas.download` saved), as text: a PDF starts `%PDF`.
 fn cache_head(root: &Path, id: &str, name: &str, n: u64) -> Result<Value, String> {
     let clean = name.trim_start_matches('/');
-    if clean.split('/').any(|p| p.is_empty() || p == "..") {
+    // `/`-separated plain names only: on Windows `C:/x` or `..\\x` would otherwise pass, and `join` with an absolute
+    // path replaces the root, so a plugin could read the head of any file
+    if clean.contains(['\\', ':']) || Path::new(clean).is_absolute() || clean.split('/').any(|p| p.is_empty() || p == "..") {
         return Err(format!("cache.head: {name:?}"));
     }
     let file = root.join(".atlas/cache/plugins").join(id).join(clean);
@@ -124,6 +126,18 @@ fn cache_head(root: &Path, id: &str, name: &str, n: u64) -> Result<Value, String
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn cache_head_reads_only_inside_the_plugins_cache() {
+        let t = tempfile::tempdir().unwrap();
+        let dir = t.path().join(".atlas/cache/plugins/demo");
+        std::fs::create_dir_all(&dir).unwrap();
+        std::fs::write(dir.join("a.pdf"), "%PDF-1.7 rest").unwrap();
+        assert_eq!(cache_head(t.path(), "demo", "a.pdf", 4).unwrap(), json!("%PDF"));
+        for bad in ["../x", "a/../../x", "..\\..\\x", "C:/Windows/win.ini", "C:\\x", "a//b", ""] {
+            assert!(cache_head(t.path(), "demo", bad, 4).is_err(), "{bad:?} must be refused");
+        }
+    }
 
     #[test]
     fn html_csv_zip_and_hash_answer_plain_data() {

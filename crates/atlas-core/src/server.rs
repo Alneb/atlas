@@ -2915,6 +2915,8 @@ struct VaultRun {
     pressed: Option<tokio::task::JoinHandle<()>>,
     /// Its plugins kept at the release's versions (plugin_auto_update.rs); none where that must not run.
     plugin_updates: Option<tokio::task::JoinHandle<()>>,
+    /// Its plugins' helpers: stopped with it (they and the vault's router hold each other).
+    helpers: crate::helper::Helpers,
 }
 
 impl VaultRun {
@@ -2926,6 +2928,7 @@ impl VaultRun {
         for t in [&self.notices, &self.planned, &self.pressed, &self.plugin_updates].into_iter().flatten() {
             t.abort();
         }
+        self.helpers.shutdown();
     }
 }
 
@@ -3138,6 +3141,39 @@ fn dir_name(root: &std::path::Path) -> String {
     root.file_name().map_or_else(|| "vault".into(), |n| n.to_string_lossy().into_owned())
 }
 
+/// The helpers of a vault no Atlas serves (`atlas mcp` or the CLI with no core running), answering their calls back
+/// (a file read, a secret, a setting) through the vault's own routes run in-process, as a served vault's do: no
+/// server, watcher or scheduler behind them. Before this such a call was refused ("start Atlas"). The routes hold
+/// the helpers through the state: [`crate::helper::Helpers::shutdown`] when done stops them and breaks the cycle.
+pub fn standalone_helpers(root: &std::path::Path) -> anyhow::Result<crate::helper::Helpers> {
+    let ws = Workspace::open(root)?;
+    let bus = EventBus::default();
+    let helpers = crate::helper::Helpers::new(ws.root(), bus.clone());
+    let state = Arc::new(AppState {
+        helpers: helpers.clone(),
+        ws,
+        bus,
+        port: 0,
+        ui: Default::default(),
+        ptys: Default::default(),
+        auth: None,
+        lock: None,
+        prefix: String::new(),
+        served: None,
+        live: Default::default(),
+        media: Default::default(),
+        mpv: Default::default(),
+        desktop: Default::default(),
+        leases: Default::default(),
+        leasing: std::sync::Once::new(),
+    });
+    // the same guards as a served vault's: a mirror's writes take the server's lease, a guest folder stays read-only
+    crate::mirror_guard::install_for_mirror(&state.ws);
+    crate::guest::install(&state.ws);
+    helpers.answer_with(router(state));
+    Ok(helpers)
+}
+
 /// One vault's state, background work and routes (at `prefix` on a server of several).
 fn start_vault(root: &std::path::Path, port: u16, auth: Option<Arc<crate::auth::Auth>>, lock: Option<Arc<crate::local_lock::LocalLock>>, served: Option<Arc<Vec<Served>>>, prefix: &str) -> anyhow::Result<(Router, VaultRun, Arc<AppState>)> {
     let ws = Workspace::open(root)?;
@@ -3244,12 +3280,29 @@ fn start_vault(root: &std::path::Path, port: u16, auth: Option<Arc<crate::auth::
         }
     }
     let plugin_updates = crate::plugin_auto_update::spawn(state.ws.clone(), state.bus.clone(), state.helpers.clone());
-    Ok((routes, VaultRun { server_file, _watcher: watcher, scheduler, hooks, merges, notices, planned, pressed, plugin_updates }, state))
+    let helpers = state.helpers.clone();
+    Ok((routes, VaultRun { server_file, _watcher: watcher, scheduler, hooks, merges, notices, planned, pressed, plugin_updates, helpers }, state))
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// A helper started with no Atlas running (`atlas mcp`) reads the vault through its routes, run in-process.
+    #[tokio::test]
+    async fn a_helper_with_no_atlas_running_still_calls_back() {
+        let t = tempfile::tempdir().unwrap();
+        std::fs::write(t.path().join("a.md"), "hello").unwrap();
+        let d = t.path().join(".atlas/plugins/j");
+        std::fs::create_dir_all(&d).unwrap();
+        std::fs::write(d.join("plugin.toml"), "title = \"J\"\n[helper]\njs = \"helper.js\"\n").unwrap();
+        std::fs::write(d.join("helper.js"), r#"atlas.method("note", async () => (await atlas.read("a.md")).toUpperCase());"#).unwrap();
+        let h = standalone_helpers(t.path()).unwrap();
+        let got = h.call("j", "note", serde_json::Value::Null, std::time::Duration::from_secs(20)).await.unwrap();
+        assert_eq!(got, serde_json::json!("HELLO"));
+        h.shutdown();
+        assert_eq!(h.state("j"), "stopped");
+    }
 
     #[test]
     fn a_path_is_judged_inside_its_vault() {

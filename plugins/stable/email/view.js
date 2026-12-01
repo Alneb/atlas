@@ -3787,7 +3787,12 @@ function kr(s, u) {
 	let Te = M(void 0);
 	F(() => E(Te) ? d.steps.attach(E(Te)) : void 0), d.stepped = (e) => {
 		Z(R, e.query, !0), E(W) && Z(D, e.open === null ? "list" : "reader", !0);
-	}, de(() => {
+	};
+	let Ee = null;
+	F(() => {
+		let e = JSON.stringify(u.atlas.plugin.settings.accounts ?? []);
+		Ee === null ? Ee = e : e !== Ee && (Ee = e, d.call("watch", {}, 30).catch(() => {}).then(() => d.later()));
+	}), de(() => {
 		d.start();
 		let e = [
 			u.atlas.helper.on("changed", () => d.later()),
@@ -3837,7 +3842,7 @@ function kr(s, u) {
 			e.forEach((e) => e()), t.disconnect(), window.removeEventListener("atlas-email:new-folder", n), window.removeEventListener("atlas-email:signed-in", r), window.removeEventListener("atlas-email:open", i);
 		};
 	});
-	let Ee = U(() => d.query ? "Search" : d.view.label), De = [
+	let De = U(() => d.query ? "Search" : d.view.label), Oe = [
 		[
 			"person",
 			"People",
@@ -3854,10 +3859,10 @@ function kr(s, u) {
 			"bell"
 		]
 	];
-	var Oe = Dr();
+	var ke = Dr();
 	w("keydown", le, ve), w("pointerdown", le, _e, !0);
-	let ke, Ae;
-	var je = q(Oe), Me = (e) => {
+	let Ae, je;
+	var Me = q(ke), Ne = (e) => {
 		var t = ir(), r = q(t);
 		Ie(r, {
 			get mail() {
@@ -3878,10 +3883,10 @@ function kr(s, u) {
 			!E(K) && !E(W) && e(a);
 		}), z(t), C(e, t);
 	};
-	n(je, (e) => {
-		E(W) && E(D) !== "side" || e(Me);
+	n(Me, (e) => {
+		E(W) && E(D) !== "side" || e(Ne);
 	});
-	var Ne = A(je, 2), Pe = (i) => {
+	var Pe = A(Me, 2), Fe = (i) => {
 		var s = Cr();
 		let l;
 		var f = q(s), p = (i) => {
@@ -3971,7 +3976,7 @@ function kr(s, u) {
 				z(m), z(s);
 				var D = A(s, 2), k = (i) => {
 					var a = pr();
-					v(a, 21, () => De, ([e, t, n]) => e, (i, a) => {
+					v(a, 21, () => Oe, ([e, t, n]) => e, (i, a) => {
 						var s = U(() => O(E(a), 3));
 						let l = () => E(s)[0], u = () => E(s)[1], f = () => E(s)[2], p = U(() => d.counts[l()]);
 						var m = fr();
@@ -3997,7 +4002,7 @@ function kr(s, u) {
 				n(D, (e) => {
 					d.split && !d.query && e(k);
 				}), e(() => {
-					c(u, E(Ee)), c(p, `${d.total ? `${d.total} conversation${d.total === 1 ? "" : "s"}` : ""}${d.unread ? ` · ${d.unread} unread` : ""}`), g = o(h, 1, "svelte-7si10b", null, g, { on: d.quick === "unread" }), y = o(_, 1, "svelte-7si10b", null, y, { on: d.quick === "starred" }), x = o(b, 1, "svelte-7si10b", null, x, { on: d.quick === "attachments" }), w = o(S, 1, "svelte-7si10b", null, w, { on: d.quick === "mentions" });
+					c(u, E(De)), c(p, `${d.total ? `${d.total} conversation${d.total === 1 ? "" : "s"}` : ""}${d.unread ? ` · ${d.unread} unread` : ""}`), g = o(h, 1, "svelte-7si10b", null, g, { on: d.quick === "unread" }), y = o(_, 1, "svelte-7si10b", null, y, { on: d.quick === "starred" }), x = o(b, 1, "svelte-7si10b", null, x, { on: d.quick === "attachments" }), w = o(S, 1, "svelte-7si10b", null, w, { on: d.quick === "mentions" });
 				}), T("click", h, () => Se("unread")), T("click", _, () => Se("starred")), T("click", b, () => Se("attachments")), T("click", S, () => Se("mentions")), C(i, a);
 			};
 			n(L, (e) => {
@@ -4038,7 +4043,7 @@ function kr(s, u) {
 			};
 			n(ne, (e) => {
 				d.error ? e(K) : !d.loading && !d.rows.length ? e(re, 1) : e(J, -1);
-			}), z(s), e(() => t(s, "aria-label", E(Ee))), T("input", b, be), T("keydown", b, (e) => {
+			}), z(s), e(() => t(s, "aria-label", E(De))), T("input", b, be), T("keydown", b, (e) => {
 				e.key === "Enter" ? (e.preventDefault(), xe()) : e.key === "Escape" ? (Z(R, ""), d.search(""), E(P)?.blur()) : e.key === "ArrowDown" && E(P)?.blur();
 			}), h(b, () => E(R), (e) => Z(R, e)), T("click", w, () => Mn.find((e) => e.id === "refresh")?.run(d, me)), T("click", j, pe), T("click", N, fe), C(i, s);
 		};
@@ -4082,10 +4087,10 @@ function kr(s, u) {
 			full: E(Y) === "full"
 		})), C(i, s);
 	};
-	n(Ne, (e) => {
-		E(W) && E(D) === "side" || e(Pe);
+	n(Pe, (e) => {
+		E(W) && E(D) === "side" || e(Fe);
 	});
-	var Fe = A(Ne, 2), Le = (t) => {
+	var Le = A(Pe, 2), Re = (t) => {
 		var n = Tr();
 		let r;
 		v(n, 21, () => E(oe), (e) => e.key, (e, t) => {
@@ -4106,35 +4111,35 @@ function kr(s, u) {
 			}), z(n), C(e, n);
 		}), z(n), e(() => r = o(n, 1, "windows svelte-7si10b", null, r, { big: E(H) || E(W) })), C(t, n);
 	};
-	n(Fe, (e) => {
-		E(oe).length && e(Le);
+	n(Le, (e) => {
+		E(oe).length && e(Re);
 	});
-	var Re = A(Fe, 2), ze = (e) => {
+	var ze = A(Le, 2), Be = (e) => {
 		Un(e, { onclose: () => Z(k, !1) });
 	};
-	n(Re, (e) => {
-		E(k) && e(ze);
+	n(ze, (e) => {
+		E(k) && e(Be);
 	});
-	var Be = A(Re, 2);
-	An(Be, { get mail() {
+	var Ve = A(ze, 2);
+	An(Ve, { get mail() {
 		return d;
 	} });
-	var Ve = A(Be, 2), He = (t) => {
+	var He = A(Ve, 2), Ue = (t) => {
 		var n = Er(), r = V(n);
 		e(() => c(r, `${E($) ?? ""} …`)), C(t, n);
 	};
-	n(Ve, (e) => {
-		E($) && e(He);
-	}), z(Oe), a(Oe, (e) => Z(Te, e), () => E(Te)), e(() => {
-		ke = o(Oe, 1, "mail svelte-7si10b", null, ke, {
+	n(He, (e) => {
+		E($) && e(Ue);
+	}), z(ke), a(ke, (e) => Z(Te, e), () => E(Te)), e(() => {
+		Ae = o(ke, 1, "mail svelte-7si10b", null, Ae, {
 			narrow: E(W),
 			dark: E(N)
-		}), Ae = g(Oe, "", Ae, {
+		}), je = g(ke, "", je, {
 			"--side-w": `${(E(K) ? 56 : E(y)) ?? ""}px`,
 			"--list-w": `${E(b) ?? ""}px`,
 			"--list-h": `${E(x) ?? ""}px`
 		});
-	}), i(Oe, "clientWidth", (e) => Z(S, e)), C(s, Oe), ee();
+	}), i(ke, "clientWidth", (e) => Z(S, e)), C(s, ke), ee();
 }
 u([
 	"pointerdown",

@@ -6,7 +6,7 @@
   import Icon from "../Icon.svelte";
   import { api } from "../../lib/api";
   import { errText } from "../../lib/text";
-  import { installFrom, updatePlugin } from "../../lib/plugin-manage";
+  import { installFrom, mayOf, updatePlugin } from "../../lib/plugin-manage";
   import { plugins, loadPlugins } from "../../lib/plugins.svelte";
   import type { Available } from "../../lib/gen/Available";
   import { isIconName } from "../../lib/icons";
@@ -93,6 +93,8 @@
           <div class="name"><b>{a.title}</b><span class="meta"><span class="tier {a.tier}">{a.tier}</span>{#if a.version} v{a.version}{/if}{#if a.size} · {sizeOf(a.size)}{/if}</span></div>
         </div>
         <p class="what">{a.description ?? ""}</p>
+        <!-- what it may do, before it is installed (an index that says it; Settings' own words for installed ones) -->
+        {#if a.permissions || a.has_helper}{@const may = mayOf(a.permissions, a.has_helper)}{#if may}<p class="may" data-store-may={a.id}>May {may}.</p>{/if}{/if}
         <div class="foot">
           {#if !a.runs_here}<span class="note" title="Its engine was not built for this computer's platform">Not for this computer</span>
           {:else if a.update}<span class="note up">v{a.installed || "?"} installed</span>
@@ -132,6 +134,7 @@
   .tier { margin-right: 4px; padding: 0 6px; border-radius: 9px; border: 1px solid var(--border); text-transform: uppercase; font-size: .85em; letter-spacing: .04em; }
   .tier.stable { color: var(--green); border-color: color-mix(in srgb, var(--green) 40%, transparent); }
   .tier.beta { color: var(--yellow); border-color: color-mix(in srgb, var(--yellow) 40%, transparent); }
+  .may { margin: 0; color: var(--text-faint); font-size: calc(11.5px * var(--ui-scale, 1)); line-height: 1.35; }
   .what { margin: 0; flex: 1; color: var(--text-muted); font-size: calc(12.5px * var(--ui-scale, 1)); line-height: 1.4;
     display: -webkit-box; -webkit-line-clamp: 3; line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
   .foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 26px; }

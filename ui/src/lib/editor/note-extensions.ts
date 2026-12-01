@@ -6,6 +6,8 @@ import { renameTo } from "../rename-file";
 import { editingTitle, headingRepeats, headingTitle } from "./heading-title";
 import { noteHtml } from "./big-html";
 import { attachFiles, takeFiles } from "../attach";
+import { convertible, hasText, htmlToMarkdown } from "../html-to-md";
+import { notePlaceAt } from "./math-context";
 import { closeDisplayMath } from "./display-math";
 import { wikilinkSource, slashSource, citeSource, citeApplies, taskSource, continueList, backspaceMarkup, taskShortForms, type TaskCompletion } from "./md-complete";
 import { taskIconEl } from "../task-complete";
@@ -28,6 +30,7 @@ import { highlightCode } from "../highlight";
 import { blockHtml, inlineHtml } from "../markdown";
 import { resolveLink, resolveOrBeside, vaultReady } from "../vault";
 import { propertiesChip, propertiesElement } from "../properties";
+import { blockHandles, blockKeys } from "./block-handles";
 import { inlineProperties } from "./inline-properties.svelte";
 import { propertySpec, watchPropertySpec } from "../property-spec.svelte";
 import { blobUrlNow, warm, PLACEHOLDER } from "../raw";
@@ -171,6 +174,18 @@ export function noteExtensions(path: string, viewRef: { view: EditorView | null 
             view.dispatch({ changes: { from: sel.from, to: sel.to, insert: `[${text}](${url})` } });
             return true;
           }
+          // a rich paste (a web page, Google Docs, Word) as Markdown, as Obsidian does (`[editor] paste_html`); never
+          // in code or math, and not a picture alone (its file is pasted below)
+          const html = e.clipboardData?.getData("text/html") ?? "";
+          if ((settings.config?.editor.paste_html ?? true) && convertible(html) && notePlaceAt(view.state, sel.from).kind === "text"
+            && (!e.clipboardData?.files.length || hasText(html))) {
+            const md = htmlToMarkdown(html);
+            if (md) {
+              e.preventDefault();
+              view.dispatch(view.state.replaceSelection(md), { userEvent: "input.paste", scrollIntoView: true });
+              return true;
+            }
+          }
           const files = takeFiles(e);
           if (!files) return false;
           const at = view.state.selection.main.head;
@@ -232,6 +247,8 @@ export async function attachAt(view: EditorView, notePath: string, files: File[]
 export function mdOptions(c: WorkspaceConfig | null): Extension {
   return [
     (c?.editor.fold_headings ?? true) ? [foldGutter({ openText: "▾", closedText: "▸" }), keymap.of(foldKeymap)] : [],
+    blockKeys,
+    c?.editor.block_handles ? blockHandles : [],
     c?.editor.typewriter ? typewriter : [],
   ];
 }

@@ -795,7 +795,88 @@ pub fn backlinks(root: &Path, cfg: &Config, path: &str) -> Backlinks {
         .collect();
     links.sort_by(|a, b| a.source.cmp(&b.source).then(a.line.cmp(&b.line)));
     let unlinked = unlinked(root, &index, path);
-    Backlinks { path: path.to_string(), links, unlinked }
+    let related = related(&index, path);
+    Backlinks { path: path.to_string(), links, unlinked, related }
+}
+
+/// Notes near `target` with no link between them: those that link to the same notes, are linked from the same
+/// notes, or carry the same tags. Each shared note or tag weighs by its rarity, `1 / (1 + ln n)` for the `n` notes it
+/// joins — a note everything links to, or a tag on half the vault, says little — so no list of words or hubs is kept.
+/// Up to 8, the closest first, each saying why.
+fn related(index: &Index, target: &str) -> Vec<crate::api::RelatedNote> {
+    use std::collections::HashSet;
+    let Some(me) = index.parsed.get(target) else { return Vec::new() };
+    let mut out_of: HashMap<&str, HashSet<&str>> = HashMap::new();
+    let mut in_of: HashMap<&str, HashSet<&str>> = HashMap::new();
+    for src in index.parsed.keys() {
+        for t in index.links_of(src).filter_map(|(_, t)| t) {
+            if t != src.as_str() {
+                out_of.entry(src.as_str()).or_default().insert(t);
+                in_of.entry(t).or_default().insert(src.as_str());
+            }
+        }
+    }
+    let weight = |n: usize| 1.0 / (1.0 + (n.max(1) as f64).ln());
+    let none = HashSet::new();
+    let (mine_out, mine_in) = (out_of.get(target).unwrap_or(&none), in_of.get(target).unwrap_or(&none));
+    #[derive(Default)]
+    struct Near<'a> {
+        score: f64,
+        targets: usize,
+        sources: usize,
+        tags: Vec<&'a str>,
+    }
+    let mut near: HashMap<&str, Near> = HashMap::new();
+    // through each note this one links to: the others linking to it too
+    for t in mine_out {
+        let others = in_of.get(t).unwrap_or(&none);
+        for o in others.iter().filter(|o| **o != target) {
+            let e = near.entry(o).or_default();
+            e.score += 3.0 * weight(others.len());
+            e.targets += 1;
+        }
+    }
+    // through each note linking here: the others it links to
+    for s in mine_in {
+        let others = out_of.get(s).unwrap_or(&none);
+        for o in others.iter().filter(|o| **o != target) {
+            let e = near.entry(o).or_default();
+            e.score += 3.0 * weight(others.len());
+            e.sources += 1;
+        }
+    }
+    // through each of its tags, unless half the vault has it
+    for tag in &me.tags {
+        let with: Vec<&str> = index.parsed.iter().filter(|(p, n)| p.as_str() != target && n.tags.contains(tag)).map(|(p, _)| p.as_str()).collect();
+        if with.is_empty() || with.len() * 2 > index.parsed.len() {
+            continue;
+        }
+        let w = 2.0 * weight(with.len());
+        for o in with {
+            let e = near.entry(o).or_default();
+            e.score += w;
+            e.tags.push(tag);
+        }
+    }
+    let mut list: Vec<(&str, Near)> = near.into_iter().filter(|(p, _)| !mine_out.contains(p) && !mine_in.contains(p)).collect();
+    list.sort_by(|a, b| b.1.score.total_cmp(&a.1.score).then(a.0.cmp(b.0)));
+    list.into_iter()
+        .take(8)
+        .map(|(path, n)| {
+            let plural = |k: usize, one: &str, many: &str| format!("{k} {}", if k == 1 { one } else { many });
+            let mut why = Vec::new();
+            if n.targets > 0 {
+                why.push(format!("links to {} it links to", plural(n.targets, "note", "notes")));
+            }
+            if n.sources > 0 {
+                why.push(format!("linked from {} that link here", plural(n.sources, "note", "notes")));
+            }
+            if !n.tags.is_empty() {
+                why.push(n.tags.iter().take(3).map(|t| format!("#{t}")).collect::<Vec<_>>().join(" "));
+            }
+            crate::api::RelatedNote { path: path.to_string(), reason: why.join(" · ") }
+        })
+        .collect()
 }
 
 /// Lines in other notes that NAME `path` (its file name, whole words, any case) without linking to
@@ -1033,6 +1114,33 @@ mod tests {
             fm.iter().map(|l| l.context.as_str()).collect::<Vec<_>>(),
             vec!["topics: Condensed Matter", "see [[B]]"]
         );
+    }
+
+    /// Related notes: near through shared links and tags, a hub weighing less than a rare link, never a note already
+    /// linked either way, and each with why.
+    #[test]
+    fn related_notes_share_links_or_tags_and_are_not_linked_already() {
+        let d = tempfile::tempdir().unwrap();
+        let w = |name: &str, text: &str| std::fs::write(d.path().join(name), text).unwrap();
+        w("a.md", "[[x]] [[y]] [[hub]] #physics\n");
+        w("b.md", "[[x]] [[y]]\n"); // the same two rare notes
+        w("c.md", "[[hub]]\n"); // only the hub
+        w("d.md", "#physics\n"); // only the tag
+        w("e.md", "[[a]] [[x]]\n"); // links to a: a neighbour, never offered
+        for n in ["x", "y", "hub"] {
+            w(&format!("{n}.md"), "text\n");
+        }
+        for k in 0..6 {
+            w(&format!("h{k}.md"), "[[hub]]\n"); // the hub is linked from everywhere
+        }
+        let got = backlinks(d.path(), &Config::default(), "a.md").related;
+        let order: Vec<&str> = got.iter().map(|r| r.path.as_str()).collect();
+        assert_eq!(order.first(), Some(&"b.md"), "two rare shared links first: {order:?}");
+        assert!(!order.contains(&"e.md") && !order.contains(&"x.md"), "linked either way: not related: {order:?}");
+        let pos = |p: &str| order.iter().position(|x| *x == p).unwrap();
+        assert!(pos("d.md") < pos("c.md"), "a rare tag beats a hub everything links to: {order:?}");
+        assert_eq!(got[0].reason, "links to 2 notes it links to");
+        assert!(got.iter().any(|r| r.path == "d.md" && r.reason == "#physics"), "{got:?}");
     }
 
     #[test]

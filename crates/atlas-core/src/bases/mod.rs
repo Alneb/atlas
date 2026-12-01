@@ -313,8 +313,42 @@ fn picture(v: &Val, from: &str, vault: &links::Vault) -> Option<String> {
     }
 }
 
-/// A cell as plain text (board column titles; lists joined).
-fn cell_text(c: &BaseCell) -> String {
+/// A base's answer cut down for an agent or the shell: only the view named `view` (any case; every view when None),
+/// at most `limit` rows in each (`count` still says how many matched).
+pub fn narrowed(mut r: BaseResult, view: Option<&str>, limit: Option<usize>) -> BaseResult {
+    if let Some(name) = view.map(str::trim).filter(|n| !n.is_empty()) {
+        r.views.retain(|v| v.name.eq_ignore_ascii_case(name));
+        if r.views.is_empty() && r.error.is_none() {
+            r.error = Some(format!("no view named \"{name}\""));
+        }
+    }
+    if let Some(n) = limit {
+        for v in &mut r.views {
+            v.rows.truncate(n);
+        }
+    }
+    r
+}
+
+/// The compact form of a base's answer: per view its name, how many rows matched, the column labels and each row's
+/// path, group and cells as text — what reading a base needs, without the editors' fields (`edit`, `values`,
+/// `is_list`) or the vault's whole `kinds` map, which made one 13-row view ~10 kB.
+pub fn compact(r: &BaseResult) -> serde_json::Value {
+    let views: Vec<serde_json::Value> = r.views.iter().map(|v| {
+        let rows: Vec<serde_json::Value> = v.rows.iter().map(|row| {
+            let mut o = serde_json::json!({ "path": row.path, "cells": row.cells.iter().map(cell_text).collect::<Vec<_>>() });
+            if let Some(g) = &row.group { o["group"] = g.clone().into(); }
+            o
+        }).collect();
+        serde_json::json!({ "name": v.name, "count": v.count, "columns": v.columns.iter().map(|c| c.label.clone()).collect::<Vec<_>>(), "rows": rows })
+    }).collect();
+    let mut out = serde_json::json!({ "views": views });
+    if let Some(e) = &r.error { out["error"] = e.clone().into(); }
+    out
+}
+
+/// A cell as plain text (board column titles, the compact answer agents get; lists joined).
+pub fn cell_text(c: &BaseCell) -> String {
     match c {
         BaseCell::Null => String::new(),
         BaseCell::Bool { value } => value.to_string(),
@@ -641,6 +675,34 @@ views:
         let row = &r.views[0].rows[0];
         assert!(matches!(&row.cells[0], BaseCell::Num { value } if *value == 10.0), "{:?}", row.cells[0]);
         assert!(matches!(&row.cells[1], BaseCell::Link { path, .. } if path.as_deref() == Some("z/x.md")), "the row's own folder: {:?}", row.cells[1]);
+    }
+
+    #[test]
+    fn the_compact_answer_keeps_one_view_and_its_texts() {
+        let d = tempfile::tempdir().unwrap();
+        for (n, y) in [("a", 1996), ("b", 2001), ("c", 2010)] {
+            std::fs::write(d.path().join(format!("{n}.md")), format!("---\nyear: {y}\n---\n")).unwrap();
+        }
+        let src = "views:\n  - type: table\n    name: Years\n    order: [file.name, year]\n  - type: table\n    name: Other\n";
+        let r = narrowed(evaluate(d.path(), &Config::default(), src, None), Some("years"), Some(2));
+        assert_eq!(r.views.len(), 1);
+        assert_eq!((r.views[0].count, r.views[0].rows.len()), (3, 2), "count says how many matched, rows are cut");
+        let c = compact(&r);
+        assert_eq!(c["views"][0]["columns"], serde_json::json!(["Name", "Year"]));
+        let years: Vec<&str> = c["views"][0]["rows"].as_array().unwrap().iter().map(|r| r["cells"][1].as_str().unwrap()).collect();
+        assert!(years.iter().all(|y| !y.contains('.')), "whole years as written: {years:?}");
+        assert!(c.get("kinds").is_none() && c["views"][0]["rows"][0].get("values").is_none());
+        assert!(narrowed(evaluate(d.path(), &Config::default(), src, None), Some("nope"), None).error.is_some());
+    }
+
+    #[test]
+    fn a_whole_number_goes_out_without_a_fraction() {
+        let j = |v: f64| serde_json::to_string(&BaseCell::Num { value: v }).unwrap();
+        assert_eq!(j(1996.0), r#"{"t":"num","value":1996}"#);
+        assert_eq!(j(-3.0), r#"{"t":"num","value":-3}"#);
+        assert_eq!(j(2.5), r#"{"t":"num","value":2.5}"#);
+        // and reads back as the same number
+        assert!(matches!(serde_json::from_str::<BaseCell>(&j(1996.0)).unwrap(), BaseCell::Num { value } if value == 1996.0));
     }
 
     #[test]

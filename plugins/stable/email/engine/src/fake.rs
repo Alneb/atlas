@@ -255,6 +255,28 @@ fn uids_in(spec: &str, have: &[u32]) -> BTreeSet<u32> {
     out
 }
 
+fn contains(hay: &[u8], needle: &[u8]) -> bool {
+    hay.windows(needle.len()).any(|w| w == needle)
+}
+
+/// The Date, Subject and Message-ID lines of a header (each with its folded lines), then the blank line.
+fn basic_fields(h: &[u8]) -> Vec<u8> {
+    let text = String::from_utf8_lossy(h);
+    let mut out = String::new();
+    let mut keep = false;
+    for line in text.split_inclusive("\r\n") {
+        if !line.starts_with([' ', '\t']) {
+            let name = line.split(':').next().unwrap_or("").to_ascii_lowercase();
+            keep = ["date", "subject", "message-id"].contains(&name.as_str());
+        }
+        if keep && line != "\r\n" {
+            out.push_str(line);
+        }
+    }
+    out.push_str("\r\n");
+    out.into_bytes()
+}
+
 fn header_of(raw: &[u8]) -> &[u8] {
     match raw.windows(4).position(|w| w == b"\r\n\r\n") {
         Some(i) => &raw[..i + 4],
@@ -568,8 +590,16 @@ impl Imap {
                     }
                     if items.contains("BODY.PEEK[HEADER]") || items.contains("BODY[HEADER]") {
                         let h = header_of(&m.raw);
-                        parts.extend(format!(" BODY[HEADER] {{{}}}\r\n", h.len()).bytes());
+                        // a header marked so is sent mis-sized, its characters counted instead of its bytes (as
+                        // Exchange is reported to do with raw UTF-8 names): the answer cannot be parsed
+                        let size = if contains(h, b"X-Fake-Missized:") { String::from_utf8_lossy(h).chars().count() } else { h.len() };
+                        parts.extend(format!(" BODY[HEADER] {{{size}}}\r\n").bytes());
                         parts.extend_from_slice(h);
+                    } else if items.contains("HEADER.FIELDS") {
+                        // the engine's fallback asks only fields with no names in them: date, subject, ids
+                        let h = basic_fields(header_of(&m.raw));
+                        parts.extend(format!(" BODY[HEADER.FIELDS (DATE SUBJECT MESSAGE-ID)] {{{}}}\r\n", h.len()).bytes());
+                        parts.extend_from_slice(&h);
                     }
                     if whole {
                         parts.extend(format!(" BODY[] {{{}}}\r\n", m.raw.len()).bytes());

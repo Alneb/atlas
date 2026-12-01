@@ -1,6 +1,7 @@
 <script lang="ts">
   // "Linked mentions" footer under a note (Obsidian's backlinks): the notes that link to it,
-  // grouped by note, each with its line. Hidden when nothing links here.
+  // grouped by note, each with its line; the lines that name it without a link; and the notes related to it with no
+  // link between them (links.rs `related`: shared links and tags, each with why). Hidden when there is none of these.
   import { errText } from "../lib/text";
   import { loadRaw, saveRaw } from "../lib/prefs";
   import { reloadOnChange } from "../lib/reload-on-change";
@@ -10,6 +11,7 @@
   import { openPath } from "../lib/dock";
   import { toast } from "../lib/state.svelte";
   import type { Backlink } from "../lib/types";
+  import type { RelatedNote } from "../lib/gen/RelatedNote";
   import Icon from "./Icon.svelte";
   let box = $state<HTMLElement>();
 
@@ -18,6 +20,7 @@
   let { path, open = false }: { path: string; open?: boolean } = $props();
   let links = $state<Backlink[]>([]);
   let unlinked = $state<Backlink[]>([]);
+  let related = $state<RelatedNote[]>([]);
   // svelte-ignore state_referenced_locally
   const KEY = open ? "atlas.backlinks.open.panel" : "atlas.backlinks.open";
   let expanded = $state(readOpen());
@@ -32,7 +35,8 @@
   }
 
   async function load() {
-    try { const b = await api.backlinks(path); links = b.links; unlinked = b.unlinked; } catch { links = []; unlinked = []; }
+    try { const b = await api.backlinks(path); links = b.links; unlinked = b.unlinked; related = b.related ?? []; }
+    catch { links = []; unlinked = []; related = []; }
   }
 
   /** Turn the mention into `[[name]]` in its note (the core edits that one line). */
@@ -67,7 +71,7 @@
   });
 </script>
 
-{#if links.length || unlinked.length}
+{#if links.length || unlinked.length || related.length}
   <section class="backlinks" class:open={expanded} bind:this={box}>
     <button class="head" onclick={toggle} aria-expanded={expanded}>
       <Icon name={expanded ? "chevron-down" : "chevron"} size={12} />
@@ -75,6 +79,7 @@
       <span class="title">Linked mentions</span> <span class="n">{links.length}</span>
       <span class="from">from {groups.length} note{groups.length === 1 ? "" : "s"}</span>
       {#if unlinked.length}<span class="from">· unlinked <span class="n soft">{unlinked.length}</span></span>{/if}
+      {#if related.length}<span class="from">· related <span class="n soft">{related.length}</span></span>{/if}
     </button>
     {#if expanded}
       <div class="list">
@@ -103,6 +108,14 @@
               <button class="ctx" onclick={() => openPath(u.source, u.line)} title="{u.source}:{u.line}"><span class="usrc">{shownName(u.source)}</span> {u.context}</button>
               <button class="linkbtn" onclick={() => link(u)} title="Turn this mention into [[{stem(path)}]]">Link</button>
             </div>
+          {/each}
+        {/if}
+        {#if related.length}
+          <h4 class="sub">Related notes <span class="n soft">{related.length}</span> <span class="hint">— near it, with no link between them</span></h4>
+          {#each related as r (r.path)}
+            <button class="rrow" onclick={() => openPath(r.path)} title={r.path} data-related={r.path}>
+              <Icon name="file-text" size={13} /><span class="name">{shownName(r.path)}</span><span class="why">{r.reason}</span>
+            </button>
           {/each}
         {/if}
       </div>
@@ -144,4 +157,9 @@
   .usrc { color: var(--heading); font-weight: 550; margin-right: 4px; }
   .linkbtn { flex: none; font-size: calc(11.5px * var(--ui-scale, 1)); padding: 1px 8px; border-radius: 999px; border: 1px solid var(--border-strong); color: var(--text-muted); }
   .linkbtn:hover { border-color: var(--accent); color: var(--accent); }
+  .rrow { display: flex; align-items: center; gap: 6px; padding: 3px 6px; border-radius: var(--radius-sm); text-align: left; min-width: 0;
+    font-size: calc(12.5px * var(--ui-scale, 1)); color: var(--heading); }
+  .rrow:hover { background: var(--bg-hover); }
+  .rrow .name { flex: none; font-weight: 550; }
+  .rrow .why { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-faint); font-size: .92em; }
 </style>

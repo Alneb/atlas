@@ -17,6 +17,7 @@ import { notePlaceAt } from "./math-context";
 import type { LinkTarget, Paper } from "../types";
 import { settings } from "../settings.svelte";
 import { localDay } from "../local-day";
+import { allBlocks } from "../blocks";
 import { splitFrontmatter } from "../property-model";
 import type { GatedSource } from "./completion-gate";
 
@@ -152,9 +153,13 @@ const BLOCKS: Block[] = [
   { label: "Bulleted list", detail: "-", template: "- ${}" },
   { label: "Numbered list", detail: "1.", template: "1. ${}" },
   { label: "Quote", detail: ">", template: "> ${}" },
-  ...["note", "tip", "important", "warning", "question", "example", "abstract", "quote"].map((k) => ({
+  ...["note", "tip", "important", "warning", "question", "example", "abstract", "quote", "theorem", "lemma", "definition", "proof"].map((k) => ({
     label: `Callout: ${k}`, detail: `> [!${k}]`, template: `> [!${k}] \${title}\n> \${}`,
   })),
+  // Obsidian's foldable callout stands for a toggle (no `<details>`: Obsidian shows that as raw HTML)
+  { label: "Toggle (folded callout)", detail: "> [!note]-", template: "> [!note]- ${title}\n> ${}" },
+  { label: "Highlight", detail: "==text==", template: "==${}==" },
+  { label: "Properties", detail: "--- at the top", template: "" },
   { label: "Math block", detail: "$$ … $$", template: "$$\n${}\n$$" },
   { label: "Aligned equations", detail: "\\begin{aligned}", template: "$$\\begin{aligned}\n${} &= ${} \\\\\n\\end{aligned}$$" },
   { label: "Inline math", detail: "$ … $", template: "$${}$" },
@@ -164,9 +169,34 @@ const BLOCKS: Block[] = [
   { label: "Footnote", detail: "[^1]", template: "[^${1}]" },
   { label: "Link to note", detail: "[[ ]]", template: "[[${}]]" },
   { label: "Embed", detail: "![[ ]]", template: "![[${}]]" },
+  { label: "Base", detail: "![[….base]]", template: "![[${}.base]]" },
   { label: "Date", detail: "today", template: "" },
   { label: "Time", detail: "now", template: "" },
 ];
+
+/** Atlas's blocks (the registry: views, Captures, Trash…), each as the `view` fence a note embeds it with: a block
+ *  type added later is offered with no list to keep. Shell parts (`bare`) are not things to put in a note. */
+function vaultBlocks(): Block[] {
+  return allBlocks().filter((b) => !b.bare).map((b) => ({ label: `Block: ${b.title}`, detail: `view · ${b.type}`, template: "```view\ntype: " + b.type + "\n```\n${}" }));
+}
+
+/** The note's properties: the caret into its frontmatter, made first (`---` lines at the top) when it has none. */
+function properties(view: EditorView, from: number, to: number): void {
+  const text = view.state.doc.toString();
+  const fm = /^---\r?\n([\s\S]*?)\r?\n?---(?:\r?\n|$)/.exec(text);
+  if (fm && !fm[1].trim()) {
+    // `---` twice with nothing between: a line for the first property
+    view.dispatch({ changes: [{ from: 4, insert: "\n" }, { from, to, insert: "" }], selection: { anchor: 4 } });
+    return;
+  }
+  if (fm) {
+    // the slash's word goes; the caret to the end of the last property (the line before the closing `---`)
+    const end = fm[0].trimEnd().length - 3 - (fm[0].includes("\r\n") ? 2 : 1);
+    view.dispatch({ changes: { from, to, insert: "" }, selection: { anchor: Math.max(4, end) } });
+    return;
+  }
+  view.dispatch({ changes: [{ from, to, insert: "" }, { from: 0, insert: "---\n\n---\n" }], selection: { anchor: 4 } });
+}
 
 /** `/` at the start of a line or after a space (outside math and code) opens the block menu. */
 export const slashSource = (ctx: CompletionContext): CompletionResult | null => {
@@ -178,13 +208,14 @@ export const slashSource = (ctx: CompletionContext): CompletionResult | null => 
   if (notePlaceAt(ctx.state, slash).kind !== "text") return null;
   return {
     from: slash + 1, // filter on what follows the slash; apply() removes the slash too
-    options: BLOCKS.map((b) => ({
+    options: [...BLOCKS, ...vaultBlocks()].map((b) => ({
       label: b.label,
       detail: b.detail,
       type: "keyword",
       boost: b.label.startsWith("Heading") || b.label === "To-do" ? 2 : 0,
       apply: (view, _c, afterSlash, to) => {
         const from = afterSlash - 1;
+        if (b.label === "Properties") return properties(view, from, to);
         if (b.label === "Date") return view.dispatch({ changes: { from, to, insert: today() }, selection: { anchor: from + 10 } });
         if (b.label === "Time") {
           const t = new Date().toTimeString().slice(0, 5);

@@ -28,19 +28,32 @@ fn quick(cmd: &Path, args: &[&str], limit: Duration) -> Option<String> {
     Some(out)
 }
 
-/// Installed font families (fontconfig), monospace ones only when `mono`.
+/// Installed font families, monospace ones only when `mono`: fontconfig's list where there is one (Linux), else
+/// the system's font folders read by typst-kit (Windows and macOS have no `fc-list`).
 pub fn fonts(mono: bool) -> Vec<Suggestion> {
     let args: &[&str] = if mono { &[":spacing=mono", "family"] } else { &[":", "family"] };
-    let Some(text) = quick(Path::new("fc-list"), args, Duration::from_secs(4)) else { return Vec::new() };
-    let mut fams: Vec<String> = text
-        .lines()
-        .filter_map(|l| l.split(',').next())
-        .map(|f| f.trim().to_string())
-        .filter(|f| !f.is_empty() && !f.starts_with('.'))
-        .collect();
+    let fams: Vec<String> = match quick(Path::new("fc-list"), args, Duration::from_secs(4)) {
+        Some(text) => text.lines().filter_map(|l| l.split(',').next()).map(str::to_string).collect(),
+        None => scanned_fonts(mono),
+    };
+    families(fams).into_iter().map(|f| Suggestion { value: f.clone(), label: f }).collect()
+}
+
+/// The families of the fonts in the system's folders (typst-kit's scan, as Typst documents find them).
+fn scanned_fonts(mono: bool) -> Vec<String> {
+    typst_kit::fonts::system()
+        .filter(|(_, info)| !mono || info.flags.contains(typst::text::FontFlags::MONOSPACE))
+        .map(|(_, info)| info.family)
+        .collect()
+}
+
+/// Trimmed, hidden ones (`.SF NS`) left out, sorted and each once whatever its case.
+fn families(list: Vec<String>) -> Vec<String> {
+    let mut fams: Vec<String> =
+        list.into_iter().map(|f| f.trim().to_string()).filter(|f| !f.is_empty() && !f.starts_with('.')).collect();
     fams.sort_by_key(|f| f.to_lowercase());
-    fams.dedup();
-    fams.into_iter().map(|f| Suggestion { value: f.clone(), label: f }).collect()
+    fams.dedup_by(|a, b| a.eq_ignore_ascii_case(b));
+    fams
 }
 
 /// The serif fonts the interface carries itself (ui/src/main.ts), first for notes: they work on every device.
@@ -82,4 +95,24 @@ pub fn suggestions() -> Suggestions {
         ("ui.ui_font".to_string(), all.clone()),
         ("editor.prose_font".to_string(), bundled_prose().into_iter().chain(all).collect()),
     ])
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn font_families_are_listed_once_sorted_without_hidden_ones() {
+        let got = families(vec![" Fira Code".into(), "arial".into(), "Arial".into(), ".SF NS".into(), "".into(), "DejaVu Sans".into()]);
+        assert_eq!(got, vec!["arial", "DejaVu Sans", "Fira Code"]);
+    }
+
+    /// Where there is no fontconfig (Windows, macOS) the system's folders are read instead: never an error, and the
+    /// monospace list is part of the whole one.
+    #[test]
+    fn scanned_fonts_keep_monospace_ones_within_all() {
+        let all = scanned_fonts(false);
+        let mono = scanned_fonts(true);
+        assert!(mono.iter().all(|f| all.contains(f)), "{mono:?}");
+    }
 }

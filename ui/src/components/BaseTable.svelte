@@ -36,9 +36,13 @@
   let host: HTMLElement;
   let width = $state(0);
 
+  // An edit's reload and the watcher's may overlap: only the latest answer is kept, so an older one arriving last
+  // never puts back the columns or values just changed.
+  let loadSeq = 0;
   async function load() {
-    try { res = await api.base(path, thisPath); error = res.error ?? ""; }
-    catch (e) { error = errText(e); }
+    const seq = ++loadSeq;
+    try { const r = await api.base(path, thisPath); if (seq === loadSeq) { res = r; error = r.error ?? ""; } }
+    catch (e) { if (seq === loadSeq) error = errText(e); }
   }
 
   /** An embed that names its view (`![[x.base#View]]`, a page's `{view: base, table: …}`) shows that view alone. */
@@ -60,13 +64,17 @@
     try { await api.setProperty({ path: note, key, text: "", list: Array.isArray(value), value }); await load(); }
     catch (e) { fail(`Could not change ${key}`)(e); }
   }
+  // a double click on "+ New" makes one note, not two
+  let creating = false;
   async function newRow() {
-    if (!view) return;
+    if (!view || creating) return;
+    creating = true;
     try {
       const r = await api.baseRow(path, view.name);
       openPath(r.path);
       if (!r.matches) toast("Created " + shownPath(r.path), "It does not show in this view yet: fill the properties its filters ask for.");
     } catch (e) { fail("Could not create the note")(e); }
+    finally { creating = false; }
   }
 
   onMount(() => {

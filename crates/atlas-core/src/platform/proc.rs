@@ -92,6 +92,73 @@ pub fn stop_group(pid: u32, how: Stop) {
     }
 }
 
+/// A helper's processes held together on Windows, where no group outlives its leader: the helper is put in a job
+/// object that ends everything still in it when its last handle closes — the helper stopped, or the core gone, even
+/// killed — so a worker or a `cmd /c` child it started is not left running. A program it opens that must stay (a
+/// viewer) can leave the job (`CREATE_BREAKAWAY_FROM_JOB`). Unix keeps the process group ([`own_group`],
+/// [`stop_group`]): nothing here.
+pub struct Job {
+    #[cfg(windows)]
+    handle: windows_sys::Win32::Foundation::HANDLE,
+}
+
+// SAFETY: a job object handle may be used and closed from any thread
+#[cfg(windows)]
+unsafe impl Send for Job {}
+#[cfg(windows)]
+unsafe impl Sync for Job {}
+
+impl Job {
+    /// The job of `child`, just spawned. Where none can be made, it holds nothing.
+    pub fn of(child: &tokio::process::Child) -> Self {
+        #[cfg(not(windows))]
+        {
+            let _ = child;
+            Self {}
+        }
+        #[cfg(windows)]
+        {
+            use windows_sys::Win32::Foundation::CloseHandle;
+            use windows_sys::Win32::System::JobObjects::{
+                AssignProcessToJobObject, CreateJobObjectW, JobObjectExtendedLimitInformation, SetInformationJobObject,
+                JOBOBJECT_EXTENDED_LIMIT_INFORMATION, JOB_OBJECT_LIMIT_BREAKAWAY_OK, JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE,
+            };
+            let none = Self { handle: std::ptr::null_mut() };
+            let Some(process) = child.raw_handle() else { return none };
+            // SAFETY: an unnamed job with default security; its handle is closed here on failure, or by Drop
+            unsafe {
+                let job = CreateJobObjectW(std::ptr::null(), std::ptr::null());
+                if job.is_null() {
+                    return none;
+                }
+                let mut info = JOBOBJECT_EXTENDED_LIMIT_INFORMATION::default();
+                info.BasicLimitInformation.LimitFlags = JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE | JOB_OBJECT_LIMIT_BREAKAWAY_OK;
+                let set = SetInformationJobObject(
+                    job,
+                    JobObjectExtendedLimitInformation,
+                    (&info as *const JOBOBJECT_EXTENDED_LIMIT_INFORMATION).cast(),
+                    std::mem::size_of_val(&info) as u32,
+                );
+                if set == 0 || AssignProcessToJobObject(job, process as _) == 0 {
+                    CloseHandle(job);
+                    return none;
+                }
+                Self { handle: job }
+            }
+        }
+    }
+}
+
+#[cfg(windows)]
+impl Drop for Job {
+    fn drop(&mut self) {
+        if !self.handle.is_null() {
+            // SAFETY: the handle is this value's own, closed once; the last handle closing ends what is left in the job
+            unsafe { windows_sys::Win32::Foundation::CloseHandle(self.handle) };
+        }
+    }
+}
+
 /// The program outlives the one starting it: not in its group (Unix), not on its console (Windows).
 pub fn detach(cmd: &mut std::process::Command) {
     #[cfg(unix)]

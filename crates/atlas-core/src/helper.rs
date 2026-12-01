@@ -39,7 +39,8 @@ type Reply = oneshot::Sender<std::result::Result<Value, String>>;
 
 /// Where the core's lines to a helper go: a process's stdin, or a JS helper's context (js_helper.rs).
 enum Input {
-    Pipe { stdin: tokio::sync::Mutex<tokio::process::ChildStdin>, pid: Option<u32> },
+    /// `_job`: on Windows, what ends the helper's own children with it (platform/proc.rs `Job`)
+    Pipe { stdin: tokio::sync::Mutex<tokio::process::ChildStdin>, pid: Option<u32>, _job: crate::platform::proc::Job },
     Js(crate::js_helper::Handle),
 }
 
@@ -95,8 +96,9 @@ pub struct Helpers {
     /// every other plugin's calls go through `slots`); kept apart from the slots, which `stop` removes
     starting: Arc<Mutex<HashMap<String, Arc<Mutex<()>>>>>,
     /// the vault's routes, answering the helpers' calls back in-process (helper_api.rs); unset where nothing serves the
-    /// vault (`atlas mcp` running a helper itself), and a call is then answered 503
-    routes: Arc<std::sync::OnceLock<axum::Router>>,
+    /// vault (`atlas mcp` running a helper itself), and a call is then answered 503. The router holds the vault's
+    /// state, which holds these helpers: a cycle, broken by [`Helpers::shutdown`] when the vault stops.
+    routes: Arc<Mutex<Option<axum::Router>>>,
 }
 
 fn manifest_stamp(root: &Path, id: &str) -> Option<std::time::SystemTime> {
@@ -139,7 +141,14 @@ impl Helpers {
 
     /// The routes the helpers' calls go through (the server, once the vault's router exists).
     pub fn answer_with(&self, routes: axum::Router) {
-        let _ = self.routes.set(routes);
+        *self.routes.lock().unwrap_or_else(|e| e.into_inner()) = Some(routes);
+    }
+
+    /// The vault stopped (a guest closed, the core stopping): every helper stopped and the routes let go, so the
+    /// vault's state (which holds these helpers) is freed instead of living on through the cycle with its processes.
+    pub fn shutdown(&self) {
+        self.stop_all();
+        self.routes.lock().unwrap_or_else(|e| e.into_inner()).take();
     }
 
     /// `stopped`, `running`, or `crashed` (died too often; `restart` clears it).
@@ -248,7 +257,7 @@ impl Helpers {
         let (Some(stdin), Some(stdout), Some(stderr)) = (stdin, stdout, stderr) else {
             return Err(Error::CommandFailed(format!("plugin {id}: helper: no pipes")));
         };
-        let input = Input::Pipe { stdin: tokio::sync::Mutex::new(stdin), pid: child.id() };
+        let input = Input::Pipe { stdin: tokio::sync::Mutex::new(stdin), pid: child.id(), _job: crate::platform::proc::Job::of(&child) };
         let r = Arc::new(Running { input, waiting: Mutex::default(), next: AtomicU64::new(1), stamp, used: Mutex::new(now) });
         log(&self.root, id, &format!("[atlas] helper started: {run}"));
 
@@ -344,7 +353,8 @@ impl Helpers {
             return;
         };
         if let Some(call) = crate::helper_api::Call::parse(&msg) {
-            let (routes, id, r) = (self.routes.get().cloned(), id.to_string(), r.clone());
+            let routes = self.routes.lock().unwrap_or_else(|e| e.into_inner()).clone();
+            let (id, r) = (id.to_string(), r.clone());
             tokio::spawn(async move {
                 let (n, status, body) = match call {
                     Err((n, why)) => (n, 400, CallReply::Json(json!({ "error": why }))),
@@ -613,6 +623,24 @@ for line in sys.stdin:
         assert_eq!(plugins::helper_idle(t.path(), "h"), Ok(Some(Duration::from_secs(600))));
         std::fs::write(t.path().join(".atlas/plugins/h/plugin.toml"), "title = \"H\"\n[helper]\nrun = \"true\"\nidle = \"soon\"\n").unwrap();
         assert!(plugins::helper_idle(t.path(), "h").unwrap_err().contains("not a length"));
+    }
+
+    /// A vault that stops (a guest closed) stops its helpers and lets go of its router: the router holds the vault's
+    /// state, which holds the helpers, so before this they lived on, processes and all.
+    #[tokio::test]
+    async fn shutdown_stops_every_helper_and_lets_the_routes_go() {
+        let t = tempfile::tempdir().unwrap();
+        let d = t.path().join(".atlas/plugins/j");
+        std::fs::create_dir_all(&d).unwrap();
+        std::fs::write(d.join("plugin.toml"), "title = \"J\"\n[helper]\njs = \"helper.js\"\n").unwrap();
+        std::fs::write(d.join("helper.js"), r#"atlas.method("echo", (p) => p);"#).unwrap();
+        let h = Helpers::new(t.path(), EventBus::default());
+        h.answer_with(axum::Router::new());
+        assert_eq!(h.call("j", "echo", json!(1), CALL_TIMEOUT).await.unwrap(), json!(1));
+        assert_eq!(h.state("j"), "running");
+        h.shutdown();
+        assert_eq!(h.state("j"), "stopped");
+        assert!(h.routes.lock().unwrap().is_none(), "the cycle through the router is broken");
     }
 
     /// `[helper] js`: the same calls, events, failures and idle stop as a process, from a script run in the core.

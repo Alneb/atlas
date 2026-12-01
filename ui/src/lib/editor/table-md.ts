@@ -94,3 +94,55 @@ export function caretIn(source: string, drawn: string, k: number): number | null
   }
   return k === 0 ? 0 : i; // a click at the very start: before any markup (`|[[x|alias]]`, not `[[x||alias]]`)
 }
+
+// --- Tab in a table's source lines (Obsidian's table editor): cell to cell, the table aligned as it goes ----------
+
+const width = (s: string) => [...s].length;
+const pad = (s: string, w: number) => s + " ".repeat(Math.max(0, w - width(s)));
+
+/** The table's lines with every column as wide as its widest cell (at least 3, a separator's dashes), its
+ *  separator cells keeping their alignment marks. */
+export function alignedLines(t: Pick<Table, "rows" | "aligns">): string[] {
+  const widths = t.aligns.map((_, c) => Math.max(3, ...t.rows.map((r) => width(r[c] ?? ""))));
+  const sep = t.aligns.map((a, c) => {
+    const w = widths[c], al = alignOf(a.trim());
+    return al === "center" ? `:${"-".repeat(w - 2)}:` : al === "left" ? `:${"-".repeat(w - 1)}` : al === "right" ? `${"-".repeat(w - 1)}:` : "-".repeat(w);
+  });
+  const row = (cells: string[]) => `| ${cells.map((x, c) => pad(x ?? "", widths[c])).join(" | ")} |`;
+  return [row(t.rows[0]), `| ${sep.join(" | ")} |`, ...t.rows.slice(1).map(row)];
+}
+
+/** The cell a caret `col` characters into a table line is in: the count of unescaped pipes before it, less the first. */
+export function cellAt(line: string, col: number): number {
+  let n = 0;
+  for (let i = 0; i < col && i < line.length; i++) {
+    if (line[i] === "\\" && line[i + 1] === "|") i++;
+    else if (line[i] === "|") n++;
+  }
+  return Math.max(0, n - (line.trimStart().startsWith("|") ? 1 : 0));
+}
+
+/** Tab (`dir` 1) or Shift+Tab (-1) from line `line` (0-based within the table: 0 the header, 1 the separator), cell
+ *  `cell`: the table's lines aligned, and the line and the column the caret goes to (the end of that cell's text).
+ *  Past the last cell, Tab adds a row; before the first, Shift+Tab stays. */
+export function tabInTable(t: Table, line: number, cell: number, dir: 1 | -1): { lines: string[]; line: number; col: number } {
+  const rows = t.rows.map((r) => [...r]);
+  const cols = t.aligns.length;
+  // as rows of the model (0 the header, the body after it): the separator row is no place to stop
+  let r = line <= 1 ? 0 : line - 1, c = Math.min(cell, cols - 1) + dir;
+  if (line === 1) c = dir > 0 ? 0 : cols - 1; // from the separator: to the row below (or the header's last cell)
+  if (c >= cols) { r++; c = 0; }
+  if (c < 0) { if (r === 0) c = 0; else { r--; c = cols - 1; } }
+  if (r >= rows.length) rows.push(Array(cols).fill(""));
+  const out = alignedLines({ rows, aligns: t.aligns });
+  const at = r === 0 ? 0 : r + 1; // back to the table's lines
+  // the caret after the cell's text: found on the aligned line itself, past the cell's opening pipe and its space
+  const text = out[at];
+  let pipes = 0, i = 0;
+  for (; i < text.length; i++) {
+    if (text[i] === "\\" && text[i + 1] === "|") i++;
+    else if (text[i] === "|" && ++pipes === c + 1) break;
+  }
+  return { lines: out, line: at, col: i + 2 + (rows[r][c] ?? "").length };
+}
+

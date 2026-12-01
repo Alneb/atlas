@@ -21,10 +21,15 @@ fn fits(d: &Path) -> bool {
     std::fs::read_to_string(d.join("core-types")).map_or(true, |s| s.trim() == CORE_TYPES)
 }
 
-/// Where `packaging/install.sh` puts the UI: `$XDG_DATA_HOME/atlas/ui` (`~/.local/share/atlas/ui`).
+/// Where `packaging/install.sh` puts the UI: `$XDG_DATA_HOME/atlas/ui` (`~/.local/share/atlas/ui`), when it was
+/// built for this core. Unlike the Vite dev folder, an installed UI must carry its stamp: one left there by an old
+/// install (from before the stamp) would otherwise shadow the interface built into a newer program.
 pub fn installed() -> Option<PathBuf> {
-    let d = crate::platform::dirs::atlas(crate::platform::dirs::Base::Data).join("ui");
-    d.join("index.html").is_file().then_some(d)
+    installed_in(&crate::platform::dirs::atlas(crate::platform::dirs::Base::Data).join("ui"))
+}
+
+fn installed_in(d: &Path) -> Option<PathBuf> {
+    (d.join("index.html").is_file() && d.join("core-types").is_file() && fits(d)).then(|| d.to_path_buf())
 }
 
 /// A file of the installed UI: its bytes and content type. Only plain relative paths (no `..`).
@@ -72,5 +77,16 @@ mod tests {
         assert!(fits(d.path()));
         std::fs::write(d.path().join("core-types"), "0123456789abcdef").unwrap();
         assert!(!fits(d.path()));
+    }
+
+    #[test]
+    fn an_installed_interface_needs_its_stamp() {
+        let d = tempfile::tempdir().unwrap();
+        std::fs::write(d.path().join("index.html"), "<p>old</p>").unwrap();
+        assert!(installed_in(d.path()).is_none(), "no stamp: an old install, not taken");
+        std::fs::write(d.path().join("core-types"), CORE_TYPES).unwrap();
+        assert_eq!(installed_in(d.path()).as_deref(), Some(d.path()));
+        std::fs::write(d.path().join("core-types"), "0123456789abcdef").unwrap();
+        assert!(installed_in(d.path()).is_none());
     }
 }

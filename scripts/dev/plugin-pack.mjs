@@ -47,6 +47,18 @@ function args(argv) {
 }
 
 /** The top-level `key = "value"` of a plugin.toml (before its first table): enough for title and version. */
+/** A manifest's `[permissions]` (net, secrets, exec) for the index, so the store says what a plugin may do before it
+ *  is installed; null when it asks for nothing. Read as plugins.rs reads it, for these three keys. */
+export function permissionsOf(text) {
+  const table = text.match(/^\[permissions\][^\n]*\n([\s\S]*?)(?=^\[|(?![\s\S]))/m)?.[1] ?? "";
+  const list = (key) => {
+    const m = table.match(new RegExp(`^${key}\\s*=\\s*\\[([\\s\\S]*?)\\]`, "m"));
+    return m ? [...m[1].matchAll(/"([^"]*)"/g)].map((x) => x[1]) : [];
+  };
+  const p = { net: list("net"), secrets: /^secrets\s*=\s*true\b/m.test(table), exec: list("exec") };
+  return p.net.length || p.secrets || p.exec.length ? p : null;
+}
+
 function manifestField(text, key) {
   const head = text.split(/^\[/m)[0];
   return head.match(new RegExp(`^${key}\\s*=\\s*"([^"]*)"`, "m"))?.[1];
@@ -190,6 +202,9 @@ function pack(o) {
       // a plugin without an engine is plain files: every platform; one with an engine runs where it was built
       platforms: engine ? [...targets].sort() : "any",
       file,
+      // what it may do (Settings' "May …", shown before installing)
+      permissions: permissionsOf(text),
+      has_helper: /^\[helper\]/m.test(text),
       size: statSync(join(out, file)).size,
       sha256: sha256(join(out, file)),
     });

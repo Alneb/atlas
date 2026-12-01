@@ -70,9 +70,12 @@ impl Mail {
         if params.get("settings").is_some() {
             let was = account::all(&self.params());
             let now = account::all(params);
-            for a in was.iter().flatten() {
-                if !now.iter().flatten().any(|b| b == a) {
-                    self.drop_conns(&a.name);
+            // an account removed or changed: its connections and its last status (an error about the old card)
+            // go; one new or changed starts from nothing kept
+            for a in was.iter().flatten().chain(now.iter().flatten()) {
+                let same = was.iter().flatten().any(|x| x == a) && now.iter().flatten().any(|x| x == a);
+                if !same {
+                    self.fresh_start(&a.name);
                 }
             }
             let mut p = self.params.lock().unwrap();
@@ -80,6 +83,24 @@ impl Mail {
             if let Some(s) = params.get("secrets").filter(|s| s.as_object().is_some_and(|o| !o.is_empty())) {
                 p["secrets"] = s.clone();
             }
+        }
+    }
+
+    /// Nothing kept from an account's earlier card or sign-in: its pooled connections and its last status.
+    pub fn fresh_start(&self, account: &str) {
+        self.drop_conns(account);
+        self.statuses.lock().unwrap().remove(account);
+    }
+
+    /// Secrets the engine itself renewed (a rotated refresh token, a new sign-in's), kept with the settings it works
+    /// from until a call carries the page's saved copy.
+    pub fn keep_secrets(&self, secrets: &std::collections::HashMap<String, String>) {
+        if secrets.is_empty() {
+            return;
+        }
+        let mut p = self.params.lock().unwrap();
+        for (k, v) in secrets {
+            p["secrets"][k.as_str()] = json!(v);
         }
     }
 

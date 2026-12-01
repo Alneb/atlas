@@ -11,6 +11,8 @@ use std::path::{Path, PathBuf};
 pub const PIECE: u64 = 4 << 20;
 /// A tool's answer is cut to this many characters (a file read whole, a long build log).
 const RESULT_CHARS: usize = 4000;
+/// A tool call's strings, as long as the view shows them (an edit's old and new text, a file written).
+const INPUT_CHARS: usize = 6000;
 
 /// The folder Claude Code keeps the conversations of a session started in `cwd`.
 pub fn project_dir(account: &Path, cwd: &Path) -> PathBuf {
@@ -164,18 +166,32 @@ fn block(b: &Value) -> Option<Value> {
     match b["type"].as_str()? {
         "text" => Some(json!({ "kind": "text", "text": b["text"].as_str()? })),
         "thinking" => b["thinking"].as_str().filter(|t| !t.trim().is_empty()).map(|t| json!({ "kind": "thinking", "text": t })),
-        "tool_use" => Some(json!({ "kind": "tool", "name": b["name"].as_str().unwrap_or("tool"), "what": what(&b["input"]) })),
+        // the call's own input too (its strings cut), so the view draws each tool in its shape (a command, an edit's
+        // diff, a file written, a to-do list); its id pairs it with its answer when several run at once
+        "tool_use" => Some(json!({ "kind": "tool", "name": b["name"].as_str().unwrap_or("tool"), "what": what(&b["input"]), "input": trimmed(&b["input"]), "id": b["id"].as_str().unwrap_or_default() })),
         "tool_result" => {
             let text = match &b["content"] {
                 Value::String(s) => s.clone(),
-                Value::Array(parts) => parts.iter().filter_map(|p| p["text"].as_str()).collect::<Vec<_>>().join("\n"),
+                // a picture among the parts (a screenshot read): said, not dropped
+                Value::Array(parts) => parts.iter().filter_map(|p| p["text"].as_str().map(str::to_string).or_else(|| (p["type"] == "image").then(|| "[picture]".to_string()))).collect::<Vec<_>>().join("\n"),
                 _ => String::new(),
             };
             let cut = text.chars().count() > RESULT_CHARS;
             let text = if cut { format!("{}\n…", text.chars().take(RESULT_CHARS).collect::<String>()) } else { text };
-            Some(json!({ "kind": "result", "text": text, "error": b["is_error"] == true }))
+            Some(json!({ "kind": "result", "text": text, "error": b["is_error"] == true, "for": b["tool_use_id"].as_str().unwrap_or_default() }))
         }
         _ => None,
+    }
+}
+
+/// A tool call's input as the view needs it: every string cut to [`INPUT_CHARS`] (a file written whole, a long prompt),
+/// the shape kept.
+fn trimmed(v: &Value) -> Value {
+    match v {
+        Value::String(s) if s.chars().count() > INPUT_CHARS => json!(format!("{}\n…", s.chars().take(INPUT_CHARS).collect::<String>())),
+        Value::Array(a) => Value::Array(a.iter().take(200).map(trimmed).collect()),
+        Value::Object(o) => Value::Object(o.iter().map(|(k, x)| (k.clone(), trimmed(x))).collect()),
+        x => x.clone(),
     }
 }
 
@@ -226,7 +242,8 @@ mod tests {
         let entries: Vec<Value> = lines.iter().filter_map(entry).collect();
         let roles: Vec<&str> = entries.iter().map(|e| e["role"].as_str().unwrap()).collect();
         assert_eq!(roles, ["user", "assistant", "assistant", "tool", "assistant", "summary"], "a compaction summary is not the person");
-        assert_eq!(entries[2]["blocks"][0], json!({ "kind": "tool", "name": "Bash", "what": "List files" }));
+        assert_eq!(entries[2]["blocks"][0], json!({ "kind": "tool", "name": "Bash", "what": "List files", "input": { "command": "ls\nmore", "description": "List files" }, "id": "" }));
+        assert_eq!(trimmed(&json!({ "content": "x".repeat(INPUT_CHARS + 5) }))["content"].as_str().unwrap().chars().count(), INPUT_CHARS + 2);
         assert_eq!(entries[3]["blocks"][0]["text"], "a.md");
         assert_eq!(entries[4]["blocks"][0]["text"], "It is **energy**: $$E=mc^2$$");
 

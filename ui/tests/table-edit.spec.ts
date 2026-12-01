@@ -1,6 +1,6 @@
 import { test, expect, type APIRequestContext, type Page } from "@playwright/test";
 import { openFile } from "./open";
-import { caretIn, tableOps, alignOf, linesOf } from "../src/lib/editor/table-md";
+import { caretIn, tableOps, alignOf, linesOf, tableAt, tabInTable, cellAt } from "../src/lib/editor/table-md";
 
 // Tables edited in place: a cell's own markdown
 // edited, Tab / Enter to move on, + row / + column / −, and the note's text changed only in that table.
@@ -166,3 +166,20 @@ test("Tab past the last cell adds a row; the right-click menu inserts, aligns an
   await page.keyboard.press("Tab");
   await expect.poll(() => read(request)).toContain("| 1963 | the **model** |\n| Kanamori |  |  |\n| Mott |");
 });
+
+// Tab in a table's source lines (Obsidian's table editor): cell to cell past the separator, a new row after the last
+// cell, Shift+Tab back; the table aligned each time, its alignment marks kept.
+test("Tab in a table's source goes cell to cell and aligns the table", () => {
+  const src = ["| a | bb |", "|---|:-:|", "| long cell | x |"];
+  const doc = { lines: src.length, line: (n: number) => ({ text: src[n - 1] }), lineAt: () => ({ number: 1 }) };
+  const t = tableAt(doc, 0)!;
+  const next = tabInTable(t, 0, cellAt(src[0], 2), 1);
+  expect(next.lines).toEqual(["| a         | bb  |", "| --------- | :-: |", "| long cell | x   |"]);
+  expect(next.lines[next.line].slice(0, next.col)).toBe("| a         | bb");
+  const added = tabInTable(t, 2, cellAt(src[2], 14), 1);
+  expect(added.lines).toHaveLength(4);
+  expect([added.line, added.col]).toEqual([3, 2]);
+  const back = tabInTable(t, 2, 0, -1);
+  expect(back.lines[back.line].slice(0, back.col)).toBe("| a         | bb");
+});
+

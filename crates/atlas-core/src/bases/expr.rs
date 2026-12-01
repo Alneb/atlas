@@ -525,9 +525,11 @@ fn eval_call(callee: &Expr, args: &[Expr], ctx: &dyn Context, scope: Option<&Sco
     // free functions: link(), date(), number()
     if let Expr::Ident(f) = callee {
         match f.as_str() {
+            // link(path) and Obsidian's link(path, display): the cell shows `display`, opens `path`
             "link" => {
                 let a = args.first().map(|e| eval_scoped(e, ctx, scope)).unwrap_or(Val::Null);
-                return Val::Link(to_plain(&a));
+                let shown = args.get(1).map(|e| to_plain(&eval_scoped(e, ctx, scope)));
+                return link_to(&to_plain(&a), shown.as_deref());
             }
             "date" => {
                 let a = args.first().map(|e| eval_scoped(e, ctx, scope)).unwrap_or(Val::Null);
@@ -580,6 +582,8 @@ fn eval_call(callee: &Expr, args: &[Expr], ctx: &dyn Context, scope: Option<&Sco
             };
             match method.as_str() {
                 "hasProperty" => return Val::Bool(ctx.has_property(&first)),
+                // file.asLink() / file.asLink("display"): the row's own note as a link
+                "asLink" => return link_to(&to_plain(&ctx.file_field("path")), plain.first().map(String::as_str)),
                 "inFolder" => {
                     let dir = first.trim_matches('/');
                     let folder = to_plain(&ctx.file_field("folder"));
@@ -803,6 +807,18 @@ fn shifted(d: chrono::NaiveDateTime, v: &Val, sign: i64) -> Option<chrono::Naive
     }
 }
 
+/// A link to `target` (a path, a name or a `[[wikilink]]`, its own alias dropped), shown as `display` when given and
+/// not empty — kept as `target|display`, the wikilink's own shape, which the cell splits.
+fn link_to(target: &str, display: Option<&str>) -> Val {
+    let t = target.trim();
+    let t = t.strip_prefix("[[").and_then(|x| x.strip_suffix("]]")).unwrap_or(t);
+    let t = t.split('|').next().unwrap_or(t).trim();
+    match display.map(str::trim).filter(|d| !d.is_empty()) {
+        Some(d) => Val::Link(format!("{t}|{d}")),
+        None => Val::Link(t.to_string()),
+    }
+}
+
 /// Plain string projection of a value (for concatenation / coercion).
 fn to_plain(v: &Val) -> String {
     match v {
@@ -837,6 +853,7 @@ mod tests {
         fn file_field(&self, name: &str) -> Val {
             match name {
                 "name" => Val::Str("Sample".into()),
+                "path" => Val::Str("notes/Sample.md".into()),
                 "folder" => Val::Str("notes".into()),
                 "tags" => Val::List(vec![Val::Str("physics/dmft".into())]),
                 "links" => Val::List(vec![Val::Link("Hubbard".into())]),
@@ -917,6 +934,11 @@ mod tests {
         assert!(run("file.hasTag(\"x\", \"#Physics\")", &ctx).truthy(), "any of, case-insensitive");
         assert!(!run("file.hasTag(\"phys\")", &ctx).truthy());
         assert!(run("file.hasLink(\"Hubbard\")", &ctx).truthy() && !run("file.hasLink(\"Other\")", &ctx).truthy());
+        // Obsidian's two-argument link and file.asLink: the target kept, the display after the bar
+        assert!(matches!(run("link(\"refs/papers/k/k.md\", \"A title\")", &ctx), Val::Link(t) if t == "refs/papers/k/k.md|A title"));
+        assert!(matches!(run("link(\"[[k|old]]\", \"new\")", &ctx), Val::Link(t) if t == "k|new"));
+        assert!(matches!(run("link(\"k\", \"\")", &ctx), Val::Link(t) if t == "k"));
+        assert!(matches!(run("file.asLink(\"Shown\")", &ctx), Val::Link(t) if t == "notes/Sample.md|Shown"));
     }
 
     #[test]

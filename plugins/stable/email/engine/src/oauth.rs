@@ -197,6 +197,15 @@ static TOKENS: LazyLock<Mutex<HashMap<String, Cached>>> = LazyLock::new(Default:
 /// background sync uses the new one before the core stores it.
 static ROTATED: LazyLock<Mutex<HashMap<String, String>>> = LazyLock::new(Default::default);
 
+/// A sign-in done: its refresh token handed to the page to keep, and in force at once. A token Microsoft or Google
+/// rotated under the earlier sign-in would otherwise still win over it ([`current_refresh`]) — and be handed back over
+/// the new one — so the account kept signing in as before until the plugin restarted.
+fn signed_in(account: &str, refresh: &str) -> Value {
+    let key = format!("accounts.{account}.oauth_refresh");
+    ROTATED.lock().unwrap().insert(key.clone(), refresh.to_string());
+    json!({ "signed_in": true, "_secrets": { key: refresh } })
+}
+
 /// The rotated refresh tokens, without handing them back yet.
 pub fn rotated_peek() -> HashMap<String, String> {
     ROTATED.lock().unwrap().clone()
@@ -413,7 +422,7 @@ pub fn finish(redirect: Option<&str>, wait: u64, post: &Post) -> Result<Value, S
         }
         let j = post(&idp.token_url, &idp.form(&grant))?;
         let rt = j["refresh_token"].as_str().ok_or_else(|| format!("sign-in failed: {}", refused(&j)))?;
-        Ok(json!({ "signed_in": true, "_secrets": { format!("accounts.{account}.oauth_refresh"): rt } }))
+        Ok(signed_in(&account, rt))
     };
     match pending {
         Pending::Automatic { account, idp, verifier, redirect, answer } => {
@@ -438,7 +447,7 @@ pub fn finish(redirect: Option<&str>, wait: u64, post: &Post) -> Result<Value, S
                 std::thread::sleep(Duration::from_secs(interval));
                 let j = post(&idp.token_url, &idp.form(&[("grant_type", "urn:ietf:params:oauth:grant-type:device_code"), ("device_code", &device_code)]))?;
                 if let Some(rt) = j["refresh_token"].as_str() {
-                    return Ok(json!({ "signed_in": true, "_secrets": { format!("accounts.{account}.oauth_refresh"): rt } }));
+                    return Ok(signed_in(&account, rt));
                 }
                 if !matches!(j["error"].as_str(), Some("authorization_pending" | "slow_down")) {
                     return Err(format!("sign-in failed: {}", refused(&j)));
@@ -452,6 +461,16 @@ pub fn finish(redirect: Option<&str>, wait: u64, post: &Post) -> Result<Value, S
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// A new sign-in's refresh token is in force at once, over one rotated under the earlier sign-in.
+    #[test]
+    fn a_new_sign_in_wins_over_an_old_rotated_token() {
+        ROTATED.lock().unwrap().insert("accounts.signin-test.oauth_refresh".into(), "old-rotated".into());
+        let out = signed_in("signin-test", "fresh");
+        assert_eq!(out["_secrets"]["accounts.signin-test.oauth_refresh"], "fresh");
+        assert_eq!(rotated_peek().get("accounts.signin-test.oauth_refresh").map(String::as_str), Some("fresh"));
+        ROTATED.lock().unwrap().remove("accounts.signin-test.oauth_refresh");
+    }
 
     #[test]
     fn refusals_are_said_plainly() {

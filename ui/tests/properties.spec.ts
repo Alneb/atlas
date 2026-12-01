@@ -158,11 +158,12 @@ test("editable: the panel's rows in the note, a value typed in place keeps its f
   await expect(page.getByTestId("properties-panel")).toHaveCount(0);
   await expect(ed.locator(".cm-content")).not.toContainText("type: Concept");
   const rating = rows.getByLabel("rating: number");
+  await rating.evaluate((el) => { (el as HTMLElement & { kept?: number }).kept = 1; }); // the same element after the edit?
   await rating.fill("4");
-  await rating.press("Enter");
+  await rating.press("Enter"); // Enter commits (the field lets go of the caret, by design)
   await expect.poll(() => text(page)).toBe("---\ntype: Concept\nrating: 4\n---\nBody.\n");
-  // the rows were not drawn again for the new value: the field still has the keys
-  await expect(rating).toBeFocused();
+  // the rows were not drawn again for the new value: the very same field is still there
+  expect(await rating.evaluate((el) => (el as HTMLElement & { kept?: number }).kept)).toBe(1);
   await rows.getByLabel("Add a property").fill("tags");
   await rows.getByLabel("Add a property").press("Enter");
   await expect.poll(() => text(page)).toContain("tags:\n---");
@@ -197,7 +198,7 @@ test("panel: known names and values are offered, [[ offers notes, an address and
   await request.put("/api/file", { headers: H, data: { path: "props/known-c.md", text: "---\nmood: tense\nsource: https://example.org/x\nwhere: \"\"\n---\nC.\n" } });
   await note(page, "props/known-c.md", "panel");
   const panel = page.getByTestId("properties-panel");
-  const options = (id: string) => panel.locator(`datalist#${id} option`).evaluateAll((os) => os.map((o) => (o as HTMLOptionElement).value));
+  const options = (id: string) => panel.locator(`datalist[id^="${id}"] option`).evaluateAll((os) => os.map((o) => (o as HTMLOptionElement).value));
   const offered = (key: string) => panel.locator(`[data-key="${key}"] [role="option"] .label`).allInnerTexts();
   // a new property: the names the vault's notes use (venue is only in another note)
   await expect.poll(() => options("prop-keys")).toContain("venue");

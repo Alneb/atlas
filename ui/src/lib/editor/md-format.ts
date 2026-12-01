@@ -4,6 +4,8 @@ import { EditorSelection, type ChangeSpec } from "@codemirror/state";
 import { EditorView } from "@codemirror/view";
 import { noteFormat, type MdFormat } from "../registry";
 import { tickTaskLine } from "./task-tick";
+import { indentLess, indentMore, redo, undo } from "@codemirror/commands";
+import { localDay } from "../local-day";
 
 const MARK = { bold: "**", italic: "*" } as const;
 
@@ -103,13 +105,67 @@ const LINE: Record<"heading" | "bullet" | "number" | "quote", (now: string) => s
   quote: (now) => (now.startsWith(">") ? "" : "> "),
 };
 
-/** `code`: the selection between backticks (again: without them). */
-function toggleCode(view: EditorView): void {
+/** The selection between `open` and `close` (again: without them) — code, highlight, strikethrough, math, a comment.
+ *  The marks inside the selection or just around it both count as "already there". */
+function toggleWrap(view: EditorView, open: string, close = open): void {
   view.dispatch(view.state.changeByRange((r) => {
     const text = view.state.sliceDoc(r.from, r.to);
-    if (text.length >= 2 && text.startsWith("`") && text.endsWith("`")) return { changes: { from: r.from, to: r.to, insert: text.slice(1, -1) }, range: EditorSelection.range(r.from, r.to - 2) };
-    return { changes: [{ from: r.from, insert: "`" }, { from: r.to, insert: "`" }], range: EditorSelection.range(r.from + 1, r.to + 1) };
+    if (text.length >= open.length + close.length && text.startsWith(open) && text.endsWith(close)) {
+      const inner = text.slice(open.length, text.length - close.length);
+      return { changes: { from: r.from, to: r.to, insert: inner }, range: EditorSelection.range(r.from, r.from + inner.length) };
+    }
+    if (view.state.sliceDoc(r.from - open.length, r.from) === open && view.state.sliceDoc(r.to, r.to + close.length) === close) {
+      return { changes: [{ from: r.from - open.length, to: r.from }, { from: r.to, to: r.to + close.length }], range: EditorSelection.range(r.from - open.length, r.to - open.length) };
+    }
+    return { changes: [{ from: r.from, insert: open }, { from: r.to, insert: close }], range: EditorSelection.range(r.from + open.length, r.to + open.length) };
   }), { userEvent: "input.format", scrollIntoView: true });
+}
+const toggleCode = (view: EditorView) => toggleWrap(view, "`");
+
+/** Lines of their own under the caret's line (a fence, a math block, a rule): `before` + the selection + `after`, the
+ *  caret where the text goes. */
+function insertBlock(view: EditorView, before: string, after: string): void {
+  const { from, to } = view.state.selection.main;
+  const text = view.state.sliceDoc(from, to);
+  const line = view.state.doc.lineAt(from);
+  const lead = from === line.from || !line.text.trim() ? "" : "\n";
+  const insert = `${lead}${before}${text}${after}`;
+  view.dispatch({ changes: { from, to, insert }, selection: { anchor: from + lead.length + before.length + text.length }, userEvent: "input.format", scrollIntoView: true });
+}
+
+/** The selected lines as an Obsidian callout of `type` (`> [!type] ` on the first; again on a callout: plain lines).
+ *  Nothing selected on an empty line: an empty callout, the caret in its title. */
+export function toggleCallout(view: EditorView, type = "note"): void {
+  const { state } = view, sel = state.selection.main;
+  const first = state.doc.lineAt(sel.from), last = state.doc.lineAt(sel.to);
+  const lines: string[] = [];
+  for (let n = first.number; n <= last.number; n++) lines.push(state.doc.line(n).text);
+  const isCallout = /^>\s*\[!/.test(lines[0]);
+  let insert: string;
+  if (isCallout) insert = lines.map((l, i) => (i === 0 ? l.replace(/^>\s*\[![^\]]*\][+-]?\s?/, "") : l.replace(/^>\s?/, ""))).join("\n");
+  else if (lines.length === 1 && !lines[0].trim()) insert = `> [!${type}] \n> `;
+  else insert = [`> [!${type}]`, ...lines.map((l) => `> ${l}`)].join("\n");
+  const anchor = !isCallout && lines.length === 1 && !lines[0].trim() ? first.from + `> [!${type}] `.length : first.from + insert.length;
+  view.dispatch({ changes: { from: first.from, to: last.to, insert }, selection: { anchor }, userEvent: "input.format", scrollIntoView: true });
+}
+
+/** The selection's inline marks taken off (bold, italic, highlight, strikethrough, code, underline tags). */
+function clearMarks(view: EditorView): void {
+  view.dispatch(view.state.changeByRange((r) => {
+    const text = view.state.sliceDoc(r.from, r.to);
+    const plain = text.replace(/(\*\*|__|==|~~|`)(.+?)\1/g, "$2").replace(/(\*|_)(.+?)\1/g, "$2").replace(/<\/?u>/g, "");
+    return { changes: { from: r.from, to: r.to, insert: plain }, range: EditorSelection.range(r.from, r.from + plain.length) };
+  }), { userEvent: "input.format" });
+}
+
+/** A footnote: `[^n]` at the caret (the next free number), its line `[^n]: ` at the end of the note, the caret there. */
+function insertFootnote(view: EditorView): void {
+  const doc = view.state.doc.toString();
+  let n = 1;
+  while (doc.includes(`[^${n}]`)) n++;
+  const at = view.state.selection.main.head, end = view.state.doc.length;
+  const tail = `${doc.endsWith("\n") ? "" : "\n"}\n[^${n}]: `;
+  view.dispatch({ changes: [{ from: at, insert: `[^${n}]` }, { from: end, insert: tail }], selection: { anchor: end + `[^${n}]`.length + tail.length }, userEvent: "input.format", scrollIntoView: true });
 }
 
 /** A small table under the caret's line, the caret in its first cell. */
@@ -126,8 +182,25 @@ export const focusedNote = (): EditorView | null => {
   return el ? EditorView.findFromDOM(el) : null;
 };
 
-export function formatNote(view: EditorView, kind: MdFormat): void {
-  if (kind === "taskDialog") void import("./task-dialog").then((m) => m.editTask(view));
+export function formatNote(view: EditorView, kind: MdFormat, arg?: string): void {
+  if (kind === "highlight") toggleWrap(view, "==");
+  else if (kind === "strike") toggleWrap(view, "~~");
+  else if (kind === "underline") toggleWrap(view, "<u>", "</u>");
+  else if (kind === "math") toggleWrap(view, "$");
+  else if (kind === "comment") toggleWrap(view, "%%");
+  else if (kind === "mathBlock") insertBlock(view, "$$\n", "\n$$");
+  else if (kind === "codeBlock") insertBlock(view, "```\n", "\n```");
+  else if (kind === "divider") insertBlock(view, "\n---\n", "");
+  else if (kind === "embed") toggleWrap(view, "![[", "]]");
+  else if (kind === "callout") toggleCallout(view, arg);
+  else if (kind === "footnote") insertFootnote(view);
+  else if (kind === "clear") clearMarks(view);
+  else if (kind === "indent") indentMore(view);
+  else if (kind === "outdent") indentLess(view);
+  else if (kind === "undo") undo(view);
+  else if (kind === "redo") redo(view);
+  else if (kind === "date") view.dispatch(view.state.replaceSelection(localDay()), { userEvent: "input.format" });
+  else if (kind === "taskDialog") void import("./task-dialog").then((m) => m.editTask(view));
   else if (kind === "insertTemplate") void import("./insert-template").then((m) => m.insertTemplate(view));
   else if (kind === "link") insertLink(view);
   else if (kind === "task") toggleTask(view);

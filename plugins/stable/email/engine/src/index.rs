@@ -914,7 +914,40 @@ impl Index {
         for t in ["folders", "messages", "threads", "msgids"] {
             tx.execute(&format!("UPDATE {t} SET account=?2 WHERE account=?1"), params![from, to]).map_err(err)?;
         }
+        tx.execute("UPDATE prefs SET key=?2 WHERE key=?1", params![format!("mailbox:{from}"), format!("mailbox:{to}")]).map_err(err)?;
         tx.commit().map_err(err)
+    }
+
+    /// Everything indexed under `account` gone: its messages (bodies, search rows), folders and conversations.
+    pub fn forget_account(&self, account: &str) -> Result<(), String> {
+        let mut db = self.db();
+        let tx = db.transaction().map_err(err)?;
+        tx.execute("DELETE FROM bodies WHERE id IN (SELECT id FROM messages WHERE account=?1)", params![account]).map_err(err)?;
+        delete_where(&tx, "account=?1", params![account])?;
+        for t in ["folders", "threads", "msgids"] {
+            tx.execute(&format!("DELETE FROM {t} WHERE account=?1"), params![account]).map_err(err)?;
+        }
+        tx.commit().map_err(err)
+    }
+
+    /// Whose mailbox the rows under the name `account` are (`user@imap host`). A card removed and added again, or
+    /// edited to another address or server under the same name, used to show the old mailbox's folders and messages
+    /// beside the new ones until the index was reset by hand: now they are forgotten, and true says so. An index from
+    /// before this check takes the mailbox it is first seen with.
+    pub fn claim_mailbox(&self, account: &str, mailbox: &str) -> Result<bool, String> {
+        let key = format!("mailbox:{account}");
+        match self.pref(&key) {
+            Some(was) if was == mailbox => Ok(false),
+            Some(_) => {
+                self.forget_account(account)?;
+                self.set_pref(&key, mailbox);
+                Ok(true)
+            }
+            None => {
+                self.set_pref(&key, mailbox);
+                Ok(false)
+            }
+        }
     }
 
     // ----- the address book
@@ -1270,6 +1303,24 @@ fn parse_noreply(a: &str) -> bool {
 mod tests {
     use super::*;
     use crate::parse::envelope;
+
+    /// A name that now stands for another mailbox (a card re-added, or edited to another address or server) drops the
+    /// old mailbox's rows; the same mailbox, or the first time an index sees one, keeps them.
+    #[test]
+    fn another_mailbox_under_the_same_name_drops_the_old_rows() {
+        let ix = Index::memory();
+        let folders = vec![("INBOX".to_string(), "Inbox".to_string(), Some("inbox".to_string()), Some("/".to_string()))];
+        ix.set_folders("work", &folders).unwrap();
+        ix.add("work", "INBOX", &[], &[inc(1, &mail("a@x", "Old", "", "", "Old <old@x.example>", "Tue, 20 Oct 2026 10:00:00 +0000"), &[])]).unwrap();
+        assert!(!ix.claim_mailbox("work", "me@imap.old.example").unwrap(), "first seen: kept");
+        assert!(!ix.claim_mailbox("work", "me@imap.old.example").unwrap());
+        assert_eq!(ix.folders(Some("work")).len(), 1);
+        assert!(ix.claim_mailbox("work", "me@imap.new.example").unwrap(), "another mailbox");
+        assert!(ix.folders(Some("work")).is_empty() && ix.uids("work", "INBOX").is_empty(), "the old rows are gone");
+        // a renamed card takes its mailbox along
+        ix.rename_account("work", "job").unwrap();
+        assert!(!ix.claim_mailbox("job", "me@imap.new.example").unwrap());
+    }
 
     fn inc(uid: u32, raw: &str, flags: &[&str]) -> Incoming {
         Incoming { uid, flags: flags.iter().map(|s| s.to_string()).collect(), labels: vec![], gm_thread: None, size: raw.len() as i64, envelope: envelope(raw.as_bytes(), None) }

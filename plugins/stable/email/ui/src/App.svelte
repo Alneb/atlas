@@ -248,6 +248,18 @@
     searchText = p.query;
     if (narrow) screen = p.open !== null ? "reader" : "list";
   };
+  // The account cards changed (one added in Settings or on the start screen, edited, removed): the new ones synced
+  // and watched, the lists read again — before, a card added while the pane was open showed nothing until it was
+  // reopened. `atlas.plugin.settings` is live from Atlas 0.5.3; an older host keeps a snapshot (no change seen, as before).
+  let cardsSeen: string | null = null;
+  $effect(() => {
+    const cards = JSON.stringify(((atlas.plugin.settings as { accounts?: unknown }).accounts as unknown[] | undefined) ?? []);
+    if (cardsSeen === null) { cardsSeen = cards; return; }
+    if (cards === cardsSeen) return;
+    cardsSeen = cards;
+    void mail.call("watch", {}, 30).catch(() => {}).then(() => mail.later());
+  });
+
   onMount(() => {
     mail.start();
     const offs = [

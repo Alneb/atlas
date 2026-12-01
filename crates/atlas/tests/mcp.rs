@@ -1,8 +1,10 @@
 //! `atlas mcp` speaks JSON-RPC on stdio; file tools work without the window, UI tools fail loudly.
 use serde_json::{json, Value};
-use std::io::Write;
+use std::io::{BufRead, Read, Write};
 use std::process::{Command, Stdio};
 
+/// Talks to `atlas mcp` the way an agent's client does: each request waits for its reply before the next goes (the
+/// server runs requests side by side, so replies to requests sent together may come in any order).
 fn session(ws: &std::path::Path, msgs: &[Value]) -> Vec<Value> {
     let mut child = Command::new(env!("CARGO_BIN_EXE_atlas"))
         .arg("--workspace")
@@ -13,13 +15,25 @@ fn session(ws: &std::path::Path, msgs: &[Value]) -> Vec<Value> {
         .spawn()
         .unwrap();
     let mut stdin = child.stdin.take().unwrap();
+    let mut stdout = std::io::BufReader::new(child.stdout.take().unwrap());
+    let mut replies = Vec::new();
     for m in msgs {
         writeln!(stdin, "{m}").unwrap();
+        stdin.flush().unwrap();
+        if m.get("id").is_some() {
+            let mut line = String::new();
+            stdout.read_line(&mut line).unwrap();
+            let r: Value = serde_json::from_str(&line).unwrap_or_else(|e| panic!("{e}: {line:?}"));
+            assert_eq!(r["id"], m["id"], "a reply to another request: {r}");
+            replies.push(r);
+        }
     }
     drop(stdin); // EOF ends the server
-    let out = child.wait_with_output().unwrap();
-    assert!(out.status.success());
-    String::from_utf8_lossy(&out.stdout).lines().map(|l| serde_json::from_str(l).unwrap()).collect()
+    let mut rest = String::new();
+    stdout.read_to_string(&mut rest).unwrap();
+    assert!(rest.trim().is_empty(), "replies nobody asked for: {rest}");
+    assert!(child.wait().unwrap().success());
+    replies
 }
 
 fn call(id: u32, name: &str, args: Value) -> Value {
@@ -249,4 +263,41 @@ fn walk(dir: &std::path::Path) -> Vec<std::path::PathBuf> {
         }
     }
     out
+}
+
+#[test]
+fn requests_sent_together_are_all_answered_and_a_bad_line_does_not_end_the_session() {
+    let d = tempfile::tempdir().unwrap();
+    std::fs::write(d.path().join("a.md"), "alpha\n").unwrap();
+    let mut child = Command::new(env!("CARGO_BIN_EXE_atlas")).arg("--workspace").arg(d.path()).arg("mcp").stdin(Stdio::piped()).stdout(Stdio::piped()).spawn().unwrap();
+    let mut stdin = child.stdin.take().unwrap();
+    let mut stdout = std::io::BufReader::new(child.stdout.take().unwrap());
+    // sent together and answered by id, whatever the order; a parse error is answered too, and the session goes on
+    for m in [
+        json!({"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2025-06-18", "capabilities": {}, "clientInfo": {"name": "t", "version": "0"}}}),
+        json!({"jsonrpc": "2.0", "id": 2, "method": "ping"}),
+        call(3, "atlas_search", json!({"query": "alpha"})),
+    ] {
+        writeln!(stdin, "{m}").unwrap();
+    }
+    stdin.write_all(b"\xff not json\n").unwrap();
+    writeln!(stdin, "{}", json!({"jsonrpc": "2.0", "id": 4, "method": "ping"})).unwrap();
+    stdin.flush().unwrap();
+    let mut ids = Vec::new();
+    for _ in 0..5 {
+        let mut line = String::new();
+        stdout.read_line(&mut line).unwrap();
+        let r: Value = serde_json::from_str(&line).unwrap();
+        ids.push(r["id"].clone());
+    }
+    for id in [json!(1), json!(2), json!(3), json!(4), Value::Null] {
+        assert!(ids.contains(&id), "{id} not answered: {ids:?}");
+    }
+    // a cancellation for a request not running is ignored; EOF then ends the server cleanly
+    writeln!(stdin, "{}", json!({"jsonrpc": "2.0", "method": "notifications/cancelled", "params": {"requestId": 99}})).unwrap();
+    drop(stdin);
+    let mut rest = String::new();
+    stdout.read_to_string(&mut rest).unwrap();
+    assert!(rest.trim().is_empty(), "{rest}");
+    assert!(child.wait().unwrap().success());
 }

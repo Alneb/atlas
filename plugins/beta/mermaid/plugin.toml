@@ -1,0 +1,11 @@
+# Mermaid diagrams in notes, as Obsidian draws them: every ```mermaid fence is drawn in live preview and the reading
+# view. Runs in the page (no helper, no network): the Mermaid library is bundled, loaded the first time a note has one.
+title = "Mermaid"
+description = "draws ```mermaid fences as diagrams (flowcharts, sequences, Gantt, classes…), as Obsidian does"
+icon = "chart"
+version = "0.1.0"
+api = 4
+
+# where it runs (PLUGIN-API.md, "Platforms"); a platform not named is untested (Android: only with `phone = true`)
+[platforms]
+linux = "works"

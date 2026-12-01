@@ -88,6 +88,23 @@ enum Action {
     },
     /// Print today's focus, log, open tasks and activity.
     Today,
+    /// Evaluate a `.base` file and print each view's rows as text (the compact answer of the `atlas_base` MCP tool).
+    Base {
+        /// The `.base` file, relative to the vault or absolute.
+        file: PathBuf,
+        /// The note `this` stands for (a base embedded in a note).
+        #[arg(long)]
+        this: Option<String>,
+        /// Only the view of this name (any case).
+        #[arg(long)]
+        view: Option<String>,
+        /// At most this many rows per view (the count still says how many match).
+        #[arg(long)]
+        limit: Option<usize>,
+        /// Print the compact JSON instead of tab-separated rows.
+        #[arg(long)]
+        json: bool,
+    },
     /// Make the note (`<paper>/<citekey>.md`) of every reference that has none, so every paper is a file `[[citekey]]`
     /// links to; the vault's `literature` template shapes them, notes already there are never touched. The same as
     /// `atlas plugin call catalog-papers notes` (the Zotero sync command runs it after each sync).
@@ -214,6 +231,20 @@ fn plugin_action(ws: &Workspace, action: PluginAction) -> Result<()> {
 const GUIDE_EXTENDING: &str = include_str!("../../../docs/guides/EXTENDING.md");
 const GUIDE_DEVELOPING: &str = include_str!("../../../docs/guides/DEVELOPING.md");
 
+/// A compact base answer as text: per view a `# name (count)` line, the column labels, then one tab-separated row each.
+fn print_base(c: &Value) -> Result<()> {
+    let cells = |v: &Value| v.as_array().map(|a| a.iter().map(|x| x.as_str().unwrap_or_default().replace(['\t', '\n'], " ")).collect::<Vec<_>>().join("\t")).unwrap_or_default();
+    for v in c["views"].as_array().into_iter().flatten() {
+        println!("# {} ({})", v["name"].as_str().unwrap_or_default(), v["count"]);
+        println!("path\t{}", cells(&v["columns"]));
+        for r in v["rows"].as_array().into_iter().flatten() {
+            println!("{}\t{}", r["path"].as_str().unwrap_or_default(), cells(&r["cells"]));
+        }
+    }
+    if let Some(e) = c["error"].as_str() { bail!("{e}") }
+    Ok(())
+}
+
 fn workspace_root(flag: Option<PathBuf>) -> Result<PathBuf> {
     if let Some(p) = flag {
         return Ok(p);
@@ -269,7 +300,8 @@ impl Server {
         };
         let base = format!("http://127.0.0.1:{}{}", sf.port, sf.path);
         let Some(http) = Self::client(sf.port) else { return Reach::Absent };
-        let Ok(resp) = http.get(format!("{base}/api/workspace")).header("x-atlas", "1").timeout(Duration::from_millis(800)).send().await else {
+        // seconds, not a fraction: a core busy indexing answers late, and a miss here sends `atlas mcp` to the files
+        let Ok(resp) = http.get(format!("{base}/api/workspace")).header("x-atlas", "1").timeout(Duration::from_secs(3)).send().await else {
             return Reach::Absent;
         };
         if matches!(resp.status(), reqwest::StatusCode::UNAUTHORIZED | reqwest::StatusCode::FORBIDDEN) {
@@ -595,6 +627,13 @@ async fn main() -> Result<()> {
             s.cmd("open", json!({ "path": rel, "line": line })).await?;
         }
         Action::Today => print_today(&today::today(ws.root(), &ws.config()?)?),
+        Action::Base { file, this, view, limit, json } => {
+            let path = if file.is_absolute() { file } else { ws.root().join(file) };
+            let src = std::fs::read_to_string(&path).with_context(|| format!("reading {}", path.display()))?;
+            let r = atlas_core::bases::evaluate(ws.root(), &ws.config()?, &src, this.as_deref());
+            let c = atlas_core::bases::compact(&atlas_core::bases::narrowed(r, view.as_deref(), limit));
+            if json { print_value(&c) } else { print_base(&c)? }
+        }
     }
     Ok(())
 }

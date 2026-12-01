@@ -710,6 +710,12 @@ pub struct EditorConfig {
     pub citation_completion: bool,
     /// `/` menu of blocks (headings, to-do, callouts, math, table…) in markdown.
     pub slash_menu: bool,
+    /// A handle beside the block under the pointer (a paragraph, a list item, a table, a code block…): drag it to move
+    /// the block, click it for its menu. Alt+Shift+↑/↓ move the caret's block either way.
+    pub block_handles: bool,
+    /// A rich paste (a web page, Google Docs, Word) becomes Markdown — headings, lists, links, emphasis, tables — as
+    /// in Obsidian. Off: the plain text only.
+    pub paste_html: bool,
     /// Fold markdown sections under their heading (gutter arrow, Ctrl+Shift+[ / ]).
     pub fold_headings: bool,
     /// "Linked mentions" under each note: the notes that link to it, with the line around the link.
@@ -732,6 +738,9 @@ pub struct EditorConfig {
     /// A bar of formatting buttons above a note (bold, italic, heading, lists, to-do, quote, code,
     /// link, table) — for when the keys are not in the fingers yet.
     pub format_bar: bool,
+    /// The format bar's buttons, by id, in order (Settings → Writing lists them all with a switch each); empty: the
+    /// default set — marks, headings, lists, tasks, callouts, link, table, math, undo.
+    pub format_bar_buttons: Vec<String>,
     /// While the caret is inside a formula — in a note or a .tex file — show it drawn, updated as it is
     /// typed: display math (`$$…$$`, `\[…\]`, equation environments) under it in the text, inline math in a
     /// small box above its line.
@@ -1245,6 +1254,8 @@ impl Default for EditorConfig {
             link_completion: true,
             citation_completion: true,
             slash_menu: true,
+            block_handles: false,
+            paste_html: true,
             fold_headings: true,
             backlinks: true,
             dark_pictures: true,
@@ -1263,6 +1274,7 @@ impl Default for EditorConfig {
             properties: PropertiesView::Hidden,
             properties_spec: "templates/properties.yaml".into(),
             format_bar: false,
+            format_bar_buttons: Vec::new(),
             code_bar: true,
             git_gutter: true,
             index_exclude: vec!["docs/memory".into()],

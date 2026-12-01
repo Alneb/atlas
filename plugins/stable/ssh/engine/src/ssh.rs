@@ -203,7 +203,11 @@ static OFFERED: LazyLock<Mutex<HashSet<String>>> = LazyLock::new(Default::defaul
 
 /// Who wants the login, and why (shown in the login tab).
 pub enum Asker<'a> {
-    /// A click of the user's (Connect, the Files pane): the login tab opens at once.
+    /// The user's Connect: a login tab every time, even within LOGIN_WAIT of the last one (that tab may be closed, or
+    /// its 2FA prompt timed out; a click that opened nothing looked like a dead plugin).
+    Click(&'a str),
+    /// The Files pane, which calls again until connected: the login tab opens at once, then at most once per
+    /// LOGIN_WAIT.
     User(&'a str),
     /// An agent's session, another plugin's polling: the user is offered the login once (a notice and a status-bar
     /// cell to click) instead of a terminal tab popping up by itself every few minutes.
@@ -216,6 +220,10 @@ pub enum Asker<'a> {
 /// reconnect (2FA is asked again).
 pub fn login(s: &Settings, host: &str, wait: Duration, asker: Asker) -> bool {
     let (event, why) = match asker {
+        Asker::Click(why) => {
+            LOGINS.lock().unwrap_or_else(|e| e.into_inner()).insert(host.to_string(), Instant::now() + LOGIN_WAIT);
+            (Some("login"), why)
+        }
         Asker::User(why) => {
             let mut logins = LOGINS.lock().unwrap_or_else(|e| e.into_inner());
             let fresh = logins.get(host).is_none_or(|&until| until < Instant::now());

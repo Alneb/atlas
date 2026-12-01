@@ -61,3 +61,26 @@ test("the formatting bar: heading, list, numbered, quote, to-do, bold, code and 
   await page.keyboard.press("Control+z");
   await expect.poll(() => lastLine(page)).not.toContain("[ ]");
 });
+
+// Callouts from the bar (the Note and Question buttons, and Callout… with its menu of types), as Obsidian writes them;
+// again on a callout: plain lines. Highlight wraps the selection in ==.
+test("the bar's callouts and highlight", async ({ page }) => {
+  await note(page, true);
+  const bar = page.getByTestId("format-bar");
+  await page.keyboard.type("Goa question"); // vim: a new last line, insert mode
+  const press = (name: string) => bar.getByRole("button", { name, exact: true }).click();
+  await press("Question callout");
+  await expect.poll(() => text(page)).toContain("> [!question]\n> a question");
+  await press("Question callout");
+  await expect.poll(() => lastLine(page)).toBe("a question");
+  await press("Callout…");
+  await page.getByRole("menuitem", { name: "Theorem" }).click();
+  await expect.poll(() => text(page)).toContain("> [!theorem]\n> a question");
+  await press("Callout…");
+  await page.getByRole("menuitem", { name: "Theorem" }).click(); // on a callout: back to plain lines
+  await page.keyboard.press("End");
+  await page.keyboard.press("Control+Shift+ArrowLeft");
+  await press("Highlight (==text==)");
+  await expect.poll(() => lastLine(page)).toBe("a ==question==");
+  for (let i = 0; i < 6; i++) await page.keyboard.press("Control+z");
+});

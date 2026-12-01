@@ -11,6 +11,7 @@
   import DeviceLookPanel from "./DeviceLookPanel.svelte";
   import SnippetsPanel from "./SnippetsPanel.svelte";
   import SwitchList from "./SwitchList.svelte";
+  import { allInOrder, moveButton, setShown, shownIds } from "../../lib/editor/format-buttons";
   import { allApps, ordered, appHidden, setAppHidden, moveApp } from "../../lib/apps.svelte";
   import LibrariesPanel from "./LibrariesPanel.svelte";
   import TemplatesPanel from "./TemplatesPanel.svelte";
@@ -80,6 +81,10 @@
     {:else if panel === "apps"}
       <SwitchList title="Apps in the left bar" label="Apps" items={ordered(allApps())} hidden={appHidden} setHidden={setAppHidden} move={moveApp}
         desc="The tiles above the tabs. A hidden app still opens from the palette and its keys; a plugin's pane gets a tile when its manifest says <code>rail = true</code>." />
+    {:else if panel === "formatbar"}
+      <SwitchList title="Format bar buttons" label="Format bar buttons" items={allInOrder().map((b) => ({ key: b.id, title: b.title, icon: b.icon }))}
+        hidden={(id) => !shownIds().includes(id)} setHidden={(id, off) => setShown(id, !off)} move={moveButton}
+        desc="The buttons of the format bar above a note (switch it on above: <b>Format bar</b>), in their order. The default set is the most used; the others are here to add." />
     {:else if panel === "libraries"}<LibrariesPanel />
     {:else if panel === "snippets"}<SnippetsPanel onnew={() => (naming = "snippet")} />
     {:else if panel === "templates"}<TemplatesPanel />
