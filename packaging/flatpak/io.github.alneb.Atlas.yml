@@ -28,7 +28,8 @@ modules:
     buildsystem: simple
     build-commands:
       - install -Dm755 atlas-app /app/bin/atlas-app
-      - install -Dm755 atlas /app/bin/atlas
+      # the command line is atlas-app started as `atlas` (main.rs started_as_cli): one copy of the core, not two
+      - ln -s atlas-app /app/bin/atlas
       - install -Dm755 atlas-capture /app/bin/atlas-capture
       # PDFium inside the sandbox (PDF covers, the PDF reader; pdfium.rs looks in <exe>/../lib/atlas): the pinned build
       # scripts/dev/fetch-pdfium.sh fetches, unpacked into pdfium/ by flatpak-builder (checked by its sum)
@@ -47,8 +48,6 @@ modules:
     sources:
       - type: file
         path: ../../dist/atlas-app
-      - type: file
-        path: ../../dist/atlas
       - type: file
         path: ../../dist/atlas-capture
       - type: archive

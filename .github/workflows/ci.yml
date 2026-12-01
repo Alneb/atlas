@@ -41,12 +41,10 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: clippy, rustfmt
-      # Compiled crates kept between runs: saved also when tests fail (a red gate is still a full build), and only from
-      # main, so pull requests read main's cache instead of filling the repository's 10 GB with copies of their own
-      - uses: Swatinem/rust-cache@v2
+      # compiled crates through sccache, ~/.cargo shared per runner image (.github/actions/rust-cache)
+      - uses: ./.github/actions/rust-cache
         with:
-          cache-on-failure: true
-          save-if: ${{ github.ref == 'refs/heads/main' }}
+          image: ubuntu-24.04
       - uses: actions/setup-node@v7
         with:
           node-version: 24
@@ -106,10 +104,9 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@stable
-      - uses: Swatinem/rust-cache@v2
+      - uses: ./.github/actions/rust-cache
         with:
-          cache-on-failure: true
-          save-if: ${{ github.ref == 'refs/heads/main' }}
+          image: ${{ matrix.os }}
       - uses: actions/setup-node@v7
         with:
           node-version: 24

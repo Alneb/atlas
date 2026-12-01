@@ -27,6 +27,8 @@ RUN npm run build   # → /src/ui/dist
 FROM rust:1-bookworm AS core
 WORKDIR /src
 COPY Cargo.toml Cargo.lock ./
+# the build settings every build shares (x86-64-v2)
+COPY .cargo ./.cargo
 COPY crates ./crates
 # the workspace's plugin engines (catalog, ocr…): cargo reads every member's manifest. The bundle carries only those
 # folders of plugins/ (the plugin engines named in Cargo.toml), so this copies just them.
@@ -44,7 +46,8 @@ RUN --mount=type=cache,target=/usr/local/cargo/registry \
 FROM debian:bookworm-slim AS pdfium
 ARG PDFIUM_RELEASE=8086
 ARG PDFIUM_SHA256=588577cf52dabc1a444988bac841920df54cc2f141801424de97ab04f4fbb935
-RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates curl && \
+RUN for i in 1 2 3 4 5; do apt-get -o Acquire::Retries=3 update --error-on=any && break; [ $i = 5 ] && exit 1; sleep $((i * 20)); done && \
+    apt-get install -y -o Acquire::Retries=3 --no-install-recommends ca-certificates curl && \
     mkdir -p /out && \
     if [ "$(dpkg --print-architecture)" = amd64 ]; then \
       curl -fsSL -o /tmp/p.tgz "https://github.com/bblanchon/pdfium-binaries/releases/download/chromium/$PDFIUM_RELEASE/pdfium-linux-x64.tgz" && \
@@ -63,8 +66,10 @@ FROM ubuntu:26.04 AS runtime
 # (bash as the default shell, with a friendly prompt). The documents' tools, so every plugin works here as on a
 # desktop: poppler (pdftotext, pdftoppm where PDFium is missing), pandoc + TeX Live + latexmk + biber (Export,
 # Print), djvulibre (Books' DjVu), libarchive's bsdtar and unar (Manga's .cbr/.cb7), cups-client (lp).
-RUN apt-get update && \
-    apt-get install -y --no-install-recommends ca-certificates tini git openssh-client \
+# Retried: a mirror unreachable for a minute (it happened on GitHub's runners) is an error, retried, never a
+# warning that turns into "no installation candidate" for every package.
+RUN for i in 1 2 3 4 5; do apt-get -o Acquire::Retries=3 update --error-on=any && break; [ $i = 5 ] && exit 1; sleep $((i * 20)); done && \
+    apt-get install -y -o Acquire::Retries=3 --no-install-recommends ca-certificates tini git openssh-client \
       poppler-utils pandoc latexmk biber texlive-luatex texlive-latex-recommended texlive-latex-extra \
       texlive-fonts-recommended texlive-science texlive-bibtex-extra djvulibre-bin libarchive-tools unar cups-client \
       bash bash-completion procps less nano vim-tiny curl wget jq ripgrep fd-find tree file htop \

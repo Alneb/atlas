@@ -1,3 +1,9 @@
 # ts-rs writes the generated TS types here when `cargo test` runs (the UI imports them).
 [env]
 TS_RS_EXPORT_DIR = { value = "ui/src/lib/gen", relative = true }
+
+# x86-64 builds assume x86-64-v2 (SSE4.2, POPCNT, CMPXCHG16B: every x86-64 CPU since ~2009; what RHEL 9 requires):
+# faster string search, hashing and bit counting. Here, not in RUSTFLAGS, so CI, Docker and local builds agree and
+# sccache keys stay the same everywhere. ARM targets are untouched.
+[target.'cfg(target_arch = "x86_64")']
+rustflags = ["-C", "target-cpu=x86-64-v2"]

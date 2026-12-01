@@ -558,6 +558,7 @@ version = "0.6.1"
 dependencies = [
  "adblock",
  "anyhow",
+ "atlas",
  "atlas-core",
  "base64 0.22.1",
  "ciborium",

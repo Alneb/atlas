@@ -8,6 +8,7 @@ crates/atlas-app/gen/
 *.html
 !ui/capture.html
 !ui/index.html
+!crates/atlas-app/frontend/index.html
 .env
 
 # Python caches (generated)

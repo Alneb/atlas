@@ -45,6 +45,12 @@ kreuzberg-tesseract = { path = "crates/vendor/kreuzberg-tesseract" }
 strip = true
 lto = "fat"
 codegen-units = 1
+# Dependencies in 16 units: fat LTO merges every crate's bitcode into one module and optimises and generates it as the
+# root's one unit, so how a dependency was split before does not reach the binary. It makes their build parallel and,
+# above all, the same in a push's thin-LTO build and a tag's fat one (LTO's kind does not change a dependency's
+# flags), so a release takes them from CI's sccache instead of compiling ~900 crates again.
+[profile.release.package."*"]
+codegen-units = 16
 
 # The phone apps' native library (crates/atlas-android/build-apk.sh): built for size (the APK had grown
 # large). Slower to build (one codegen unit, fat LTO); the desktop keeps `release`.
@@ -54,6 +60,9 @@ opt-level = "z"
 lto = "fat"
 codegen-units = 1
 strip = true
+# the dependencies as in release (16 units, see there): the same in a push's build and a release's
+[profile.android.package."*"]
+codegen-units = 16
 
 # the JPEG XL decoder at full speed (manga pages): at "z" a 2142×3056 page took 2.1–2.3× as long (3.49 s against
 # 1.49 s on one thread, measured 2026-10-21); the rest stays small

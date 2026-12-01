@@ -4,7 +4,7 @@
   "version": "0.6.1",
   "identifier": "dev.atlas.app",
   "build": {
-    "frontendDist": "../../ui/dist",
+    "frontendDist": "frontend",
     "devUrl": "http://localhost:5173"
   },
   "app": {

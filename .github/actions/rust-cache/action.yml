@@ -1,0 +1,41 @@
+# The one Rust cache every job uses (docs/guides/DEVELOPING.md, "CI's caches"). Actions' cache is 10 GB for the whole repository;
+# a whole target/ per job (rust-cache's default) needed ~13 GB, so each push evicted some job's 1–2 GB and that job
+# built from scratch. Instead:
+# - compiled crates go through sccache, one cache entry per crate keyed by its exact inputs: a crate two jobs build
+#   alike is kept once, and when the cache is full only the least used crates go, never a job's whole cache;
+# - rust-cache keeps only ~/.cargo (the downloaded crates), one per runner image, shared by its jobs.
+# `image` keeps runner images apart: a proc macro linked on ubuntu-24.04 does not load on 22.04's older glibc.
+name: Rust cache
+description: sccache for compiled crates, one shared ~/.cargo per runner image
+inputs:
+  image:
+    description: the runner image (matrix.os or the literal runs-on)
+    required: true
+  workspaces:
+    description: rust-cache's workspaces (their lockfiles key ~/.cargo)
+    default: ". -> target"
+runs:
+  using: composite
+  steps:
+    - uses: Swatinem/rust-cache@v2
+      with:
+        shared-key: cargo-home-${{ inputs.image }}
+        cache-targets: "false"
+        cache-all-crates: "true"
+        cache-on-failure: "true"
+        workspaces: ${{ inputs.workspaces }}
+        save-if: ${{ github.ref == 'refs/heads/main' }}
+    - uses: mozilla-actions/sccache-action@v0.0.9
+      with:
+        version: v0.10.0
+    # rustc through sccache; cc-rs follows RUSTC_WRAPPER for C/C++ (ring, SQLite), CMake through its launcher (Tesseract)
+    - shell: bash
+      run: |
+        {
+          echo "SCCACHE_GHA_ENABLED=true"
+          echo "SCCACHE_GHA_VERSION=${{ inputs.image }}"
+          echo "RUSTC_WRAPPER=sccache"
+          echo "CMAKE_C_COMPILER_LAUNCHER=sccache"
+          echo "CMAKE_CXX_COMPILER_LAUNCHER=sccache"
+          echo "CARGO_INCREMENTAL=0"
+        } >> "$GITHUB_ENV"

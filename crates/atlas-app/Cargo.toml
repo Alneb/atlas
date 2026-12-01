@@ -17,6 +17,8 @@ tauri-build = { version = "2", features = [] }
 
 [dependencies]
 atlas-core.workspace = true
+# the command line, run when this binary is started as `atlas` (main.rs `started_as_cli`)
+atlas = { path = "../atlas" }
 anyhow.workspace = true
 tauri = { version = "2", features = [] }
 # the system's folder dialog for opening or making a vault (main.rs; the core asks through vaults::on_pick_folder).
