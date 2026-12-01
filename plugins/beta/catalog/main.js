@@ -233,7 +233,18 @@ function baseSource(atlas, base, note, o) {
     groupsTitle: "Shelves",
     // the kind's shelves in its order, an empty one kept as a place to drop onto
     groupOrder: shelves.map(human),
-    layouts: o.layout === "table" ? ["list", "covers"] : ["covers", "list"],
+    // a kind declaring `layout = "table"` leads with the sortable/resizable column table (Zotero/Calibre-style);
+    // the others keep covers but can switch to it. The columns are the kind's title + its declared `key`s, each
+    // reading its cell from the base's row (set by load()); numbers right-aligned.
+    layouts: o.layout === "table" ? ["table", "covers", "list"] : ["covers", "list", "table"],
+    columns: [
+      { key: "title", label: "Title", value: (i) => i.title },
+      ...keys.map((k) => ({
+        key: k, label: human(k), value: (i) => cell(rows.get(i.id), k), sort: k,
+        width: k === "year" ? 64 : k === "rating" ? 80 : 160,
+        align: (k === "year" || k === "rating" ? "right" : "left"),
+      })),
+    ],
     sorts: [{ id: "title", label: "title" }, ...keys.map((k) => ({ id: k, label: human(k), desc: k === "year" || k === "rating" }))],
     search: `Search ${name.toLowerCase()}…`,
     empty: "Nothing here yet: capture something of this kind and it lands here.",

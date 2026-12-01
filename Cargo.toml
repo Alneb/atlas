@@ -3,7 +3,7 @@ resolver = "2"
 members = ["crates/atlas-core", "crates/atlas", "crates/atlas-capture", "crates/atlas-android", "crates/atlas-pen", "crates/atlas-plugin", "crates/atlas-text", "plugins/beta/catalog/engine", "plugins/beta/catalog-papers/engine", "plugins/stable/ssh/engine", "plugins/beta/ocr/engine", "plugins/beta/finance/engine", "plugins/stable/email/engine", "plugins/beta/syncthing/engine", "plugins/beta/claude/engine", "plugins/beta/codex/engine", "crates/atlas-template", "crates/atlas-app", "crates/atlas-rar"]
 
 [workspace.package]
-version = "0.6.0"
+version = "0.7.0"
 edition = "2021"
 license = "AGPL-3.0-or-later"
 authors = ["alneb <16853434+alneb@users.noreply.github.com>"]
@@ -36,6 +36,16 @@ kreuzberg-tesseract = { path = "crates/vendor/kreuzberg-tesseract" }
 # Debug builds keep full debug info for Atlas's own crates and none for the dependencies: the debug target/ had grown
 # to 47 GB, mostly dependencies' debug info.
 # A backtrace still names every function; only the dependencies' line numbers go.
+
+# Linux/desktop release binaries: smaller binaries. `strip` drops the symbol table (not shipped to users anyway);
+# fat LTO + one codegen unit let dead code across crates be removed — a large size win, at the cost of a slower link
+# (the whole program optimized as a unit). `opt-level` stays at the default 3 so runtime speed is unchanged. `android`
+# inherits this and additionally sets `opt-level = "z"`.
+[profile.release]
+strip = true
+lto = "fat"
+codegen-units = 1
+
 # The phone apps' native library (crates/atlas-android/build-apk.sh): built for size (the APK had grown
 # large). Slower to build (one codegen unit, fat LTO); the desktop keeps `release`.
 [profile.android]

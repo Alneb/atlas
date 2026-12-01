@@ -65,6 +65,31 @@ kind = "text"
 default = "documents"
 hint = "where a link to a file (a PDF, an EPUB…) that no other catalog plugin claims is downloaded, under its own name, with its note beside it; an ISBN in its first pages files it as a book instead"
 
+# How the Libraries page opens a library it has not been on yet (a per-library choice, once made, always wins).
+[[setting]]
+key = "default_layout"
+label = "Default layout"
+kind = "choice"
+choices = ["", "table", "covers", "list"]
+group = "Libraries"
+hint = "the first view for a library you have not opened before: a sortable column table (Zotero/Calibre), a cover grid, or a list. Empty: each library's own default (kinds with a cover lead with covers; references with a table)"
+
+[[setting]]
+key = "default_density"
+label = "Table density"
+kind = "choice"
+choices = ["", "comfortable", "compact"]
+group = "Libraries"
+hint = "row height in the table layout: comfortable, or compact to see more at once"
+
+[[setting]]
+key = "type_icons"
+label = "Show a type icon in mixed views"
+kind = "toggle"
+default = true
+group = "Libraries"
+hint = "in the all-kinds catalog, a small icon marks each row's kind (a film, a paper, a book); off: titles only"
+
 [[tool]]
 name = "download"
 description = "Download the file a link points to (a PDF, an EPUB, a DjVu…) into the documents folder under its own name and make its note (`type: document`, `url`, `title`); an ISBN in a PDF's first pages files it as a book note linking the file. Kept even when another plugin would claim the link (a paper). Returns the note's path and the file's."

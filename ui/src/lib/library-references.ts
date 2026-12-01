@@ -9,17 +9,30 @@ import { errText } from "./text";
 import { openReadingNote, readPaper } from "./papers";
 import { toast } from "./state.svelte";
 import { noteProps } from "./plugin-host-api.svelte";
+import { plugins } from "./plugin-registry.svelte";
 import type { Paper } from "./types";
 import type { LibraryItem, LibrarySource } from "./plugin-api";
+
+/** Catalog · Science's display settings, read live (the Science settings page writes them). */
+const refsCfg = () =>
+  (plugins.list.find((p) => p.id === "catalog-papers")?.settings ?? {}) as { author_format?: string; abstract_in_detail?: boolean };
 
 // Zotero's item types grouped as a reader thinks of them (2026-10-18: books, theses and lecture notes are references too)
 const typeOf = (p: Paper) =>
   p.kind === "book" || p.kind === "bookSection" ? "book" : p.kind === "thesis" ? "thesis" : p.kind === "manuscript" || p.kind === "report" ? "notes" : "paper";
 /** Zotero's item type in words: `journalArticle` → `journal article`. */
 const typeWords = (kind: string) => kind.replace(/([a-z])([A-Z])/g, "$1 $2").toLowerCase();
-const lastNames = (p: Paper) => {
-  const n = p.authors.map((a) => a.split(",")[0].trim());
-  return n.length > 3 ? `${n[0]} et al.` : n.join(", ");
+/** The authors as the reader chose to see them (the `author_format` setting; default: the first surname then
+ *  “et al.” past three). Authors are stored “Last, First”. */
+const authorText = (p: Paper): string => {
+  const names = p.authors.map((a) => { const [last, first] = a.split(",").map((x) => x.trim()); return { last: last || a.trim(), first: first || "" }; });
+  const initials = (first: string) => first.split(/\s+/).filter(Boolean).map((w) => `${w[0].toUpperCase()}.`).join(" ");
+  switch (refsCfg().author_format) {
+    case "last-first": return names.map((n) => (n.first ? `${n.last}, ${n.first}` : n.last)).join("; ");
+    case "initials-last": return names.map((n) => (n.first ? `${initials(n.first)} ${n.last}` : n.last)).join(", ");
+    case "all-last": return names.map((n) => n.last).join(", ");
+    default: { const ln = names.map((n) => n.last); return ln.length > 3 ? `${ln[0]} et al.` : ln.join(", "); }
+  }
 };
 const split = (s: string, sep: RegExp) => s.split(sep).map((x) => x.trim()).filter(Boolean);
 
@@ -41,7 +54,7 @@ export function referencesSource(): LibrarySource {
     // its first page (the panel's picture; the list draws none): the core's thumbnail of the PDF
     cover: p.pdf ?? undefined,
     title: p.title,
-    sub: [lastNames(p), p.year, p.venue].filter(Boolean).join(" · "),
+    sub: [authorText(p), p.year, p.venue].filter(Boolean).join(" · "),
     // only the exception is flagged: nearly every entry has its PDF and its note, so a badge on each said nothing;
     // one without a PDF is the one to act on (drop one on it)
     flags: p.pdf ? [] : [{ label: "no PDF", tone: "red" as const }],
@@ -64,7 +77,17 @@ export function referencesSource(): LibrarySource {
     },
     tabs: [{ id: "paper", title: "Papers" }, { id: "book", title: "Books" }, { id: "thesis", title: "Theses" }, { id: "notes", title: "Notes" }],
     groupsTitle: "Collections",
-    layouts: ["list"],
+    layouts: ["list", "table"],
+    // the table columns (Zotero/Calibre-style): the title column first, then sortable, resizable columns the reader
+    // picks. Values read from the Paper kept by load(); Status and Rating wait on the helper carrying them.
+    columns: [
+      { key: "title", label: "Title", value: (i) => paper(i).title },
+      { key: "author", label: "Authors", value: (i) => authorText(paper(i)), sort: "author", width: 180 },
+      { key: "year", label: "Year", value: (i) => String(paper(i).year ?? ""), sort: "year", align: "right", width: 60 },
+      { key: "venue", label: "Venue", value: (i) => paper(i).venue ?? "", width: 190 },
+      { key: "key", label: "Citekey", value: (i) => paper(i).key, width: 150, on: false },
+      { key: "pdf", label: "PDF", value: (i) => (paper(i).pdf ? "✓" : "—"), align: "right", width: 52 },
+    ],
     sorts: [
       { id: "added", label: "date added", desc: true }, { id: "year", label: "year", desc: true },
       { id: "author", label: "first author" }, { id: "title", label: "title" },
@@ -125,7 +148,7 @@ export function referencesSource(): LibrarySource {
           ...(p.doi ? [{ label: `doi:${p.doi}`, url: `https://doi.org/${p.doi}` }] : []),
           ...(p.arxiv ? [{ label: `arXiv:${p.arxiv}`, url: `https://arxiv.org/abs/${p.arxiv}` }] : []),
         ]),
-        body: p.abstract_text ? { title: "Abstract", text: p.abstract_text } : undefined,
+        body: p.abstract_text && refsCfg().abstract_in_detail !== false ? { title: "Abstract", text: p.abstract_text } : undefined,
         notes: await ownWords(`${p.dir}/${p.key}.md`).then((text) => (text ? { text, open: () => void openReadingNote(p.key) } : undefined)),
       };
     },
@@ -153,22 +176,9 @@ export function referencesSource(): LibrarySource {
         return last;
       },
     },
-    // Zotero → plain files through a command of the vault (Zotero is only read): any `refs.<verb>-zotero`, a sync first
-    async tools() {
-      const mine = (await api.commands()).filter((c) => /^refs\.[\w-]*zotero$/.test(c.id));
-      const z = mine.find((c) => c.id.includes("sync")) ?? mine[0];
-      if (!z) return [];
-      return [{
-        label: "Sync from Zotero", title: `${z.title} — Zotero is only read; running it again brings only what changed`,
-        run: async () => {
-          const before = papers.size;
-          const r = await api.cmd(z.id);
-          if (!r.ok) throw new Error(`${r.error ?? "it failed"} — the command is .atlas/commands/${z.id}.toml`);
-          const now = (await api.refs()).length;
-          toast("Zotero: done", `${now - before} new · ${now} papers in the library`, "success");
-        },
-      }];
-    },
+    // "Sync from Zotero" used to sit in this library's header; it is an occasional action, not daily chrome, so it
+    // moved to Settings → Catalog · Science (core-libraries.ts registers the section). It runs the vault's
+    // `refs.*zotero` command, which is also in the command palette.
     watch: (reload) => on("fs", (e) => { if (touches(e.paths, (p) => p.startsWith(dir))) reload(); }),
     keys: { r: (i) => readPaper(paper(i)), n: (i) => void openReadingNote(i.id), c: (i) => void copy(i.id, "citekey") },
     open: (i) => openPdf(paper(i)),

@@ -62,6 +62,23 @@ label = "Your email, for OpenAlex and Unpaywall"
 kind = "text"
 hint = "optional: sent with the open-access lookups as they ask (Unpaywall only answers with it); nothing else is sent"
 
+# How References shows a paper (the list subtitle, the Authors column, the detail panel). Applied in the view at once.
+[[setting]]
+key = "author_format"
+label = "How authors are shown"
+kind = "choice"
+choices = ["", "last-et-al", "last-first", "initials-last", "all-last"]
+group = "Display"
+hint = "last-et-al: “Dirac et al.” (the first, then et al. past three) · last-first: “Dirac, Paul” · initials-last: “P. Dirac” · all-last: every surname. Empty: last-et-al"
+
+[[setting]]
+key = "abstract_in_detail"
+label = "Show the abstract in the detail panel"
+kind = "toggle"
+default = true
+group = "Display"
+hint = "the paper's abstract under its fields when the panel is open; off: fields and links only"
+
 [[setting]]
 key = "connector"
 label = "Answer the Zotero browser extension"

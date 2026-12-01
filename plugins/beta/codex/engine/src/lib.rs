@@ -39,7 +39,7 @@ pub fn rollouts(home: &Path) -> Vec<(u64, PathBuf)> {
             }
         }
     }
-    out.sort_by(|a, b| b.0.cmp(&a.0));
+    out.sort_by_key(|a| std::cmp::Reverse(a.0));
     out
 }
 
@@ -318,7 +318,7 @@ pub fn entry(v: &Value) -> Option<Value> {
             }
             "reasoning" => {
                 let text: Vec<&str> = p["summary"].as_array().into_iter().flatten().filter_map(|s| s["text"].as_str()).collect();
-                (!text.is_empty()).then(|| ()).and_then(|_| one("assistant", json!({ "kind": "thinking", "text": text.join("\n\n") })))
+                (!text.is_empty()).then_some(()).and_then(|_| one("assistant", json!({ "kind": "thinking", "text": text.join("\n\n") })))
             }
             "function_call" => {
                 let args = p["arguments"].as_str().and_then(|a| serde_json::from_str::<Value>(a).ok()).unwrap_or_else(|| json!({ "arguments": p["arguments"] }));

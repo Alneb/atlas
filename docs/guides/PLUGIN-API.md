@@ -461,7 +461,7 @@ Every `register…` / `on…` returns a function that undoes it (rarely needed).
 | `atlas.registerSuggestion(provider)` | offer a view for the section under the caret |
 | `atlas.mountBlock(host, block, notePath?)` | draw any block inside yours |
 | `atlas.plot(host, { x, ys, xLabel?, yLabels? })` | Atlas's plot |
-| `atlas.registerLibrary(source)` | One of the vault's libraries: a tab of the Libraries page (the phone's **Library** in its bottom bar), shown as the vault's `[ui] libraries` says. `source` is a `LibrarySource` (`ui/src/lib/plugin-api.ts`) — `load()` → items, `detail(item)` → fields, actions (`more: true`, v34: a seldom-used one, behind the panel's "⋯" and in the item's right-click menu), links, a choice; the item's `cover` is the panel's picture beside its fields whatever the layout; optional tabs, groups (`groupOrder`: listed first in that order, kept when empty; `regroup(items, group)`: cards dragged onto a group go there), layouts (`list`, `covers`), sorts, an add box, dropped files, header tools, a file watch, keys, `many(items)` for several picked. Returns its removal. **One tab per subject:** libraries of the same `subject` (default: the slug of the title) show as one tab, each source a tab inside it, each item still detailed, opened and moved by its own source — the catalog's Books and Books' E-books (`subject: "books"`) are one Books; the catalog's Comics and Manga's Comics one Comics. `openLibrary` with any member's id opens it; Settings lists each source on its own. See "Libraries" below |
+| `atlas.registerLibrary(source)` | One of the vault's libraries: a tab of the Libraries page (the phone's **Library** in its bottom bar), shown as the vault's `[ui] libraries` says. `source` is a `LibrarySource` (`ui/src/lib/plugin-api.ts`) — `load()` → items, `detail(item)` → fields, actions (`more: true`, v34: a seldom-used one, behind the panel's "⋯" and in the item's right-click menu), links, a choice; the item's `cover` is the panel's picture beside its fields whatever the layout; optional tabs, groups (`groupOrder`: listed first in that order, kept when empty; `regroup(items, group)`: cards dragged onto a group go there), layouts (`list`, `covers`, `table` — with `columns`), sorts, an add box, dropped files, header tools, a file watch, keys, `many(items)` for several picked. Returns its removal. **One tab per subject:** libraries of the same `subject` (default: the slug of the title) show as one tab, each source a tab inside it, each item still detailed, opened and moved by its own source — the catalog's Books and Books' E-books (`subject: "books"`) are one Books; the catalog's Comics and Manga's Comics one Comics. `openLibrary` with any member's id opens it; Settings lists each source on its own. See "Libraries" below |
 
 ### Libraries — `registerLibrary`, and the page that draws them (v24)
 
@@ -483,6 +483,14 @@ An item may carry **`progress`** (0–1; 1 is finished) and **`lastUsed`** (ms s
 Audiobookshelf give them from their notes and the server: the page draws a bar under the cover, and the items begun
 and not finished, latest first, in a **Continue** row above the grid. Both are optional; an item without them is drawn
 as before.
+
+A source may offer a **table** layout beside `list` and `covers` (add `"table"` to `layouts`) by giving
+**`columns`** (`LibraryColumn[]`): each is `{ key, label, value(item) }` and may set `sort` (an `item.sort` id or a
+`value`-like function), `width`, `align`, `on` (shown by default), `icon`. The first column is the item's title and is
+always shown; the reader picks and reorders the rest (the Columns menu), drags a header edge to resize, and clicks a
+header to sort — all kept per source, with a compact/comfortable density. A `.base`-backed library gets its columns
+from the base's own columns, so the table reuses the Bases column model rather than a second one; a kind declaring
+`library.layout = "table"` opens on it.
 
 The **page** that draws them — the tabs, search, sort, groups and tags at the side, a list or covers, the selected
 item's card, picking several — is a plugin's pane: the plugin that `provides = ["libraries"]`, the Catalog

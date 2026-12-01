@@ -302,7 +302,7 @@ fn formatted_cell(v: &Val, format: Option<&str>, resolve: &dyn Fn(&str) -> Optio
 /// times 100. A pattern without that run puts the number in front of it as written.
 pub(crate) fn number_text(n: f64, pattern: &str) -> String {
     let is_num = |c: char| matches!(c, '0' | '#' | ',' | '.');
-    let Some(start) = pattern.find(|c: char| c == '0' || c == '#') else { return format!("{n}{pattern}") };
+    let Some(start) = pattern.find(['0', '#']) else { return format!("{n}{pattern}") };
     let end = pattern[start..].find(|c: char| !is_num(c)).map_or(pattern.len(), |i| start + i);
     let (before, core, after) = (&pattern[..start], &pattern[start..end], &pattern[end..]);
     let n = if after.contains('%') { n * 100.0 } else { n };

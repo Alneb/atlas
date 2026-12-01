@@ -5,6 +5,16 @@ and versions follow [Semantic Versioning](https://semver.org/) once 1.0 is out.
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-01
+
+### Added
+- Libraries can be shown as a **sortable, resizable column table** (Zotero/Calibre-style), beside the covers and list layouts: click a header to sort, drag its edge to resize, pick which columns show, and choose a comfortable or compact density — all kept per library. References leads with Title, Authors, Year, Venue, Citekey and PDF; every kind's library gets a table built from its own columns, and a kind can open on it.
+- Catalog settings: **Libraries** view defaults (the layout and density a library opens with, a type icon in mixed views) and **Catalog · Science** display settings (how authors are shown — "Dirac et al.", "Dirac, Paul", "P. Dirac" or every surname — and whether the abstract shows in the detail panel), applied in the view at once.
+- **Sync from Zotero** moved from the library header to a button on the Catalog · Science settings page (an occasional action, not daily chrome); it still runs from the command palette.
+
+### Fixed
+- Sign-ins: **"Sign in" opens the service's gate in a window of Atlas's own** instead of leaking to the system browser, where Atlas's own-apps guard then blocked it.
+
 ## [0.6.0] - 2026-12-01
 
 ### Added

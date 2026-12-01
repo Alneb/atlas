@@ -8,7 +8,7 @@
   import { marquee } from "../../../../../ui/src/lib/marquee";
   import Select from "../../../../../ui/src/components/Select.svelte";
   import type { LibraryAction, LibraryDetail, LibraryForm, LibraryItem, LibrarySource, PluginApi } from "../../../../../ui/src/lib/plugin-api";
-  import { continueRow, counted, groupTree, inGroup, GROUP_SEP, matches, place, seen, sortItems } from "./library";
+  import { continueRow, counted, groupTree, inGroup, GROUP_SEP, matches, place, seen, sortByColumn, sortItems, type Density, type Layout, type TablePlace } from "./library";
   import Icon from "./Icon.svelte";
   import LibraryCover from "./LibraryCover.svelte";
 
@@ -31,11 +31,47 @@
   let tab = $state<string | null>(was?.tab ?? null);
   let tagsOpen = $state(false);
   let selId = $state<string | null>(untrack(() => place.get(source.id)?.selId ?? null));
-  // a page's source never changes: its defaults are read once
+  // a page's source never changes: its defaults are read once. The catalog plugin's own "Libraries" settings
+  // (default_layout, default_density) seed a source the page has not been on yet; a per-source choice always wins.
+  const viewDefaults = untrack(() => (typeof atlas.settings === "function" ? atlas.settings() : {}) as { default_layout?: Layout; default_density?: Density });
   let sortId = $state(untrack(() => place.get(source.id)?.sortId ?? source.sorts[0]?.id ?? ""));
-  let layout = $state(untrack(() => place.get(source.id)?.layout ?? source.layouts[0]));
+  let layout = $state<Layout>(untrack(() => {
+    const saved = place.get(source.id)?.layout, d = viewDefaults.default_layout;
+    return saved ?? (d && source.layouts.includes(d) ? d : source.layouts[0]);
+  }));
+  let density = $state<Density>(untrack(() => place.get(source.id)?.density ?? viewDefaults.default_density ?? "comfortable"));
   let tools = $state<LibraryAction[]>([]);
   let list: HTMLDivElement;
+
+  // the table layout: the columns a source offers, which are shown (and their order and widths), and the column the
+  // list is sorted by. The title column is always first and always shown; the rest the user picks and resizes.
+  const allCols = $derived(source.columns ?? []);
+  const titleCol = $derived(allCols[0]);
+  const defaultShown = () => allCols.filter((c) => c.on !== false).map((c) => c.key);
+  let table = $state<TablePlace>(untrack(() => place.get(source.id)?.table ?? { shown: defaultShown(), widths: {}, by: null, desc: false }));
+  // only known columns, title first, in the saved order
+  const shownCols = $derived([titleCol, ...table.shown.map((k) => allCols.find((c) => c.key === k)).filter((c): c is NonNullable<typeof c> => !!c && c !== titleCol)].filter(Boolean));
+  const colWidth = (key: string, fallback: number) => table.widths[key] ?? allCols.find((c) => c.key === key)?.width ?? fallback;
+  let colsMenuAt = $state<{ x: number; y: number } | null>(null);
+  function toggleCol(key: string) {
+    table = { ...table, shown: table.shown.includes(key) ? table.shown.filter((k) => k !== key) : [...table.shown, key] };
+  }
+  function sortByCol(key: string) {
+    table = table.by === key ? { ...table, desc: !table.desc } : { ...table, by: key, desc: false };
+  }
+  // drag a header's right edge to resize that column
+  let resizing: { key: string; x0: number; w0: number } | null = null;
+  function startResize(e: PointerEvent, key: string) {
+    e.preventDefault(); e.stopPropagation();
+    resizing = { key, x0: e.clientX, w0: colWidth(key, 120) };
+    (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+  }
+  function onResize(e: PointerEvent) {
+    if (!resizing) return;
+    const w = Math.max(56, Math.min(520, resizing.w0 + (e.clientX - resizing.x0)));
+    table = { ...table, widths: { ...table.widths, [resizing.key]: w } };
+  }
+  const endResize = () => { resizing = null; };
 
   async function load() {
     try {
@@ -75,7 +111,8 @@
   // the vault's own things first; a service's (Suwayomi's series, Jellyfin's films) after, each under "From <service>"
   const fromOf = (i: LibraryItem | undefined) => (i ? i.from ?? source.from ?? "" : "");
   const sorted = $derived.by(() => {
-    const all = sortItems(shown, source.sorts.find((s) => s.id === sortId) ?? { id: "" });
+    const col = layout === "table" && table.by ? allCols.find((c) => c.key === table.by) : null;
+    const all = col ? sortByColumn(shown, col, table.desc) : sortItems(shown, source.sorts.find((s) => s.id === sortId) ?? { id: "" });
     const services = [...new Set(all.map(fromOf).filter(Boolean))];
     return [...all.filter((i) => !fromOf(i)), ...services.flatMap((f) => all.filter((i) => fromOf(i) === f))];
   });
@@ -250,7 +287,7 @@
     anchor = selId;
     // a row that held the focus hands it on: the ring and the selection stay one row
     const had = !!list?.contains(document.activeElement);
-    requestAnimationFrame(() => { const el = list?.querySelector<HTMLElement>(".row.sel, .card.sel"); el?.scrollIntoView({ block: "nearest" }); if (had) el?.focus(); });
+    requestAnimationFrame(() => { const el = list?.querySelector<HTMLElement>(".row.sel, .card.sel, .trow.sel"); el?.scrollIntoView({ block: "nearest" }); if (had) el?.focus(); });
   }
   function onKey(e: KeyboardEvent) {
     if ((e.target as HTMLElement).closest("input, select, textarea")) return;
@@ -272,7 +309,7 @@
     return { destroy: off };
   }
 
-  $effect(() => { place.set(source.id, { scope, tab, q, selId, sortId, layout, scroll: untrack(() => place.get(source.id)?.scroll ?? 0) }); });
+  $effect(() => { place.set(source.id, { scope, tab, q, selId, sortId, layout, density, table, scroll: untrack(() => place.get(source.id)?.scroll ?? 0) }); });
   const keepScroll = () => { const p = place.get(source.id); if (p && list) p.scroll = list.scrollTop; };
 
   onMount(() => {
@@ -308,8 +345,12 @@
     {/if}
     {#if source.layouts.length > 1}
       <div class="seg" role="radiogroup" aria-label="Layout">
-        {#each source.layouts as l (l)}<button role="radio" aria-checked={layout === l} class:on={layout === l} onclick={() => (layout = l)}>{l === "covers" ? "Covers" : "List"}</button>{/each}
+        {#each source.layouts as l (l)}<button role="radio" aria-checked={layout === l} class:on={layout === l} onclick={() => (layout = l)}>{l === "covers" ? "Covers" : l === "table" ? "Table" : "List"}</button>{/each}
       </div>
+    {/if}
+    {#if layout === "table" && allCols.length > 1}
+      <button class="btn" title="Row height" aria-label="Row height" onclick={() => (density = density === "compact" ? "comfortable" : "compact")}><Icon name={density === "compact" ? "rows" : "menu"} size={14} /> {density === "compact" ? "Compact" : "Cozy"}</button>
+      <button class="btn" title="Choose columns" aria-haspopup="menu" onclick={(e) => (colsMenuAt = colsMenuAt ? null : { x: e.clientX, y: e.currentTarget.getBoundingClientRect().bottom + 4 })}><Icon name="columns" size={14} /> Columns</button>
     {/if}
     <!-- each service's own app, in its own tab (a server folder in the explorer, Suwayomi, Audiobookshelf): what is
          there and not yet yours is found there, not listed here -->
@@ -324,6 +365,15 @@
     {/if}
     {#each tools as a (a.label)}{@render button(a)}{/each}
   </header>
+  {#if colsMenuAt}
+    <button class="scrim bare" aria-label="Close" onclick={() => (colsMenuAt = null)}></button>
+    <div class="cols-menu" style:left="{colsMenuAt.x}px" style:top="{colsMenuAt.y}px" role="menu">
+      <div class="cols-head">Columns</div>
+      {#each allCols.slice(1) as c (c.key)}
+        <label class="cols-row"><input type="checkbox" checked={table.shown.includes(c.key)} onchange={() => toggleCol(c.key)} /> {c.label}</label>
+      {/each}
+    </div>
+  {/if}
   {#if tabCounts.length > 1}
     <div class="types" role="toolbar" aria-label="Type">
       <button class="chip" class:on={!tab} onclick={() => (tab = null)}>All <span class="c">{items.length}</span></button>
@@ -376,7 +426,20 @@
         {/if}
       </nav>
     {/if}
-    <div class="list" class:covers={layout === "covers"} class:empty-list={!items.length} bind:this={list} use:marquee={{ pick: dragPick }}>
+    <div class="list" class:covers={layout === "covers"} class:table={layout === "table"} class:compact={density === "compact"} class:empty-list={!items.length} bind:this={list} use:marquee={{ pick: dragPick }}
+      style={layout === "table" ? `--cols: minmax(0, 1fr) ${shownCols.slice(1).map((c) => colWidth(c.key, 120) + "px").join(" ")}` : undefined}>
+      {#if layout === "table" && items.length}
+        <div class="thead">
+          {#each shownCols as c, ci (c.key)}
+            <button class="th" class:num={c.align === "right"} role="columnheader" aria-sort={table.by === c.key ? (table.desc ? "descending" : "ascending") : "none"} onclick={() => sortByCol(c.key)}>
+              <span class="th-t">{ci === 0 ? source.noun.replace(/^./, (m) => m.toUpperCase()) : c.label}</span>
+              {#if table.by === c.key}<Icon name={table.desc ? "chevron-down" : "chevron-up"} size={12} />{/if}
+              <!-- svelte-ignore a11y_no_static_element_interactions, a11y_no_noninteractive_element_interactions -->
+              {#if ci < shownCols.length - 1}<span class="th-grip" onpointerdown={(e) => startResize(e, c.key)} onpointermove={onResize} onpointerup={endResize} role="separator" aria-label="Resize {c.label}"></span>{/if}
+            </button>
+          {/each}
+        </div>
+      {/if}
       {#each sorted as i, n (i.id)}
         {#if fromOf(i) && fromOf(i) !== fromOf(sorted[n - 1])}
           {@const home = homeOf(fromOf(i))}
@@ -392,6 +455,16 @@
             {#if i.progress}<span class="bar" style:--p={i.progress} aria-label="{Math.round(i.progress * 100)} %"></span>{/if}
             <span class="t">{@html richTitle(i.title)}</span>
             {#if i.sub}<span class="m">{i.sub}</span>{/if}
+          </button>
+        {:else if layout === "table"}
+          <button class="trow" class:sel={isPicked(i)} data-pick={i.id} draggable={source.regroup ? "true" : undefined} ondragstart={(e) => dragItem(e, i)} onclick={(e) => click(e, i)} ondblclick={() => source.open?.(i)} oncontextmenu={(e) => void menu(e, i)}>
+            {#each shownCols as c, ci (c.key)}
+              {#if ci === 0}
+                <span class="td t">{#if c.icon?.(i)}<Icon name={c.icon(i)} size={13} />{/if}<span class="td-tt">{@html richTitle(i.title)}</span></span>
+              {:else}
+                <span class="td" class:num={c.align === "right"} title={c.value(i)}>{c.value(i)}</span>
+              {/if}
+            {/each}
           </button>
         {:else}
           <button class="row" class:sel={isPicked(i)} data-pick={i.id} draggable={source.regroup ? "true" : undefined} ondragstart={(e) => dragItem(e, i)} onclick={(e) => click(e, i)} ondblclick={() => source.open?.(i)} oncontextmenu={(e) => void menu(e, i)}>
@@ -631,4 +704,36 @@
   .narrow .detail :global(.cover.big) { max-height: 180px; }
   /* stays at the sheet's top right while its card scrolls */
   .close { position: sticky; top: 0; float: right; z-index: 1; margin: -8px -6px 0 8px; width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%; background: var(--bg-hover); }
+
+  /* ---- table layout: sortable, resizable columns (Zotero/Calibre-style) --------------------------------------- */
+  .list.table { display: block; padding: 0; }
+  .thead { position: sticky; top: 0; z-index: 3; display: grid; grid-template-columns: var(--cols); background: var(--bg-alt); border-bottom: 1px solid var(--border-strong); }
+  .th { position: relative; display: flex; align-items: center; gap: 4px; padding: 7px 10px; text-align: left; min-width: 0;
+    font-size: calc(11.5px * var(--ui-scale, 1)); font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: .04em; }
+  .th:hover { color: var(--text); }
+  .th.num { justify-content: flex-end; }
+  .th-t { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .th-grip { position: absolute; right: -3px; top: 0; width: 7px; height: 100%; cursor: col-resize; z-index: 1; touch-action: none; }
+  .th-grip:hover { background: linear-gradient(var(--accent), var(--accent)) center / 2px 60% no-repeat; }
+  .trow { display: grid; grid-template-columns: var(--cols); align-items: center; width: 100%; text-align: left; border-bottom: 1px solid var(--border);
+    content-visibility: auto; contain-intrinsic-size: auto 38px; }
+  .trow:hover { background: var(--bg-hover); }
+  .trow.sel { background: var(--accent-soft); box-shadow: inset 2px 0 0 var(--accent); }
+  .td { padding: 8px 10px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    font-size: calc(12.5px * var(--ui-scale, 1)); color: var(--text-muted); }
+  .td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .td.t { display: flex; align-items: center; gap: 6px; color: var(--heading); font-weight: 550; }
+  .td.t :global(svg) { flex: none; color: var(--text-faint); }
+  .td-tt { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .list.table.compact .td { padding: 4px 10px; }
+  .list.table.compact .trow { contain-intrinsic-size: auto 28px; }
+  .cols-menu { position: fixed; z-index: 30; min-width: 172px; max-height: 70vh; overflow: auto; padding: 6px; background: var(--bg-elev);
+    border: 1px solid var(--border-strong); border-radius: var(--radius-sm); box-shadow: var(--shadow-pop); display: flex; flex-direction: column; gap: 1px; }
+  .cols-head { font-size: calc(10.5px * var(--ui-scale, 1)); text-transform: uppercase; letter-spacing: .06em; color: var(--text-faint); padding: 2px 8px 5px; }
+  .cols-row { display: flex; align-items: center; gap: 8px; padding: 5px 8px; border-radius: var(--radius-sm); font-size: calc(12.5px * var(--ui-scale, 1)); color: var(--text); cursor: pointer; }
+  .cols-row:hover { background: var(--bg-hover); }
+  .scrim.bare { position: fixed; inset: 0; z-index: 29; background: transparent; border: 0; padding: 0; }
+  .narrow .list.table .thead { display: none; } /* a phone: the title cell alone reads as a list */
+  .narrow .list.table .trow { grid-template-columns: 1fr; }
+  .narrow .list.table .td:not(.t) { display: none; }
 </style>

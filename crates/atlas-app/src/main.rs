@@ -588,7 +588,10 @@ fn main() -> anyhow::Result<()> {
     let server = Some(server);
     let vault = root.clone();
 
-    let builder = tauri::Builder::default().plugin(tauri_plugin_dialog::init()).invoke_handler(tauri::generate_handler![webauthn_get]);
+    let builder = tauri::Builder::default()
+        .plugin(tauri_plugin_dialog::init())
+        .manage(DoorCore(core.clone())) // the Sign-ins page opens a gate directly (open_signin_door) with this core's address
+        .invoke_handler(tauri::generate_handler![webauthn_get, open_signin_door]);
     #[cfg(target_os = "macos")]
     let builder = builder.plugin(capture_key(root.clone()));
     // the link a rebuilt window opens with: a locked core's one-time codes are spent, so a fresh one each time
@@ -1010,6 +1013,20 @@ fn urlencoding_decode(s: &str) -> String {
         i += 1;
     }
     String::from_utf8(out).unwrap_or_else(|_| s.to_string())
+}
+
+/// This desktop's own core address (with its vault prefix), for `open_signin_door`.
+struct DoorCore(String);
+
+/// The Sign-ins page opens a service's gate directly, instead of a `window.open` to `/signin/door` that the shell
+/// has to catch (which was leaking to the system browser): the same Atlas-owned sign-in window as a caught door, the
+/// session kept by the core. `url` is the service's address to sign in at.
+#[tauri::command]
+fn open_signin_door(app: tauri::AppHandle, core: tauri::State<'_, DoorCore>, url: String) {
+    match url.parse::<tauri::Url>() {
+        Ok(page) if matches!(page.scheme(), "http" | "https") => door_window(&app, page, core.0.clone()),
+        _ => eprintln!("atlas-app: open_signin_door ignored a non-web address"),
+    }
 }
 
 fn door_target(to: &tauri::Url) -> Option<tauri::Url> {

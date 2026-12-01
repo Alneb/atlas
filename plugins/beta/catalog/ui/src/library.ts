@@ -1,15 +1,25 @@
 // The page's own logic over the sources Atlas lists (atlas.libraries; their shapes are the plugin API's, ui/src/lib/
 // plugin-api.ts): sorting, search, the group tree, the side's counts, and libraries of one subject made one page.
-import type { LibraryEntry, LibraryItem, LibrarySource, LibraryTab } from "../../../../../ui/src/lib/plugin-api";
+import type { LibraryColumn, LibraryEntry, LibraryItem, LibrarySource, LibraryTab } from "../../../../../ui/src/lib/plugin-api";
+
+/** A stable compare of two cell values: numbers as numbers, text by locale (numeric-aware). */
+function cmp(x: string | number, y: string | number): number {
+  return typeof x === "number" && typeof y === "number" ? x - y : String(x).localeCompare(String(y), undefined, { numeric: true });
+}
 
 /** Sorts by one of the source's orders: numbers as numbers, text by locale; ties by id, so the order is stable. */
 export function sortItems(items: LibraryItem[], by: { id: string; desc?: boolean }): LibraryItem[] {
   const val = (i: LibraryItem) => i.sort[by.id] ?? "";
-  return [...items].sort((a, b) => {
-    const x = val(a), y = val(b);
-    const c = typeof x === "number" && typeof y === "number" ? x - y : String(x).localeCompare(String(y), undefined, { numeric: true });
-    return (by.desc ? -c : c) || a.id.localeCompare(b.id);
-  });
+  return [...items].sort((a, b) => (by.desc ? -cmp(val(a), val(b)) : cmp(val(a), val(b))) || a.id.localeCompare(b.id));
+}
+
+/** Sorts by a table column: its `sort` (an `item.sort` id or a value function), else its cell text. Stable by id. */
+export function sortByColumn(items: LibraryItem[], col: LibraryColumn, desc: boolean): LibraryItem[] {
+  const val = (i: LibraryItem): string | number =>
+    typeof col.sort === "function" ? col.sort(i)
+    : typeof col.sort === "string" ? (i.sort[col.sort] ?? col.value(i))
+    : col.value(i);
+  return [...items].sort((a, b) => (desc ? -cmp(val(a), val(b)) : cmp(val(a), val(b))) || a.id.localeCompare(b.id));
 }
 
 /** The "Continue" row: items begun and not finished (`progress` below 1, or none given) that say when they were last
@@ -26,7 +36,12 @@ export const seen = new Map<string, LibraryItem[]>();
 
 /** Where the page was in each source (by its id), for the page's life: what was picked, the tab, the side's scope,
  *  the search, the order, the layout and the list's scroll. */
-export interface Place { scope: { kind: "all" } | { kind: "group"; name: string } | { kind: "tag"; name: string }; tab: string | null; q: string; selId: string | null; sortId: string; layout: "list" | "covers"; scroll: number }
+export type Layout = "list" | "covers" | "table";
+export type Density = "comfortable" | "compact";
+/** The table layout's state: which columns are shown (by key, in order), each one's width in px, and the column the
+ *  list is sorted by (`by` null = the source's own sort). */
+export interface TablePlace { shown: string[]; widths: Record<string, number>; by: string | null; desc: boolean }
+export interface Place { scope: { kind: "all" } | { kind: "group"; name: string } | { kind: "tag"; name: string }; tab: string | null; q: string; selId: string | null; sortId: string; layout: Layout; scroll: number; density?: Density; table?: TablePlace }
 export const place = new Map<string, Place>();
 
 /** The words of `q` all in the item's text. */
@@ -106,6 +121,7 @@ export function mergeSources(id: string, title: string, icon: string, parts: Lib
     groupOrder: union(parts.map((p) => p.groupOrder ?? []), (x) => x),
     regroup: parts.some((p) => p.regroup) ? async (items, group) => { for (const [p, xs] of byPart(items)) await p.regroup?.(xs, group); } : undefined,
     layouts: union(parts.map((p) => p.layouts), (x) => x),
+    columns: with_("columns")?.columns,
     from: parts.every((p) => p.from) ? parts[0].from : undefined,
     homes: union(parts.map((p) => p.homes ?? []), (h) => h.from),
     sorts: union(parts.map((p) => p.sorts), (s) => s.id),

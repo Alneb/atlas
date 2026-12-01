@@ -574,6 +574,25 @@ export interface LibraryDetail {
 
 export interface LibraryTab { id: string; title: string; always?: boolean }
 
+/** A column of the table layout (`LibrarySource.columns`): a header the list can be sorted by, and the cell a row
+ *  shows for it. The table draws a column only while it is in the shown set (the user's column picker). */
+export interface LibraryColumn {
+  /** Stable id, also the key of the shown-columns / width preferences. */
+  key: string;
+  label: string;
+  /** The cell's text for an item (already formatted — authors joined, a year, "✓"/"—"). */
+  value(item: LibraryItem): string;
+  /** Sort by this instead of the cell text: an id of `item.sort`, or a value function. Default: the cell text. */
+  sort?: string | ((item: LibraryItem) => string | number);
+  /** Starting width in px (the user resizes; the preference is kept). Default: a share of the table. */
+  width?: number;
+  align?: "left" | "right";
+  /** Shown by default when the user has set no column preference. Default: true. */
+  on?: boolean;
+  /** A dim icon before the cell (a type glyph). */
+  icon?: (item: LibraryItem) => string | undefined;
+}
+
 /** What a library is: its items and what can be done with one. The page draws every source the same way: search, sort,
  *  tabs, groups and tags at the side, a list or covers, the selected item at the right. */
 export interface LibrarySource {
@@ -596,8 +615,11 @@ export interface LibrarySource {
   groupOrder?: string[];
   /** Items dragged onto a group at the side go there (a film to another shelf); the page loads again after. */
   regroup?(items: LibraryItem[], group: string): Promise<void>;
-  /** How items are drawn; the first is the default, more than one gives a switch. */
-  layouts: ("list" | "covers")[];
+  /** How items are drawn; the first is the default, more than one gives a switch. "table" needs `columns`. */
+  layouts: ("list" | "covers" | "table")[];
+  /** The columns of the "table" layout: sortable headers, a column picker, resizable widths. Ignored without
+   *  "table" in `layouts`. The first column is the title column (it takes the remaining width). */
+  columns?: LibraryColumn[];
   /** The service every item lives on, when none is the vault's (Jellyfin's films): the page lists the library with
    *  the services', apart from the vault's own, and its items under "From <service>". */
   from?: string;
