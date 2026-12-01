@@ -1,4 +1,4 @@
-// Claude usage in the status bar (README.md); Super+Alt+K draws the conversation as a page (view.js, from ui/src/view.ts): "Claude 42 %" — the session limit of the account Atlas's Claude runs
+// Claude usage in the status bar (README.md); a Claude tab's Rendered face draws its conversation (view.js, from ui/src/view.ts): "Claude 42 %" — the session limit of the account Atlas's Claude runs
 // as (the helper's `in_use`, engine/src/lib.rs) — and its limits on hover; a click looks again and shows the report
 // (usage.js, a dialog: each account's limits as bars).
 
@@ -39,7 +39,14 @@ export function register(atlas) {
       sessions.sort((x, y) => y.l.percent - x.l.percent);
       const top = sessions.find((s) => s.a.current) ?? sessions[0];
       const many = accounts.length > 1;
-      const lines = accounts.map((a) => a.error ? `${a.name}: ${a.error}` : `${a.current && many ? "▸ " : ""}${a.name}: ${a.limits.map((l) => `${l.label} ${Math.round(l.percent)} %${when(l.resets_at) ? ` (${when(l.resets_at)})` : ""}`).join(" · ") || "no limits reported"}${a.credits ? " · usage credits on" : ""}${a.stale ? ` · as of ${a.stale} min ago` : ""}`);
+      // per account: its name (the one Atlas's Claude runs as marked), then a row per limit with when it resets
+      const lines = accounts.flatMap((a) => {
+        const head = `${a.current && many ? "▸ " : ""}${a.name}${a.current && many ? " (Atlas's Claude)" : ""}${a.credits ? " · usage credits on" : ""}${a.stale ? ` · as of ${a.stale} min ago` : ""}`;
+        if (a.error) return [head, `    ${a.error}`];
+        const rows = a.limits.map((l) => `    ${l.label.padEnd(16)} ${String(Math.round(l.percent)).padStart(3)} %   ${when(l.resets_at)}`);
+        return [head, ...(rows.length ? rows : ["    no limits reported"])];
+      });
+      lines.push("", "Click: every account's usage");
       if (!top) cell.set(accounts.some((a) => a.error) ? "Claude ?" : "Claude", lines.join("\n") || "No Claude account found on this computer");
       else cell.set(`${top.l.percent >= warn ? "⚠ " : ""}Claude ${Math.round(top.l.percent)} %${many ? ` · ${top.a.name}` : ""}`, lines.join("\n"));
       for (const { a, l } of sessions) if (a.current) announce(a, l, warn);
@@ -51,34 +58,29 @@ export function register(atlas) {
     } finally { looking = false; }
   }
   atlas.registerCommand({ id: "show", title: "Claude: show usage", run: () => void look(true) });
-  // The conversation drawn as a chat (view.js: Markdown, formulas, [[links]], steps folded): from a Claude tab its
-  // button (API 36) or Super+Alt+K in it shows that tab's conversation, "Terminal" (or the key again) goes back to it;
-  // anywhere else the key shows the conversation Claude wrote to last.
-  const shows = new Map(); // a tab's session → bring that terminal back
-  // an ordinary tab (zoomed, moved and closed like any other); the plugin has no launcher tile, so never an app
+  // The conversation drawn as a chat (view.js, the shared agent chat): in a Claude tab it is the tab's other face (API
+  // 39: the switch at the top of the tab, its prompt typing into the running `claude`); Super+Alt+K flips between the
+  // two. Outside a Claude tab the key opens the conversation Claude wrote to last, in a tab of its own (read-only).
+  // On an older app, the API 36 button opens that tab's conversation beside it.
+  const faces = (atlas.version ?? 0) >= 39 && typeof atlas.terminal?.face === "function";
   const rendered = (session) => atlas.openView(session ? JSON.stringify({ tab: session }) : "conversation", { title: "Claude, rendered", icon: "claude" });
-  if ((atlas.version ?? 0) >= 36 && atlas.terminal?.button) {
-    atlas.terminal.button({ id: "rendered", title: "Rendered conversation (Super+Alt+K)", icon: "file-text", run: (tab) => {
-      if (tab.session) shows.set(tab.session, tab.show);
-      rendered(tab.session);
-    } });
+  if (faces) atlas.terminal.face({ id: "rendered", title: "Rendered", icon: "file-text", view: "view.js" });
+  else if ((atlas.version ?? 0) >= 36 && atlas.terminal?.button) {
+    atlas.terminal.button({ id: "rendered", title: "Rendered conversation (Super+Alt+K)", icon: "file-text", run: (tab) => rendered(tab.session) });
   }
-  const onShow = (e) => shows.get(e.detail)?.();
-  window.addEventListener("atlas-claude-show-tab", onShow);
   atlas.registerCommand({
-    id: "conversation", title: "Claude: rendered conversation (formulas drawn) — again to go back", keys: "Super+Alt+K",
+    id: "conversation", title: "Claude: rendered conversation ⇄ terminal", keys: "Super+Alt+K",
     run: () => {
       const at = document.activeElement;
-      const view = at?.closest?.(".claude-conversation");
-      if (view) { view.dispatchEvent(new Event("atlas-claude-conversation-back")); return; }
-      // in a Claude tab: what its button does (its own conversation, and the way back to that tab)
-      const term = at?.closest?.(".term-pane[data-agent-session]");
-      const button = term?.querySelector?.('.term-buttons [aria-label^="Rendered conversation"]');
-      if (button) button.click(); else rendered(term?.dataset.agentSession);
+      // in a Claude tab: the other face (its switch's button not on)
+      const pane = at?.closest?.(".term-pane[data-agent]");
+      const other = pane?.querySelector?.(".term-faces button[role=tab]:not(.on)");
+      if (other) { other.click(); return; }
+      rendered(pane?.dataset.agentSession);
     },
   });
   const every = Math.max(0, Number(atlas.plugin.settings.every ?? 2));
   const first = setTimeout(() => void look(false), 3000);
   const timer = every > 0 ? setInterval(() => void look(false), every * 60_000) : null;
-  return () => { clearTimeout(first); if (timer) clearInterval(timer); window.removeEventListener("atlas-claude-show-tab", onShow); };
+  return () => { clearTimeout(first); if (timer) clearInterval(timer); };
 }

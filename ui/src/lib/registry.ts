@@ -48,6 +48,8 @@ export interface TerminalHandle {
   ready(): boolean;
   /** Typed as a paste (bracketed when the program asked for it), not executed. */
   paste(text: string): void;
+  /** Raw keys into the program, as if typed (Escape, Ctrl+C). */
+  input(data: string): void;
   /** Typed and entered: the command runs (as if the user had typed it and pressed Enter). */
   run(command: string): void;
   focus(): void;

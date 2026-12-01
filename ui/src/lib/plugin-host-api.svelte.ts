@@ -65,6 +65,7 @@ import { wordFreq } from "./editor/word-freq";
 import { INIT_ID, own, pluginData, pluginOn, pluginSpec, plugins, type Plugin } from "./plugin-registry.svelte";
 import { addCommand } from "./plugin-commands";
 import { addTerminalButton } from "./terminal-buttons.svelte";
+import { addTerminalFace } from "./terminal-faces.svelte";
 
 
 /** A file as a plugin names it: a vault path as it is, else a link's target ("[[x.png]]", "x.png") resolved as a link is.
@@ -254,6 +255,7 @@ export function pluginApi(p: Plugin, at: PaneAt = {}): PluginApi {
       quote: (arg, shell) => quoteWord(String(arg), shell),
       line: (shell, program, ...args) => commandLine(shell, String(program), ...args),
       button: (b) => own(p.id, addTerminalButton({ plugin: p.id, id: String(b.id), title: String(b.title), icon: b.icon && isIconName(b.icon) ? b.icon : undefined, run: (tab) => guard(p.id, `terminal button “${b.id}”`, () => b.run(tab), undefined) })),
+      face: (f) => own(p.id, addTerminalFace({ plugin: p.id, id: String(f.id), title: String(f.title), icon: f.icon && isIconName(f.icon) ? f.icon : undefined, view: String(f.view) })),
     },
     helper: {
       call: (method, params, opts) => api.pluginHelper(p.id, method, params, opts?.timeout),

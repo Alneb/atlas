@@ -11,7 +11,8 @@
 export function convertible(html: string): boolean {
   if (!html.trim()) return false;
   if (/white-space:\s*pre\b/i.test(html) && !/<(h[1-6]|ul|ol|table|blockquote)\b/i.test(html)) return false;
-  return /<(h[1-6]|ul|ol|li|table|blockquote|pre|code|strong|b|em|i|a|img|hr|s|del|strike)\b/i.test(html) || /font-weight:\s*(700|bold)|font-style:\s*italic/i.test(html);
+  // Word's lists are plain <p>s, known only by their class (`MsoListParagraph…`)
+  return /<(h[1-6]|ul|ol|li|table|blockquote|pre|code|strong|b|em|i|a|img|hr|s|del|strike)\b/i.test(html) || /MsoListParagraph/.test(html) || /font-weight:\s*(700|bold)|font-style:\s*italic/i.test(html);
 }
 
 /** Whether the HTML has any text (a picture alone, copied from a page, comes with its file: that is pasted as one). */

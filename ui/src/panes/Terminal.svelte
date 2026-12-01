@@ -16,6 +16,9 @@
   import { closePanel, focusPanel } from "../lib/dock";
   import Icon from "../components/Icon.svelte";
   import { terminalButtons } from "../lib/terminal-buttons.svelte";
+  import { terminalFaces, shownFace, keepFace } from "../lib/terminal-faces.svelte";
+  import TerminalFaceHost from "../components/TerminalFaceHost.svelte";
+  import type { TerminalLink } from "../lib/plugin-api";
   import { agentOfTab } from "../lib/agents";
   import { getDock } from "../lib/dock-instance";
   import { wikilinkProvider } from "../lib/terminal-wikilinks";
@@ -29,6 +32,39 @@
   function press(run: (typeof terminalButtons)[number]["run"]): void {
     if (agent) void run({ id: panel.id, agent: agent.ref, session: spec.session, show: () => { focusPanel(panel.id); terminals.get(panel.id)?.focus(); } });
   }
+  // its faces (terminal-faces.svelte.ts): which one shows ("" the terminal), and those mounted so far (kept, hidden,
+  // while another shows: switching back is instant and keeps their scroll and half-typed prompt)
+  const faces = $derived(agent ? terminalFaces.filter((f) => f.plugin === agent.plugin) : []);
+  let face = $state(""); // the tab's kept choice, read once it is mounted (the panel is known then)
+  onMount(() => { face = shownFace(panel.id); });
+  let mounted = $state<string[]>([]);
+  const shown = $derived(faces.some((f) => f.id === face) ? face : "");
+  $effect(() => { if (shown && !mounted.includes(shown)) mounted = [...mounted, shown]; });
+  function showFace(id: string): void {
+    face = id;
+    keepFace(panel.id, id);
+    if (!id) requestAnimationFrame(() => terminals.get(panel.id)?.focus());
+  }
+  /** What a face is handed: the keys into this tab's program (a prompt sent as one paste, then Enter). */
+  const link: TerminalLink = {
+    get id() { return panel.id; },
+    get agent() { return agent?.ref ?? ""; },
+    get session() { return spec.session; },
+    submit(text, enter = true) {
+      const t = terminals.get(panel.id);
+      if (!t) return;
+      t.paste(text);
+      // a moment after the paste: a TUI that reads a paste as a whole (Claude Code) took a key at once as part of it
+      if (enter) setTimeout(() => terminals.get(panel.id)?.input("\r"), 80);
+    },
+    keys(data) { terminals.get(panel.id)?.input(data); },
+    show() { showFace(""); },
+    running() { return conn === "open"; },
+    started() { return startedAt(); },
+    screen(n) { return terminals.get(panel.id)?.lines(n) ?? []; },
+  };
+  const startedKey = () => `atlas-term-started/${panel.id}`;
+  function startedAt(): number { try { return Number(sessionStorage.getItem(startedKey())) || 0; } catch { return 0; } }
   /** This window, the same across a reload of it (sessionStorage), another in a second window or test. */
   function windowKey(): string {
     try {
@@ -140,6 +176,9 @@
       ws = openPty({ preset: spec.preset, agent: spec.agent, cols: term.cols, rows: term.rows, command: spec.command, session: claudeSession(), key: `${windowKey()}/${panel.id}` });
       ws.onopen = () => {
         conn = "open";
+        // when its program started (a face finds the session it began by it), kept across a reload of the window,
+        // which takes the still-running program over rather than starting it again
+        try { if (!sessionStorage.getItem(startedKey())) sessionStorage.setItem(startedKey(), String(Date.now())); } catch { /* storage off */ }
         if (!ws) return;
         ptyResize(ws, term.cols, term.rows);
         for (const d of early.splice(0)) ws.send(enc.encode(d)); // what was typed while it connected
@@ -153,6 +192,7 @@
         // the program ended (`exit`, a command tab's command): the tab goes, like any terminal's
         if (e.code === 1000 && e.reason === "exited") { void closePanel(panel); return; }
         conn = "exited";
+        try { sessionStorage.removeItem(startedKey()); } catch { /* storage off */ }
         setThemeNotify(false); // the next program asks for itself
         term.write("\r\n\x1b[2m[connection to Atlas lost — press Enter to start again]\x1b[0m\r\n");
       };
@@ -236,6 +276,7 @@
       usedAt: Date.now(),
       ready: () => conn === "open" && ws?.readyState === WebSocket.OPEN,
       paste: (t) => term.paste(t),
+      input: (d) => term.input(d),
       run: (cmd) => { term.paste(cmd); term.input("\r"); },
       focus,
       title: () => screenTitle,
@@ -345,7 +386,20 @@
 <div class="term-pane" data-preset={spec.preset} data-agent={agent?.ref} data-agent-session={agent ? spec.session : undefined} onpointerdowncapture={() => { if (!panel.isActive) panel.setActive(); }} onpointerdown={(e) => { if (e.target === e.currentTarget) { e.preventDefault(); terminals.get(panel.id)?.focus(); } }}>
   <div class="term-host" bind:this={host} onfocusin={() => { const t = terminals.get(panel.id); if (t) t.usedAt = Date.now(); }}></div>
   {#if conn === "connecting"}<div class="term-status">connecting…</div>{/if}
-  {#if buttons.length}
+  {#each faces.filter((f) => mounted.includes(f.id)) as f (f.plugin + f.id)}
+    <div class="face-slot" class:hidden={shown !== f.id}>
+      <TerminalFaceHost face={f} {link} arg={agent ? JSON.stringify({ tab: spec.session ?? "", id: panel.id }) : undefined} onclose={() => showFace("")} />
+    </div>
+  {/each}
+  {#if faces.length}
+    <div class="term-faces" role="tablist" aria-label="Show this session as">
+      <button role="tab" aria-selected={!shown} class:on={!shown} onpointerdown={(e) => e.stopPropagation()} onclick={() => showFace("")}><Icon name="terminal" size={13} />Terminal</button>
+      {#each faces as f (f.plugin + f.id)}
+        <button role="tab" aria-selected={shown === f.id} class:on={shown === f.id} onpointerdown={(e) => e.stopPropagation()} onclick={() => showFace(f.id)}>{#if f.icon}<Icon name={f.icon} size={13} />{/if}{f.title}</button>
+      {/each}
+    </div>
+  {/if}
+  {#if buttons.length && !shown}
     <div class="term-buttons">
       {#each buttons as b (b.plugin + b.id)}
         <button class="icon-btn tipped" aria-label={b.title} data-tip={b.title} onpointerdown={(e) => e.stopPropagation()} onclick={() => press(b.run)}>
@@ -363,4 +417,13 @@
   .term-pane:hover .term-buttons, .term-buttons:focus-within { opacity: 1; }
   .term-status { position: absolute; right: 12px; top: 8px; font-size: calc(11.5px * var(--ui-scale, 1)); color: var(--text-faint); }
   .term-pane :global(.xterm-viewport) { background: transparent !important; }
+  /* a face over the terminal (the program keeps running under it); the switch at the top centre, over both */
+  .face-slot { position: absolute; inset: 0; z-index: 4; }
+  .face-slot.hidden { visibility: hidden; pointer-events: none; }
+  .term-faces { position: absolute; left: 50%; top: 6px; transform: translateX(-50%); z-index: 6; display: flex; gap: 2px; padding: 2px; border-radius: 8px;
+    background: color-mix(in srgb, var(--bg-elev) 88%, transparent); border: 1px solid var(--border); box-shadow: var(--shadow-sm, none); }
+  .term-faces button { display: inline-flex; align-items: center; gap: 5px; border: 0; border-radius: 6px; padding: 2px 10px; background: transparent;
+    color: var(--text-muted); font: 500 calc(11.5px * var(--ui-scale, 1)) var(--font-ui); cursor: pointer; }
+  .term-faces button:hover { color: var(--text); background: var(--bg-hover, var(--border)); }
+  .term-faces button.on { background: var(--accent-soft, var(--bg)); color: var(--text); }
 </style>

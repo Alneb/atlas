@@ -120,31 +120,51 @@ class KeyedWidget extends WidgetType {
 }
 
 /**
- * The Copy button of a fenced code block: copies the code between the fences as it is when clicked (found from the
- * button's place in the document, so the widget is one for every block and never redrawn as the code is typed).
+ * The Copy button of a fenced code block, one for both of its forms: `code()` gives the code between the fences as
+ * it is when clicked. The mousedown keeps the caret where it was (and a rendered block from opening for editing).
+ */
+function codeCopyButton(code) {
+  const b = document.createElement("button");
+  b.className = "cm-code-copy";
+  b.type = "button";
+  b.textContent = "Copy";
+  b.title = "Copy the code";
+  b.addEventListener("mousedown", (e) => e.preventDefault());
+  b.addEventListener("click", (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    const text = code();
+    if (text == null) return;
+    void navigator.clipboard.writeText(text).then(
+      () => { b.textContent = "Copied"; setTimeout(() => (b.textContent = "Copy"), 1200); },
+      () => { b.textContent = "Not copied"; },
+    );
+  });
+  return b;
+}
+
+/** The code between a fenced block's fences, from its source (`` ``` `` or `~~~` lines); null when it is not one. */
+function fencedCode(source) {
+  const lines = source.replace(/\n+$/, "").split("\n");
+  if (lines.length < 2 || !/^\s*(```|~~~)/.test(lines[0]) || !/^\s*(```|~~~)\s*$/.test(lines[lines.length - 1])) return null;
+  return lines.slice(1, -1).join("\n");
+}
+
+/**
+ * The Copy button on a fenced code block shown as source (the caret in it): the code found from the button's place
+ * in the document, so the widget is one for every block and never redrawn as the code is typed. The block drawn by
+ * the reader (the caret elsewhere) gets the same button in RenderedBlockWidget.
  */
 class CodeCopyWidget extends KeyedWidget {
   constructor() {
     super("code-copy");
   }
   toDOM(view) {
-    const b = document.createElement("button");
-    b.className = "cm-code-copy";
-    b.type = "button";
-    b.textContent = "Copy";
-    b.title = "Copy the code";
-    b.addEventListener("mousedown", (e) => e.preventDefault()); // the caret stays where it was
-    b.addEventListener("click", (e) => {
-      e.preventDefault();
-      e.stopPropagation();
+    const b = codeCopyButton(() => {
       let node = syntaxTree(view.state).resolveInner(view.posAtDOM(b), -1);
       while (node && node.name !== "FencedCode") node = node.parent;
       const text = node?.getChild("CodeText");
-      if (!text) return;
-      void navigator.clipboard.writeText(view.state.doc.sliceString(text.from, text.to)).then(
-        () => { b.textContent = "Copied"; setTimeout(() => (b.textContent = "Copy"), 1200); },
-        () => { b.textContent = "Not copied"; },
-      );
+      return text ? view.state.doc.sliceString(text.from, text.to) : null;
     });
     return b;
   }
@@ -970,6 +990,12 @@ class RenderedBlockWidget extends KeyedWidget {
     // Inside a block-level container those become real line boxes -- measured at
     // 48px of dead space under a base table -- so they go.
     trimEdgeWhitespace(host);
+    // a plain code block drawn by the reader (a `<pre>`, not a base, a diagram or a plugin's block) keeps its Copy
+    const code = host.firstElementChild?.tagName === "PRE" ? fencedCode(this.key) : null;
+    if (code != null) {
+      host.classList.add("cm-rendered-code");
+      host.append(codeCopyButton(() => code));
+    }
     const settled = this.hydrate ? this.hydrate(host) : null;
     enterOnClick(host, view);
     remeasure(host, view, settled);

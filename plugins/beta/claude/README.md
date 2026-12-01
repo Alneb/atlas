@@ -11,15 +11,27 @@ Claude Code as one of Atlas's AI agents, and your Claude plan's usage in the sta
   as, every limit with its reset time on hover, ⚠ from the warning level, and a notice once per window when the
   session limit passes it (remembered across restarts). A click, or **Claude: show usage**, looks again at once and opens
   the report: each account's limits as bars, red past the warning, with when each resets, the account in use first.
-- **The conversation, rendered** — the button in a Claude tab's corner, or **Super+Alt+K** in it, shows that tab's
-  conversation as a chat: your messages as bubbles, Claude's replies as Markdown with their formulas drawn ($…$, $$…$$,
-  \(…\), \[…\]), tables, code with a copy button, `[[links]]` as in a note (followed on a click, red when no file
-  has that name), and Claude's steps between two replies one pill ("6 steps · Bash ×4 · Read") that opens on each tool
-  and its answer. **Terminal** (or Super+Alt+K again) goes back to the tab. Pressed anywhere else, the key shows the
-  conversation Claude wrote to last in this vault, with a list of the others. It reads on as Claude writes (once a
-  second; Claude Code writes a reply's text when that piece is finished, not word by word); a long conversation opens
-  on its last 6 MB. It is read from Claude Code's own file (`<account>/projects/<vault folder>/<id>.jsonl`) by the
-  helper, following the tab when /clear moved it to a new conversation; nothing is written.
+- **The conversation, rendered**, as the Claude tab's other face: the switch at the top of the tab (**Terminal** ·
+  **Rendered**; or **Super+Alt+K** in it) shows the session as a chat — the shared agent chat (`ui/src/lib/agent-chat`,
+  the same as Codex's), drawn in the tab in place of the terminal while `claude` keeps running underneath:
+  - your messages as bubbles; Claude's replies as Markdown with their formulas drawn ($…$, $$…$$, \(…\), \[…\]),
+    tables, code with a copy button, `[[links]]` and vault paths followed on a click;
+  - its steps as one line each on a rail of dots (pulsing while running, red when failed) that opens on what was asked
+    and answered — reads and searches in a row fold into one "Explored 3 files, 2 searches", edits and writes show
+    their diff; thinking folded; at the end of a turn the files it changed, with the lines in and out;
+  - while Claude works, a bar with Claude Code's own live status line (read off the terminal's screen, so it moves
+    before the transcript does), the time since you spoke and **Stop** (Escape into the terminal); a permission
+    Claude asks is said there with **Yes** / **No**; the to-do list pinned while unfinished; the context used in the
+    header;
+  - a prompt: Enter sends it into `claude` as one paste, Shift+Enter a new line, `/` completes Claude Code's commands
+    and your own (`~/.claude/commands`, the vault's `.claude/commands`); sent while Claude works, it waits as a chip
+    and goes when the turn ends.
+
+  It follows the conversation as Claude writes it: the helper long-polls the file (answers within ~50 ms of a new
+  line); Claude Code writes a reply's text when that piece is finished, the live status line covers the time between.
+  A long conversation opens on its last 6 MB. Read from Claude Code's own file (`<account>/projects/<vault
+  folder>/<id>.jsonl`), following the tab when /clear moved it to a new conversation; nothing is written. Outside a
+  Claude tab, Super+Alt+K opens the conversation Claude wrote to last in a tab of its own, read-only.
 - **The tool `usage`** (`claude_usage` through `atlas mcp`): the plan's limits in percent with their reset times, for
   the current account or, with `all = true`, every account found on this computer. No secrets in the answer.
 

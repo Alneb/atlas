@@ -1,0 +1,457 @@
+// An agent's conversation drawn as a chat: the view an agent plugin mounts as its terminal tab's face
+// (`atlas.terminal.face`) or in a tab of its own. Agent-agnostic: the plugin hands a ChatSource (its helper reads its
+// own transcript into types.ts's entries); everything here works by shape (tools.ts).
+//
+// What it draws, top to bottom:
+// - the timeline: your messages as bubbles; the agent's text (Markdown, formulas drawn by the app, [[links]] and vault
+//   paths followed); its steps as one line each on a rail of dots (grey done, red failed, pulsing running) that opens
+//   on what was asked and answered — reads and searches in a row fold into one "Explored" line, edits show their diff;
+//   thinking folded; at the end of a turn the files it changed, with lines in and out;
+// - while the agent works: a bar with the program's own live status line (read off the terminal's screen, so it moves
+//   before the transcript does), the time since you spoke, and Stop (the agent's interrupt key into the terminal); a
+//   question the program asks in the terminal (a permission) is said there, with Yes / No when it is a numbered menu;
+// - the plan the agent keeps (Claude's to-dos, Codex's plan), pinned above the prompt while unfinished;
+// - the prompt (in a terminal face): Enter sends it into the program as one paste, Shift+Enter a new line, `/` its
+//   commands; sent while the agent works, it waits as a chip and goes when the turn ends (or now, with ↑ on the chip).
+//
+// Real time: the helper long-polls the transcript (answers as soon as it grows), and the live status comes from the
+// screen every 300 ms while the face shows; nothing polls while it is hidden behind the terminal.
+import type { PluginApi, TerminalLink } from "../plugin-api";
+import type { Block, ChatSource, Entry, Piece } from "./types";
+import { markdown } from "./md";
+import { changesOf, cleanUser, el, headline, kindOf, planList, toolBody, toolResult, type Input, type ToolKind } from "./tools";
+import { STYLE } from "./style";
+
+/** A long conversation opens on its last part (a day's session is tens of MB); the start is a click away. */
+const TAIL_BYTES = 6 << 20;
+/** How long the helper may hold a read open waiting for the file to grow. */
+const WAIT_MS = 800;
+/** Past this long without the file growing, a turn that looks unfinished is taken as over (the program stopped). */
+const STALE_MS = 10 * 60_000;
+
+type Step = { row: HTMLElement; body: HTMLElement; kind: ToolKind; done: boolean; open: boolean };
+
+export function mountChat(host: HTMLElement, atlas: PluginApi, source: ChatSource, link?: TerminalLink): () => void {
+  const md = markdown();
+  const root = el("div", "ac");
+  root.tabIndex = -1;
+  const style = el("style");
+  style.textContent = STYLE;
+
+  // --- the frame -----------------------------------------------------------------------------------------------
+  const title = el("b", "", source.name);
+  const sub = el("small", "", "");
+  const meter = el("div", "ac-meter");
+  meter.hidden = true;
+  const head = el("header", "ac-head");
+  const titles = el("div", "ac-title");
+  titles.append(title, sub);
+  head.append(titles, meter);
+  const list = el("div", "ac-list");
+  const scroller = el("div", "ac-scroll");
+  const jump = el("button", "ac-jump", "↓ Latest");
+  scroller.append(list);
+  const status = el("div", "ac-status");
+  status.hidden = true;
+  const statusText = el("span", "ac-status-text", "");
+  const statusTime = el("span", "ac-status-time", "");
+  const stop = el("button", "ac-stop", "Stop");
+  stop.title = "Stop the agent's turn (its Escape key, in the terminal)";
+  status.append(el("i", "ac-spin"), statusText, statusTime, stop);
+  const ask = el("div", "ac-ask");
+  ask.hidden = true;
+  const plan = el("div", "ac-plan-card");
+  plan.hidden = true;
+  const foot = el("footer", "ac-foot");
+  foot.append(ask, plan, status);
+  root.append(style, head, scroller, jump, foot);
+  host.append(root);
+
+  // --- text: Markdown, formulas, links ---------------------------------------------------------------------------
+  const draw = typeof atlas.editor?.drawMath === "function" ? atlas.editor.drawMath : null;
+  const links = atlas.links;
+  /** A path an agent wrote (absolute, or relative to where it ran) as the vault file it names, if one does. */
+  function vaultPath(p: string): string | null {
+    if (!links || !p) return null;
+    const parts = p.replace(/^\.\//, "").split("/").filter(Boolean);
+    for (let i = 0; i < parts.length; i++) {
+      const hit = links.resolve(parts.slice(i).join("/"));
+      if (hit) return hit;
+    }
+    return null;
+  }
+  function openPath(p: string, beside = false): void { const v = vaultPath(p); if (v) atlas.open(v, undefined, beside ? { beside: true } : undefined); }
+  function text(source: string, cls = "ac-text"): HTMLElement {
+    const div = el("div", cls);
+    div.innerHTML = md.render(source);
+    if (draw) for (const m of div.querySelectorAll<HTMLElement>(".ac-math")) {
+      const tex = m.dataset.tex ?? "";
+      m.textContent = "";
+      try { draw(m, tex, m.classList.contains("ac-display")); } catch { m.textContent = tex; }
+    }
+    for (const a of div.querySelectorAll<HTMLAnchorElement>("a.internal-link")) {
+      const target = a.dataset.href ?? "";
+      if (links && !target.startsWith("#") && !links.resolve(target)) a.classList.add("is-unresolved");
+      a.addEventListener("click", (e) => { e.preventDefault(); void links?.open(target); });
+      a.addEventListener("auxclick", (e) => { if (e.button === 1) { e.preventDefault(); void links?.open(target, { beside: true }); } });
+    }
+    for (const a of div.querySelectorAll<HTMLAnchorElement>("a[href]:not(.internal-link)")) a.addEventListener("click", (e) => { e.preventDefault(); atlas.openLink(a.href); });
+    // a vault file named in `code` (docs/x.md): opened as a link would be (middle click: beside)
+    for (const c of div.querySelectorAll<HTMLElement>(":not(pre) > code")) {
+      const t = (c.textContent ?? "").trim();
+      if (!/^[\w.~/-][^\s`]*\.[A-Za-z0-9]{1,8}(:\d+)?$/.test(t) || /^https?:/.test(t)) continue;
+      const p = vaultPath(t.replace(/:\d+$/, ""));
+      if (!p) continue;
+      c.classList.add("ac-path");
+      c.title = `Open ${p}`;
+      c.addEventListener("click", () => atlas.open(p));
+      c.addEventListener("auxclick", (e) => { if (e.button === 1) { e.preventDefault(); atlas.open(p, undefined, { beside: true }); } });
+    }
+    for (const b of div.querySelectorAll<HTMLButtonElement>(".ac-copy")) b.addEventListener("click", () => {
+      void navigator.clipboard?.writeText(b.closest(".ac-code")?.querySelector("code")?.textContent ?? "").then(() => { b.textContent = "Copied"; setTimeout(() => (b.textContent = "Copy"), 1200); });
+    });
+    return div;
+  }
+  const clock = (iso: string) => { const d = new Date(iso); return isNaN(d.getTime()) ? "" : d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }); };
+
+  // --- the timeline ----------------------------------------------------------------------------------------------
+  // the turn being drawn: its element, the run of steps it is adding to, its steps by id, what it changed
+  let turn: HTMLElement | null = null;
+  let rail: HTMLElement | null = null; // the current run of steps (a rail of dots)
+  let group: { row: HTMLElement; reads: number; searches: number; looks: number; inner: HTMLElement } | null = null;
+  const steps = new Map<string, Step>();
+  let pending: Step[] = []; // steps not answered yet, oldest first (an answer without an id takes the oldest)
+  let changes = new Map<string, { added: number; removed: number }>();
+  let lastUser = ""; // when the person last spoke (the working bar's clock)
+  let lastPlan: Input | null = null;
+  let lastRole = "";
+  let lastBlock: Block["kind"] | "" = "";
+
+  function closeTurn(): void {
+    if (turn && changes.size) {
+      const box = el("div", "ac-changes");
+      let added = 0, removed = 0;
+      for (const c of changes.values()) { added += c.added; removed += c.removed; }
+      box.append(el("span", "ac-changes-sum", `${changes.size} file${changes.size === 1 ? "" : "s"} changed`), el("span", "add", `+${added}`), el("span", "del", `−${removed}`));
+      for (const [p, c] of changes) {
+        const chip = el("button", "ac-chip", p.split("/").pop() ?? p);
+        chip.title = `${p}\n+${c.added} −${c.removed}${vaultPath(p) ? "\nClick: open it" : ""}`;
+        chip.addEventListener("click", () => openPath(p));
+        box.append(chip);
+      }
+      turn.append(box);
+    }
+    turn = null; rail = null; group = null; changes = new Map(); pending = [];
+  }
+  function newTurn(): HTMLElement {
+    closeTurn();
+    turn = el("section", "ac-turn");
+    list.append(turn);
+    return turn;
+  }
+  const ensureTurn = () => turn ?? newTurn();
+  function railOf(): HTMLElement {
+    if (!rail) { rail = el("div", "ac-rail"); ensureTurn().append(rail); }
+    return rail;
+  }
+
+  function addStep(b: Extract<Block, { kind: "tool" }>): void {
+    const kind = kindOf(b.name, b.input);
+    const { verb, object } = headline(b.name, kind, b.input, b.what);
+    const row = el("div", `ac-step ${kind}`);
+    const line = el("button", "ac-step-line");
+    line.append(el("i", "ac-dot"), el("b", "", verb), el("code", "ac-obj", object));
+    line.title = `${b.name}${b.what && b.what !== object ? ` — ${b.what}` : ""}`;
+    const body = el("div", "ac-step-body");
+    const input = toolBody(kind, b.input);
+    if (input) body.append(input);
+    row.append(line, body);
+    const step: Step = { row, body, kind, done: false, open: kind === "edit" || kind === "patch" || kind === "write" };
+    row.classList.toggle("open", step.open);
+    line.addEventListener("click", () => { step.open = !step.open; row.classList.toggle("open", step.open); });
+    row.classList.add("running");
+    for (const c of changesOf(b.input)) {
+      const was = changes.get(c.path) ?? { added: 0, removed: 0 };
+      changes.set(c.path, { added: was.added + c.added, removed: was.removed + c.removed });
+    }
+    if (kind === "plan" && b.input) { lastPlan = b.input; drawPlan(); }
+    // a read, a search or a look joins the run of them before it, drawn as one "Explored" line
+    if (kind === "read" || kind === "search") {
+      if (!group) {
+        const g = el("div", "ac-step ac-group");
+        const gl = el("button", "ac-step-line");
+        const inner = el("div", "ac-step-body ac-group-body");
+        g.append(gl, inner);
+        gl.addEventListener("click", () => g.classList.toggle("open"));
+        group = { row: g, reads: 0, searches: 0, looks: 0, inner };
+        railOf().append(g);
+      }
+      if (kind === "search") group.searches++; else if (b.input?.command !== undefined) group.looks++; else group.reads++;
+      const parts = [group.reads && `${group.reads} file${group.reads === 1 ? "" : "s"}`, group.searches && `${group.searches} search${group.searches === 1 ? "" : "es"}`, group.looks && `${group.looks} look${group.looks === 1 ? "" : "s"}`].filter(Boolean);
+      const gl = group.row.firstElementChild as HTMLElement;
+      gl.replaceChildren(el("i", "ac-dot"), el("b", "", "Explored"), el("span", "ac-obj-plain", parts.join(", ")));
+      group.inner.append(row);
+    } else {
+      group = null;
+      railOf().append(row);
+    }
+    if (b.id) steps.set(b.id, step);
+    pending.push(step);
+  }
+  function answer(b: Extract<Block, { kind: "result" }>): void {
+    const step = (b.for && steps.get(b.for)) || pending.find((s) => !s.done);
+    if (!step) return;
+    step.done = true;
+    pending = pending.filter((s) => s !== step);
+    step.row.classList.remove("running");
+    if (b.error) { step.row.classList.add("failed", "open"); step.open = true; }
+    if (b.text && step.kind !== "plan") step.body.append(toolResult(b.text, b.error));
+    // the group's dot follows its worst step
+    const g = step.row.closest(".ac-group");
+    if (g) { g.classList.toggle("failed", !!g.querySelector(".ac-step.failed")); g.classList.toggle("running", !!g.querySelector(".ac-step.running")); }
+  }
+  function add(e: Entry): void {
+    if (e.role === "user") {
+      const said = e.blocks.filter((b) => b.kind === "text").map((b) => cleanUser((b as { text: string }).text)).filter(Boolean).join("\n\n");
+      if (!said) return;
+      const t = newTurn();
+      const bubble = el("div", "ac-you");
+      bubble.append(text(said, "ac-text"));
+      const when = clock(e.time);
+      if (when) bubble.title = when;
+      t.append(bubble);
+      lastUser = e.time;
+    } else if (e.role === "summary") {
+      closeTurn();
+      const d = el("details", "ac-compact");
+      d.append(el("summary", "", "The conversation was compacted to free up context"));
+      d.append(text(e.blocks.map((b) => ("text" in b ? b.text : "")).join("\n\n")));
+      list.append(d);
+    } else {
+      for (const b of e.blocks) {
+        if (b.kind === "text") {
+          if (!b.text.trim()) continue;
+          group = null; rail = null;
+          ensureTurn().append(text(b.text));
+        } else if (b.kind === "thinking") {
+          group = null; rail = null;
+          const d = el("details", "ac-think");
+          d.append(el("summary", "", "Thinking"), text(b.text, "ac-text ac-think-text"));
+          ensureTurn().append(d);
+        } else if (b.kind === "tool") addStep(b);
+        else answer(b);
+        lastBlock = b.kind;
+      }
+    }
+    lastRole = e.role;
+  }
+
+  // --- the plan, the working bar, the question in the terminal ---------------------------------------------------
+  function drawPlan(): void {
+    const items = ((lastPlan?.todos ?? lastPlan?.plan) as Input[] | undefined) ?? [];
+    const open = items.filter((t) => t.status !== "completed").length;
+    plan.hidden = !items.length || !open || !working;
+    if (plan.hidden || !lastPlan) return;
+    const head = el("div", "ac-plan-head", `Plan · ${items.length - open} of ${items.length} done`);
+    plan.replaceChildren(head, planList(lastPlan));
+  }
+  let working = false;
+  let grewAt = 0;
+  /** Whether the agent's turn is still going: its last line is the person's, a step, or an answer to a step, and the
+   *  file grew lately; or the terminal shows the program's "esc to interrupt". */
+  function looksBusy(screenSaysBusy: boolean): boolean {
+    if (screenSaysBusy) return true;
+    if (Date.now() - grewAt > STALE_MS) return false;
+    return lastRole === "user" || lastRole === "tool" || (lastRole === "assistant" && (lastBlock === "tool" || lastBlock === "thinking"));
+  }
+  const liveLine = (lines: string[]) => lines.map((l) => l.trim()).reverse().find((l) => /esc to (interrupt|cancel)/i.test(l)) ?? "";
+  /** The program's own status line, its frame and hints taken off: "✻ Percolating… (12s · ↑ 3.1k tokens)". */
+  const tidy = (l: string) => l.replace(/[│╭╮╰╯─]/g, "").replace(/\s*[·(]?\s*esc to (interrupt|cancel)\)?/i, "").replace(/\s+/g, " ").trim();
+  function setWorking(on: boolean, live: string): void {
+    working = on;
+    status.hidden = !on;
+    root.classList.toggle("working", on);
+    if (on) {
+      statusText.textContent = live ? tidy(live) : `${source.name} is working…`;
+      const since = Date.parse(lastUser);
+      if (!isNaN(since)) {
+        const s = Math.max(0, Math.round((Date.now() - since) / 1000));
+        statusTime.textContent = s < 60 ? `${s}s` : `${Math.floor(s / 60)}m ${s % 60}s`;
+      } else statusTime.textContent = "";
+    }
+    drawPlan();
+    sendQueued();
+  }
+  /** A question the program asks in its terminal (a permission): said here, answered with its numbered menu. */
+  function drawAsk(lines: string[]): void {
+    const at = lines.findIndex((l) => /do you want|allow|approve|proceed\?|permission/i.test(l));
+    const menu = at >= 0 && lines.slice(at).some((l) => /^\s*[❯>]?\s*1\.\s+yes/i.test(l));
+    ask.hidden = at < 0;
+    if (ask.hidden) return;
+    const q = el("span", "ac-ask-q", tidy(lines[at]));
+    const buttons: HTMLElement[] = [];
+    if (menu && link) {
+      const yes = el("button", "ac-btn primary", "Yes");
+      yes.addEventListener("click", () => link.keys("1"));
+      const no = el("button", "ac-btn", "No");
+      no.addEventListener("click", () => link.keys("\x1b"));
+      buttons.push(yes, no);
+    }
+    if (link) {
+      const show = el("button", "ac-btn", "Answer in the terminal");
+      show.addEventListener("click", () => link.show());
+      buttons.push(show);
+    }
+    ask.replaceChildren(el("i", "ac-ask-dot"), q, ...buttons);
+  }
+  stop.addEventListener("click", () => link?.keys(source.stopKeys ?? "\x1b"));
+  stop.hidden = !link;
+
+  // --- the prompt ------------------------------------------------------------------------------------------------
+  const queue: string[] = [];
+  const chips = el("div", "ac-queue");
+  const box = el("textarea", "ac-input-box");
+  const send = el("button", "ac-send", "↑");
+  const hints = el("div", "ac-hints");
+  hints.hidden = true;
+  if (link) {
+    box.rows = 1;
+    box.placeholder = `Message ${source.name}…  Enter sends · Shift+Enter: a new line · / commands`;
+    send.title = "Send (Enter)";
+    const prompt = el("div", "ac-prompt");
+    prompt.append(box, send);
+    foot.append(chips, hints, prompt);
+    const grow = () => { box.style.height = "auto"; box.style.height = `${Math.min(box.scrollHeight, 220)}px`; };
+    box.addEventListener("input", () => { grow(); suggest(); });
+    box.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.shiftKey && !e.isComposing) {
+        e.preventDefault();
+        const pick = hints.querySelector<HTMLElement>(".on");
+        if (!hints.hidden && pick) { box.value = `${pick.dataset.cmd} `; hints.hidden = true; grow(); return; }
+        submit();
+      } else if (e.key === "Escape") {
+        if (!hints.hidden) { hints.hidden = true; e.preventDefault(); }
+        else if (working) { link.keys(source.stopKeys ?? "\x1b"); e.preventDefault(); }
+      } else if ((e.key === "ArrowDown" || e.key === "ArrowUp") && !hints.hidden) {
+        e.preventDefault();
+        const all = [...hints.querySelectorAll<HTMLElement>("button")];
+        const i = all.findIndex((b) => b.classList.contains("on"));
+        all[i]?.classList.remove("on");
+        all[(i + (e.key === "ArrowDown" ? 1 : all.length - 1)) % all.length]?.classList.add("on");
+      }
+    });
+    send.addEventListener("click", submit);
+    function submit(): void {
+      const t = box.value.trim();
+      if (!t) return;
+      box.value = "";
+      grow();
+      hints.hidden = true;
+      if (working) { queue.push(t); drawQueue(); } else link!.submit(t);
+    }
+  } else {
+    send.remove();
+  }
+  /** `/` at the start: the agent's commands that begin with what is typed. */
+  function suggest(): void {
+    const m = /^\/(\S*)$/.exec(box.value);
+    const all = source.commands ?? [];
+    if (!m || !all.length) { hints.hidden = true; return; }
+    const found = all.filter((c) => c.name.startsWith(m[1])).slice(0, 8);
+    hints.hidden = !found.length;
+    hints.replaceChildren(...found.map((c, i) => {
+      const b = el("button", i === 0 ? "on" : "");
+      b.dataset.cmd = `/${c.name}`;
+      b.append(el("b", "", `/${c.name}`), el("span", "", c.hint ?? ""));
+      b.addEventListener("mousedown", (e) => e.preventDefault());
+      b.addEventListener("click", () => { box.value = `/${c.name} `; hints.hidden = true; box.focus(); });
+      return b;
+    }));
+  }
+  function drawQueue(): void {
+    chips.replaceChildren(...queue.map((t, i) => {
+      const chip = el("div", "ac-queued");
+      chip.append(el("span", "ac-queued-label", "Waiting to send"), el("span", "ac-queued-text", t));
+      const now = el("button", "", "↑");
+      now.title = "Send it now (into the turn that is running)";
+      now.addEventListener("click", () => { queue.splice(i, 1); drawQueue(); link?.submit(t); });
+      const x = el("button", "", "✕");
+      x.title = "Take it back into the box";
+      x.addEventListener("click", () => { queue.splice(i, 1); drawQueue(); box.value = box.value ? `${box.value}\n${t}` : t; box.focus(); });
+      chip.append(now, x);
+      return chip;
+    }));
+  }
+  function sendQueued(): void {
+    if (working || !queue.length || !link) return;
+    link.submit(queue.splice(0, queue.length).join("\n\n"));
+    drawQueue();
+  }
+
+  // --- scrolling: stay at the end while there, else say what came ------------------------------------------------
+  let newSince = 0;
+  const nearEnd = () => scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight < 80;
+  const toEnd = () => { scroller.scrollTop = scroller.scrollHeight; newSince = 0; jump.classList.remove("on"); };
+  let stuck = true;
+  scroller.addEventListener("scroll", () => { stuck = nearEnd(); if (stuck) { newSince = 0; jump.classList.remove("on"); } }, { passive: true });
+  jump.addEventListener("click", toEnd);
+  const sizeWatch = new ResizeObserver(() => { if (stuck) scroller.scrollTop = scroller.scrollHeight; });
+  sizeWatch.observe(list);
+
+  // --- reading -----------------------------------------------------------------------------------------------------
+  let size = 0, whole = false, gone = false, id = "";
+  const visible = () => root.isConnected && root.offsetParent !== null;
+  function reset(): void { size = 0; closeTurn(); list.replaceChildren(); steps.clear(); lastPlan = null; lastRole = ""; lastBlock = ""; }
+  async function readOnce(wait: number): Promise<void> {
+    const first = size === 0;
+    const p: Piece = await source.read(size, first && !whole ? TAIL_BYTES : 0, first ? 0 : wait);
+    if (gone) return;
+    if (id && p.id && p.id !== id) { reset(); }
+    id = p.id || id;
+    if (p.restart) reset();
+    if (first && p.skipped > 0) {
+      const more = el("button", "ac-btn ac-earlier", `Show the earlier part (${(p.skipped / 1048576).toFixed(1)} MB)`);
+      more.addEventListener("click", () => { whole = true; reset(); });
+      list.append(more);
+    }
+    if (p.entries.length) {
+      const was = stuck;
+      for (const e of p.entries) add(e);
+      if (!first) grewAt = Date.now();
+      if (was || first) requestAnimationFrame(toEnd);
+      else { newSince += p.entries.length; jump.textContent = `↓ ${newSince} new`; jump.classList.add("on"); }
+    } else if (first) grewAt = p.length ? Date.now() - STALE_MS / 2 : 0;
+    if (first) list.querySelector(".ac-empty")?.remove();
+    if (!list.querySelector(".ac-turn, .ac-compact")) list.append(el("div", "ac-empty", `Nothing said in this conversation yet.${link ? " Write below to start." : ""}`));
+    else list.querySelector(".ac-empty")?.remove();
+    size = p.size;
+    if (p.model) sub.textContent = p.model;
+    if (typeof p.context === "number") {
+      meter.hidden = false;
+      const pc = Math.round(p.context * 100);
+      meter.replaceChildren(el("span", "", `${pc}%`), Object.assign(el("i"), { style: `--w:${Math.min(100, pc)}%` }));
+      meter.title = `Context used: ${pc}% of the window${pc >= 80 ? " — the agent will compact soon" : ""}`;
+      meter.classList.toggle("high", pc >= 80);
+    }
+    if (p.more) return readOnce(0);
+  }
+  async function loop(): Promise<void> {
+    while (!gone) {
+      if (!visible()) { await new Promise((r) => setTimeout(r, 500)); continue; }
+      try { await readOnce(WAIT_MS); sub.classList.remove("error"); }
+      catch (e) { sub.textContent = `Not read: ${(e as Error).message ?? e}`; sub.classList.add("error"); await new Promise((r) => setTimeout(r, 2000)); }
+    }
+  }
+  // the live part: the program's own status line and questions, off the screen, while the face shows
+  const live = setInterval(() => {
+    if (gone || !visible()) return;
+    const lines = link?.screen(14) ?? [];
+    const line = liveLine(lines);
+    setWorking(looksBusy(!!line), line);
+    drawAsk(lines);
+  }, 300);
+  void loop();
+  queueMicrotask(() => (link ? box : root).focus({ preventScroll: true }));
+
+  return () => { gone = true; clearInterval(live); sizeWatch.disconnect(); root.remove(); };
+}

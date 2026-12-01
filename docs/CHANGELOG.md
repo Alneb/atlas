@@ -5,6 +5,21 @@ and versions follow [Semantic Versioning](https://semver.org/) once 1.0 is out.
 
 ## [Unreleased]
 
+### Added
+- An agent's conversation, rendered, in its own terminal tab: a switch at the top of a Claude or Codex tab goes between the terminal and the **Rendered** chat (Super+Alt+K too). The chat was rewritten from scratch, one for both agents: steps on a rail of dots that open on their diff or output, reads and searches folded into one "Explored" line, the files each turn changed, the plan pinned while unfinished, the context used, and a live bar with the agent's own status line, the time and Stop. Its prompt types into the running agent (`/` completes its commands; a message sent while it works waits and goes when the turn ends), and a permission it asks shows with Yes / No. New lines show within a moment (the helper waits on the file instead of looking once a second).
+- Plugins: `atlas.terminal.face({ id, title, icon, view })` (API 39), another face of a plugin's agent tabs drawn in the tab, with `atlas.pane.terminal` to type into the program (`submit`, `keys`, `screen`, `started`).
+- Codex 0.2.0, at parity with Claude: Atlas's MCP server given to every session on Codex's command line (nothing to register), each tab resuming its own conversation (`codex resume`), the rendered conversation, and the plan's limits in the status bar as Codex reports them. Agents can declare the arguments that hand them the MCP server (`mcp` in `[[agent]]`), and a session file may be found under dated folders (`**`).
+- Claude 0.10.0: the status bar's tooltip lists each limit on its own line with when it resets.
+- Property values in several spellings, found and made one: the MCP's `atlas_property_variants` lists a property's values that differ only in case or a plural ending (`Report` / `report`, `collection` / `collections`), the commonest spelling first; `atlas_rename_property_value` writes one spelling into every note that uses another (a dry run listing the notes unless `apply`).
+
+### Fixed
+- `/ Properties` puts the caret in the new frontmatter: what is typed next was landing on the body's first line.
+- A code block keeps its Copy button when the caret is elsewhere (it showed only while the block was being edited).
+- Pressing a callout button again on a callout's text takes the callout away, instead of nesting a second one.
+- Word's bulleted and numbered paragraphs paste as a Markdown list.
+- Ctrl+Z / Ctrl+Shift+Z in the properties (in the note or the side panel) undo and redo the note.
+- Two things deleted from one folder in the same second each show in the Trash view: each gets its own place in the trash.
+
 ## [0.5.3] - 2026-12-01
 
 ### Added

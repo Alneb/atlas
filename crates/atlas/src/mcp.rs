@@ -74,6 +74,13 @@ fn builtin_tools() -> Value {
             "key": {"type": "string", "description": "only properties whose name contains this (any case)"},
             "limit": {"type": "integer", "description": "values listed per property (default 10, at most 40)"}
         }), &[])},
+        {"name": "atlas_property_variants", "description": "Property values written in several spellings that differ only in case or a plural ending (`Report` / `report`, `collection` / `collections`): a base or filter on one spelling misses the notes with the other. Each group lists the spellings with their note counts and the commonest as `to`.", "inputSchema": s(json!({
+            "key": {"type": "string", "description": "only properties whose name contains this (any case)"}
+        }), &[])},
+        {"name": "atlas_rename_property_value", "description": "Write one spelling of a property's value into every note that uses another (as its value or a list item), through each note's frontmatter. A dry run unless `apply` is true: it lists the notes that would change. Apply only when the user asked for it.", "inputSchema": s(json!({
+            "key": {"type": "string"}, "from": {"type": "array", "items": {"type": "string"}, "description": "the spellings to replace"},
+            "to": {"type": "string", "description": "the spelling to keep"}, "apply": {"type": "boolean", "description": "write the notes (default false: only list them)"}
+        }), &["key", "from", "to"])},
         {"name": "atlas_set_property", "description": "Set one property in a note's frontmatter (made when missing), as the properties panel does; open editors follow. `value` is text, a number, a boolean, a list, or null (the key left empty). Only when the user asked for this change.", "inputSchema": s(json!({
             "path": {"type": "string", "description": "workspace-relative .md note"}, "key": {"type": "string"}, "value": {"description": "text | number | boolean | list | null"}
         }), &["path", "key", "value"])},
@@ -142,6 +149,18 @@ async fn call(ws: &Workspace, local: &atlas_core::helper::Helpers, server: Optio
             all.retain(|p| want.as_deref().map_or(true, |w| p.key.to_lowercase().contains(w)));
             for p in &mut all { p.values.truncate(per); }
             serde_json::to_value(all)?
+        }
+        "atlas_property_variants" => {
+            let want = a["key"].as_str().map(str::to_lowercase);
+            let mut all = atlas_core::property_variants::find(ws.root(), &ws.config()?);
+            all.retain(|v| want.as_deref().map_or(true, |w| v.key.to_lowercase().contains(w)));
+            serde_json::to_value(all)?
+        }
+        "atlas_rename_property_value" => {
+            let from: Vec<String> = a["from"].as_array().map(|xs| xs.iter().filter_map(Value::as_str).map(String::from).collect()).unwrap_or_default();
+            let apply = a["apply"].as_bool().unwrap_or(false);
+            let notes = atlas_core::property_variants::rename(ws, &str_arg("key")?, &from, &str_arg("to")?, apply)?;
+            json!({"applied": apply, "notes": notes})
         }
         "atlas_set_property" => {
             let e = atlas_core::api::PropertyEdit { path: str_arg("path")?, key: str_arg("key")?, text: String::new(), list: false, value: Some(a.get("value").cloned().unwrap_or(Value::Null)) };

@@ -20,7 +20,7 @@ import type { EmbedRender } from "./embed-registry";
 import type { Live, LiveHandlers } from "./live";
 import type { Player } from "./player.svelte";
 
-export const PLUGIN_API_VERSION = 38;
+export const PLUGIN_API_VERSION = 39;
 
 /** What a plugin's view gets. Kept small and stable: plugins outlive app refactors. */
 export interface PluginApi {
@@ -288,6 +288,11 @@ export interface PluginApi {
      *  it was pressed on — `{ id, agent, session?, show() }`, `session` the tab's own id (the agent may have moved the
      *  conversation since: its session report). `icon`: an app icon name. Removed with the plugin. */
     button(b: { id: string; title: string; icon?: string; run(tab: import("./terminal-buttons.svelte").TerminalTab): void | Promise<void> }): () => void;
+    /** (v39) Another face of this plugin's own agents' terminal tabs, drawn in the tab in place of the terminal: a
+     *  switch in the tab's corner goes between "Terminal" and each face. `view` is a module of the plugin's (as for
+     *  `openView`); it gets `atlas.pane.terminal` (TerminalLink) to type into the program, which keeps running under
+     *  it. Removed with the plugin. */
+    face(f: { id: string; title: string; icon?: string; view: string }): () => void;
   };
   /** The file explorer (lib/file-sources.svelte.ts). `source(def)`: this plugin's places (hosts, servers) in it, one
    *  source per plugin, its local copies in `.atlas/remote/<plugin id>/`; `explore({ source?, place?, path? })` opens it
@@ -406,6 +411,29 @@ export interface PluginPane {
   /** Closes this pane's tab (saving first, as closing it by hand does): a view that hands the file on (Rnote's opens the
    *  drawing it made). */
   close(): void;
+  /** (v39) In a terminal face (`atlas.terminal.face`): the tab's terminal and the program in it. */
+  terminal?: TerminalLink;
+}
+/** The terminal a face is drawn over: its tab, and the keys into its program. */
+export interface TerminalLink {
+  /** The tab's id, its agent (`plugin:agent`), and its session id when the agent has one (the conversation may have
+   *  moved since: the agent's session report says where). */
+  id: string; agent: string; session?: string;
+  /** Text into the program as a paste (several lines stay one message: bracketed paste when it asks for it), then
+   *  Enter when `enter` (default true): a prompt typed in the face, sent. */
+  submit(text: string, enter?: boolean): void;
+  /** Raw keys into the program (`"\x1b"` Escape, `"\x03"` Ctrl+C). */
+  keys(data: string): void;
+  /** Back to the terminal, its keys in it. */
+  show(): void;
+  /** Whether the program is running (false once it ended; Enter in the terminal starts it again). */
+  running(): boolean;
+  /** When the program started (ms since 1970; 0 unknown): an agent that picks its own session ids (Codex) is found by
+   *  the session that began after it. Kept across a reload of the window. */
+  started(): number;
+  /** The last `n` lines of the terminal's screen as text: what the program shows live (a TUI's status line — "esc to
+   *  interrupt" while it works — or a question it asks), before its transcript has it. */
+  screen(n: number): string[];
 }
 /** The plugin's manifest as listed, and what it may do to its own settings. */
 export type PluginSelf = Plugin & {

@@ -8,6 +8,7 @@
   import { errText } from "../lib/text";
   import { tick } from "svelte";
   import type { EditorView } from "@codemirror/view";
+  import { redo, undo } from "@codemirror/commands";
   import PropertyField from "./PropertyField.svelte";
   import Icon from "./Icon.svelte";
   import { addable, emptyValue, frontmatterOf, kindOf, parseYaml, rowsOf } from "../lib/property-model";
@@ -66,6 +67,32 @@
     await tick();
     panel?.querySelector<HTMLElement>(`[data-key="${CSS.escape(key)}"] :is(input, button.select-btn, button)`)?.focus();
   }
+  // Undo from the rows undoes the note (every change here is an edit of its text): in the note itself the rows sit
+  // inside the editor, where CodeMirror leaves their keys alone, so Ctrl+Z on a field did nothing. A field typed in
+  // and not yet committed keeps the browser's own undo of that typing.
+  const typedAt = new WeakMap<EventTarget, string>();
+  const isField = (t: EventTarget | null): t is HTMLInputElement | HTMLTextAreaElement => t instanceof HTMLInputElement || t instanceof HTMLTextAreaElement;
+  function rememberValue(e: FocusEvent) { if (isField(e.target)) typedAt.set(e.target, e.target.value); }
+  function undoInNote(e: KeyboardEvent) {
+    if (!(e.ctrlKey || e.metaKey) || e.altKey) return;
+    const k = e.key.toLowerCase();
+    const back = k === "z" && !e.shiftKey, again = (k === "z" && e.shiftKey) || k === "y";
+    if (!back && !again) return;
+    if (isField(e.target) && e.target.value !== (typedAt.get(e.target) ?? e.target.value)) return;
+    const v = view();
+    if (!v) return;
+    e.preventDefault();
+    e.stopPropagation();
+    (back ? undo : redo)(v);
+  }
+  // listened on the whole rows (they are not one control: the a11y roles of a widget do not fit them)
+  $effect(() => {
+    const el = panel;
+    if (!el) return;
+    el.addEventListener("focusin", rememberValue);
+    el.addEventListener("keydown", undoInNote);
+    return () => { el.removeEventListener("focusin", rememberValue); el.removeEventListener("keydown", undoInNote); };
+  });
   const describe = (key: string) => spec?.properties[key]?.description ?? "";
   // renaming a key in place (double-click its name): the core's `rename` keeps its value and its place
   let renaming = $state<string | null>(null);

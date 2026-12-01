@@ -42,4 +42,10 @@ commit_marks: Array<string>,
 /**
  * What "send the selection to the agent" types: `{path}`, `{from}`, `{to}`.
  */
-send_selection?: string, };
+send_selection?: string, 
+/**
+ * Arguments that give the agent Atlas's MCP server (`atlas mcp`), for an agent that does not read the vault's
+ * `.mcp.json` as Claude Code does (Codex: `-c mcp_servers.atlas.…`); settings filled, put right after the command's
+ * own words. Left out when the plugin's setting `mcp` is false.
+ */
+mcp: Array<string>, };

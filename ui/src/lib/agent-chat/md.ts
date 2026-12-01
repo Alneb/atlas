@@ -1,5 +1,5 @@
-// Markdown with math for the rendered conversation: markdown-it, and $…$, $$…$$, \(…\), \[…\] turned into
-// placeholders the app's math draws (view.ts). Claude's own text, so no HTML passes through.
+// Markdown with math for an agent's rendered conversation (agent-chat): markdown-it, and $…$, $$…$$, \(…\), \[…\] turned into
+// placeholders the app's math draws (chat.ts). The agent's own text, so no HTML passes through.
 import MarkdownIt from "markdown-it";
 import type { StateInline, StateBlock } from "markdown-it";
 
@@ -43,7 +43,7 @@ function mathBlock(state: StateBlock, start: number, end: number, silent: boolea
   state.line = last + 1;
   return true;
 }
-/** `[[target]]`, `[[target|label]]`, `![[target]]`: a link as notes draw it (view.ts resolves and follows it). */
+/** `[[target]]`, `[[target|label]]`, `![[target]]`: a link as notes draw it (chat.ts resolves and follows it). */
 function wikilink(state: StateInline, silent: boolean): boolean {
   const src = state.src, at = state.pos, embed = src.startsWith("![[", at);
   if (!embed && !src.startsWith("[[", at)) return false;
@@ -64,17 +64,17 @@ export function markdown(): InstanceType<typeof MarkdownIt> {
   md.inline.ruler.before("link", "wikilink", wikilink);
   md.block.ruler.before("fence", "math", mathBlock, { alt: ["paragraph", "reference", "blockquote", "list"] });
   const esc = md.utils.escapeHtml;
-  md.renderer.rules.math_inline = (t, i) => `<span class="cc-math" data-tex="${esc(t[i].content)}">${esc(t[i].content)}</span>`;
-  md.renderer.rules.math_display = (t, i) => `<div class="cc-math cc-display" data-tex="${esc(t[i].content)}">${esc(t[i].content)}</div>`;
+  md.renderer.rules.math_inline = (t, i) => `<span class="ac-math" data-tex="${esc(t[i].content)}">${esc(t[i].content)}</span>`;
+  md.renderer.rules.math_display = (t, i) => `<div class="ac-math ac-display" data-tex="${esc(t[i].content)}">${esc(t[i].content)}</div>`;
   md.renderer.rules.wikilink = (t, i) => {
     const { target, label } = t[i].meta as { target: string; label: string };
     const shown = label || target.split("#")[0].split("/").pop() || target;
     return `<a class="internal-link" data-href="${esc(target)}" href="#">${esc(shown)}</a>`;
   };
-  // a code block: its language and a copy button over it (view.ts wires the button)
+  // a code block: its language and a copy button over it (chat.ts wires the button)
   md.renderer.rules.fence = (t, i) => {
     const lang = t[i].info.trim().split(/\s+/)[0] ?? "";
-    return `<div class="cc-code"><div class="cc-code-head"><span>${esc(lang || "text")}</span><button class="cc-copy" type="button">Copy</button></div><pre><code>${esc(t[i].content)}</code></pre></div>`;
+    return `<div class="ac-code"><div class="ac-code-head"><span>${esc(lang || "text")}</span><button class="ac-copy" type="button">Copy</button></div><pre><code>${esc(t[i].content)}</code></pre></div>`;
   };
   return md;
 }

@@ -137,7 +137,15 @@ function insertBlock(view: EditorView, before: string, after: string): void {
  *  Nothing selected on an empty line: an empty callout, the caret in its title. */
 export function toggleCallout(view: EditorView, type = "note"): void {
   const { state } = view, sel = state.selection.main;
-  const first = state.doc.lineAt(sel.from), last = state.doc.lineAt(sel.to);
+  let first = state.doc.lineAt(sel.from), last = state.doc.lineAt(sel.to);
+  // the caret anywhere in a callout (its body, not only its `[!type]` line) means that callout: its `>` lines whole
+  const quoted = (n: number) => /^>/.test(state.doc.line(n).text);
+  if (quoted(first.number)) {
+    let top = first.number, bottom = last.number;
+    while (top > 1 && quoted(top - 1)) top--;
+    while (bottom < state.doc.lines && quoted(bottom + 1)) bottom++;
+    if (/^>\s*\[!/.test(state.doc.line(top).text)) [first, last] = [state.doc.line(top), state.doc.line(bottom)];
+  }
   const lines: string[] = [];
   for (let n = first.number; n <= last.number; n++) lines.push(state.doc.line(n).text);
   const isCallout = /^>\s*\[!/.test(lines[0]);

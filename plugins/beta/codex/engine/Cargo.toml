@@ -1,0 +1,25 @@
+[package]
+name = "atlas-codex"
+description = "The Codex plugin's helper: this vault's Codex conversations read for the rendered view, and the plan's limits Codex reports"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+
+# Built into the plugin's bin/<target>/codex by build.sh. It reads Codex's own files outside the vault (its rollouts in
+# CODEX_HOME), which a JavaScript helper cannot.
+[lib]
+name = "codex"
+path = "src/lib.rs"
+
+[[bin]]
+name = "codex"
+path = "src/main.rs"
+
+[dependencies]
+atlas-plugin = { path = "../../../../crates/atlas-plugin" }
+serde_json = { workspace = true }
+
+[dev-dependencies]
+tempfile = "3"

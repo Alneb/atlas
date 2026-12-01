@@ -436,7 +436,7 @@ pub fn permissions(root: &Path, id: &str) -> Result<Permissions> {
 /// helpers' `atlas.html.clean` (untrusted HTML made safe for a frame: the mail reader's cleaner, for a feed's article).
 /// The page's number must be the same (a test holds it). A manifest with a key this Atlas does not know and an `api`
 /// above it is refused with "update Atlas", not with the parser's error (`read_manifest`).
-pub const API_VERSION: u32 = 38;
+pub const API_VERSION: u32 = 39;
 
 /// `"1.2.3"` → `[1, 2, 3]` (missing parts are 0; anything after a non-digit part is ignored).
 fn version_parts(v: &str) -> [u64; 3] {

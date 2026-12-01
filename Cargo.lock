@@ -635,6 +635,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "atlas-codex"
+version = "0.1.0"
+dependencies = [
+ "atlas-plugin",
+ "serde_json",
+ "tempfile",
+]
+
+[[package]]
 name = "atlas-core"
 version = "0.5.3"
 dependencies = [

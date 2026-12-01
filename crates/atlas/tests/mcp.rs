@@ -61,7 +61,7 @@ fn handshake_tools_and_offline_calls() {
     assert_eq!(replies.len(), 7, "the notification gets no reply: {replies:?}");
     assert_eq!(replies[0]["result"]["serverInfo"]["name"], "atlas");
     let names: Vec<&str> = replies[1]["result"]["tools"].as_array().unwrap().iter().map(|t| t["name"].as_str().unwrap()).collect();
-    assert!(names.contains(&"atlas_context") && names.contains(&"atlas_open") && names.contains(&"atlas_tasks") && names.len() == 28, "{names:?}");
+    assert!(names.contains(&"atlas_context") && names.contains(&"atlas_open") && names.contains(&"atlas_tasks") && names.len() == 30, "{names:?}");
     assert!(replies[2]["result"]["isError"].is_null(), "{}", replies[2]);
     let today = replies[3]["result"]["content"][0]["text"].as_str().unwrap();
     assert!(today.contains("cumulant periodization") && today.contains("Mott transition"), "{today}");

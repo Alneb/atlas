@@ -479,8 +479,9 @@ pub fn trash(ws: &Workspace, rel: &str) -> Result<String> {
 }
 
 /// Moves `rel` (a file or folder of the vault) to `.atlas/trash/<stamp>/<rel>` and says where, vault-relative: the one
-/// way anything goes to the vault's trash. A path this second already put there gets a stamp of its own (`-1`…): a
-/// rename would replace it.
+/// way anything goes to the vault's trash. Each thing gets a stamp of its own (`-1`… when this second's is taken), so
+/// a stamp's folder holds exactly one thing: the Trash view reads it back by that (two notes of one folder trashed in
+/// the same second used to share `<stamp>/notes/`, which read as the folder `notes` thrown away whole).
 pub(crate) fn to_vault_trash(root: &std::path::Path, rel: &str) -> Result<String> {
     let to = trash_slot(root, rel)?;
     vault_write::rename(&root.join(rel), &root.join(&to))?;
@@ -501,12 +502,13 @@ pub(crate) fn lines_to_vault_trash(root: &std::path::Path, rel: &str, lines: &st
     Ok(to)
 }
 
-/// A free `.atlas/trash/<stamp>/<rel>`, vault-relative.
+/// `.atlas/trash/<stamp>/<rel>` under a stamp nothing else uses yet, vault-relative.
 fn trash_slot(root: &std::path::Path, rel: &str) -> Result<String> {
     let now = chrono::Local::now().format("%Y%m%d-%H%M%S").to_string();
     (0..1000)
-        .map(|n| if n == 0 { format!(".atlas/trash/{now}/{rel}") } else { format!(".atlas/trash/{now}-{n}/{rel}") })
-        .find(|to| !root.join(to).exists())
+        .map(|n| if n == 0 { format!(".atlas/trash/{now}") } else { format!(".atlas/trash/{now}-{n}") })
+        .find(|stamp| !root.join(stamp).exists())
+        .map(|stamp| format!("{stamp}/{rel}"))
         .ok_or_else(|| Error::BadRequest("the trash is full for this second".into()))
 }
 
@@ -542,6 +544,11 @@ mod manage_tests {
         let twice: Vec<String> = ["one", "two"].iter().map(|t| { std::fs::write(d.path().join("c.md"), t).unwrap(); to_vault_trash(d.path(), "c.md").unwrap() }).collect();
         assert_ne!(twice[0], twice[1]);
         assert_eq!([0, 1].map(|i| std::fs::read_to_string(d.path().join(&twice[i])).unwrap()), ["one", "two"]);
+        // two things of one folder in a second: a stamp each, never `<stamp>/f/` holding both
+        std::fs::create_dir_all(d.path().join("f")).unwrap();
+        let pair: Vec<String> = ["a.md", "b.md"].iter().map(|n| { std::fs::write(d.path().join("f").join(n), "x").unwrap(); to_vault_trash(d.path(), &format!("f/{n}")).unwrap() }).collect();
+        let stamp = |p: &str| p.rsplit_once("/f/").unwrap().0.to_string();
+        assert_ne!(stamp(&pair[0]), stamp(&pair[1]), "{pair:?}");
     }
 
     #[test]

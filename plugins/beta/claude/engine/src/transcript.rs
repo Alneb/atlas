@@ -131,8 +131,34 @@ pub fn piece(file: &Path, from: u64) -> std::io::Result<Value> {
     let end = buf.iter().rposition(|&b| b == b'\n').map_or(0, |i| i + 1);
     buf.truncate(end);
     let size = start + end as u64;
-    let entries: Vec<Value> = String::from_utf8_lossy(&buf).lines().filter_map(|l| serde_json::from_str::<Value>(l).ok()).filter_map(|v| entry(&v)).collect();
-    Ok(json!({ "size": size, "restart": restart, "more": read == PIECE && size < len, "entries": entries }))
+    let lines: Vec<Value> = String::from_utf8_lossy(&buf).lines().filter_map(|l| serde_json::from_str::<Value>(l).ok()).collect();
+    let entries: Vec<Value> = lines.iter().filter_map(entry).collect();
+    let mut out = json!({ "size": size, "restart": restart, "more": read == PIECE && size < len, "entries": entries });
+    // the model and how full its context is, from the newest reply of Claude's in this piece (its `usage`)
+    if let Some(m) = lines.iter().rev().map(|v| &v["message"]).find(|m| m["role"] == "assistant" && m["usage"].is_object() && v_main(m)) {
+        out["model"] = m["model"].clone();
+        if let Some(c) = context_used(&m["usage"], m["model"].as_str().unwrap_or_default()) {
+            out["context"] = json!(c);
+        }
+    }
+    Ok(out)
+}
+
+/// A reply that counts for the context: not a synthetic one (an interrupted turn's placeholder has no real usage).
+fn v_main(m: &Value) -> bool {
+    m["model"].as_str().is_some_and(|x| x != "<synthetic>")
+}
+
+/// How much of the model's context a reply used (0–1): its input, cached or not. The window: 1M for a `[1m]` model or
+/// once a reply used more than 200k, else 200k.
+pub fn context_used(usage: &Value, model: &str) -> Option<f64> {
+    let n = |k: &str| usage[k].as_u64().unwrap_or(0);
+    let used = n("input_tokens") + n("cache_read_input_tokens") + n("cache_creation_input_tokens");
+    if used == 0 {
+        return None;
+    }
+    let window = if model.contains("[1m]") || used > 200_000 { 1_000_000 } else { 200_000 };
+    Some((used as f64 / window as f64).min(1.0))
 }
 
 /// One line of the file as an entry, or None for bookkeeping (titles, modes, snapshots, a sub-agent's own lines).
@@ -261,5 +287,8 @@ mod tests {
         let next = piece(&file, p["size"].as_u64().unwrap()).unwrap();
         assert_eq!(next["entries"][0]["blocks"][0]["text"], "next");
         assert_eq!(piece(&file, 1 << 30).unwrap()["restart"], true);
+        let used = context_used(&json!({ "input_tokens": 10, "cache_read_input_tokens": 49_990, "output_tokens": 5 }), "claude-opus").unwrap();
+        assert!((used - 0.25).abs() < 1e-9, "{used}");
+        assert_eq!(context_used(&json!({}), "x"), None);
     }
 }

@@ -1,0 +1,242 @@
+// How a tool call and its answer are drawn in an agent's rendered conversation (chat.ts). A tool is known by the SHAPE
+// of what it was asked, never by its name, so Claude Code's Bash and Codex's shell are both a command, an Edit and an
+// apply_patch both a diff, and a tool added tomorrow still draws as something sensible:
+// - a command (`command`: a line, or Codex's argv) · an edit (`old_string`/`new_string`, `edits[]`) · a patch
+//   (`*** Begin Patch`) · a file written (`content` + a path) · a file read (a path alone) · a search (`pattern`,
+//   `query`) · a web page (`url`) · a plan (`todos[]`, `plan[]`) · a sub-agent (`prompt` + `subagent_type`/`description`)
+// - anything else: its input as a table.
+// The kind also decides how a run of steps folds (reads and searches into one "Explored" line) and which steps count as
+// the turn's changes (the files edited, with their lines added and taken out).
+
+export type Input = Record<string, unknown>;
+export type ToolKind = "command" | "edit" | "patch" | "write" | "read" | "search" | "web" | "plan" | "agent" | "other";
+
+export const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = "", text?: string): HTMLElementTagNameMap[K] => {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text !== undefined) e.textContent = text;
+  return e;
+};
+export const str = (v: unknown): string => (typeof v === "string" ? v : v === undefined || v === null ? "" : JSON.stringify(v, null, 2));
+const path = (i: Input) => str(i.file_path ?? i.notebook_path ?? i.path ?? i.file);
+
+/** A command as one line: Codex's argv (`["bash", "-lc", "…"]`) is the script it runs. */
+export function commandLine(c: unknown): string {
+  if (Array.isArray(c)) {
+    const words = c.map(String);
+    const shell = words.findIndex((w) => w === "-lc" || w === "-c");
+    return shell >= 0 && words[shell + 1] !== undefined ? words.slice(shell + 1).join(" ") : words.join(" ");
+  }
+  return str(c);
+}
+
+const isPatch = (s: unknown) => typeof s === "string" && s.trimStart().startsWith("*** Begin Patch");
+
+export function kindOf(name: string, i: Input | undefined): ToolKind {
+  if (!i) return "other";
+  if (i.command !== undefined || i.cmd !== undefined) {
+    const line = commandLine(i.command ?? i.cmd);
+    // a command that only looks (ls, cat, rg, grep, find, head…) folds with the reads
+    return /^\s*(ls|cat|rg|grep|find|head|tail|wc|sed -n|nl|tree|fd|git (status|log|diff|show))\b/.test(line) ? "read" : "command";
+  }
+  if (isPatch(i.patch) || isPatch(i.input)) return "patch";
+  if (i.old_string !== undefined || Array.isArray(i.edits)) return "edit";
+  if (typeof i.content === "string" && path(i)) return "write";
+  if (Array.isArray(i.todos) || Array.isArray(i.plan)) return "plan";
+  if (typeof i.prompt === "string" && (i.subagent_type !== undefined || /^(task|agent)$/i.test(name))) return "agent";
+  if (typeof i.url === "string" || /web/i.test(name)) return "web";
+  if (i.pattern !== undefined || (i.query !== undefined && !/web/i.test(name))) return "search";
+  if (path(i)) return "read";
+  return "other";
+}
+
+/** What a patch (`*** Begin Patch` … `*** End Patch`) does, file by file: its path, verb and the lines in and out. */
+export function patchFiles(text: string): { path: string; verb: string; lines: string[] }[] {
+  const out: { path: string; verb: string; lines: string[] }[] = [];
+  for (const line of text.split("\n")) {
+    const head = /^\*\*\* (Add|Update|Delete) File: (.+)$/.exec(line);
+    if (head) { out.push({ verb: head[1], path: head[2].trim(), lines: [] }); continue; }
+    const moved = /^\*\*\* Move to: (.+)$/.exec(line);
+    if (moved && out.length) { out[out.length - 1].path += ` → ${moved[1].trim()}`; continue; }
+    if (out.length && /^[+\- @]/.test(line) && !line.startsWith("***")) out[out.length - 1].lines.push(line);
+  }
+  return out;
+}
+
+/** The files a step changed, and how many lines went in and out: what the turn's summary adds up. */
+export function changesOf(i: Input | undefined): { path: string; added: number; removed: number }[] {
+  if (!i) return [];
+  const count = (t: string) => (t ? t.split("\n").length : 0);
+  const patch = isPatch(i.patch) ? str(i.patch) : isPatch(i.input) ? str(i.input) : "";
+  if (patch) return patchFiles(patch).map((f) => ({ path: f.path, added: f.lines.filter((l) => l.startsWith("+")).length, removed: f.lines.filter((l) => l.startsWith("-")).length }));
+  if (Array.isArray(i.edits)) {
+    const edits = i.edits as Input[];
+    return [{ path: path(i), added: edits.reduce((n, e) => n + count(str(e.new_string)), 0), removed: edits.reduce((n, e) => n + count(str(e.old_string)), 0) }];
+  }
+  if (i.old_string !== undefined) return [{ path: path(i), added: count(str(i.new_string)), removed: count(str(i.old_string)) }];
+  if (typeof i.content === "string" && path(i)) return [{ path: path(i), added: count(i.content), removed: 0 }];
+  return [];
+}
+
+/** A labelled line: `file  notes/x.md`. */
+function field(label: string, value: string, mono = true): HTMLElement {
+  const row = el("div", "ac-field");
+  row.append(el("span", "ac-key", label), el(mono ? "code" : "span", "ac-val", value));
+  return row;
+}
+
+/** A block of text (a command, a file's text, an answer), its first `max` lines until unfolded. */
+export function codeBlock(text: string, cls = "", max = 30): HTMLElement {
+  const box = el("div", `ac-io ${cls}`);
+  const lines = text.replace(/\n$/, "").split("\n");
+  const pre = el("pre", "", lines.slice(0, max).join("\n"));
+  box.append(pre);
+  if (lines.length > max) {
+    box.classList.add("folded");
+    const more = el("button", "ac-more", `Show all ${lines.length} lines`);
+    more.addEventListener("click", () => { pre.textContent = lines.join("\n"); box.classList.remove("folded"); more.remove(); });
+    box.append(more);
+  }
+  return box;
+}
+
+/** old → new as the lines taken out (red) and put in (green), two shared lines of context at each end. */
+function diff(oldText: string, newText: string): HTMLElement {
+  const a = oldText.split("\n"), b = newText.split("\n");
+  let head = 0;
+  while (head < a.length && head < b.length && a[head] === b[head]) head++;
+  let tail = 0;
+  while (tail < a.length - head && tail < b.length - head && a[a.length - 1 - tail] === b[b.length - 1 - tail]) tail++;
+  const lines: [string, string][] = [
+    ...a.slice(Math.max(0, head - 2), head).map((t): [string, string] => ["ctx", ` ${t}`]),
+    ...a.slice(head, a.length - tail).map((t): [string, string] => ["del", `-${t}`]),
+    ...b.slice(head, b.length - tail).map((t): [string, string] => ["add", `+${t}`]),
+    ...a.slice(a.length - tail, Math.min(a.length, a.length - tail + 2)).map((t): [string, string] => ["ctx", ` ${t}`]),
+  ];
+  return diffLines(lines);
+}
+
+/** Diff lines (`+`, `-`, context, `@@`) drawn coloured, folded past 40. */
+function diffLines(lines: [string, string][]): HTMLElement {
+  const box = el("div", "ac-io ac-diff");
+  const pre = el("pre");
+  const draw = (all: boolean) => {
+    pre.replaceChildren();
+    for (const [cls, t] of all ? lines : lines.slice(0, 40)) pre.append(el("span", cls, `${t}\n`));
+  };
+  draw(false);
+  box.append(pre);
+  if (lines.length > 40) {
+    const more = el("button", "ac-more", `Show all ${lines.length} lines`);
+    more.addEventListener("click", () => { draw(true); more.remove(); });
+    box.append(more);
+  }
+  return box;
+}
+
+/** The one line a step is shown by in the timeline: a verb and its object. */
+export function headline(name: string, kind: ToolKind, i: Input | undefined, what: string): { verb: string; object: string } {
+  const p = i ? path(i) : "";
+  switch (kind) {
+    case "command": return { verb: "Ran", object: commandLine(i?.command ?? i?.cmd) || what };
+    case "read": return i?.command !== undefined ? { verb: "Looked", object: commandLine(i.command) } : { verb: "Read", object: p || what };
+    case "edit": return { verb: "Edited", object: p || what };
+    case "write": return { verb: "Wrote", object: p || what };
+    case "patch": {
+      const files = patchFiles(str(i?.patch ?? i?.input));
+      return { verb: "Changed", object: files.map((f) => f.path).join(", ") || what };
+    }
+    case "search": return { verb: "Searched", object: str(i?.pattern ?? i?.query) || what };
+    case "web": return { verb: i?.url ? "Fetched" : "Searched the web", object: str(i?.url ?? i?.query) || what };
+    case "plan": return { verb: "Planned", object: `${((i?.todos ?? i?.plan) as unknown[]).length} steps` };
+    case "agent": return { verb: "Asked a sub-agent", object: str(i?.description) || what };
+    default: return { verb: name.replace(/^mcp__([^_]+)__/, "$1 · "), object: what };
+  }
+}
+
+/** What the call asked, drawn in its shape; null when its headline already says all of it. */
+export function toolBody(kind: ToolKind, i: Input | undefined): HTMLElement | null {
+  if (!i || typeof i !== "object") return null;
+  const box = el("div", "ac-input");
+  switch (kind) {
+    case "command": {
+      const line = commandLine(i.command ?? i.cmd);
+      if (!line.includes("\n") && line.length < 90 && !i.description) return null; // the headline is the command
+      box.append(codeBlock(`$ ${line}`, "ac-cmd", 14));
+      if (i.description) box.prepend(el("div", "ac-note", str(i.description)));
+      return box;
+    }
+    case "read": return null;
+    case "edit":
+      if (Array.isArray(i.edits)) for (const e of i.edits as Input[]) box.append(diff(str(e.old_string), str(e.new_string)));
+      else box.append(diff(str(i.old_string), str(i.new_string)));
+      if (i.replace_all) box.append(field("", "every occurrence", false));
+      return box;
+    case "write": box.append(codeBlock(str(i.content), "", 16)); return box;
+    case "patch":
+      for (const f of patchFiles(str(i.patch ?? i.input))) {
+        box.append(el("div", "ac-file", `${f.verb === "Update" ? "" : `${f.verb} `}${f.path}`));
+        box.append(diffLines(f.lines.map((l): [string, string] => [l.startsWith("+") ? "add" : l.startsWith("-") ? "del" : l.startsWith("@@") ? "hunk" : "ctx", l])));
+      }
+      return box;
+    case "search":
+      if (i.path) box.append(field("in", str(i.path)));
+      if (i.glob || i.type) box.append(field("files", str(i.glob ?? i.type)));
+      return box.childElementCount ? box : null;
+    case "web": if (i.prompt) box.append(field("asks", str(i.prompt), false)); return box.childElementCount ? box : null;
+    case "plan": box.append(planList(i)); return box;
+    case "agent": box.append(codeBlock(str(i.prompt), "ac-prompt", 10)); return box;
+    default: {
+      const keys = Object.keys(i);
+      if (!keys.length) return null;
+      for (const k of keys) {
+        const v = i[k], s = str(v);
+        if (s.includes("\n") || s.length > 120 || (typeof v === "object" && v !== null)) box.append(el("div", "ac-key ac-key-block", k), codeBlock(s, "", 16));
+        else box.append(field(k, s, typeof v !== "string"));
+      }
+      return box;
+    }
+  }
+}
+
+/** A plan (Claude's `todos`, Codex's `plan`) as a checklist: done ticked, the current one half. */
+export function planList(i: Input): HTMLElement {
+  const ul = el("ul", "ac-plan");
+  for (const t of ((i.todos ?? i.plan) as Input[] | undefined) ?? []) {
+    const status = str(t.status);
+    const li = el("li", status.replace(/[^a-z_]/g, ""));
+    li.append(el("span", "ac-box", status === "completed" ? "✓" : status === "in_progress" ? "◐" : ""), el("span", "", str(t.content ?? t.step)));
+    ul.append(li);
+  }
+  return ul;
+}
+
+/** A tool's answer: JSON indented, long text folded. */
+export function toolResult(text: string, error: boolean): HTMLElement {
+  let shown = text || "(nothing)";
+  const t = shown.trim();
+  if ((t.startsWith("{") && t.endsWith("}")) || (t.startsWith("[") && t.endsWith("]"))) {
+    try { shown = JSON.stringify(JSON.parse(t), null, 2); } catch { /* not JSON after all */ }
+  }
+  return codeBlock(shown, error ? "ac-out failed" : "ac-out", 18);
+}
+
+/** A line the person typed, without what an agent wraps around it: Claude Code's reminders and slash-command tags,
+ *  Codex's environment and instructions blocks; a slash command as `/name args`, a shell `!` line as a command. */
+export function cleanUser(text: string): string {
+  const tag = (name: string) => new RegExp(`<${name}>([\\s\\S]*?)</${name}>`, "g");
+  let t = text
+    .replace(tag("system-reminder"), "")
+    .replace(tag("local-command-caveat"), "")
+    .replace(tag("environment_context"), "")
+    .replace(tag("user_instructions"), "")
+    .replace(/<command-message>[\s\S]*?<\/command-message>/g, "");
+  const name = /<command-name>([\s\S]*?)<\/command-name>/.exec(t)?.[1]?.trim();
+  const args = /<command-args>([\s\S]*?)<\/command-args>/.exec(t)?.[1]?.trim();
+  t = t.replace(/<command-name>[\s\S]*?<\/command-name>/g, "").replace(/<command-args>[\s\S]*?<\/command-args>/g, "");
+  const fence = (_m: string, out: string) => (out.trim() ? "\n```\n" + out.trim() + "\n```\n" : "");
+  t = t.replace(tag("local-command-stdout"), fence).replace(tag("bash-stdout"), fence).replace(tag("bash-stderr"), fence);
+  t = t.replace(tag("bash-input"), (_m, cmd: string) => "\n```\n$ " + cmd.trim() + "\n```\n");
+  if (name) t = `\`${name}${args ? ` ${args}` : ""}\`\n\n${t}`;
+  return t.replace(/\n{3,}/g, "\n\n").trim();
+}

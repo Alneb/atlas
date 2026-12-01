@@ -19,6 +19,7 @@ import { settings } from "../settings.svelte";
 import { localDay } from "../local-day";
 import { allBlocks } from "../blocks";
 import { splitFrontmatter } from "../property-model";
+import { showRawProperties } from "./live/live-preview.js";
 import type { GatedSource } from "./completion-gate";
 
 
@@ -180,22 +181,25 @@ function vaultBlocks(): Block[] {
   return allBlocks().filter((b) => !b.bare).map((b) => ({ label: `Block: ${b.title}`, detail: `view · ${b.type}`, template: "```view\ntype: " + b.type + "\n```\n${}" }));
 }
 
-/** The note's properties: the caret into its frontmatter, made first (`---` lines at the top) when it has none. */
+/** The note's properties: the caret into its frontmatter, made first (`---` lines at the top) when it has none. The
+ * frontmatter opens as text on purpose (`showRawProperties`): otherwise the guard that keeps the caret out of the
+ * properties table moves it back to the body, and what is typed next lands there. */
 function properties(view: EditorView, from: number, to: number): void {
   const text = view.state.doc.toString();
   const fm = /^---\r?\n([\s\S]*?)\r?\n?---(?:\r?\n|$)/.exec(text);
+  const effects = showRawProperties.of(true);
   if (fm && !fm[1].trim()) {
     // `---` twice with nothing between: a line for the first property
-    view.dispatch({ changes: [{ from: 4, insert: "\n" }, { from, to, insert: "" }], selection: { anchor: 4 } });
+    view.dispatch({ changes: [{ from: 4, insert: "\n" }, { from, to, insert: "" }], selection: { anchor: 4 }, effects });
     return;
   }
   if (fm) {
     // the slash's word goes; the caret to the end of the last property (the line before the closing `---`)
     const end = fm[0].trimEnd().length - 3 - (fm[0].includes("\r\n") ? 2 : 1);
-    view.dispatch({ changes: { from, to, insert: "" }, selection: { anchor: Math.max(4, end) } });
+    view.dispatch({ changes: { from, to, insert: "" }, selection: { anchor: Math.max(4, end) }, effects });
     return;
   }
-  view.dispatch({ changes: [{ from, to, insert: "" }, { from: 0, insert: "---\n\n---\n" }], selection: { anchor: 4 } });
+  view.dispatch({ changes: [{ from, to, insert: "" }, { from: 0, insert: "---\n\n---\n" }], selection: { anchor: 4 }, effects });
 }
 
 /** `/` at the start of a line or after a space (outside math and code) opens the block menu. */

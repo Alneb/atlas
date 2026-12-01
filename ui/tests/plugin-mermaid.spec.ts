@@ -28,6 +28,6 @@ test("a mermaid fence is drawn as a diagram, and a mistake says Mermaid's messag
   const note = page.locator(".cm-content");
   await note.locator(".cm-line", { hasText: "after" }).click(); // the caret out of the fences
   await expect(note.locator(".atlas-mermaid svg, svg[id^='atlas-mermaid-']").first()).toBeVisible({ timeout: 20_000 });
-  await expect(note.getByText("Start")).toBeVisible();
+  await expect(note.getByText("Start", { exact: true })).toBeVisible(); // the label in the drawing, not the fence's code
   await expect(note.locator("pre", { hasText: /^Mermaid: / })).toBeVisible();
 });

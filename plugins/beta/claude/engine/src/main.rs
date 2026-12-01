@@ -173,6 +173,38 @@ fn vault_conversations(p: &Value, home: &Path, root: &Path) -> PathBuf {
     claude::transcript::project_dir(&account, &root)
 }
 
+/// `slash_commands {}` → the custom commands Claude Code offers after `/` here: the account's (`<account>/commands`) and
+/// the vault's (`.claude/commands`), each `{ name, hint }` — a sub-folder makes `folder:name`, the hint is the file's
+/// `description:` or its first line.
+fn slash_commands(p: &Value, home: &Path, root: &Path) -> Value {
+    let config = std::fs::read_to_string(root.join(".atlas/config.toml")).unwrap_or_default();
+    let config_dir = std::env::var_os("CLAUDE_CONFIG_DIR").map(PathBuf::from);
+    let account = in_use(p["settings"]["account"].as_str().unwrap_or_default(), &config, config_dir.as_deref(), home);
+    let mut out: Vec<Value> = Vec::new();
+    for dir in [root.join(".claude/commands"), account.join("commands")] {
+        let mut stack = vec![(dir.clone(), String::new())];
+        while let Some((d, prefix)) = stack.pop() {
+            for e in std::fs::read_dir(&d).into_iter().flatten().flatten() {
+                let path = e.path();
+                let name = e.file_name().to_string_lossy().into_owned();
+                if path.is_dir() && prefix.matches(':').count() < 3 {
+                    stack.push((path, format!("{prefix}{name}:")));
+                } else if let Some(stem) = name.strip_suffix(".md") {
+                    let text = std::fs::read_to_string(&path).unwrap_or_default();
+                    let hint = text.lines().find_map(|l| l.strip_prefix("description:")).map(|d| d.trim().trim_matches('"').to_string())
+                        .or_else(|| text.lines().map(str::trim).find(|l| !l.is_empty() && *l != "---").map(str::to_string))
+                        .unwrap_or_default();
+                    let name = format!("{prefix}{stem}");
+                    if !out.iter().any(|c| c["name"] == name.as_str()) {
+                        out.push(json!({ "name": name, "hint": hint.chars().take(80).collect::<String>() }));
+                    }
+                }
+            }
+        }
+    }
+    Value::Array(out)
+}
+
 /// `conversations {}` → `{ folder, list: [{ id, modified, size, title }] }`, newest first (the view's picker).
 fn conversations(p: &Value, home: &Path, root: &Path, titles: &mut claude::transcript::Titles) -> Value {
     let dir = vault_conversations(p, home, root);
@@ -199,6 +231,16 @@ fn transcript(p: &Value, home: &Path, root: &Path) -> Result<Value, String> {
     if skipped > 0 {
         from = skipped;
     }
+    // `wait` (ms): a long poll — held until the file grows past `from`, checked every 40 ms, so a new line reaches the
+    // view at once instead of at its next look (a later read, never the first: that one answers at once)
+    let wait = Duration::from_millis(p["wait"].as_u64().unwrap_or(0).min(5000));
+    if from > 0 && !wait.is_zero() {
+        let until = std::time::Instant::now() + wait;
+        while std::fs::metadata(&file).map(|m| m.len()).unwrap_or(0) <= from && std::time::Instant::now() < until {
+            std::thread::sleep(Duration::from_millis(40));
+        }
+    }
+    let length = std::fs::metadata(&file).map(|m| m.len()).unwrap_or(length);
     let mut piece = claude::transcript::piece(&file, from).map_err(|e| format!("{}: {e}", file.display()))?;
     piece["id"] = json!(id);
     piece["length"] = json!(length);
@@ -219,6 +261,8 @@ fn main() {
     methods.add("conversations", move |p| Ok(conversations(&p, &h, &r, &mut titles)));
     let (h, r) = (home.clone(), root.clone());
     methods.add("transcript", move |p| transcript(&p, &h, &r).map_err(|why| atlas_plugin::Error { status: None, why }));
+    let (h, r) = (home.clone(), root.clone());
+    methods.add("slash_commands", move |p| Ok(slash_commands(&p, &h, &r)));
     methods.add("account_folders", move |_| Ok(account_folders(&home)));
     atlas_plugin::serve(methods);
 }

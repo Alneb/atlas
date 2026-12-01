@@ -96,10 +96,10 @@ html.phone .live-cm .cm-content { padding: 20px 16px 45vh; }
 .markdown .cm-codeblock-first { border-top: 1px solid var(--border); border-radius: var(--radius) var(--radius) 0 0; padding-top: 8px !important; color: var(--text-faint); }
 /* its Copy button, at the top right of the box: faint, clear under the pointer (a line's hover cannot reach the
    first line's button, so it never hides altogether) */
-.markdown .cm-codeblock-first { position: relative; }
 .markdown .cm-code-copy { position: absolute; top: 6px; right: 8px; padding: 1px 8px; border: 1px solid var(--border); border-radius: var(--radius-sm);
   background: var(--bg); color: var(--text-muted); font: 500 11px var(--font-ui); cursor: pointer; opacity: .45; transition: opacity .12s; }
-.markdown .cm-codeblock-first:hover .cm-code-copy, .markdown .cm-code-copy:focus-visible { opacity: 1; }
+.markdown .cm-codeblock-first, .markdown .cm-rendered-code { position: relative; }
+.markdown .cm-codeblock-first:hover .cm-code-copy, .markdown .cm-rendered-code:hover .cm-code-copy, .markdown .cm-code-copy:focus-visible { opacity: 1; }
 .markdown .cm-code-copy:hover { color: var(--text); border-color: var(--border-strong); }
 .markdown .cm-codeblock-last { border-bottom: 1px solid var(--border); border-radius: 0 0 var(--radius) var(--radius); padding-bottom: 8px !important; color: var(--text-faint); }
 

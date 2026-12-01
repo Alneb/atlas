@@ -43,6 +43,11 @@ pub struct AgentDecl {
     #[serde(default)]
     #[ts(optional)]
     pub send_selection: Option<String>,
+    /// Arguments that give the agent Atlas's MCP server (`atlas mcp`), for an agent that does not read the vault's
+    /// `.mcp.json` as Claude Code does (Codex: `-c mcp_servers.atlas.…`); settings filled, put right after the command's
+    /// own words. Left out when the plugin's setting `mcp` is false.
+    #[serde(default)]
+    pub mcp: Vec<String>,
 }
 
 /// `{key}` / `{key:fallback}` filled from the settings (text values; other kinds as TOML writes them), `~/` expanded.
@@ -70,12 +75,48 @@ pub fn fill(template: &str, settings: &toml::Table, session: Option<&str>) -> St
     crate::pty::expand_home_words(&out)
 }
 
-/// Whether the file a session leaves exists: `session_file` filled, its one `*` any folder.
+/// Whether the file a session leaves exists: `session_file` filled — a `/*/` is any one folder (Claude Code's
+/// `projects/*/<id>.jsonl`), a `/**/` any folders below (Codex's `sessions/YYYY/MM/DD/`), and a `*` in the file's name
+/// any letters (`rollout-*-<id>.jsonl`).
 pub fn has_session(pattern: &str) -> bool {
+    if let Some((dir, file)) = pattern.split_once("/**/") {
+        let mut stack = vec![(std::path::PathBuf::from(dir), 0)];
+        while let Some((d, depth)) = stack.pop() {
+            for e in std::fs::read_dir(&d).into_iter().flatten().flatten() {
+                let p = e.path();
+                if p.is_dir() {
+                    if depth < 6 { stack.push((p, depth + 1)); }
+                } else if name_matches(file, &e.file_name().to_string_lossy()) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
     match pattern.split_once("/*/") {
         None => Path::new(pattern).exists(),
         Some((dir, file)) => std::fs::read_dir(dir).into_iter().flatten().flatten().any(|e| e.path().join(file).exists()),
     }
+}
+
+/// `name` against a file-name pattern whose `*`s stand for any letters.
+fn name_matches(pattern: &str, name: &str) -> bool {
+    let parts: Vec<&str> = pattern.split('*').collect();
+    if parts.len() == 1 {
+        return pattern == name;
+    }
+    let (first, last) = (parts[0], parts[parts.len() - 1]);
+    if !name.starts_with(first) || !name.ends_with(last) || name.len() < first.len() + last.len() {
+        return false;
+    }
+    let mut rest = &name[first.len()..name.len() - last.len()];
+    for mid in &parts[1..parts.len() - 1] {
+        match rest.find(mid) {
+            Some(i) => rest = &rest[i + mid.len()..],
+            None => return false,
+        }
+    }
+    true
 }
 
 /// Where a tab's agent reports its current session (`session_report`): one small file per tab, in the vault's cache.
@@ -98,9 +139,14 @@ pub fn command(decl: &AgentDecl, settings: &toml::Table, session: Option<&str>, 
     let mut words = line.split_whitespace().map(str::to_string);
     let program = words.next().unwrap_or_default();
     let mut args: Vec<String> = words.collect();
+    if settings.get("mcp").and_then(toml::Value::as_bool) != Some(false) {
+        args.extend(decl.mcp.iter().map(|a| fill(a, settings, None)));
+    }
     let mut env: Vec<(String, String)> = decl.env.iter().map(|(k, v)| (k.clone(), fill(v, settings, None))).filter(|(_, v)| !v.is_empty()).collect();
     if let Some(tab) = session.filter(|id| crate::pty::is_uuid(id)) {
-        let report = report.filter(|_| !decl.session_report.is_empty());
+        // the agent's report: asked for on its command line (`session_report`), or written by its plugin's helper (Codex,
+        // whose sessions are found by the session that began in the tab)
+        let report = report.filter(|r| !decl.session_report.is_empty() || r.exists());
         // the conversation the agent moved this tab to, else the tab's own
         let id = report.and_then(|r| reported(decl, settings, r)).unwrap_or_else(|| tab.to_string());
         let resume = decl.session_file.as_deref().is_some_and(|f| has_session(&fill(f, settings, Some(&id))));
@@ -192,6 +238,36 @@ session_file = "{account:~/.claude}/projects/*/{session}.jsonl"
         // a report naming a session with no transcript is ignored
         std::fs::write(&report, r#"{"session_id":"11111111-2222-4333-8444-555555555555"}"#).unwrap();
         assert_eq!(command(&decl, &s, Some(tab), Some(&report)).1[..2], ["--session-id".to_string(), tab.into()]);
+    }
+
+    #[test]
+    fn an_agent_that_picks_its_own_ids_resumes_the_one_its_plugin_reported_and_gets_the_mcp() {
+        let t = tempfile::tempdir().unwrap();
+        let (tab, id) = ("0b1c2d3e-4f50-4617-8293-a4b5c6d7e8f9", "9b41ad3f-16d6-454e-956a-8cbf0de58e52");
+        let decl: AgentDecl = toml::from_str(
+            r#"id = "codex"
+title = "Codex"
+command = "{command:codex}"
+resume_session = ["resume", "{session}"]
+session_file = "{account:~/.codex}/sessions/**/rollout-*-{session}.jsonl"
+mcp = ["-c", 'mcp_servers.atlas.command="atlas"', "-c", 'mcp_servers.atlas.args=["mcp"]']
+"#,
+        )
+        .unwrap();
+        let mut s = toml::Table::new();
+        s.insert("account".into(), t.path().to_string_lossy().into_owned().into());
+        let report = t.path().join("cache/agent-sessions").join(format!("{tab}.json"));
+        let mcp = ["-c", r#"mcp_servers.atlas.command="atlas""#, "-c", r#"mcp_servers.atlas.args=["mcp"]"#];
+        assert_eq!(command(&decl, &s, Some(tab), Some(&report)).1, mcp, "no report: a new session, with the MCP");
+        std::fs::create_dir_all(report.parent().unwrap()).unwrap();
+        std::fs::write(&report, format!(r#"{{"session_id":"{id}"}}"#)).unwrap();
+        std::fs::create_dir_all(t.path().join("sessions/2026/12/01")).unwrap();
+        std::fs::write(t.path().join(format!("sessions/2026/12/01/rollout-2026-12-01T10-00-00-{id}.jsonl")), "").unwrap();
+        let (_, a, _) = command(&decl, &s, Some(tab), Some(&report));
+        assert_eq!(a[4..], ["resume".to_string(), id.into()], "{a:?}");
+        s.insert("mcp".into(), toml::Value::Boolean(false));
+        assert_eq!(command(&decl, &s, Some(tab), Some(&report)).1, ["resume".to_string(), id.into()], "the MCP switched off");
+        assert!(name_matches("rollout-*-x.jsonl", "rollout-2026-x.jsonl") && !name_matches("rollout-*-x.jsonl", "rollout-x.json"));
     }
 
     #[test]
