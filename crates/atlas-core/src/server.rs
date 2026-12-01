@@ -12,7 +12,6 @@ use axum::middleware::{self, Next};
 use axum::response::{IntoResponse, Response};
 use axum::routing::{delete, get, post, put};
 use axum::{Json, Router};
-use rust_embed::RustEmbed;
 use std::path::PathBuf;
 use std::sync::Arc;
 use tokio::sync::oneshot;
@@ -20,13 +19,32 @@ use tokio::sync::oneshot;
 #[path = "server_desktop.rs"]
 mod desktop;
 
-/// The built UI (placeholder page until `ui/` is built; see build.rs).
-#[derive(RustEmbed)]
-#[folder = "../../ui/dist"]
-// on a phone, not Excalidraw's Chinese handwriting font (12.8 MB of the 35 MB bundle; a drawing's CJK text falls back
-// to a system font there) — left out to make the APK smaller
-#[cfg_attr(target_os = "android", exclude = "excalidraw/fonts/Xiaolai/*")]
-struct Dist;
+/// The built UI (a placeholder page until `ui/` is built): `FILES`, (path, gzipped, bytes) sorted by path (build.rs
+/// `embed_ui`).
+mod dist {
+    include!(concat!(env!("OUT_DIR"), "/ui_dist.rs"));
+}
+
+/// The built-in UI's file at `name`: its bytes as stored and whether they are gzipped.
+fn builtin(name: &str) -> Option<(&'static [u8], bool)> {
+    let i = dist::FILES.binary_search_by(|(p, _, _)| (*p).cmp(name)).ok()?;
+    Some((dist::FILES[i].2, dist::FILES[i].1))
+}
+
+fn gunzip(data: &[u8]) -> Option<Vec<u8>> {
+    use std::io::Read;
+    let mut out = Vec::with_capacity(data.len() * 3);
+    flate2::read::GzDecoder::new(data).read_to_end(&mut out).ok()?;
+    Some(out)
+}
+
+/// `Accept-Encoding` names gzip (and not as `gzip;q=0`).
+fn takes_gzip(h: &HeaderMap) -> bool {
+    h.get_all(header::ACCEPT_ENCODING).iter().filter_map(|v| v.to_str().ok()).flat_map(|v| v.split(',')).any(|t| {
+        let mut parts = t.split(';').map(str::trim);
+        parts.next().is_some_and(|c| c.eq_ignore_ascii_case("gzip") || c == "*") && !parts.any(|p| p.replace(' ', "") == "q=0")
+    })
+}
 
 const VITE_DEV_PORT: u16 = 5173;
 
@@ -2089,7 +2107,7 @@ fn with_base(html: Vec<u8>, prefix: &str) -> Vec<u8> {
     }
 }
 
-async fn static_files(uri: Uri, prefix: String) -> Response {
+async fn static_files(uri: Uri, headers: HeaderMap, prefix: String) -> Response {
     let path = uri.path().trim_start_matches('/');
     if let Some(back) = crate::signin_return::page(&uri) {
         return back.into_response();
@@ -2105,14 +2123,25 @@ async fn static_files(uri: Uri, prefix: String) -> Response {
             None => StatusCode::NOT_FOUND.into_response(),
         };
     }
-    match ui_file(path, &prefix) {
-        Some((data, mime)) => {
+    match ui_asset(path, &prefix, takes_gzip(&headers)) {
+        Some(UiAsset { data, mime, gzipped }) => {
             // `assets/` names carry their content's hash (Vite): a new build is a new name
             let cache = if mime.starts_with("text/html") { "no-cache" } else if path.starts_with("assets/") { "public, max-age=31536000, immutable" } else { "public, max-age=3600" };
-            ([(header::CONTENT_TYPE, mime), (header::CACHE_CONTROL, cache.into())], data).into_response()
+            let mut res = ([(header::CONTENT_TYPE, mime), (header::CACHE_CONTROL, cache.into()), (header::VARY, "accept-encoding".into())], data).into_response();
+            if gzipped {
+                res.headers_mut().insert(header::CONTENT_ENCODING, HeaderValue::from_static("gzip"));
+            }
+            res
         }
         None => StatusCode::NOT_FOUND.into_response(),
     }
+}
+
+/// A file of the interface as served: gzipped only when the client takes it and it is stored so.
+struct UiAsset {
+    data: Vec<u8>,
+    mime: String,
+    gzipped: bool,
 }
 
 /// The interface's file at `path` (no leading `/`) and its type, as this program serves it for a vault at `prefix`: the
@@ -2120,17 +2149,32 @@ async fn static_files(uri: Uri, prefix: String) -> Response {
 /// app (`index.html`, told its prefix). Public for the phone app, which shows its own interface for a server's vault
 ///.
 pub fn ui_file(path: &str, prefix: &str) -> Option<(Vec<u8>, String)> {
+    ui_asset(path, prefix, false).map(|a| (a.data, a.mime))
+}
+
+/// `ui_file`, left gzipped when `gzip_ok` and the built-in file is stored so. The page is always unpacked: it is told
+/// its prefix.
+fn ui_asset(path: &str, prefix: &str, gzip_ok: bool) -> Option<UiAsset> {
     let name = if path.is_empty() { "index.html" } else { path };
     // a page address falls back to the app (index.html); a missing file (a.js) is a 404, not HTML
     let page = !name.rsplit('/').next().unwrap_or(name).contains('.');
-    let found = crate::ui_files::dir()
-        .and_then(|dir| crate::ui_files::get(&dir, name).or_else(|| page.then(|| crate::ui_files::get(&dir, "index.html")).flatten().map(|(d, _)| (d, "text/html".to_string()))))
-        .or_else(|| {
-            let f = Dist::get(name).or_else(|| page.then(|| Dist::get("index.html")).flatten())?;
-            Some((f.data.to_vec(), f.metadata.mimetype().to_string()))
-        })?;
-    let (data, mime) = found;
-    Some(if mime.starts_with("text/html") { (with_base(data, prefix), mime) } else { (data, mime) })
+    let installed = crate::ui_files::dir()
+        .and_then(|dir| crate::ui_files::get(&dir, name).or_else(|| page.then(|| crate::ui_files::get(&dir, "index.html")).flatten().map(|(d, _)| (d, "text/html".to_string()))));
+    let (data, mime, gzipped) = match installed {
+        Some((data, mime)) => (data, mime, false),
+        None => {
+            let (name, (stored, zipped)) = builtin(name).map(|f| (name, f)).or_else(|| page.then(|| builtin("index.html").map(|f| ("index.html", f))).flatten())?;
+            let mime = mime_guess::from_path(name).first_or_octet_stream().to_string();
+            match zipped && (!gzip_ok || mime.starts_with("text/html")) {
+                true => (gunzip(stored)?, mime, false),
+                false => (stored.to_vec(), mime, zipped),
+            }
+        }
+    };
+    Some(match mime.starts_with("text/html") {
+        true => UiAsset { data: with_base(data, prefix), mime, gzipped: false },
+        false => UiAsset { data, mime, gzipped },
+    })
 }
 
 /// Bumped whenever the interface starts relying on a server call or answer that an older server lacks: the phone app
@@ -2888,7 +2932,7 @@ fn router(state: Arc<AppState>) -> Router {
         .merge(builtin_routes(&state, BuiltinPlugin::Latex, Router::new().route("/api/snippets", get(snippets_get))))
         .fallback({
             let prefix = state.prefix.clone();
-            move |uri: Uri| static_files(uri, prefix.clone())
+            move |uri: Uri, headers: HeaderMap| static_files(uri, headers, prefix.clone())
         })
         // Text files may be up to 5 MB; JSON escaping can roughly double that.
         .layer(DefaultBodyLimit::max(12 * 1024 * 1024))
@@ -3122,7 +3166,7 @@ pub async fn serve_vaults(vaults: Vaults, listen: Listen) -> anyhow::Result<Serv
                 .route("/", get(move || async move { axum::response::Redirect::to(&format!("/v/{first}/")) }))
                 .merge(signin)
                 // a page address under a vault the nested router let through (`/v/work/`): the app, told its prefix
-                .fallback(move |uri: Uri| {
+                .fallback(move |uri: Uri, headers: HeaderMap| {
                     let names = names.clone();
                     async move {
                         let prefix = names.iter().map(|n| format!("/v/{n}")).find(|p| uri.path() == p || uri.path().starts_with(&format!("{p}/"))).unwrap_or_default();
@@ -3132,7 +3176,7 @@ pub async fn serve_vaults(vaults: Vaults, listen: Listen) -> anyhow::Result<Serv
                                 return vault_picker(&names, asked).into_response();
                             }
                         }
-                        static_files(uri, prefix).await.into_response()
+                        static_files(uri, headers, prefix).await.into_response()
                     }
                 })
                 .layer(middleware::from_fn_with_state(st, guard));
@@ -3350,6 +3394,35 @@ mod tests {
         assert!(may_reveal_outside(false, local));
         assert!(!may_reveal_outside(false, lan));
         assert!(!may_reveal_outside(true, local)); // a server behind nginx: every visitor is loopback
+    }
+
+    /// The built-in UI: sorted for the lookup, every gzipped file unpacks, and a file stored gzipped is sent so only to
+    /// a client that takes gzip; the page itself always unpacked (it is told its prefix).
+    #[test]
+    fn the_built_in_ui_is_served_gzipped_only_to_who_takes_it() {
+        assert!(dist::FILES.windows(2).all(|w| w[0].0 < w[1].0), "sorted and unique");
+        for (name, zipped, data) in dist::FILES {
+            if *zipped {
+                assert!(gunzip(data).is_some_and(|d| d.len() > data.len()), "{name} unpacks");
+            }
+        }
+        // an installed interface (ui_files.rs) would be served instead of the built-in one
+        if let Some((name, _, data)) = dist::FILES.iter().find(|(_, z, _)| *z).filter(|_| crate::ui_files::dir().is_none()) {
+            let raw = gunzip(data).unwrap();
+            let sent = ui_asset(name, "", true).unwrap();
+            if !sent.mime.starts_with("text/html") {
+                assert!(sent.gzipped && sent.data == *data);
+                assert_eq!(ui_asset(name, "", false).unwrap().data, raw);
+            }
+        }
+        let page = ui_asset("", "/v/work", true).unwrap();
+        assert!(!page.gzipped && page.mime.starts_with("text/html"));
+        let h = |v: &str| HeaderMap::from_iter([(header::ACCEPT_ENCODING, HeaderValue::from_str(v).unwrap())]);
+        assert!(takes_gzip(&h("gzip, deflate, br")));
+        assert!(takes_gzip(&h("br;q=1.0, GZIP;q=0.5")));
+        assert!(!takes_gzip(&h("gzip;q=0, br")));
+        assert!(!takes_gzip(&h("identity")));
+        assert!(!takes_gzip(&HeaderMap::new()));
     }
 
     /// gzip only for a peer off this machine, and only the UI's files and the path listings.

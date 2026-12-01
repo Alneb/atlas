@@ -20,16 +20,27 @@ test("graph of notes: counts, local neighbourhood of the active note, hover show
   // Local: hubbard.md and the two notes that link to it
   await pane.getByLabel("Local (active note)").check();
   await expect(pane.locator(".meta")).toHaveText("3 notes · 2 links");
-  // the layout settles around the centre (Obsidian's forces: notes ~250 apart, so the hub is not at the centroid):
-  // hovering outwards from the centre finds a note
-  await page.waitForTimeout(1500);
+  // hover a note: the canvas's pixels say where they are (a note is an opaque disc; links are drawn at 55 %, names are
+  // thin). A blind sweep of the pane took thousands of mouse moves, past the test's 30 s.
+  await page.waitForTimeout(1500); // the layout settles
   const box = (await page.getByTestId("graph-canvas").boundingBox())!;
-  const spots: [number, number][] = [];
-  for (let dx = -240; dx <= 240; dx += 8) for (let dy = -240; dy <= 240; dy += 8) spots.push([dx, dy]);
-  spots.sort((a, b) => a[0] ** 2 + a[1] ** 2 - (b[0] ** 2 + b[1] ** 2));
+  const dots = await page.getByTestId("graph-canvas").evaluate((el) => {
+    const cv = el as HTMLCanvasElement, c = cv.getContext("2d")!, { width: w, height: h } = cv;
+    const px = c.getImageData(0, 0, w, h).data, s = cv.width / cv.getBoundingClientRect().width, r = Math.max(1, Math.round(s * 1.5));
+    const solid = (x: number, y: number) => px[(y * w + x) * 4 + 3] > 240;
+    const out: [number, number][] = [];
+    for (let y = r; y < h - r && out.length < 40; y += 2)
+      for (let x = r; x < w - r && out.length < 40; x += 2) {
+        let all = true;
+        for (let dy = -r; dy <= r && all; dy++) for (let dx = -r; dx <= r && all; dx++) all = solid(x + dx, y + dy);
+        if (all && !out.some(([a, b]) => Math.abs(a - x / s) < 12 && Math.abs(b - y / s) < 12)) out.push([x / s, y / s]);
+      }
+    return out;
+  });
+  expect(dots.length).toBeGreaterThan(0);
   let found = false;
-  for (const [dx, dy] of spots) {
-    await page.mouse.move(box.x + box.width / 2 + dx, box.y + box.height / 2 + dy);
+  for (const [x, y] of dots) {
+    await page.mouse.move(box.x + x, box.y + y);
     if ((found = await pane.locator(".tip").isVisible())) break;
   }
   expect(found).toBe(true);

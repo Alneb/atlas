@@ -9,7 +9,7 @@ import { join, resolve, normalize } from "node:path";
 // node_modules in dev, copied into dist on build. pdf.js (the backup PDF engine): cMaps / fonts / wasm under /pdfjs/;
 // Excalidraw: its hand-drawn fonts under /excalidraw/ (window.EXCALIDRAW_ASSET_PATH). TikZJax (lib/tikz.ts): TeX's
 // WebAssembly, its format, the TeX files it reads and the Computer Modern fonts under /tikzjax/.
-function nodeAssets(name: string, mount: string, pkgDir: string, dirs: string[]): Plugin {
+function nodeAssets(name: string, mount: string, pkgDir: string, dirs: string[], skip?: RegExp): Plugin {
   const root = resolve(__dirname, "node_modules", pkgDir);
   return {
     name: `atlas-assets-${name}`,
@@ -17,7 +17,7 @@ function nodeAssets(name: string, mount: string, pkgDir: string, dirs: string[])
       server.middlewares.use(mount, (req, res, next) => {
         const rel = normalize(decodeURIComponent((req.url ?? "/").split("?")[0])).replace(/^(\.\.[/\\])+/, "");
         const file = join(root, rel);
-        if (!file.startsWith(root) || !existsSync(file)) return next();
+        if (!file.startsWith(root) || !existsSync(file) || skip?.test(file)) return next();
         createReadStream(file).pipe(res);
       });
     },
@@ -25,7 +25,7 @@ function nodeAssets(name: string, mount: string, pkgDir: string, dirs: string[])
       const out = options.dir ?? resolve(__dirname, "dist");
       for (const d of dirs) {
         const src = join(root, d);
-        if (existsSync(src)) cpSync(src, join(out, mount.replace(/^\//, ""), d), { recursive: true });
+        if (existsSync(src)) cpSync(src, join(out, mount.replace(/^\//, ""), d), { recursive: true, filter: (f) => !skip?.test(f) });
       }
     },
   };
@@ -98,7 +98,9 @@ export default defineConfig({
   plugins: [
     svelte(),
     nodeAssets("pdfjs", "/pdfjs", "pdfjs-dist", ["cmaps", "standard_fonts", "wasm", "iccs"]),
-    nodeAssets("excalidraw", "/excalidraw", "@excalidraw/excalidraw/dist/prod", ["fonts"]),
+    // not Xiaolai, Excalidraw's Chinese/Japanese handwriting font: 12.7 MB in 209 pieces, a quarter of the whole UI, in
+    // every binary; a drawing's CJK text is drawn in a system font instead (DEVELOPING.md, "Package size")
+    nodeAssets("excalidraw", "/excalidraw", "@excalidraw/excalidraw/dist/prod", ["fonts"], /[\\/]Xiaolai([\\/]|$)/),
     nodeAssets("tikzjax", "/tikzjax", "@drgrice1/tikzjax/dist", ["run-tex.js", "tex.wasm.gz", "core.dump.gz", "tex_files", "fonts", "fonts.css"]),
     texExtra(),
     depRewrites(),

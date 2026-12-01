@@ -28,24 +28,25 @@ test("the Search pane lists a note found by its title, under the names", async (
 });
 
 test("the palette's % lists the open tabs and ~ the notes linking to the open one", async ({ page, request }) => {
-  await request.put("/api/file", { headers: H, data: { path: "near/target.md", text: "# target\n" } });
-  await request.put("/api/file", { headers: H, data: { path: "near/linker.md", text: "see [[target]]\n" } });
+  await request.put("/api/file", { headers: H, data: { path: "near/palnear-goal.md", text: "# palnear-goal\n" } });
+  await request.put("/api/file", { headers: H, data: { path: "near/palnear-source.md", text: "see [[palnear-goal]]\n" } });
+  // names no other spec uses: the shards share one workspace, where "target" could open another spec's mid/target.md
   // the palette asks for the backlinks once per note: wait until the link index has the new note
-  await expect.poll(async () => JSON.stringify(await (await request.get("/api/backlinks?path=near%2Ftarget.md", { headers: H })).json())).toContain("near/linker.md");
+  await expect.poll(async () => JSON.stringify(await (await request.get("/api/backlinks?path=near%2Fpalnear-goal.md", { headers: H })).json())).toContain("near/palnear-source.md");
   await page.goto("/");
   await page.getByText("Finish the GW notes.").waitFor();
   await page.keyboard.press("Control+p");
-  await page.keyboard.type("target");
-  await expect(page.getByTestId("palette").getByText("target", { exact: true }).first()).toBeVisible();
+  await page.keyboard.type("palnear-goal");
+  await expect(page.getByTestId("palette").getByText("palnear-goal", { exact: true }).first()).toBeVisible();
   await page.keyboard.press("Enter");
   await page.locator(".dv-active-group .cm-editor").first().waitFor();
   await page.keyboard.press("F1");
   await page.keyboard.type("%");
   await expect(page.getByTestId("palette").getByText("Open tabs")).toBeVisible();
-  await expect(page.getByTestId("palette").getByText("target", { exact: true }).first()).toBeVisible();
+  await expect(page.getByTestId("palette").getByText("palnear-goal", { exact: true }).first()).toBeVisible();
   await page.keyboard.press("Backspace");
   await page.keyboard.type("~");
   await expect(page.getByTestId("palette").getByText("Linking here")).toBeVisible();
-  await expect(page.getByTestId("palette").getByText("linker", { exact: true })).toBeVisible();
-  for (const p of ["near/target.md", "near/linker.md"]) await request.post(`/api/fs/trash?path=${encodeURIComponent(p)}`, { headers: H });
+  await expect(page.getByTestId("palette").getByText("palnear-source", { exact: true })).toBeVisible();
+  for (const p of ["near/palnear-goal.md", "near/palnear-source.md"]) await request.post(`/api/fs/trash?path=${encodeURIComponent(p)}`, { headers: H });
 });

@@ -13,13 +13,16 @@
 // - the plan the agent keeps (Claude's to-dos, Codex's plan), pinned above the prompt while unfinished;
 // - the prompt (in a terminal face): Enter sends it into the program as one paste, Shift+Enter a new line, `/` its
 //   commands; sent while the agent works, it waits as a chip and goes when the turn ends (or now, with ↑ on the chip).
+// - what an agent reports of itself, when its plugin has it (a bridge running inside the agent, omp's): its working
+//   state in place of the screen's, its controls in the header (model, thinking, Compact), what the conversation and
+//   each turn cost; prompts sent through the agent rather than typed.
 //
 // Real time: the helper long-polls the transcript (answers as soon as it grows), and the live status comes from the
 // screen every 300 ms while the face shows; nothing polls while it is hidden behind the terminal.
 import type { PluginApi, TerminalLink } from "../plugin-api";
-import type { Block, ChatSource, Entry, Piece } from "./types";
+import type { Block, ChatSource, Control, Entry, Live, Piece, Usage } from "./types";
 import { markdown } from "./md";
-import { changesOf, cleanUser, el, harnessEvents, headline, kindOf, planList, stripAnsi, toolBody, toolResult, type Input, type ToolKind } from "./tools";
+import { askAnswers, changesOf, cleanUser, el, harnessEvents, headline, kindOf, planList, screenMenu, str, stripAnsi, toolBody, toolResult, type Input, type ToolKind } from "./tools";
 import { STYLE } from "./style";
 
 /** A long conversation opens on its last part (a day's session is tens of MB); the start is a click away. */
@@ -29,7 +32,7 @@ const WAIT_MS = 800;
 /** Past this long without the file growing, a turn that looks unfinished is taken as over (the program stopped). */
 const STALE_MS = 10 * 60_000;
 
-type Step = { row: HTMLElement; body: HTMLElement; kind: ToolKind; done: boolean; open: boolean };
+type Step = { row: HTMLElement; body: HTMLElement; kind: ToolKind; done: boolean; open: boolean; input?: Input };
 
 /** Whether a piece of transcript text has nothing left once terminal control bytes are stripped: a `/compact` echo, a
  *  hook's status line or a program's own frame is all escapes and glyphs, so it renders to nothing and is skipped. */
@@ -50,10 +53,17 @@ export function mountChat(host: HTMLElement, atlas: PluginApi, source: ChatSourc
   mode.hidden = true;
   const meter = el("div", "ac-meter");
   meter.hidden = true;
+  // the agent's controls (ChatSource.controls) and what the conversation cost so far (Piece.cost)
+  const controls = el("div", "ac-controls");
+  const spend = el("span", "ac-spend", "");
+  spend.hidden = true;
   const head = el("header", "ac-head");
   const titles = el("div", "ac-title");
   titles.append(title, sub, mode);
-  head.append(titles, meter);
+  // left the title, right what the agent reports and its controls: the middle is the tab's Terminal · Rendered switch
+  const right = el("div", "ac-right");
+  right.append(controls, spend, meter);
+  head.append(titles, right);
   const list = el("div", "ac-list");
   const scroller = el("div", "ac-scroll");
   const jump = el("button", "ac-jump", "↓ Latest");
@@ -135,6 +145,23 @@ export function mountChat(host: HTMLElement, atlas: PluginApi, source: ChatSourc
   let lastBlock: Block["kind"] | "" = "";
 
   let changesBox: HTMLElement | null = null; // the turn's "N files changed" strip, once drawn
+  // what the turn's requests cost (Entry.usage), drawn at its end as one quiet line
+  let spent: (Required<Usage> & { requests: number }) | null = null;
+  let spentBox: HTMLElement | null = null;
+  const tokens = (n: number) => (n >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : n >= 1e3 ? `${(n / 1e3).toFixed(1)}k` : String(n));
+  const dollars = (n: number) => (n >= 1 ? `$${n.toFixed(2)}` : n >= 0.01 ? `$${n.toFixed(3)}` : `$${n.toFixed(4)}`);
+  function drawSpent(): void {
+    if (!turn || !spent || !spent.requests) return;
+    const box = spentBox ?? el("div", "ac-turn-cost");
+    spentBox = box;
+    const seen = spent.input + spent.cached;
+    const parts = [`${spent.requests} request${spent.requests === 1 ? "" : "s"}`, dollars(spent.cost)];
+    if (seen > 0) parts.push(`${Math.round((spent.cached / seen) * 100)}% from cache`);
+    if (spent.output) parts.push(`${tokens(spent.output)} written`);
+    box.textContent = parts.join(" · ");
+    box.title = `This turn: ${tokens(spent.input)} tokens read fresh, ${tokens(spent.cached)} from the cache, ${tokens(spent.output)} written; ${dollars(spent.cost)}`;
+    turn.append(box);
+  }
   /** The files the turn changed, with lines in and out, at the end of the turn: drawn when the turn ends (or the next
    *  begins), redrawn in place when a later read adds to it. */
   function drawChanges(): void {
@@ -154,7 +181,8 @@ export function mountChat(host: HTMLElement, atlas: PluginApi, source: ChatSourc
   }
   function closeTurn(): void {
     drawChanges();
-    turn = null; rail = null; group = null; changes = new Map(); pending = []; changesBox = null;
+    drawSpent();
+    turn = null; rail = null; group = null; changes = new Map(); pending = []; changesBox = null; spent = null; spentBox = null;
   }
   function newTurn(): HTMLElement {
     closeTurn();
@@ -174,12 +202,13 @@ export function mountChat(host: HTMLElement, atlas: PluginApi, source: ChatSourc
     const row = el("div", `ac-step ${kind}`);
     const line = el("button", "ac-step-line");
     line.append(el("i", "ac-dot"), el("b", "", verb), el("code", "ac-obj", object));
-    line.title = `${b.name}${b.what && b.what !== object ? ` — ${b.what}` : ""}`;
+    if (b.note) line.append(el("span", "ac-note", b.note));
+    line.title = `${b.name}${b.what && b.what !== object ? ` — ${b.what}` : ""}${b.note ? `\n${b.note}` : ""}`;
     const body = el("div", "ac-step-body");
-    const input = toolBody(kind, b.input);
+    const input = kind === "ask" ? askCards(b.input) : kind === "doc" ? text(str(b.input?.plan)) : toolBody(kind, b.input);
     if (input) body.append(input);
     row.append(line, body);
-    const step: Step = { row, body, kind, done: false, open: kind === "edit" || kind === "patch" || kind === "write" };
+    const step: Step = { row, body, kind, done: false, open: kind === "edit" || kind === "patch" || kind === "write" || kind === "ask" || kind === "doc", input: b.input };
     row.classList.toggle("open", step.open);
     line.addEventListener("click", () => { step.open = !step.open; row.classList.toggle("open", step.open); });
     row.classList.add("running");
@@ -218,10 +247,54 @@ export function mountChat(host: HTMLElement, atlas: PluginApi, source: ChatSourc
     pending = pending.filter((s) => s !== step);
     step.row.classList.remove("running");
     if (b.error) { step.row.classList.add("failed", "open"); step.open = true; }
-    if (b.text && step.kind !== "plan") step.body.append(toolResult(b.text, b.error));
+    if (step.kind === "ask" && !b.error) markAnswers(step, b.text);
+    else if (b.text && step.kind === "agent" && !b.error) step.body.append(text(b.text, "ac-text ac-report"));
+    else if (b.text && step.kind === "doc" && !b.error) step.body.append(el("div", "ac-note", b.text.split("\n")[0]));
+    else if (b.text && step.kind !== "plan") step.body.append(toolResult(b.text, b.error));
     // the group's dot follows its worst step
     const g = step.row.closest(".ac-group");
     if (g) { g.classList.toggle("failed", !!g.querySelector(".ac-step.failed")); g.classList.toggle("running", !!g.querySelector(".ac-step.running")); }
+  }
+  /** The questions put to the person, each a card: the question (Markdown: its [[links]] work), its options with what
+   *  each means. The answer, once given, is marked by `markAnswers`. */
+  function askCards(i: Input | undefined): HTMLElement {
+    const box = el("div", "ac-asked");
+    for (const q of ((i?.questions as Input[]) ?? [])) {
+      const card = el("div", "ac-q");
+      card.dataset.q = str(q.question);
+      if (q.header) card.append(el("span", "ac-q-head", str(q.header) + (q.multiSelect ? " · several" : "")));
+      card.append(text(str(q.question), "ac-text ac-q-text"));
+      const opts = el("div", "ac-q-opts");
+      for (const o of ((q.options as Input[]) ?? [])) {
+        const opt = el("div", "ac-q-opt");
+        opt.dataset.label = str(o.label);
+        opt.append(el("b", "", str(o.label)));
+        if (o.description) opt.append(text(str(o.description), "ac-text ac-q-desc"));
+        opts.append(opt);
+      }
+      card.append(opts);
+      box.append(card);
+    }
+    return box;
+  }
+  /** The person's answers on the cards: the chosen option(s) marked, an answer of their own written under the card. */
+  function markAnswers(step: Step, result: string): void {
+    const cards = [...step.body.querySelectorAll<HTMLElement>(".ac-q")];
+    const answers = askAnswers(result, cards.map((c) => c.dataset.q ?? ""));
+    for (const card of cards) {
+      const a = answers.get(card.dataset.q ?? "");
+      if (a === undefined) continue;
+      const opts = [...card.querySelectorAll<HTMLElement>(".ac-q-opt")];
+      const chosen = opts.filter((o) => { const l = o.dataset.label ?? ""; return a === l || a.split(", ").includes(l); });
+      for (const o of chosen) o.classList.add("chosen");
+      card.classList.add("answered");
+      if (!chosen.length) {
+        const own = el("div", "ac-q-own");
+        own.append(el("span", "ac-q-head", "Your answer"), text(a.replace(/^"|"$/g, ""), "ac-text"));
+        card.append(own);
+      }
+    }
+    if (!answers.size && result.trim()) step.body.append(toolResult(result, false)); // a shape not known: as it came
   }
   function add(e: Entry): void {
     if (e.role === "user") {
@@ -249,6 +322,12 @@ export function mountChat(host: HTMLElement, atlas: PluginApi, source: ChatSourc
       d.append(text(e.blocks.map((b) => ("text" in b ? b.text : "")).join("\n\n")));
       list.append(d);
     } else {
+      if (e.usage) {
+        const u = e.usage;
+        spent ??= { cost: 0, input: 0, cached: 0, output: 0, requests: 0 };
+        spent.cost += u.cost ?? 0; spent.input += u.input ?? 0; spent.cached += u.cached ?? 0; spent.output += u.output ?? 0; spent.requests++;
+        ensureTurn();
+      }
       for (const b of e.blocks) {
         if (b.kind === "text") {
           if (!b.text.trim() || isNoise(b.text)) continue;
@@ -280,6 +359,8 @@ export function mountChat(host: HTMLElement, atlas: PluginApi, source: ChatSourc
   let grewAt = 0;
   /** The transcript's own word on the turn (a start or end line), once a piece said it. */
   let turnSaid: "working" | "idle" | null = null;
+  /** The agent's own report of what it does (Piece.live), when its plugin has one: it wins over the screen. */
+  let liveSaid: Live | null = null;
   /** Whether the agent's turn is still going: the terminal shows the program's "esc to interrupt"; else the transcript
    *  says so (its turn lines); else, for a transcript without them, its last line is the person's, a step, or an answer
    *  to a step. Past STALE_MS without the file growing, a turn left open is taken as over (the program stopped). */
@@ -296,14 +377,14 @@ export function mountChat(host: HTMLElement, atlas: PluginApi, source: ChatSourc
   const liveLine = (lines: string[]) => lines.map((l) => l.trim()).reverse().find((l) => /esc to (interrupt|cancel)/i.test(l)) ?? "";
   /** The program's own status line, its frame and hints taken off: "✻ Percolating… (12s · ↑ 3.1k tokens)". */
   const tidy = (l: string) => l.replace(/[│╭╮╰╯─]/g, "").replace(/\s*[·(]?\s*esc to (interrupt|cancel)\)?/i, "").replace(/\s+/g, " ").trim();
-  function setWorking(on: boolean, live: string): void {
-    if (working && !on) drawChanges(); // the turn ended: what it changed
+  function setWorking(on: boolean, live: string, from?: number): void {
+    if (working && !on) { drawChanges(); drawSpent(); } // the turn ended: what it changed, what it cost
     working = on;
     status.hidden = !on;
     root.classList.toggle("working", on);
     if (on) {
       statusText.textContent = live ? tidy(live) : `${source.name} is working…`;
-      const since = Date.parse(lastUser);
+      const since = from ?? Date.parse(lastUser);
       if (!isNaN(since)) {
         const s = Math.max(0, Math.round((Date.now() - since) / 1000));
         statusTime.textContent = s < 60 ? `${s}s` : `${Math.floor(s / 60)}m ${s % 60}s`;
@@ -312,27 +393,41 @@ export function mountChat(host: HTMLElement, atlas: PluginApi, source: ChatSourc
     drawPlan();
     sendQueued();
   }
-  /** A question the program asks in its terminal (a permission): said here, answered with its numbered menu. */
+  let askDrawn = "";
+  /** A question the program asks in its terminal: said here, answered by its menu's numbers (each option a button). */
   function drawAsk(lines: string[]): void {
-    const at = lines.findIndex((l) => /do you want|allow|approve|proceed\?|permission/i.test(l));
-    const menu = at >= 0 && lines.slice(at).some((l) => /^\s*[❯>]?\s*1\.\s+yes/i.test(l));
-    ask.hidden = at < 0;
+    const menu = screenMenu(lines);
+    const at = menu ? -1 : lines.findIndex((l) => /do you want|allow|approve|proceed\?|permission/i.test(l));
+    const key = menu ? JSON.stringify(menu) : at >= 0 ? lines[at] : "";
+    if (key === askDrawn) return;
+    askDrawn = key;
+    ask.hidden = !menu && at < 0;
+    ask.classList.toggle("menu", !!menu);
     if (ask.hidden) return;
-    const q = el("span", "ac-ask-q", tidy(lines[at]));
-    const buttons: HTMLElement[] = [];
-    if (menu && link) {
-      const yes = el("button", "ac-btn primary", "Yes");
-      yes.addEventListener("click", () => link.keys("1"));
-      const no = el("button", "ac-btn", "No");
-      no.addEventListener("click", () => link.keys("\x1b"));
-      buttons.push(yes, no);
+    const show = () => {
+      const b = el("button", "ac-btn", "Answer in the terminal");
+      b.addEventListener("click", () => link?.show());
+      return b;
+    };
+    if (!menu) {
+      ask.replaceChildren(el("i", "ac-ask-dot"), el("span", "ac-ask-q", tidy(lines[at])), ...(link ? [show()] : []));
+      return;
     }
-    if (link) {
-      const show = el("button", "ac-btn", "Answer in the terminal");
-      show.addEventListener("click", () => link.show());
-      buttons.push(show);
+    const head = el("div", "ac-ask-head");
+    head.append(el("i", "ac-ask-dot"), el("span", "ac-ask-q", menu.question || `${source.name} asks`));
+    if (menu.tabs) head.append(el("span", "ac-ask-tabs", menu.tabs));
+    const opts = el("div", "ac-ask-opts");
+    for (const o of menu.options) {
+      const b = el("button", `ac-ask-opt${o.on ? " on" : ""}`);
+      b.append(el("b", "", `${o.n}. ${o.label}`), ...(o.hint ? [el("span", "", o.hint)] : []));
+      b.disabled = !link;
+      // a free answer ("Type something", "Other") is typed in the terminal: chosen there, then the terminal shown
+      const typed = /type something|^other\b|tell .* differently/i.test(o.label);
+      b.title = typed ? "Choose it and answer in the terminal" : `Answer ${o.n} (the key ${o.n} in the terminal)`;
+      b.addEventListener("click", () => { link?.keys(o.n); if (typed) link?.show(); });
+      opts.append(b);
     }
-    ask.replaceChildren(el("i", "ac-ask-dot"), q, ...buttons);
+    ask.replaceChildren(head, opts, ...(link ? [show()] : []));
   }
   stop.addEventListener("click", () => link?.keys(source.stopKeys ?? "\x1b"));
   if (link && source.modeKeys) mode.addEventListener("click", () => link.keys(source.modeKeys!));
@@ -394,10 +489,21 @@ export function mountChat(host: HTMLElement, atlas: PluginApi, source: ChatSourc
       box.value = "";
       grow();
       hints.hidden = true;
-      if (working) { queue.push(t); drawQueue(); } else link!.submit(t);
+      // a command (`/…`) always goes through the terminal: it is the TUI's to run
+      if (t.startsWith("/")) { if (working) { queue.push(t); drawQueue(); } else link!.submit(t); }
+      else if (working && !source.send) { queue.push(t); drawQueue(); } else deliver(t, working);
     }
   } else {
     send.remove();
+  }
+  /** Into the agent: through its own channel when the source has one (it queues a prompt sent mid-turn itself), else
+   *  typed into its terminal. */
+  function deliver(t: string, busy: boolean): void {
+    if (!source.send) { link?.submit(t); return; }
+    void source.send(t, busy).catch(() => false).then((ok) => {
+      if (ok) return;
+      if (busy && working) { queue.push(t); drawQueue(); } else link?.submit(t);
+    });
   }
   /** `/` at the start: the agent's commands that begin with what is typed. */
   function suggest(): void {
@@ -435,6 +541,44 @@ export function mountChat(host: HTMLElement, atlas: PluginApi, source: ChatSourc
     drawQueue();
   }
 
+  // --- the agent's controls (ChatSource.controls): buttons, and menus for a choice ----------------------------------
+  let drawnControls = "";
+  let menu: HTMLElement | null = null;
+  const closeMenu = () => { menu?.remove(); menu = null; };
+  function drawControls(all: Control[]): void {
+    const key = JSON.stringify(all.map((c) => [c.id, c.label, c.value, c.title, c.choices?.map((x) => x.value + x.hint)]));
+    if (key === drawnControls) return;
+    drawnControls = key;
+    closeMenu();
+    controls.replaceChildren(...all.map((c) => {
+      const b = el("button", `ac-ctl${c.choices ? " menu" : ""}`, c.label);
+      b.title = c.title ?? "";
+      b.dataset.id = c.id;
+      b.addEventListener("click", (e) => {
+        e.stopPropagation();
+        if (!c.choices) { b.disabled = true; void Promise.resolve(c.run()).finally(() => (b.disabled = false)); return; }
+        if (menu) { closeMenu(); return; }
+        const m = el("div", "ac-menu");
+        m.setAttribute("role", "menu");
+        for (const ch of c.choices) {
+          const item = el("button", ch.value === (c.value ?? c.label) || ch.label === c.label ? "on" : "");
+          item.setAttribute("role", "menuitem");
+          item.append(el("b", "", ch.label), ...(ch.hint ? [el("span", "", ch.hint)] : []));
+          item.addEventListener("click", () => { closeMenu(); b.textContent = ch.label; void c.run(ch.value); });
+          m.append(item);
+        }
+        const r = b.getBoundingClientRect(), h = root.getBoundingClientRect();
+        m.style.top = `${r.bottom - h.top + 4}px`;
+        root.append(m);
+        m.style.left = `${Math.max(8, Math.min(r.left - h.left, h.width - m.offsetWidth - 8))}px`; // inside the view, by its own width
+        menu = m;
+      });
+      return b;
+    }));
+  }
+  root.addEventListener("click", (e) => { if (menu && !menu.contains(e.target as Node)) closeMenu(); });
+  root.addEventListener("keydown", (e) => { if (e.key === "Escape" && menu) { closeMenu(); e.stopPropagation(); } });
+
   // --- scrolling: stay at the end while there, else say what came ------------------------------------------------
   let newSince = 0;
   const nearEnd = () => scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight < 80;
@@ -448,7 +592,7 @@ export function mountChat(host: HTMLElement, atlas: PluginApi, source: ChatSourc
   // --- reading -----------------------------------------------------------------------------------------------------
   let size = 0, whole = false, gone = false, id = "";
   const visible = () => root.isConnected && root.offsetParent !== null;
-  function reset(): void { size = 0; closeTurn(); list.replaceChildren(); steps.clear(); lastPlan = null; lastRole = ""; lastBlock = ""; turnSaid = null; }
+  function reset(): void { size = 0; closeTurn(); list.replaceChildren(); steps.clear(); lastPlan = null; lastRole = ""; lastBlock = ""; turnSaid = null; liveSaid = null; }
   async function readOnce(wait: number): Promise<void> {
     const first = size === 0;
     const p: Piece = await source.read(size, first && !whole ? TAIL_BYTES : 0, first ? 0 : wait);
@@ -477,6 +621,14 @@ export function mountChat(host: HTMLElement, atlas: PluginApi, source: ChatSourc
     else list.querySelector(".ac-empty")?.remove();
     size = p.size;
     if (p.model) sub.textContent = p.model;
+    if (p.title) { title.textContent = p.title; title.title = source.name; }
+    if (typeof p.cost === "number" && p.cost > 0) {
+      spend.hidden = false;
+      spend.textContent = dollars(p.cost);
+      spend.title = `What this conversation has cost so far: ${dollars(p.cost)}`;
+    }
+    if (p.live) { liveSaid = p.live; tick(); }
+    if (source.controls) drawControls(source.controls(p));
     if (p.turn) turnSaid = p.turn;
     if (p.mode) drawMode(p.mode);
     if (typeof p.context === "number") {
@@ -486,7 +638,7 @@ export function mountChat(host: HTMLElement, atlas: PluginApi, source: ChatSourc
       meter.title = `Context used: ${pc}% of the window${pc >= 80 ? " — the agent will compact soon" : ""}`;
       meter.classList.toggle("high", pc >= 80);
     }
-    if (!working && !looksBusy(false)) drawChanges(); // a finished turn read (an old conversation, a read-only tab)
+    if (!working && (liveSaid ? !liveSaid.working : !looksBusy(false))) { drawChanges(); drawSpent(); } // a finished turn read (an old conversation, a read-only tab)
     if (p.more) return readOnce(0);
   }
   async function loop(): Promise<void> {
@@ -498,6 +650,16 @@ export function mountChat(host: HTMLElement, atlas: PluginApi, source: ChatSourc
   }
   // the live part: the program's own status line and questions, off the screen, while the face shows
   let wasVisible = false;
+  function tick(): void {
+    if (gone || !visible()) return;
+    const lines = link?.screen(40) ?? [];
+    if (liveSaid) setWorking(liveSaid.working, liveSaid.text ?? "", liveSaid.since);
+    else {
+      const line = liveLine(lines.slice(-14));
+      setWorking(looksBusy(!!line, lines.length > 0), line);
+    }
+    drawAsk(lines);
+  }
   const live = setInterval(() => {
     if (gone) return;
     const vis = visible();
@@ -505,11 +667,7 @@ export function mountChat(host: HTMLElement, atlas: PluginApi, source: ChatSourc
     // face stays mounted (terminals render always), so without this a switch could leave them mid-conversation
     if (vis && !wasVisible && stuck) requestAnimationFrame(toEnd);
     wasVisible = vis;
-    if (!vis) return;
-    const lines = link?.screen(14) ?? [];
-    const line = liveLine(lines);
-    setWorking(looksBusy(!!line, lines.length > 0), line);
-    drawAsk(lines);
+    if (vis) tick();
   }, 300);
   void loop();
   queueMicrotask(() => (link ? box : root).focus({ preventScroll: true }));

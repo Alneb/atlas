@@ -23,7 +23,10 @@ and versions follow [Semantic Versioning](https://semver.org/) once 1.0 is out.
 - Callouts show their type's icon (Obsidian's: a pencil for a note, a flame for a tip, a triangle for a warning…) in the reading view and the live editor, and the maths callouts get theirs and a colour: Σ in the accent for a theorem, lemma, proposition or corollary, a book in green for a definition, ∎ and a speech bubble, quiet, for a proof and a remark.
 - Catalog · Science reads a PDF's **XMP metadata** (title, authors, date, and the DOI a publisher declares only there) where its Info dictionary is silent, and **cleans PDF text** (ligatures like "ﬁ", soft hyphens, expert-set capitals, full-width letters) before naming it, so titles match Crossref.
 
-- The AppImage puts an `atlas-capture` command in `~/.local/bin` (its capture box), rewritten at each start so it follows an update or a moved file.
+- The AppImage puts `atlas` (the command line) and `atlas-capture` (its capture box) in `~/.local/bin`, rewritten at each start so they follow an update or a moved file.
+
+### Changed
+- **Smaller packages**: each desktop package carries one copy of Atlas's core instead of two (its `atlas` command runs the app's own program), the interface is stored compressed, and Excalidraw's Chinese/Japanese handwriting font is no longer bundled (a drawing's CJK text uses a system font). Release builds for x86-64 need a processor with SSE4.2 (x86-64-v2: Intel from 2008, AMD from 2011).
 
 ### Fixed
 - SSH 0.9.3: **uploading a file to a host no longer fails with "Connection closed"** — the file goes over the sftp channel the explorer already keeps open (pipelined 32 KiB writes) instead of a new sftp session, which a host already carrying many sessions (several agents' terminals) refuses; a plain sftp session only when that channel cannot be had.

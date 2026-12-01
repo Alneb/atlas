@@ -1,0 +1,25 @@
+[package]
+name = "atlas-omp"
+description = "The omp plugin's helper: this vault's omp conversations read for the rendered view, the bridge's live state and commands, and what omp has spent"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+
+# Built into the plugin's bin/<target>/omp by build.sh. It reads omp's own files outside the vault (its sessions in
+# ~/.omp/agent), which a JavaScript helper cannot.
+[lib]
+name = "omp"
+path = "src/lib.rs"
+
+[[bin]]
+name = "omp"
+path = "src/main.rs"
+
+[dependencies]
+atlas-plugin = { path = "../../../../crates/atlas-plugin" }
+serde_json = { workspace = true }
+
+[dev-dependencies]
+tempfile = "3"

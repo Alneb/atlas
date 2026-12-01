@@ -1,0 +1,166 @@
+# omp (oh-my-pi) as an AI agent of Atlas (docs/refactor/REFACTOR-agents-as-plugins.md), at parity with the Claude and
+# Codex plugins and past them where omp is open: omp sessions in the terminal (the + menu, Super+K), each tab resuming
+# its own conversation; the conversation rendered as the tab's other face, driven through a bridge that runs inside omp
+# (extension/atlas.ts: the live state, the model and thinking pickers, Compact, Stop, prompts queued by omp itself); and
+# what omp spends, in the status bar. README.md.
+title = "omp"
+description = "omp (oh-my-pi) sessions in the terminal, their conversation rendered with live state, model and thinking controls and per-turn cost (Super+Alt+K), and omp's spend in the status bar"
+icon = "terminal"
+version = "0.1.0"
+api = 16
+
+[[agent]]
+id = "omp"
+title = "omp"
+icon = "terminal"
+command = "{command:omp}"
+env = { PI_CODING_AGENT_DIR = "{account}" }
+# omp picks a session's id itself: the bridge writes it to the tab's report as soon as omp starts one (and again on
+# /new, a resume, a branch), and the tab resumes that one after a restart
+resume_session = ["--resume", "{session}"]
+session_file = "{account:~/.omp/agent}/sessions/**/*_{session}.jsonl"
+# the bridge, loaded into every tab's omp (the terminal starts in the vault, where the plugin is installed); it writes
+# the session and the live state to $ATLAS_SESSION_REPORT and takes the rendered view's commands
+session_report = ["--hook", ".atlas/plugins/omp/extension/atlas.ts"]
+send_selection = "@{path} (lines {from}-{to}) "
+# the settings below that become omp's own options when set (a profile's or the plugin's)
+options = { model = ["--model", "{model}"], thinking = ["--thinking", "{thinking}"], approval = ["--approval-mode", "{approval}"], preset = ["--preset", "{preset}"], add_dirs = ["--add-dir", "{add_dirs}"], append_prompt = ["--append-system-prompt", "{append_prompt}"], warn_cost = ["--warn-cost", "{warn_cost}"], max_cost = ["--max-cost", "{max_cost}"], advisor = ["--advisor"] }
+# each card of the `profiles` setting is one more entry of the terminal's + menu ("omp · deep")
+profiles = "profiles"
+
+[[setting]]
+key = "command"
+label = "Command"
+kind = "text"
+default = "omp"
+hint = "what an omp session runs: omp, a path, or a wrapper; options go here too (`omp --no-lsp`)"
+
+[[setting]]
+key = "account"
+label = "Agent folder (optional)"
+kind = "text"
+hint = "omp's configuration folder (PI_CODING_AGENT_DIR: config.yml, sign-ins, sessions), to run a second setup side by side; empty: ~/.omp/agent"
+
+[[setting]]
+key = "open_on"
+label = "A new tab opens on"
+kind = "choice"
+choices = ["terminal", "rendered"]
+default = "terminal"
+hint = "what an omp tab shows first: its terminal, or the rendered conversation with its prompt. The switch at the top of the tab (Super+Alt+K) goes between them; each tab keeps the one last chosen"
+
+[[setting]]
+key = "model"
+label = "Model"
+kind = "text"
+group = "Sessions"
+hint = "the model a new session starts with (fuzzy: `opus`, or exact with a provider: `openrouter/deepseek/deepseek-v4.1-flash-1017`); empty: config.yml's default role. The header's model menu changes it inside a session"
+
+[[setting]]
+key = "thinking"
+label = "Thinking"
+kind = "choice"
+choices = ["", "off", "minimal", "low", "medium", "high", "xhigh", "max", "auto"]
+group = "Sessions"
+hint = "how hard the model thinks; not set: config.yml's. The header's thinking menu changes it inside a session"
+
+[[setting]]
+key = "approval"
+label = "Asks before acting"
+kind = "choice"
+choices = ["", "always-ask", "always-ask-cached", "write", "yolo"]
+group = "Sessions"
+hint = "which tool calls omp asks you to approve: always-ask every one; always-ask-cached once per kind; write only edits and commands that change things; yolo none (only where nothing can be lost). Not set: config.yml's"
+
+[[setting]]
+key = "preset"
+label = "Model preset"
+kind = "text"
+group = "Sessions"
+hint = "a preset saved in omp (its role models and thinking level) to start on (--preset)"
+
+[[setting]]
+key = "add_dirs"
+label = "Other folders it may work in"
+kind = "list"
+group = "Sessions"
+hint = "folders outside the vault omp may read and change (--add-dir), one per line"
+
+[[setting]]
+key = "warn_cost"
+label = "Warn at (USD)"
+kind = "text"
+group = "Sessions"
+hint = "omp warns once when a session's spend, sub-agents included, reaches this (--warn-cost), e.g. 0.50; empty: never"
+
+[[setting]]
+key = "max_cost"
+label = "Stop at (USD)"
+kind = "text"
+group = "Sessions"
+hint = "omp sends no more requests once a session has spent this (--max-cost); empty: no limit"
+
+[[setting]]
+key = "append_prompt"
+label = "Added to the system prompt"
+kind = "longtext"
+group = "Sessions"
+advanced = true
+hint = "text every new session gets after omp's own instructions (--append-system-prompt)"
+
+[[setting]]
+key = "advisor"
+label = "Advisor"
+kind = "toggle"
+group = "Sessions"
+advanced = true
+hint = "omp's advisor reviews each turn and adds notes (--advisor): more requests, sometimes better work"
+
+[[setting]]
+key = "profiles"
+label = "Profiles"
+kind = "records"
+name = "name"
+add = "Add a profile"
+hint = "more ways to start omp: each profile is an entry of the terminal's + menu (“omp · deep”) with its own folder, model, thinking, approvals… An empty field keeps the setting above. Tabs keep their profile across restarts."
+fields = [
+  { key = "name", label = "Name", kind = "text", hint = "shown in the + menu: omp · <name>" },
+  { key = "account", label = "Agent folder", kind = "text", hint = "omp's configuration folder (PI_CODING_AGENT_DIR): another setup, its own sign-ins and sessions" },
+  { key = "command", label = "Command", kind = "text", hint = "what this profile runs: omp, a path, a wrapper" },
+  { key = "model", label = "Model", kind = "text" },
+  { key = "thinking", label = "Thinking", kind = "choice", choices = ["", "off", "minimal", "low", "medium", "high", "xhigh", "max", "auto"] },
+  { key = "approval", label = "Asks before acting", kind = "choice", choices = ["", "always-ask", "always-ask-cached", "write", "yolo"] },
+  { key = "preset", label = "Model preset", kind = "text" },
+  { key = "add_dirs", label = "Other folders", kind = "list" },
+  { key = "max_cost", label = "Stop at (USD)", kind = "text" },
+  { key = "append_prompt", label = "Added to the system prompt", kind = "longtext" },
+]
+
+[[setting]]
+key = "every"
+label = "Read the spend every (minutes)"
+kind = "number"
+default = 2
+hint = "the status bar's omp cell sums what omp spent today from its sessions this often (no request is sent: omp writes each request's cost); 0: only on a click"
+
+[[setting]]
+key = "budget"
+label = "Daily budget (USD)"
+kind = "number"
+default = 0
+hint = "the omp cell is marked, and said once a day, when today's spend passes this; 0: no budget"
+
+[helper]
+# built by engine/build.sh (Rust): it reads omp's own files outside the vault, which a JavaScript helper cannot
+run = "\"$ATLAS_PLUGIN_DIR/bin/$ATLAS_PLUGIN_TARGET/omp\""
+
+[[tool]]
+name = "spend"
+description = "What omp (oh-my-pi) has spent on model requests, from its own session files: today, the last 7 and 30 days, and by model over the last 30 days, in USD. No secrets."
+input = { days = { type = "number", description = "how many days back to sum by model (default 30)", optional = true } }
+method = "spend_report"
+
+# where it runs (PLUGIN-API.md, "Platforms"); a platform not named is untested (Android: only with `phone = true`)
+[platforms]
+linux = "works"
+android = { support = "no", why = "a terminal agent" }

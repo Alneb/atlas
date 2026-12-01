@@ -6,12 +6,15 @@ export type Block =
   | { kind: "text"; text: string }
   | { kind: "thinking"; text: string }
   /** a tool asked for: its name, one line of what (a command, a file), its input as the agent gave it; `id` pairs it
-   *  with its answer */
-  | { kind: "tool"; name: string; what: string; input?: Record<string, unknown>; id?: string }
+   *  with its answer; `note`: the agent's own one line on why (omp's tool intents: "Reading the build script") */
+  | { kind: "tool"; name: string; what: string; input?: Record<string, unknown>; id?: string; note?: string }
   | { kind: "result"; text: string; error: boolean; for?: string };
 
 export type Role = "user" | "assistant" | "tool" | "summary";
-export interface Entry { role: Role; time: string; id: string; blocks: Block[] }
+/** What one of the agent's requests cost, when its transcript says: USD and tokens (in: fresh input, cached: read from
+ *  the provider's cache, out: written). Summed per turn and shown at the turn's end. */
+export interface Usage { cost?: number; input?: number; cached?: number; output?: number }
+export interface Entry { role: Role; time: string; id: string; blocks: Block[]; usage?: Usage }
 
 /** One read of a conversation, from byte `from` of its file: whole lines only. */
 export interface Piece {
@@ -36,6 +39,35 @@ export interface Piece {
   turn?: "working" | "idle";
   /** what the agent may do unasked, when this piece says (Claude Code's permission mode, Codex's approval policy) */
   mode?: string;
+  /** the conversation's title, when the agent names it */
+  title?: string;
+  /** what the conversation has cost so far (USD), sub-agents included, when the agent counts it */
+  cost?: number;
+  /** the agent's own word on what it is doing now, when it reports it (a bridge inside the agent, not the screen):
+   *  then the working bar follows this, not the terminal's status line */
+  live?: Live;
+}
+
+/** The agent's live state as it reports it itself. */
+export interface Live {
+  working: boolean;
+  /** what it is doing, in a few words ("Reading the build script", "Compacting…", "Retrying (2)…") */
+  text?: string;
+  /** when the turn began (ms since 1970) */
+  since?: number;
+}
+
+/** A control in the view's header (a model picker, a thinking level, Compact): `choices` makes it a menu. */
+export interface Control {
+  id: string;
+  /** shown on the button: the current value ("deepseek-v4.1-flash", "high") or the action ("Compact") */
+  label: string;
+  title?: string;
+  /** the current choice's value (marked in the menu) */
+  value?: string;
+  choices?: { value: string; label: string; hint?: string }[];
+  /** the choice picked (a menu) or nothing (a button); the view reads again after it */
+  run(value?: string): Promise<void> | void;
 }
 
 /** What the view is told by the plugin that mounts it. */
@@ -51,4 +83,9 @@ export interface ChatSource {
   stopKeys?: string;
   /** The keys that move the agent to its next permission mode (Claude Code's Shift+Tab); none: the mode is only shown. */
   modeKeys?: string;
+  /** Sends a prompt through the agent itself rather than by typing into its terminal; `busy`: the agent is in a turn
+   *  (the agent queues it its own way). Answers false when it cannot (no bridge running): the view then types it. */
+  send?(text: string, busy: boolean): Promise<boolean>;
+  /** The header's controls for this piece's state (asked again after each read that changed `model`, `live`…). */
+  controls?(p: Piece): Control[];
 }

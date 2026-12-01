@@ -57,12 +57,14 @@ jobs:
           cache-dependency-path: ui/package-lock.json
       - name: The UI
         run: npm --prefix ui ci --no-audit --no-fund && npm --prefix ui run build
-      # the CLI and the capture box: in the deb and rpm beside the app (tauri.conf.json `files`), and loose. Built in one
+      # the CLI and the capture box: in the deb and rpm beside the app (tauri.conf.json `files`: their `atlas` is the
+      # small launcher that runs atlas-app as the command line, crates/atlas-launcher), and loose (the standalone CLI,
+      # for servers: no GTK or WebKit). Built in one
       # cargo run with the app, so the dependencies are compiled once with the features of all three: built alone, the
       # two resolved other features (serde's `rc`, serde_json's `unbounded_depth`…) and the bundler's build of the app
       # compiled about half the graph again, the core included (DEVELOPING.md, "CI's build times")
       - name: The CLI and the capture box
-        run: cargo build --release --locked -p atlas -p atlas-capture -p atlas-app && strip target/release/atlas target/release/atlas-capture
+        run: cargo build --release --locked -p atlas -p atlas-launcher -p atlas-capture -p atlas-app && strip target/release/atlas target/release/atlas-launcher target/release/atlas-capture
       # the same pinned bundler on every system, installed fresh: npx's cache can hold it without its native binary
       # (npm's optional-dependency bug, npm/cli#4828), which broke a Windows rerun
       - name: The desktop app's packages
@@ -103,15 +105,17 @@ jobs:
       - name: The UI
         run: npm --prefix ui ci --no-audit --no-fund && npm --prefix ui run build
       # the CLI and the capture box go in the package beside the app (Tauri's externalBin wants each named with the
-      # target triple; installed without it). Given only here: in tauri.conf.json every build of the app would need them.
+      # target triple; installed without it). The CLI is the launcher (crates/atlas-launcher), installed as `atlas`: it
+      # runs atlas-app as the command line, so the package carries one copy of the core. Given only here: in tauri.conf.json every build of the app would need them.
       # Built with the app in one cargo run, as on Linux: the bundler's build of the app then reuses the dependencies
       - name: The CLI and the capture box
         shell: bash
         run: |
-          cargo build --release --locked -p atlas -p atlas-capture -p atlas-app
+          cargo build --release --locked -p atlas-launcher -p atlas-capture -p atlas-app
           triple=$(rustc -vV | sed -n 's/^host: //p')
           ext=$([ "$RUNNER_OS" = Windows ] && echo .exe || true)
-          for b in atlas atlas-capture; do cp "target/release/$b$ext" "target/release/$b-$triple$ext"; done
+          cp "target/release/atlas-launcher$ext" "target/release/atlas-$triple$ext"
+          cp "target/release/atlas-capture$ext" "target/release/atlas-capture-$triple$ext"
       - name: The desktop app's package
         shell: bash
         run: |

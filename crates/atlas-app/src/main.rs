@@ -498,17 +498,25 @@ fn window_app_id() -> String {
     std::env::var("FLATPAK_ID").ok().filter(|id| !id.is_empty()).unwrap_or_else(|| "atlas".into())
 }
 
-/// Started under the name `atlas` (the Flatpak's `/app/bin/atlas` is a link to this binary): the command line, not the
-/// app. One binary instead of two copies of the core.
+/// The command line, not the app: one binary instead of two copies of the core. Started
+/// - by the desktop packages' `atlas` launcher (crates/atlas-launcher: deb, rpm, macOS, Windows), which sets
+///   `ATLAS_AS_CLI=1` — removed here, so the programs this one starts are not taken for the command line too;
+///   The AppImage's `~/.local/bin/atlas` sets it too (atlas-core `platform::host::appimage_launchers`);
+/// - under the name `atlas`: the Flatpak's `/app/bin/atlas` is a link to this binary.
 fn started_as_cli() -> bool {
+    if std::env::var_os("ATLAS_AS_CLI").is_some_and(|v| v == "1") {
+        // SAFETY: the first thing main does, before any thread exists
+        unsafe { std::env::remove_var("ATLAS_AS_CLI") };
+        return true;
+    }
     std::env::args_os().next().map(PathBuf::from).is_some_and(|p| p.file_stem().is_some_and(|s| s == "atlas"))
 }
 
 fn main() -> anyhow::Result<()> {
+    leave_appimage_interpreters();
     if started_as_cli() {
         return atlas::run();
     }
-    leave_appimage_interpreters();
     // the Flatpak: `atlas` and `atlas-capture` callable from the host's terminals, agents and shortcuts (host.rs)
     atlas_core::platform::host::fit_locale(); // before anything starts a `sh` (the runtime may lack the locale asked)
     atlas_core::platform::host::write_command_launchers();

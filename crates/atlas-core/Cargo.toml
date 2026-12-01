@@ -32,7 +32,6 @@ base64 = "0.22"
 mime_guess = "2"
 notify = "8"
 portable-pty = "0.9"
-rust-embed = { version = "8", features = ["mime-guess", "include-exclude"] }
 ts-rs = { version = "12", features = ["serde-json-impl", "no-serde-warnings"] }
 schemars = { version = "1", features = ["preserve_order"] }
 toml_edit = "0.25.15"
@@ -118,3 +117,7 @@ sevenz-rust2 = { version = "0.24", default-features = false, features = ["compre
 reqwest = { workspace = true, features = ["blocking", "rustls-tls"] }
 tokio-tungstenite = "0.28"
 chrono-tz = "0.10" # a zone with a DST gap (wall_clock.rs, schedule.rs)
+
+[build-dependencies]
+# the built UI stored gzipped where that pays (build.rs `embed_ui`)
+flate2 = "1"

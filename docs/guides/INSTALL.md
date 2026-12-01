@@ -44,7 +44,9 @@ machine, and a server is optional.
 [latest release](https://github.com/Alneb/atlas/releases); or build from source (below). The `.deb` and `.rpm` install
 the `atlas` command line beside the app (`/usr/bin/atlas`), and the quick-capture box (`atlas-capture`, with the menu
 entry **Atlas Capture**: give it a key in your desktop's shortcut settings, CAPTURE.md); both are also
-files of their own in each release.
+files of their own in each release. The AppImage puts `atlas` and `atlas-capture` in `~/.local/bin` when it starts. In every desktop package `atlas` runs the app's own program in
+command-line mode, so it needs the desktop's libraries; on a server without them use the release's standalone `atlas`
+file or Docker.
 
 **Android with Obtainium.** A release carries three APKs (the full app, the Boox build, the capture app): give the app's
 entry the APK filter `^atlas\.apk$` so Obtainium installs the right one.

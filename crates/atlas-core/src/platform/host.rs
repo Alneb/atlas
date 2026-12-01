@@ -40,11 +40,26 @@ pub fn wrap(program: &OsStr, args: &[OsString], cwd: Option<&Path>, env: &[(OsSt
 /// and then the host's shell has none. So the leader is `timeout --foreground 0` (no limit): it opens nothing,
 /// runs the rest as a child that can take no terminal, and passes on the signals it gets.
 pub fn wrap_terminal(argv: &[OsString], cwd: Option<&Path>, env: &[(OsString, OsString)]) -> std::io::Result<(OsString, Vec<OsString>)> {
+    let argv = by_host_shell(argv);
     let (spawn, env) = with_launchers(&argv[0], &argv[1..], cwd, env, host_path());
     let (program, args) = with_env_file(WITH_ENV, &env, spawn)?;
     let mut out: Vec<OsString> = vec!["--foreground".into(), "0".into(), program];
     out.extend(args);
     Ok(("timeout".into(), out))
+}
+
+/// A program given by its bare name (`omp`), run through the host's `sh`: the portal finds a bare name on the session's
+/// own PATH, not the one Atlas gives (`--env=PATH`, ~/.local/bin first), so a program only in ~/.local/bin was "not
+/// found". A path, or an empty line, is left as it is.
+fn by_host_shell(argv: &[OsString]) -> Vec<OsString> {
+    match argv.first() {
+        Some(p) if !p.is_empty() && !p.to_string_lossy().contains('/') => {
+            let mut out: Vec<OsString> = vec!["sh".into(), "-c".into(), r#"exec "$0" "$@""#.into()];
+            out.extend(argv.iter().cloned());
+            out
+        }
+        _ => argv.to_vec(),
+    }
 }
 
 /// `flatpak-spawn`'s arguments and the variables for `program args` with the launchers' folder first on its PATH
@@ -284,17 +299,20 @@ pub fn write_command_launchers() {
     }
 }
 
-/// From an AppImage (`APPIMAGE`, the file itself, set by its runtime): `atlas-capture` in `~/.local/bin`, a two-line
-/// script starting the AppImage's capture box (`atlas-app --capture`), rewritten at each start so it follows an update
-/// or a moved file. The AppImage carries only the app, not the `atlas` command line, so no `atlas` is written.
+/// From an AppImage (`APPIMAGE`, the file itself, set by its runtime): `atlas` and `atlas-capture` in `~/.local/bin`,
+/// two-line scripts starting the AppImage as the command line (`ATLAS_AS_CLI=1`, atlas-app `started_as_cli`) and as its
+/// capture box (`atlas-app --capture`), rewritten at each start so they follow an update or a moved file.
 #[cfg(target_os = "linux")]
 fn appimage_launchers() {
     let (Some(image), Some(bin)) = (std::env::var_os("APPIMAGE").map(PathBuf::from), launcher_dir()) else { return };
     if !image.is_file() {
         return;
     }
-    let text = format!("#!/bin/sh\n{LAUNCHER_MARK}'s AppImage: `atlas-capture` opens its capture box. Removing it is fine: the app writes it again when it starts.\nexec {} --capture \"$@\"\n", sh_quote(&image.to_string_lossy()));
+    let image = sh_quote(&image.to_string_lossy());
+    let text = format!("#!/bin/sh\n{LAUNCHER_MARK}'s AppImage: `atlas-capture` opens its capture box. Removing it is fine: the app writes it again when it starts.\nexec {image} --capture \"$@\"\n");
     write_marked(&bin.join("atlas-capture"), &text, 0o755);
+    let text = format!("#!/bin/sh\n{LAUNCHER_MARK}'s AppImage: `atlas`, its command line. Removing it is fine: the app writes it again when it starts.\nATLAS_AS_CLI=1 exec {image} \"$@\"\n");
+    write_marked(&bin.join("atlas"), &text, 0o755);
 }
 
 /// `s` as one sh word: single-quoted, a quote inside written `'\''`.
@@ -399,6 +417,14 @@ mod tests {
         #[cfg(unix)]
         assert_eq!(std::os::unix::fs::PermissionsExt::mode(&std::fs::metadata(&file).unwrap().permissions()) & 0o777, 0o600);
         std::fs::remove_file(file).unwrap();
+    }
+
+    #[test]
+    fn a_terminals_bare_program_is_found_by_the_host_shell_on_the_given_path() {
+        let a: Vec<OsString> = ["omp", "--resume", "x"].iter().map(OsString::from).collect();
+        assert_eq!(by_host_shell(&a), ["sh", "-c", r#"exec "$0" "$@""#, "omp", "--resume", "x"]);
+        let b: Vec<OsString> = ["/usr/bin/zsh", "-l"].iter().map(OsString::from).collect();
+        assert_eq!(by_host_shell(&b), b, "a path is left as it is");
     }
 
     #[test]

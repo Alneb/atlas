@@ -40,9 +40,8 @@ jobs:
           if [ "$(jq -r .object.type <<<"$ref")" = tag ]; then
             gh api "repos/$GITHUB_REPOSITORY/git/tags/$(jq -r .object.sha <<<"$ref")" --jq .message | sed '1,2d' > notes.md
           fi
-          if [ -s notes.md ]; then
-            echo "path=notes.md" >> "$GITHUB_OUTPUT"
-          else
+          if [ ! -s notes.md ]; then
+            echo "generate=true" >> "$GITHUB_OUTPUT"
             echo "::warning::$TAG has no message beyond its title: the release lists the commits instead (scripts/dev/release-tag.mjs)"
           fi
       # the Linux packages also under fixed names, so one line always fetches the newest published release
@@ -53,29 +52,48 @@ jobs:
           cp artifacts/linux/*.x86_64.rpm artifacts/linux/atlas.x86_64.rpm
           for f in artifacts/linux/*.AppImage; do cp "$f" artifacts/linux/atlas-x86_64.AppImage; break; done
           ls -l artifacts/linux
-      # an artifact keeps the folders below its paths' common root (atlas-macOS/dmg/…), hence the **; a pattern that
-      # finds nothing fails the release instead of leaving a package out
-      - name: Draft release
+      # What to publish: the Linux files are required (the release's fixed names and the Flatpak repository need them);
+      # any other platform (macOS, Windows, Android, plugins) whose job failed or got no runner is left out with a
+      # warning and a line in the release's text, instead of refusing the release. A missing package can be uploaded
+      # later (`gh release upload`) from a re-run of its job. An artifact keeps the folders below its paths' common
+      # root (atlas-macOS/dmg/…), hence `**`.
+      - name: Files to publish
+        id: files
+        run: |
+          shopt -s globstar nullglob
+          # quoted here, globbed one at a time below
+          required=(artifacts/linux/atlas artifacts/linux/atlas-app artifacts/linux/atlas-capture 'artifacts/linux/*.AppImage'
+            'artifacts/linux/*.deb' 'artifacts/linux/*.rpm' 'artifacts/**/atlas.flatpak')
+          optional=('artifacts/atlas-macOS/**/*.dmg' 'artifacts/atlas-Windows/**/*.exe' 'artifacts/android-apks/**/*.apk'
+            'artifacts/plugins/*.tar.gz' artifacts/plugins/plugins.json)
+          list=() missing=()
+          for pat in "${required[@]}"; do
+            # shellcheck disable=SC2086 # meant to glob
+            set -- $pat
+            [ $# -gt 0 ] || { echo "::error::no file for $pat: the Linux packages are required"; exit 1; }
+            list+=("$@")
+          done
+          for pat in "${optional[@]}"; do
+            # shellcheck disable=SC2086 # meant to glob
+            set -- $pat
+            if [ $# -gt 0 ]; then list+=("$@"); else missing+=("$pat"); echo "::warning::no file for $pat: published without it"; fi
+          done
+          { echo "list<<EOF"; printf '%s\n' "${list[@]}"; echo "EOF"; } >> "$GITHUB_OUTPUT"
+          if [ ${#missing[@]} -gt 0 ]; then
+            printf '\n**Not in this release yet** (their build did not finish):\n' >> notes.md
+            for pat in "${missing[@]}"; do echo "- \`$pat\`" >> notes.md; done
+          fi
+          touch notes.md
+      - name: Release
         uses: softprops/action-gh-release@v3
         with:
           fail_on_unmatched_files: true
           draft: false
           make_latest: true
-          body_path: ${{ steps.notes.outputs.path }}
-          generate_release_notes: ${{ steps.notes.outputs.path == '' }}
-          files: |
-            artifacts/linux/atlas
-            artifacts/linux/atlas-app
-            artifacts/linux/atlas-capture
-            artifacts/linux/*.AppImage
-            artifacts/linux/*.deb
-            artifacts/linux/*.rpm
-            artifacts/**/atlas.flatpak
-            artifacts/atlas-macOS/**/*.dmg
-            artifacts/atlas-Windows/**/*.exe
-            artifacts/android-apks/**/*.apk
-            artifacts/plugins/*.tar.gz
-            artifacts/plugins/plugins.json
+          # the tag's text and the missing packages; GitHub's list of the commits after it when the tag has no text
+          body_path: notes.md
+          generate_release_notes: ${{ steps.notes.outputs.generate == 'true' }}
+          files: ${{ steps.files.outputs.list }}
 
   flatpak-repo:
     needs: publish

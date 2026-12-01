@@ -1,8 +1,8 @@
-//! rust-embed needs `ui/dist` to exist at compile time; the UI may not be built yet,
-//! so drop a placeholder page instead of failing the build.
+//! The built UI (`ui/dist`) goes into the binary (`embed_ui`); the UI may not be built yet, so a placeholder page
+//! stands in instead of failing the build. Also the commit and the generated types' stamp.
 // ui/dist is the repo's build output, not a vault: vault_write does not apply
 #![allow(clippy::disallowed_methods)]
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 fn main() {
     let dist = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../ui/dist");
@@ -18,10 +18,56 @@ fn main() {
         .expect("write placeholder ui/dist/index.html");
     }
     println!("cargo:rerun-if-changed=../../ui/dist");
+    embed_ui(&dist);
     let gen = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../ui/src/lib/gen");
     println!("cargo:rustc-env=ATLAS_CORE_TYPES={}", core_types(&gen));
     println!("cargo:rerun-if-changed=../../ui/src/lib/gen");
     println!("cargo:rustc-env=ATLAS_COMMIT={}", commit());
+}
+
+/// Writes `$OUT_DIR/ui_dist.rs`: `FILES`, every file of the built UI as (path, gzipped, bytes), sorted by path
+/// (server.rs `builtin`). A file is stored gzipped when that saves a tenth or more — the scripts, styles and wasm, about
+/// 25 MB → 10 MB — and as it is otherwise (fonts, already-gzipped TeX files), straight from `ui/dist`. Served as stored
+/// to a browser that takes gzip, unpacked for the others (the desktop's own window, the phone).
+fn embed_ui(dist: &Path) {
+    use std::io::Write;
+    let out = PathBuf::from(std::env::var_os("OUT_DIR").expect("OUT_DIR"));
+    let packed = out.join("ui");
+    let _ = std::fs::remove_dir_all(&packed);
+    std::fs::create_dir_all(&packed).expect("create OUT_DIR/ui");
+    let mut files = Vec::new();
+    walk(dist, dist, &mut files);
+    files.sort();
+    let mut table = String::from("pub static FILES: &[(&str, bool, &[u8])] = &[\n");
+    for (i, (rel, path)) in files.iter().enumerate() {
+        let bytes = std::fs::read(path).expect("read a ui/dist file");
+        let mut gz = flate2::write::GzEncoder::new(Vec::new(), flate2::Compression::best());
+        gz.write_all(&bytes).expect("gzip");
+        let gz = gz.finish().expect("gzip");
+        let (zipped, from) = if gz.len() * 10 <= bytes.len() * 9 {
+            let at = packed.join(i.to_string());
+            std::fs::write(&at, &gz).expect("write a gzipped ui file");
+            (true, at)
+        } else {
+            (false, path.clone()) // absolute: under CARGO_MANIFEST_DIR
+        };
+        table += &format!("    ({rel:?}, {zipped}, include_bytes!({:?}) as &[u8]),\n", from.to_string_lossy());
+    }
+    table += "];\n";
+    std::fs::write(out.join("ui_dist.rs"), table).expect("write OUT_DIR/ui_dist.rs");
+}
+
+/// Every file under `dir` as (its path from `root` with `/`, its full path).
+fn walk(root: &Path, dir: &Path, files: &mut Vec<(String, PathBuf)>) {
+    for e in std::fs::read_dir(dir).expect("read ui/dist").flatten() {
+        let path = e.path();
+        if path.is_dir() {
+            walk(root, &path, files);
+        } else {
+            let rel = path.strip_prefix(root).expect("under ui/dist").components().map(|c| c.as_os_str().to_string_lossy().into_owned()).collect::<Vec<_>>().join("/");
+            files.push((rel, path));
+        }
+    }
 }
 
 /// The commit this core is built from, shown in Settings beside the version: `git rev-parse` in a checkout (rebuilt

@@ -7,8 +7,10 @@
 use crate::{Error, Result};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
+#[cfg(unix)]
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
+#[cfg(unix)]
 use std::sync::mpsc;
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
@@ -128,10 +130,13 @@ pub fn fold(st: &mut State, msg: &Value) -> Option<(u64, String, Value)> {
     None
 }
 
-/// The properties followed (their changes fold into the state).
+/// The properties followed (their changes fold into the state). The engine runs on Unix only (`Session::start`).
+#[cfg(unix)]
 const OBSERVED: [&str; 6] = ["time-pos", "duration", "speed", "pause", "eof-reached", "sub-text"];
+#[cfg(unix)]
 const REPLY: Duration = Duration::from_secs(10);
 
+#[cfg(unix)]
 type Pending = Arc<Mutex<HashMap<u64, mpsc::Sender<(String, Value)>>>>;
 
 struct Session {
@@ -139,7 +144,9 @@ struct Session {
     #[cfg(unix)]
     out: std::os::unix::net::UnixStream,
     state: Arc<Mutex<State>>,
+    #[cfg(unix)]
     pending: Pending,
+    #[cfg(unix)]
     next: u64,
     socket: PathBuf,
 }
@@ -375,16 +382,18 @@ fn spawn_tied(cmd: std::process::Command) -> std::io::Result<std::process::Child
     tx.lock().unwrap_or_else(|e| e.into_inner()).send((cmd, back)).map_err(|_| gone())?;
     got.recv().map_err(|_| gone())?
 }
-#[cfg(not(target_os = "linux"))]
+#[cfg(all(unix, not(target_os = "linux")))]
 fn spawn_tied(mut cmd: std::process::Command) -> std::io::Result<std::process::Child> {
     cmd.spawn()
 }
 
+#[cfg(unix)]
 /// `ATLAS_MPV_ARGS`: more of mpv's options, split at spaces (the tests' `--vo=null --ao=null`: no window, no sound).
 fn extra_args() -> Vec<String> {
     std::env::var("ATLAS_MPV_ARGS").map(|a| a.split_whitespace().map(String::from).collect()).unwrap_or_default()
 }
 
+#[cfg(unix)]
 /// `ATLAS_MPV` names another mpv (a test's, a build of one's own); else the one on PATH.
 fn mpv_program() -> String {
     std::env::var("ATLAS_MPV").ok().filter(|s| !s.is_empty()).unwrap_or_else(|| "mpv".into())

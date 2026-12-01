@@ -684,7 +684,6 @@ dependencies = [
  "regex-syntax",
  "reqwest 0.12.28",
  "rquickjs",
- "rust-embed",
  "rustls",
  "ruzstd",
  "schemars 1.2.3",
@@ -775,6 +774,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "atlas-launcher"
+version = "0.6.1"
+dependencies = [
+ "windows-sys 0.59.0",
+]
+
+[[package]]
 name = "atlas-ocr"
 version = "0.1.0"
 dependencies = [
@@ -782,6 +788,15 @@ dependencies = [
  "image",
  "kreuzberg-tesseract",
  "serde_json",
+]
+
+[[package]]
+name = "atlas-omp"
+version = "0.1.0"
+dependencies = [
+ "atlas-plugin",
+ "serde_json",
+ "tempfile",
 ]
 
 [[package]]
@@ -4311,19 +4326,6 @@ dependencies = [
  "windows-sys 0.59.0",
  "x11rb",
  "xkeysym",
-]
-
-[[package]]
-name = "globset"
-version = "0.4.19"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "e47d37d2ae4464254884b60ab7071be2b876a9c35b696bd018ddcc76847309cd"
-dependencies = [
- "aho-corasick",
- "bstr",
- "log",
- "regex-automata",
- "regex-syntax",
 ]
 
 [[package]]
@@ -8272,43 +8274,6 @@ dependencies = [
  "hashlink",
  "libsqlite3-sys",
  "smallvec",
-]
-
-[[package]]
-name = "rust-embed"
-version = "8.14.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "e98f580cf7a2863aeb6827800283f52cbe6fb3f3bb7c1843783f903c16dcb8ad"
-dependencies = [
- "rust-embed-impl",
- "rust-embed-utils",
- "walkdir",
-]
-
-[[package]]
-name = "rust-embed-impl"
-version = "8.14.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "a93e2f69cf224a6c7df7509aa5ba4a23f56828ee41b040e92ac8762371eb9ba7"
-dependencies = [
- "mime_guess",
- "proc-macro2",
- "quote",
- "rust-embed-utils",
- "syn 2.0.119",
- "walkdir",
-]
-
-[[package]]
-name = "rust-embed-utils"
-version = "8.14.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "915e33dccbe7deb2b8a342dc4c517503fe85e0230ddbae40a4fb0220493dad9b"
-dependencies = [
- "globset",
- "mime_guess",
- "sha2 0.11.0",
- "walkdir",
 ]
 
 [[package]]

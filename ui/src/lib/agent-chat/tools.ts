@@ -9,7 +9,7 @@
 // the turn's changes (the files edited, with their lines added and taken out).
 
 export type Input = Record<string, unknown>;
-export type ToolKind = "command" | "edit" | "patch" | "write" | "read" | "search" | "web" | "plan" | "agent" | "other";
+export type ToolKind = "command" | "edit" | "patch" | "write" | "read" | "search" | "web" | "plan" | "agent" | "ask" | "doc" | "other";
 
 /** Terminal control bytes that leak into a transcript (a program's own status line, a `/compact` notice, a hook's
  *  output): CSI/OSC escape sequences and lone control chars. Never meaningful to show, so dropped before rendering. */
@@ -56,7 +56,11 @@ export function kindOf(name: string, i: Input | undefined): ToolKind {
   if (isPatch(i.patch) || isPatch(i.input)) return "patch";
   if (i.old_string !== undefined || Array.isArray(i.edits)) return "edit";
   if (typeof i.content === "string" && path(i)) return "write";
+  // questions put to the person, each with options (Claude's AskUserQuestion): drawn as cards, the answer marked
+  if (Array.isArray(i.questions) && (i.questions as Input[]).some((q) => Array.isArray(q?.options))) return "ask";
   if (Array.isArray(i.todos) || Array.isArray(i.plan)) return "plan";
+  // a plan written out for approval (Claude's ExitPlanMode): Markdown
+  if (typeof i.plan === "string") return "doc";
   if (typeof i.prompt === "string" && (i.subagent_type !== undefined || /^(task|agent)$/i.test(name))) return "agent";
   if (typeof i.url === "string" || /web/i.test(name)) return "web";
   if (i.pattern !== undefined || (i.query !== undefined && !/web/i.test(name))) return "search";
@@ -177,6 +181,11 @@ export function headline(name: string, kind: ToolKind, i: Input | undefined, wha
     case "web": return { verb: i?.url ? "Fetched" : "Searched the web", object: str(i?.url ?? i?.query) || what };
     case "plan": return { verb: "Planned", object: `${((i?.todos ?? i?.plan) as unknown[]).length} steps` };
     case "agent": return { verb: "Asked a sub-agent", object: str(i?.description) || what };
+    case "ask": {
+      const qs = (i?.questions as Input[]) ?? [];
+      return { verb: "Asked you", object: qs.map((q) => str(q.header) || str(q.question)).join(" · ") || what };
+    }
+    case "doc": return { verb: "Proposed a plan", object: (str(i?.plan).split("\n").find((l) => l.trim()) ?? "").replace(/^#+\s*/, "") || what };
     default: return { verb: name.replace(/^mcp__([^_]+)__/, "$1 · "), object: what };
   }
 }
@@ -213,6 +222,7 @@ export function toolBody(kind: ToolKind, i: Input | undefined): HTMLElement | nu
     case "web": if (i.prompt) box.append(field("asks", str(i.prompt), false)); return box.childElementCount ? box : null;
     case "plan": box.append(planList(i)); return box;
     case "agent": box.append(codeBlock(str(i.prompt), "ac-prompt", 10)); return box;
+    case "ask": case "doc": return null; // drawn by the view, with its Markdown (chat.ts)
     default: {
       const keys = Object.keys(i);
       if (!keys.length) return null;
@@ -283,4 +293,59 @@ export function cleanUser(text: string): string {
   t = t.replace(tag("bash-input"), (_m, cmd: string) => "\n```\n$ " + cmd.trim() + "\n```\n");
   if (name) t = `\`${name}${args ? ` ${args}` : ""}\`\n\n${t}`;
   return t.replace(/\n{3,}/g, "\n\n").trim();
+}
+
+/** A numbered menu the program shows in its terminal — Claude Code's questions (a form's tabs, each option with its
+ *  description) and its permission prompts: the question above the options, each option with what is written under
+ *  it, the form's tabs. Only with the menu's own footer ("Enter to select", "Esc to cancel") or a "Yes" option, so a
+ *  numbered list in the agent's answer is not taken for one. */
+export type ScreenMenu = { tabs: string; question: string; options: { n: string; label: string; hint: string; on: boolean }[] };
+export function screenMenu(lines: string[]): ScreenMenu | null {
+  const clean = lines.map((l) => stripAnsi(l).replace(/[│┃╭╮╰╯]/g, " ").replace(/\s+$/, ""));
+  const footer = clean.findIndex((l) => /enter to (select|confirm)|esc to cancel|to navigate/i.test(l));
+  const rule = (t: string) => /^[─━—-]{3,}$/.test(t);
+  const options: { n: string; label: string; hint: string; on: boolean }[] = [];
+  let first = -1;
+  for (let i = 0; i < clean.length && (footer < 0 || i < footer); i++) {
+    const m = /^\s*([❯›>]\s*)?(\d{1,2})\.\s+(.+)$/.exec(clean[i]);
+    const t = clean[i].trim();
+    if (m) {
+      if (first < 0) first = i;
+      options.push({ n: m[2], label: m[3].trim(), hint: "", on: !!m[1] });
+    } else if (options.length && t && !rule(t)) {
+      const o = options[options.length - 1];
+      o.hint = o.hint ? `${o.hint} ${t}` : t;
+    }
+  }
+  if (options.length < 2 || (footer < 0 && !options.some((o) => /^yes\b/i.test(o.label)))) return null;
+  const q: string[] = [];
+  let tabs = "";
+  for (let i = first - 1; i >= 0; i--) {
+    const t = clean[i].trim();
+    if (!t) {
+      if (!q.length) continue;
+      // the question ends at a blank line; a form's tabs may sit just above it
+      const above = clean.slice(0, i).reverse().find((l) => l.trim())?.trim() ?? "";
+      if (/←.*→/.test(above)) tabs = above.replace(/^←\s*|\s*→$/g, "");
+      break;
+    }
+    if (rule(t)) break;
+    if (/←.*→/.test(t)) { tabs = t.replace(/^←\s*|\s*→$/g, ""); break; }
+    q.unshift(t);
+  }
+  return { tabs, question: q.join(" "), options };
+}
+
+/** The answers in an AskUserQuestion result, by question: `The user answered: "<q>"="<a>", "<q2>"="<a2>". …`. The
+ *  questions are known, so each answer runs to the next question's start (an answer may itself hold quotes). */
+export function askAnswers(text: string, questions: string[]): Map<string, string> {
+  const out = new Map<string, string>();
+  const starts = questions.map((q) => ({ q, at: text.indexOf(`"${q}"="`) })).filter((x) => x.at >= 0).sort((a, b) => a.at - b.at);
+  starts.forEach(({ q, at }, k) => {
+    const from = at + q.length + 4;
+    let end = k + 1 < starts.length ? text.lastIndexOf('", ', starts[k + 1].at) : -1;
+    if (end < from) { const r = text.indexOf('". ', from); end = r >= 0 ? r : text.lastIndexOf('"'); }
+    if (end >= from) out.set(q, text.slice(from, end));
+  });
+  return out;
 }

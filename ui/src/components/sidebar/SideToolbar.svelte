@@ -44,6 +44,6 @@
   .side-toolbar.wide .divider { flex: 0 0 calc(100% - 12px); margin: 3px 6px; }
   .side-tool { position: relative; }
   .badge { position: absolute; top: 1px; right: 0; min-width: 14px; height: 14px; padding: 0 3px; box-sizing: border-box; border-radius: 7px;
-    background: var(--accent); color: var(--on-accent, #fff); font-size: 9.5px; font-weight: 600; line-height: 14px; text-align: center; pointer-events: none; }
+    background: var(--accent); color: var(--accent-fg); font-size: 9.5px; font-weight: 600; line-height: 14px; text-align: center; pointer-events: none; }
   .hint { color: var(--text-faint); font-size: calc(11.5px * var(--ui-scale, 1)); }
 </style>

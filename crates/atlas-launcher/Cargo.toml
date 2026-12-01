@@ -1,0 +1,17 @@
+[package]
+name = "atlas-launcher"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+description = "The `atlas` command of the desktop packages: starts the desktop app's binary as the command line, so a package carries one copy of the core"
+
+# installed as `atlas` by the packages (packages.yml, tauri.conf.json); named apart from the standalone CLI's binary
+[[bin]]
+name = "atlas-launcher"
+path = "src/main.rs"
+
+[target.'cfg(windows)'.dependencies]
+# a job object, so the app dies with this launcher (Ctrl+C, a closed console): the Windows version the lockfile has
+windows-sys = { version = "0.59", features = ["Win32_Foundation", "Win32_Security", "Win32_System_JobObjects", "Win32_System_Threading"] }
