@@ -119,7 +119,7 @@
 .image-peek.math-peek { width: max-content; height: max-content; padding: 24px; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow-pop); }
 .image-peek.math-peek .katex-display { margin: 0; }
 :root:not([data-theme="light"]) .image-peek.tikz-peek > svg { filter: invert(.9) hue-rotate(180deg); }
-/* vertical tabs: the side column's header is the side panel's row of tools (SideHead.svelte), not tabs */
+/* either tab layout: the side column's header is the side panel's row of tools (SideHead.svelte), not tabs */
 .dockview-theme-atlas .atlas-side-group .dv-tabs-container,
 .dockview-theme-atlas .atlas-side-group .dv-void-container,
 .dockview-theme-atlas .atlas-side-group .dv-right-actions-container { display: none; }

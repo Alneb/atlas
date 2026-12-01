@@ -216,6 +216,22 @@ fn list_files(p: &Value) -> Answer {
     }
 }
 
+/// A vault file onto the host over the kept channel (wire.rs): no new sftp session, which a host already carrying many
+/// sessions refuses ("Connection closed"); one sftp batch only when the channel itself cannot be had.
+fn put_file(p: &Value) -> Answer {
+    let s = Settings::of(p);
+    let host = host(p, "a name from the ssh config, or user@host[:port]")?;
+    if !s.bring_up(&host) {
+        return files(sftp::upload)(p);
+    }
+    let (local, folder) = sftp::upload_source(p)?;
+    match wire::upload(&s.subsystem_argv(&host), &local, &folder, p["replace"].as_bool().unwrap_or(false)) {
+        Ok(v) => Ok(v),
+        Err(wire::Failure::Host(_, m)) => Err(m),
+        Err(wire::Failure::Channel(_)) => sftp::upload(&s.sftp_argv(&host), p),
+    }
+}
+
 fn main() {
     let mut m = SharedMethods::new();
     let mut add = |name: &str, f: Box<dyn Fn(&Value) -> Answer + Send + Sync>| {
@@ -239,7 +255,7 @@ fn main() {
     add("files_edit", Box::new(files(sftp::fetch_for_edit)));
     add("files_save", Box::new(files(sftp::save_edit)));
     add("files_get", Box::new(files(sftp::download)));
-    add("files_put", Box::new(files(sftp::upload)));
+    add("files_put", Box::new(put_file));
     add("files_mkdir", Box::new(files(sftp::mkdir)));
     add("files_rename", Box::new(files(sftp::rename)));
     add("files_delete", Box::new(files(sftp::delete)));

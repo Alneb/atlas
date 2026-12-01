@@ -63,16 +63,25 @@ export const STYLE = `
 .ac-step-line b { font-weight: 600; color: var(--text); white-space: nowrap; }
 .ac-obj { font-family: var(--font-mono); font-size: .9em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .ac-obj-plain { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.ac-dot { flex: none; width: .66em; height: .66em; border-radius: 50%; background: var(--text-faint); position: relative; top: .05em; box-shadow: 0 0 0 3px var(--bg); }
+.ac-dot { flex: none; width: .66em; height: .66em; border-radius: 50%; background: var(--text-faint); position: relative; top: .05em; box-shadow: 0 0 0 .22em var(--bg); }
 .ac-step.failed > .ac-step-line .ac-dot { background: var(--red); }
 .ac-step.running > .ac-step-line .ac-dot { background: var(--accent); animation: ac-pulse 1.2s ease-in-out infinite; }
 .ac-step.edit > .ac-step-line .ac-dot, .ac-step.patch > .ac-step-line .ac-dot, .ac-step.write > .ac-step-line .ac-dot { background: var(--green, #4a9); }
 @keyframes ac-pulse { 50% { opacity: .35; } }
 .ac-step-body { display: none; margin: .2em 0 .5em 1.2em; }
-.ac-step.open > .ac-step-body { display: block; }
+/* an opened step (an edit's diff, a tool's in/out) scrolls within itself past this height, so a very long one does not
+   bury the conversation — click the step line again to hide it */
+.ac-step.open > .ac-step-body { display: block; max-height: 22em; overflow: auto; overscroll-behavior: contain; }
 .ac-group-body .ac-step-line { font-size: .95em; }
 .ac-group-body .ac-dot { width: .5em; height: .5em; }
 .ac-input, .ac-out { margin: .25em 0; }
+/* a harness notice (a background task or monitor reporting back): one muted line, its detail a click away */
+.ac-event { font-size: .86em; color: var(--text-muted); border-left: .18em solid var(--border); padding: .1em .6em; }
+.ac-event > summary { cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; list-style: none; }
+.ac-event > summary::before { content: "⚙ "; color: var(--text-faint); }
+.ac-event.bare > summary { cursor: default; }
+.ac-event.failed { border-left-color: var(--red); }
+.ac-event > :not(summary) { margin-top: .3em; }
 .ac-note { color: var(--text-muted); font-size: .9em; margin-bottom: .2em; }
 .ac-field { display: flex; gap: .6em; font-size: .88em; } .ac-key { color: var(--text-faint); min-width: 3.5em; } .ac-key-block { margin-top: .3em; }
 .ac-val { font-family: var(--font-mono); overflow-wrap: anywhere; }
@@ -107,14 +116,16 @@ export const STYLE = `
 .ac-status { display: flex; align-items: center; gap: .6em; font-size: .88em; color: var(--text-muted); }
 .ac-status-text { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ac-status-time { font-variant-numeric: tabular-nums; color: var(--text-faint); }
-.ac-spin { width: .8em; height: .8em; border: 2px solid var(--border); border-top-color: var(--accent); border-radius: 50%; animation: ac-turn 0.9s linear infinite; flex: none; }
+.ac-spin { width: .8em; height: .8em; border: .16em solid var(--border); border-top-color: var(--accent); border-radius: 50%; animation: ac-turn 0.9s linear infinite; flex: none; }
 @keyframes ac-turn { to { transform: rotate(360deg); } }
 .ac-stop, .ac-btn { border: 1px solid var(--border); background: var(--bg); color: var(--text); border-radius: .45em; padding: .1em .75em; font: inherit; font-size: .9em; cursor: pointer; white-space: nowrap; }
 .ac-stop:hover, .ac-btn:hover { background: var(--bg-hover, var(--bg-alt)); }
 .ac-btn.primary { background: var(--accent); color: var(--accent-text, #fff); border-color: var(--accent); }
-.ac-ask { display: flex; align-items: center; gap: .55em; padding: .45em .7em; border: 1px solid color-mix(in srgb, var(--orange, #d97757) 55%, var(--border)); border-radius: .6em;
+.ac-ask { display: flex; flex-wrap: wrap; align-items: center; gap: .4em .55em; padding: .45em .7em; border: 1px solid color-mix(in srgb, var(--orange, #d97757) 55%, var(--border)); border-radius: .6em;
   background: color-mix(in srgb, var(--orange, #d97757) 9%, var(--bg)); font-size: .9em; }
-.ac-ask-q { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* the question takes the first line and truncates; its buttons wrap below it when the pane is too narrow for one row */
+.ac-ask-q { flex: 1 1 60%; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ac-ask .ac-btn { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
 .ac-ask-dot { width: .6em; height: .6em; border-radius: 50%; background: var(--orange, #d97757); flex: none; animation: ac-pulse 1.2s ease-in-out infinite; }
 .ac-plan-card { border: 1px solid var(--border); border-radius: .6em; padding: .4em .75em; background: var(--bg-alt, var(--bg)); max-height: 10em; overflow: auto; }
 .ac-plan-head { font-size: .8em; color: var(--text-faint); margin-bottom: .15em; }
@@ -129,7 +140,7 @@ export const STYLE = `
 .ac-hints button.on, .ac-hints button:hover { background: var(--accent-soft, var(--bg-hover)); }
 .ac-hints span { color: var(--text-faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ac-prompt { display: flex; align-items: flex-end; gap: .4em; border: 1px solid var(--border-strong, var(--border)); border-radius: .8em; padding: .35em .4em .35em .8em; background: var(--bg-elev, var(--bg)); }
-.ac-prompt:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 14%, transparent); }
+.ac-prompt:focus-within { border-color: var(--accent); box-shadow: 0 0 0 .2em color-mix(in srgb, var(--accent) 14%, transparent); }
 .ac.working .ac-prompt { border-style: dashed; }
 .ac-input-box { flex: 1; border: 0; outline: none; resize: none; background: none; color: var(--text); font: inherit; line-height: 1.45; max-height: 15em; padding: .25em 0; }
 .ac-send { flex: none; width: 2em; height: 2em; border: 0; border-radius: .55em; background: var(--accent); color: var(--accent-text, #fff); font-weight: 700; cursor: pointer; }

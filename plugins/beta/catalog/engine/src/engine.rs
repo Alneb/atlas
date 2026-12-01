@@ -1314,7 +1314,7 @@ mod tests {
     #[test]
     fn a_downloaded_document_whose_page_says_nothing_is_named_by_its_info() {
         let mut f = documents_vault(Some("ON TH E\nPROPERTIES OFA GAS\n"));
-        f.info = crate::first_page::Info { title: Some("Group Theory and Its Applications".into()), author: Some("Mildred S. Dresselhaus".into()), created: Some("D:20100104120000".into()) };
+        f.info = crate::first_page::Info { title: Some("Group Theory and Its Applications".into()), author: Some("Mildred S. Dresselhaus".into()), created: Some("D:20100104120000".into()), ids: Vec::new() };
         let e = Engine::new(f);
         let r = e.add(GROUP_THEORY, &Pick::default()).unwrap();
         let props = fm(&e.host.files.borrow()[&r.result.path]);

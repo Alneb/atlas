@@ -13,6 +13,9 @@ import { plugins } from "./plugin-registry.svelte";
 import type { Paper } from "./types";
 import type { LibraryItem, LibrarySource } from "./plugin-api";
 
+/** The reading workflow's order, for sorting by status: what is open first, what is done last. */
+const STATUS_ORDER: Record<string, number> = { reading: 0, "to-read": 1, read: 2 };
+
 /** Catalog · Science's display settings, read live (the Science settings page writes them). */
 const refsCfg = () =>
   (plugins.list.find((p) => p.id === "catalog-papers")?.settings ?? {}) as { author_format?: string; abstract_in_detail?: boolean };
@@ -87,6 +90,9 @@ export function referencesSource(): LibrarySource {
       { key: "venue", label: "Venue", value: (i) => paper(i).venue ?? "", width: 190 },
       { key: "key", label: "Citekey", value: (i) => paper(i).key, width: 150, on: false },
       { key: "pdf", label: "PDF", value: (i) => (paper(i).pdf ? "✓" : "—"), align: "right", width: 52 },
+      // the note's own `status` / `rating` (an older helper sends neither: the cells stay empty)
+      { key: "status", label: "Status", value: (i) => paper(i).status ?? "", sort: (i) => STATUS_ORDER[paper(i).status ?? ""] ?? 9, width: 90 },
+      { key: "rating", label: "Rating", value: (i) => "★".repeat(paper(i).rating ?? 0), sort: (i) => -(paper(i).rating ?? 0), width: 80, on: false },
     ],
     sorts: [
       { id: "added", label: "date added", desc: true }, { id: "year", label: "year", desc: true },

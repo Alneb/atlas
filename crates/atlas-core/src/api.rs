@@ -1276,6 +1276,12 @@ pub struct Paper {
     /// When the entry joined the library (`dateAdded`, "YYYY-MM-DD hh:mm:ss"), for sorting.
     pub added: Option<String>,
     pub has_notes: bool,
+    /// Where the reading stands (the note's `status`, a link's brackets taken off: "to-read", "reading", "read").
+    #[serde(default)]
+    pub status: Option<String>,
+    /// The owner's rating, 1–5 (the note's `rating`: a number, or stars).
+    #[serde(default)]
+    pub rating: Option<u8>,
 }
 
 /// catalog-papers' `edit`: the fields the Library edits in place (the note's other properties are kept).

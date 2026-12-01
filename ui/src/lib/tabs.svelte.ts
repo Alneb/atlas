@@ -119,13 +119,14 @@ function refresh(): void {
 let frame = 0;
 const schedule = () => { if (!frame) frame = requestAnimationFrame(() => { frame = 0; refresh(); }); };
 
-/** With vertical tabs the groups have no tab strips, but the side column keeps its header: the row of
- *  its tools (dock.ts SideHeadActions), as on top of the side panel in the left bar. */
+/** With vertical tabs the groups have no tab strips. In either layout the side column's header is the row of its
+ *  tools (dock.ts SideHeadActions), never a strip of tabs too: the icons already switch between its panes, so
+ *  tabs there were the same choice twice (and pushed the row's buttons over what was under them). */
 function applyHeaders(d: DockviewApi): void {
   for (const g of d.groups) {
     const side = groupZone(g) === "side", hide = vertical() && !side;
     if (g.header.hidden !== hide) g.header.hidden = hide;
-    g.element.classList.toggle("atlas-side-group", side && vertical());
+    g.element.classList.toggle("atlas-side-group", side);
   }
   halfCloses(d);
 }

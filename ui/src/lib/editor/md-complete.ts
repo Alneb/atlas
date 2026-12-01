@@ -154,7 +154,7 @@ const BLOCKS: Block[] = [
   { label: "Bulleted list", detail: "-", template: "- ${}" },
   { label: "Numbered list", detail: "1.", template: "1. ${}" },
   { label: "Quote", detail: ">", template: "> ${}" },
-  ...["note", "tip", "important", "warning", "question", "example", "abstract", "quote", "theorem", "lemma", "definition", "proof"].map((k) => ({
+  ...["note", "tip", "important", "warning", "question", "example", "abstract", "quote", "theorem", "lemma", "proposition", "corollary", "definition", "proof", "remark"].map((k) => ({
     label: `Callout: ${k}`, detail: `> [!${k}]`, template: `> [!${k}] \${title}\n> \${}`,
   })),
   // Obsidian's foldable callout stands for a toggle (no `<details>`: Obsidian shows that as raw HTML)

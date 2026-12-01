@@ -5,14 +5,19 @@ and versions follow [Semantic Versioning](https://semver.org/) once 1.0 is out.
 
 ## [Unreleased]
 
-## [0.7.0] - 2026-12-01
+## [0.6.1] - 2026-12-01
 
 ### Added
 - Libraries can be shown as a **sortable, resizable column table** (Zotero/Calibre-style), beside the covers and list layouts: click a header to sort, drag its edge to resize, pick which columns show, and choose a comfortable or compact density — all kept per library. References leads with Title, Authors, Year, Venue, Citekey and PDF; every kind's library gets a table built from its own columns, and a kind can open on it.
 - Catalog settings: **Libraries** view defaults (the layout and density a library opens with, a type icon in mixed views) and **Catalog · Science** display settings (how authors are shown — "Dirac et al.", "Dirac, Paul", "P. Dirac" or every surname — and whether the abstract shows in the detail panel), applied in the view at once.
 - **Sync from Zotero** moved from the library header to a button on the Catalog · Science settings page (an occasional action, not daily chrome); it still runs from the command palette.
+- References: **Status** and **Rating** columns, read from each paper's note (`status`, `rating` — a number or stars); sorting by status puts what is being read first.
+- Catalog · Science reads a PDF's **XMP metadata** (title, authors, date, and the DOI a publisher declares only there) where its Info dictionary is silent, and **cleans PDF text** (ligatures like "ﬁ", soft hyphens, expert-set capitals, full-width letters) before naming it, so titles match Crossref.
 
 ### Fixed
+- SSH 0.9.3: **uploading a file to a host no longer fails with "Connection closed"** — the file goes over the sftp channel the explorer already keeps open (pipelined 32 KiB writes) instead of a new sftp session, which a host already carrying many sessions (several agents' terminals) refuses; a plain sftp session only when that channel cannot be had.
+- With horizontal tabs, the side column shows its row of tools only, no longer a strip of tabs repeating the same choice (which also pushed its buttons over the panel).
+- The rendered agent chat shows a background task's or monitor's report as a quiet event line in the conversation, not as a message the person typed; the input's placeholder no longer overflows (the key hints moved to its tooltip); permission chips wrap in a narrow pane; sizes scale with the zoom.
 - Sign-ins: **"Sign in" opens the service's gate in a window of Atlas's own** instead of leaking to the system browser, where Atlas's own-apps guard then blocked it.
 
 ## [0.6.0] - 2026-12-01

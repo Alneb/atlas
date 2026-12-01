@@ -46,6 +46,9 @@
   const slide = (n: number) => { clearTimeout(slideT); slideT = setTimeout(() => void setValue(path, n), 150); };
   const num = (x: string) => { const n = Number(x); return Number.isFinite(n) ? (s.type === "integer" ? Math.round(n) : n) : null; };
   const swatches = $derived(path === "ui.palette" || path === "ui.palette_dark");
+  // text-size settings show a live sample at the chosen px, so the scales are told apart by sight, not by a number
+  const sizePreview = $derived(["ui.font_size", "editor.prose_font_size", "editor.code_font_size", "terminal.font_size"].includes(path));
+  const sizeMono = $derived(path === "editor.code_font_size" || path === "terminal.font_size");
   // an accent left empty is the scheme's: the colour picker shows that one, not a stand-in
   const schemeAccent = $derived.by(() => {
     void settings.config?.ui; // the scheme, the theme and the accent are all set on <html> from these
@@ -97,6 +100,12 @@
         <input id={path} type="number" value={v as number} min={s.minimum} max={s.maximum} step={s.type === "integer" ? 1 : 0.02}
           onchange={(e) => { const n = num(e.currentTarget.value); if (n !== null) void setValue(path, n); }} />
       </div>
+      {#if sizePreview}
+        <!-- the chosen size, shown at that size: the preview makes two nearby scales tell apart at a glance -->
+        <div class="size-preview" class:mono={sizeMono} style="font-size: {Math.max(8, Math.min(40, Number(v) || 14))}px" aria-hidden="true">
+          {sizeMono ? "const scale = 1;" : "Aa — notes, menus, settings"} <span class="px">{v}px</span>
+        </div>
+      {/if}
     {:else if s.type === "array" && s.items && resolve(s.items).type === "object"}
       <!-- a list of records (template rules…): one JSON object per line, checked before it is saved -->
       <textarea id={path} rows={Math.min(8, Math.max(3, ((v as unknown[]) ?? []).length + 1))} spellcheck="false" class="records"
@@ -163,6 +172,10 @@
   input[type="range"] { width: 150px; padding: 0; border: 0; background: none; accent-color: var(--accent); }
   input[type="color"] { width: 34px; height: 30px; padding: 2px; cursor: pointer; }
   .range, .colour { display: flex; gap: 8px; align-items: center; }
+  /* the live sample of a text size: at the size itself, so the scale is seen, not read off a number */
+  .size-preview { display: flex; align-items: baseline; gap: 8px; max-width: 240px; color: var(--text); line-height: 1.25; overflow: hidden; }
+  .size-preview.mono { font-family: var(--font-mono); }
+  .size-preview .px { margin-left: auto; flex: none; font-size: calc(10.5px * var(--ui-scale, 1)); color: var(--text-faint); font-family: var(--font-mono); }
   textarea { width: 240px; font-family: var(--font-mono); resize: vertical; }
   /* a list of records: one per line, read whole (no wrapping), as wide as the row allows */
   textarea.records { width: 100%; box-sizing: border-box; white-space: pre; overflow-x: auto; font-size: calc(12px * var(--ui-scale, 1)); }

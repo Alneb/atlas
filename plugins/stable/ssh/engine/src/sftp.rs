@@ -257,13 +257,21 @@ pub fn download(argv: &[String], p: &Value) -> Answer {
     Ok(json!({ "saved": relative(&local) }))
 }
 
-/// A vault file into a remote folder; a file of that name there is replaced only with `replace`.
-pub fn upload(argv: &[String], p: &Value) -> Answer {
+/// An upload's vault file (`local`, checked to be a file inside the vault) and remote folder (`folder`).
+pub fn upload_source(p: &Value) -> Result<(PathBuf, String), String> {
     let (local_rel, folder) = (text(p, "local")?, text(p, "folder")?);
     let local = inside_vault(local_rel)?;
     if !local.is_file() {
         return Err(format!("{local_rel}: not a file of this vault"));
     }
+    Ok((local, folder.to_string()))
+}
+
+/// A vault file into a remote folder in one sftp session (the fallback when the kept channel cannot be had, wire.rs
+/// `upload`); a file of that name there is replaced only with `replace`.
+pub fn upload(argv: &[String], p: &Value) -> Answer {
+    let (local, folder) = upload_source(p)?;
+    let folder = folder.as_str();
     let remote = join(folder, &local.file_name().unwrap_or_default().to_string_lossy());
     if !p["replace"].as_bool().unwrap_or(false) && stat(argv, &remote)?.is_some() {
         return Ok(json!({ "exists": remote }));

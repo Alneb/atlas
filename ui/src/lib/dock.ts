@@ -140,8 +140,8 @@ class GroupActions implements IHeaderActionsRenderer {
   dispose(): void { this.subs.forEach((s) => s.dispose()); }
 }
 
-/** With vertical tabs the side column's header is the side panel's row of tools (SideHead.svelte), as on top
- *  of the panel in the left bar; its tabs are hidden (tabs.svelte.ts applyHeaders). Mounted while the group is
+/** The side column's header is the side panel's row of tools (SideHead.svelte), as on top of the panel in the left
+ *  bar; its tabs are hidden in either tab layout (tabs.svelte.ts applyHeaders). Mounted while the group is
  *  the side column. Imported late: the component imports this module. */
 class SideHeadActions implements IHeaderActionsRenderer {
   readonly element = document.createElement("div");

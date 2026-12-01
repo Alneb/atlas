@@ -180,6 +180,8 @@ test("horizontal tabs (setting) keep the classic strips and the activity rail", 
     await expect(page.getByRole("navigation", { name: "Activity" })).toBeVisible();
     await expect(side(page)).toHaveCount(0);
     await expect(page.locator(".dv-tab", { hasText: "Today" })).toBeVisible();
+    // the side column's header is its row of tools only: no strip of tabs repeating the same choice
+    await expect(page.locator(".atlas-side-group .dv-tabs-container")).toBeHidden();
     await page.keyboard.press("Control+Alt+p");
     await expect(page.getByText("Pinned tabs live in the vertical tab sidebar")).toBeVisible();
   } finally {

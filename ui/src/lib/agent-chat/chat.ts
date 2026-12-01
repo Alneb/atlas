@@ -19,7 +19,7 @@
 import type { PluginApi, TerminalLink } from "../plugin-api";
 import type { Block, ChatSource, Entry, Piece } from "./types";
 import { markdown } from "./md";
-import { changesOf, cleanUser, el, headline, kindOf, planList, toolBody, toolResult, type Input, type ToolKind } from "./tools";
+import { changesOf, cleanUser, el, harnessEvents, headline, kindOf, planList, stripAnsi, toolBody, toolResult, type Input, type ToolKind } from "./tools";
 import { STYLE } from "./style";
 
 /** A long conversation opens on its last part (a day's session is tens of MB); the start is a click away. */
@@ -30,6 +30,10 @@ const WAIT_MS = 800;
 const STALE_MS = 10 * 60_000;
 
 type Step = { row: HTMLElement; body: HTMLElement; kind: ToolKind; done: boolean; open: boolean };
+
+/** Whether a piece of transcript text has nothing left once terminal control bytes are stripped: a `/compact` echo, a
+ *  hook's status line or a program's own frame is all escapes and glyphs, so it renders to nothing and is skipped. */
+const isNoise = (s: string): boolean => !stripAnsi(s).trim();
 
 export function mountChat(host: HTMLElement, atlas: PluginApi, source: ChatSource, link?: TerminalLink): () => void {
   const md = markdown();
@@ -86,7 +90,7 @@ export function mountChat(host: HTMLElement, atlas: PluginApi, source: ChatSourc
   function openPath(p: string, beside = false): void { const v = vaultPath(p); if (v) atlas.open(v, undefined, beside ? { beside: true } : undefined); }
   function text(source: string, cls = "ac-text"): HTMLElement {
     const div = el("div", cls);
-    div.innerHTML = md.render(source);
+    div.innerHTML = md.render(stripAnsi(source));
     if (draw) for (const m of div.querySelectorAll<HTMLElement>(".ac-math")) {
       const tex = m.dataset.tex ?? "";
       m.textContent = "";
@@ -221,8 +225,16 @@ export function mountChat(host: HTMLElement, atlas: PluginApi, source: ChatSourc
   }
   function add(e: Entry): void {
     if (e.role === "user") {
+      // background-task / monitor notices the harness injected: an event line in the running turn, not the person's
+      for (const b of e.blocks) if (b.kind === "text") for (const ev of harnessEvents(b.text)) {
+        const d = el("details", "ac-event" + (/fail|error|kill/i.test(ev.status) ? " failed" : ""));
+        d.append(el("summary", "", ev.summary));
+        if (ev.detail) d.append(text(ev.detail)); else d.classList.add("bare");
+        group = null; rail = null;
+        ensureTurn().append(d);
+      }
       const said = e.blocks.filter((b) => b.kind === "text").map((b) => cleanUser((b as { text: string }).text)).filter(Boolean).join("\n\n");
-      if (!said) return;
+      if (!said || isNoise(said)) return;
       const t = newTurn();
       const bubble = el("div", "ac-you");
       bubble.append(text(said, "ac-text"));
@@ -239,7 +251,7 @@ export function mountChat(host: HTMLElement, atlas: PluginApi, source: ChatSourc
     } else {
       for (const b of e.blocks) {
         if (b.kind === "text") {
-          if (!b.text.trim()) continue;
+          if (!b.text.trim() || isNoise(b.text)) continue;
           group = null; rail = null;
           ensureTurn().append(text(b.text));
         } else if (b.kind === "thinking") {
@@ -271,8 +283,12 @@ export function mountChat(host: HTMLElement, atlas: PluginApi, source: ChatSourc
   /** Whether the agent's turn is still going: the terminal shows the program's "esc to interrupt"; else the transcript
    *  says so (its turn lines); else, for a transcript without them, its last line is the person's, a step, or an answer
    *  to a step. Past STALE_MS without the file growing, a turn left open is taken as over (the program stopped). */
-  function looksBusy(screenSaysBusy: boolean): boolean {
+  function looksBusy(screenSaysBusy: boolean, screenReadable = false): boolean {
     if (screenSaysBusy) return true;
+    // the terminal is the ground truth: when its screen can be read and shows no "esc to interrupt", the agent is at
+    // its prompt, not in a turn — trust that over the weaker transcript heuristic (which kept the bar "working" after
+    // a turn, e.g. a compaction, until it went stale). The transcript's own explicit "working" still wins.
+    if (screenReadable && turnSaid !== "working") return false;
     if (Date.now() - grewAt > STALE_MS) return false;
     if (turnSaid) return turnSaid === "working";
     return lastRole === "user" || lastRole === "tool" || (lastRole === "assistant" && (lastBlock === "tool" || lastBlock === "thinking"));
@@ -340,7 +356,9 @@ export function mountChat(host: HTMLElement, atlas: PluginApi, source: ChatSourc
   hints.hidden = true;
   if (link) {
     box.rows = 1;
-    box.placeholder = `Message ${source.name}…  Enter sends · Shift+Enter: a new line · / commands`;
+    box.placeholder = `Message ${source.name}…`;
+    // the key hints live in the tooltip so the placeholder never wraps or clips in a narrow pane
+    box.title = "Enter sends · Shift+Enter: a new line · / for commands";
     send.title = "Send (Enter)";
     const prompt = el("div", "ac-prompt");
     prompt.append(box, send);
@@ -474,11 +492,18 @@ export function mountChat(host: HTMLElement, atlas: PluginApi, source: ChatSourc
     }
   }
   // the live part: the program's own status line and questions, off the screen, while the face shows
+  let wasVisible = false;
   const live = setInterval(() => {
-    if (gone || !visible()) return;
+    if (gone) return;
+    const vis = visible();
+    // coming back to the tab: return to the latest if that is where the reader was (they had not scrolled up) — the
+    // face stays mounted (terminals render always), so without this a switch could leave them mid-conversation
+    if (vis && !wasVisible && stuck) requestAnimationFrame(toEnd);
+    wasVisible = vis;
+    if (!vis) return;
     const lines = link?.screen(14) ?? [];
     const line = liveLine(lines);
-    setWorking(looksBusy(!!line), line);
+    setWorking(looksBusy(!!line, lines.length > 0), line);
     drawAsk(lines);
   }, 300);
   void loop();

@@ -11,6 +11,18 @@
 export type Input = Record<string, unknown>;
 export type ToolKind = "command" | "edit" | "patch" | "write" | "read" | "search" | "web" | "plan" | "agent" | "other";
 
+/** Terminal control bytes that leak into a transcript (a program's own status line, a `/compact` notice, a hook's
+ *  output): CSI/OSC escape sequences and lone control chars. Never meaningful to show, so dropped before rendering. */
+export function stripAnsi(s: string): string {
+  /* eslint-disable no-control-regex */
+  return s
+    .replace(/\x1b\][^\x07\x1b]*(?:\x07|\x1b\\)/g, "")      // OSC … (BEL or ST)
+    .replace(/\x1b\[[0-?]*[ -/]*[@-~]/g, "")                 // CSI params intermediates final
+    .replace(/\x1b[@-Z\\-_]/g, "")                           // other two-byte escapes
+    .replace(/[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/g, "");       // stray control chars
+  /* eslint-enable no-control-regex */
+}
+
 export const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = "", text?: string): HTMLElementTagNameMap[K] => {
   const e = document.createElement(tag);
   if (cls) e.className = cls;
@@ -19,6 +31,8 @@ export const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = "", text
 };
 export const str = (v: unknown): string => (typeof v === "string" ? v : v === undefined || v === null ? "" : JSON.stringify(v, null, 2));
 const path = (i: Input) => str(i.file_path ?? i.notebook_path ?? i.path ?? i.file);
+/** A path shown shorter in the timeline: the home folder as `~` (opening still uses the full path). */
+const shortPath = (p: string) => p.replace(/^\/(?:home|Users)\/[^/]+\//, "~/");
 
 /** A command as one line: Codex's argv (`["bash", "-lc", "…"]`) is the script it runs. */
 export function commandLine(c: unknown): string {
@@ -149,7 +163,7 @@ function diffLines(lines: [string, string][]): HTMLElement {
 
 /** The one line a step is shown by in the timeline: a verb and its object. */
 export function headline(name: string, kind: ToolKind, i: Input | undefined, what: string): { verb: string; object: string } {
-  const p = i ? path(i) : "";
+  const p = i ? shortPath(path(i)) : "";
   switch (kind) {
     case "command": return { verb: "Ran", object: commandLine(i?.command ?? i?.cmd) || what };
     case "read": return i?.command !== undefined ? { verb: "Looked", object: commandLine(i.command) } : { verb: "Read", object: p || what };
@@ -157,7 +171,7 @@ export function headline(name: string, kind: ToolKind, i: Input | undefined, wha
     case "write": return { verb: "Wrote", object: p || what };
     case "patch": {
       const files = patchFiles(str(i?.patch ?? i?.input));
-      return { verb: "Changed", object: files.map((f) => f.path).join(", ") || what };
+      return { verb: "Changed", object: files.map((f) => shortPath(f.path)).join(", ") || what };
     }
     case "search": return { verb: "Searched", object: str(i?.pattern ?? i?.query) || what };
     case "web": return { verb: i?.url ? "Fetched" : "Searched the web", object: str(i?.url ?? i?.query) || what };
@@ -236,9 +250,24 @@ export function toolResult(text: string, error: boolean): HTMLElement {
 
 /** A line the person typed, without what an agent wraps around it: Claude Code's reminders and slash-command tags,
  *  Codex's environment and instructions blocks; a slash command as `/name args`, a shell `!` line as a command. */
+/** A message the harness itself injected in the user's place — a background task or monitor reporting back. */
+export type HarnessEvent = { summary: string; status: string; detail: string };
+
+/** The harness's own notices inside a "user" message (`<task-notification>…`): they were never typed by the person,
+ *  so they render as a quiet event line in the conversation flow, not as the person's bubble. */
+export function harnessEvents(text: string): HarnessEvent[] {
+  const field = (body: string, name: string) => stripAnsi(new RegExp(`<${name}>([\\s\\S]*?)</${name}>`).exec(body)?.[1] ?? "").trim();
+  return [...text.matchAll(/<task-notification>([\s\S]*?)<\/task-notification>/g)].map((m) => ({
+    summary: field(m[1], "summary") || "A background task reported back",
+    status: field(m[1], "status"),
+    detail: [field(m[1], "event"), field(m[1], "result")].filter(Boolean).join("\n\n"),
+  }));
+}
+
 export function cleanUser(text: string): string {
   const tag = (name: string) => new RegExp(`<${name}>([\\s\\S]*?)</${name}>`, "g");
   let t = text
+    .replace(tag("task-notification"), "")
     .replace(tag("system-reminder"), "")
     .replace(tag("local-command-caveat"), "")
     .replace(tag("environment_context"), "")
@@ -247,7 +276,9 @@ export function cleanUser(text: string): string {
   const name = /<command-name>([\s\S]*?)<\/command-name>/.exec(t)?.[1]?.trim();
   const args = /<command-args>([\s\S]*?)<\/command-args>/.exec(t)?.[1]?.trim();
   t = t.replace(/<command-name>[\s\S]*?<\/command-name>/g, "").replace(/<command-args>[\s\S]*?<\/command-args>/g, "");
-  const fence = (_m: string, out: string) => (out.trim() ? "\n```\n" + out.trim() + "\n```\n" : "");
+  // a captured stdout/stderr block is terminal output: its control bytes (a `/compact` notice, a hook's status line,
+  // a program's own frame) are dropped, and a block left with nothing to show is omitted rather than fenced empty
+  const fence = (_m: string, out: string) => { const o = stripAnsi(out).trim(); return o ? "\n```\n" + o + "\n```\n" : ""; };
   t = t.replace(tag("local-command-stdout"), fence).replace(tag("bash-stdout"), fence).replace(tag("bash-stderr"), fence);
   t = t.replace(tag("bash-input"), (_m, cmd: string) => "\n```\n$ " + cmd.trim() + "\n```\n");
   if (name) t = `\`${name}${args ? ` ${args}` : ""}\`\n\n${t}`;

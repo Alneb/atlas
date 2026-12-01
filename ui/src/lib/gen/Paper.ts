@@ -32,4 +32,12 @@ pdf: string | null,
 /**
  * When the entry joined the library (`dateAdded`, "YYYY-MM-DD hh:mm:ss"), for sorting.
  */
-added: string | null, has_notes: boolean, };
+added: string | null, has_notes: boolean, 
+/**
+ * Where the reading stands (the note's `status`, a link's brackets taken off: "to-read", "reading", "read").
+ */
+status: string | null, 
+/**
+ * The owner's rating, 1–5 (the note's `rating`: a number, or stars).
+ */
+rating: number | null, };

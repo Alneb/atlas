@@ -46,6 +46,12 @@ pub struct Paper {
     /// `dateAdded`, "YYYY-MM-DD hh:mm:ss", for sorting.
     pub added: Option<String>,
     pub has_notes: bool,
+    /// Where the reading stands (the note's `status`, a link's brackets taken off: "to-read", "reading", "read").
+    #[serde(default)]
+    pub status: Option<String>,
+    /// The owner's rating, 1–5 (the note's `rating`: a number, or stars "★★★").
+    #[serde(default)]
+    pub rating: Option<u8>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -315,6 +321,8 @@ impl Lib<'_> {
             tags: list(m, "tags"),
             pdf,
             added: s(m, "dateAdded"),
+            status: s(m, "status").map(|v| v.trim().trim_start_matches("[[").trim_end_matches("]]").trim().to_string()).filter(|v| !v.is_empty()),
+            rating: rating_of(m.get("rating")),
             key,
         }
     }
@@ -482,7 +490,8 @@ impl Lib<'_> {
             }
         }
         let (text, pages, info) = pdf_text(bytes);
-        let id = parse_doi(&text).or_else(|| parse_arxiv(&text).map(|a| format!("arXiv:{a}")));
+        // the pages first, then the identifiers its XMP declares (a publisher's PDF often prints its DOI only there)
+        let id = parse_doi(&text).or_else(|| parse_arxiv(&text).map(|a| format!("arXiv:{a}"))).or_else(|| info.ids.iter().find_map(|i| parse_doi(i)));
         // a DOI or arXiv id gives the paper (a book's DOI, a book); else its ISBN, the book; else what its first page
         // says (the published record when Crossref has that title, else the page's title, authors, year); else the
         // file's name
@@ -745,15 +754,41 @@ fn pdf_text(bytes: &[u8]) -> (String, usize, crate::firstpage::Info) {
     let read = || -> Option<(String, usize, crate::firstpage::Info)> {
         let doc = pdf_oxide::PdfDocument::from_bytes(bytes.to_vec()).ok()?;
         let count = doc.page_count().ok()?;
-        let text = (0..count.min(ID_PAGES)).map(|i| doc.extract_text(i).unwrap_or_default()).collect::<Vec<_>>().join("\x0c");
+        // ligatures and soft hyphens made plain, so a DOI or a title found in the text is the one Crossref knows
+        let text = (0..count.min(ID_PAGES)).map(|i| atlas_catalog::first_page::clean(&doc.extract_text(i).unwrap_or_default())).collect::<Vec<_>>().join("\x0c");
         Some((text, count, atlas_catalog::first_page::info_of(&doc)))
     };
     std::panic::catch_unwind(read).ok().flatten().unwrap_or_default() // a malformed PDF never stops an import
 }
 
+/// A rating as a note may hold it: a number (`4`, `"4"`, `4/5`) or stars (`★★★★`, `⭐⭐`); 1–5, else none.
+fn rating_of(v: Option<&Value>) -> Option<u8> {
+    let n = match v? {
+        Value::Number(n) => n.as_f64()?.round() as i64,
+        Value::String(t) => {
+            let t = t.trim();
+            let stars = t.chars().filter(|c| matches!(c, '★' | '⭐')).count();
+            if stars > 0 { stars as i64 } else { t.split('/').next()?.trim().parse::<f64>().ok()?.round() as i64 }
+        }
+        _ => return None,
+    };
+    (1..=5).contains(&n).then_some(n as u8)
+}
+
 #[cfg(test)]
 pub mod tests {
     use super::*;
+
+    /// Ratings as people write them in a note's properties.
+    #[test]
+    fn a_rating_reads_numbers_and_stars() {
+        let v = |y: &str| serde_yaml::from_str::<Value>(y).unwrap();
+        assert_eq!(rating_of(Some(&v("4"))), Some(4));
+        assert_eq!(rating_of(Some(&v("\"★★★\""))), Some(3));
+        assert_eq!(rating_of(Some(&v("\"4/5\""))), Some(4));
+        assert_eq!(rating_of(Some(&v("9"))), None);
+        assert_eq!(rating_of(None), None);
+    }
     use crate::entry::tests::Plain;
     use crate::net::fake::{Answer, Table};
 

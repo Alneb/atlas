@@ -1,5 +1,7 @@
 //! SFTP (protocol 3) spoken directly over `ssh -s sftp`, one channel per host kept open between calls: a folder's
-//! listing costs a few round trips instead of a new sftp session each time (~1.4 s on a slow host, its session setup). Only what browsing needs: realpath, stat, listing.
+//! listing costs a few round trips instead of a new sftp session each time (~1.4 s on a slow host, its session setup). What browsing needs (realpath, stat, listing) and
+//! an upload (open, write, close): a new sftp session is also one more session on the host, which a busy login node
+//! (many agents' terminals over one connection: sshd's MaxSessions) refuses — sftp then says only "Connection closed".
 //! The channel rides the shared connection (ControlMaster=no: it never becomes one itself; BatchMode: never asks).
 use serde_json::{json, Value};
 use std::collections::HashMap;
@@ -15,7 +17,9 @@ const ANSWER_WAIT: Duration = Duration::from_secs(60);
 // packet types (draft-ietf-secsh-filexfer-02)
 const INIT: u8 = 1;
 const VERSION: u8 = 2;
+const OPEN: u8 = 3;
 const CLOSE: u8 = 4;
+const WRITE: u8 = 6;
 const OPENDIR: u8 = 11;
 const READDIR: u8 = 12;
 const REALPATH: u8 = 16;
@@ -25,6 +29,16 @@ const HANDLE: u8 = 102;
 const NAME: u8 = 104;
 const ATTRS: u8 = 105;
 const EOF: u32 = 1;
+const NO_SUCH_FILE: u32 = 2;
+// OPEN's flags
+const OPEN_WRITE: u32 = 0x02;
+const OPEN_CREATE: u32 = 0x08;
+const OPEN_TRUNCATE: u32 = 0x10;
+const OPEN_EXCLUSIVE: u32 = 0x20;
+/// One WRITE's data: OpenSSH's sftp client sends 32 KiB too, and every server takes it.
+const CHUNK: usize = 32 * 1024;
+/// WRITEs sent before their answers are read: an upload is not one round trip per 32 KiB.
+const IN_FLIGHT: usize = 16;
 
 /// A file's attributes, as far as the explorer needs them.
 #[derive(Debug, Clone, Default, PartialEq)]
@@ -166,12 +180,19 @@ impl Channel {
 
     /// A request written, its id returned: several go out before their answers are read (one round trip for all).
     fn send(&mut self, kind: u8, args: &[&[u8]]) -> Result<u32, String> {
-        let id = self.next;
-        self.next = self.next.wrapping_add(1);
-        let mut p = id.to_be_bytes().to_vec();
+        let mut p = Vec::new();
         for a in args {
             put_str(&mut p, a);
         }
+        self.send_raw(kind, &p)
+    }
+
+    /// A request whose fields are not all strings (OPEN's flags, WRITE's offset): `fields` already encoded.
+    fn send_raw(&mut self, kind: u8, fields: &[u8]) -> Result<u32, String> {
+        let id = self.next;
+        self.next = self.next.wrapping_add(1);
+        let mut p = id.to_be_bytes().to_vec();
+        p.extend(fields);
         self.write(kind, &p)?;
         Ok(id)
     }
@@ -298,6 +319,93 @@ impl Channel {
     }
 }
 
+impl Channel {
+    /// The host's STATUS answer to `id`: Ok for SSH_FX_OK, else the host's refusal.
+    fn ok(&mut self, id: u32, what: &str) -> Result<(), Failure> {
+        match channel(self.recv(id))? {
+            (STATUS, b) => match status(&b) {
+                Failure::Host(0, _) => Ok(()),
+                f => Err(f),
+            },
+            (k, _) => Err(Failure::Channel(format!("sftp: answer {k} to {what}"))),
+        }
+    }
+
+    /// A path as the host names it: absolute as given, else from the login folder ("", "~", "~/x", "x").
+    fn resolve(&mut self, path: &str) -> Result<String, Failure> {
+        if path.starts_with('/') {
+            return Ok(path.to_string());
+        }
+        let rel = match path {
+            "" | "~" => ".".to_string(),
+            p => p.strip_prefix("~/").map_or_else(|| p.to_string(), |rest| format!("./{rest}")),
+        };
+        self.realpath(&rel)
+    }
+
+    /// `data` written to `remote`: created (refused when it exists, unless `replace`), sent in pipelined chunks, closed.
+    fn put(&mut self, remote: &str, data: &mut dyn Read, replace: bool) -> Result<(), Failure> {
+        let flags = OPEN_WRITE | OPEN_CREATE | if replace { OPEN_TRUNCATE } else { OPEN_EXCLUSIVE };
+        let mut f = Vec::new();
+        put_str(&mut f, remote.as_bytes());
+        f.extend(flags.to_be_bytes());
+        f.extend(0u32.to_be_bytes()); // no attributes: the host's default mode
+        let open = channel(self.send_raw(OPEN, &f))?;
+        let handle = match channel(self.recv(open))? {
+            (HANDLE, b) => channel(Reader(&b).bytes())?,
+            (STATUS, b) => return Err(status(&b)),
+            (k, _) => return Err(Failure::Channel(format!("sftp: answer {k} to open"))),
+        };
+        let sent = self.write_all(&handle, data);
+        // closed whether or not every chunk went: the host keeps no open handle behind a failed upload
+        let close = channel(self.send(CLOSE, &[&handle]))?;
+        sent?;
+        self.ok(close, "close")
+    }
+}
+
+impl Channel {
+    /// `data` written through the open `handle` in CHUNK pieces, up to IN_FLIGHT of them unanswered at once.
+    fn write_all(&mut self, handle: &[u8], data: &mut dyn Read) -> Result<(), Failure> {
+        let mut offset = 0u64;
+        let mut pending = std::collections::VecDeque::new();
+        let mut buf = vec![0u8; CHUNK];
+        loop {
+            let n = read_full(data, &mut buf).map_err(|e| Failure::Channel(format!("the file could not be read: {e}")))?;
+            if n > 0 {
+                let mut w = Vec::with_capacity(n + 64);
+                put_str(&mut w, handle);
+                w.extend(offset.to_be_bytes());
+                put_str(&mut w, &buf[..n]);
+                pending.push_back(channel(self.send_raw(WRITE, &w))?);
+                offset += n as u64;
+            }
+            // answers are read in the order the requests went (the server answers in turn)
+            while pending.len() >= IN_FLIGHT || (n == 0 && !pending.is_empty()) {
+                let id = pending.pop_front().expect("pending");
+                self.ok(id, "write")?;
+            }
+            if n == 0 {
+                return Ok(());
+            }
+        }
+    }
+}
+
+/// As many bytes as fit in `buf` (fewer only at the end): a pipe's short reads are not the end of the file.
+fn read_full(r: &mut dyn Read, buf: &mut [u8]) -> std::io::Result<usize> {
+    let mut n = 0;
+    while n < buf.len() {
+        match r.read(&mut buf[n..]) {
+            Ok(0) => break,
+            Ok(k) => n += k,
+            Err(e) if e.kind() == std::io::ErrorKind::Interrupted => {}
+            Err(e) => return Err(e),
+        }
+    }
+    Ok(n)
+}
+
 /// The open channels, one per command line (host and settings); each used by one call at a time.
 type Slot = Arc<Mutex<Option<Channel>>>;
 static CHANNELS: LazyLock<Mutex<HashMap<Vec<String>, Slot>>> = LazyLock::new(Default::default);
@@ -351,6 +459,27 @@ pub fn listing(argv: &[String], path: &str) -> Result<Value, Failure> {
     })
 }
 
+/// A vault file into `folder` on the host over the kept channel → {uploaded} (the remote path), or {exists} when a
+/// file of that name is there and `replace` is not set: nothing is overwritten unasked.
+pub fn upload(argv: &[String], local: &std::path::Path, folder: &str, replace: bool) -> Result<Value, Failure> {
+    let name = local.file_name().map(|n| n.to_string_lossy().into_owned()).ok_or_else(|| Failure::Host(NO_SUCH_FILE, format!("{}: not a file", local.display())))?;
+    with(argv, |ch| {
+        let dir = ch.resolve(folder)?;
+        let remote = if dir == "/" { format!("/{name}") } else { format!("{}/{name}", dir.trim_end_matches('/')) };
+        if !replace {
+            let id = channel(ch.send(STAT, &[remote.as_bytes()]))?;
+            match ch.attrs(id) {
+                Ok(_) => return Ok(json!({ "exists": remote })),
+                Err(Failure::Host(..)) => {} // not there: the usual case
+                Err(f) => return Err(f),
+            }
+        }
+        let mut file = std::fs::File::open(local).map_err(|e| Failure::Host(NO_SUCH_FILE, format!("{}: {e}", local.display())))?;
+        ch.put(&remote, &mut file, replace)?;
+        Ok(json!({ "uploaded": remote }))
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -384,5 +513,26 @@ mod tests {
         assert_eq!(listing(&argv, &format!("{}/data run", root.display())).unwrap()["path"], format!("{}/data run", root.display()));
         assert_eq!(listing(&argv, &format!("{}/notes.md", root.display())).unwrap()["not_dir"], true);
         assert!(matches!(listing(&argv, "/no/such/folder"), Err(Failure::Host(..))));
+    }
+
+    /// An upload over the kept channel: several chunks arrive whole, a second upload of the same name is refused
+    /// (`exists`), and `replace` overwrites it.
+    #[test]
+    fn uploads_a_file_without_overwriting_unasked() {
+        let dir = tempfile::tempdir().unwrap();
+        let Some(argv) = server(dir.path()) else { return eprintln!("no sftp-server here: skipped") };
+        let src = tempfile::tempdir().unwrap();
+        let local = src.path().join("big run.dat");
+        let data: Vec<u8> = (0..(CHUNK * 20 + 123)).map(|i| (i % 251) as u8).collect();
+        std::fs::write(&local, &data).unwrap();
+        std::fs::create_dir(dir.path().join("in")).unwrap();
+        let up = upload(&argv, &local, "in", false).unwrap();
+        assert!(up["uploaded"].as_str().unwrap().ends_with("/in/big run.dat"), "{up}");
+        assert_eq!(std::fs::read(dir.path().join("in/big run.dat")).unwrap(), data);
+        let again = upload(&argv, &local, "in", false).unwrap();
+        assert!(again["exists"].is_string(), "{again}");
+        std::fs::write(&local, b"short").unwrap();
+        upload(&argv, &local, "in", true).unwrap();
+        assert_eq!(std::fs::read(dir.path().join("in/big run.dat")).unwrap(), b"short");
     }
 }
