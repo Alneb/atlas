@@ -5,6 +5,7 @@
 import type { PluginApi } from "../../../../../ui/src/lib/plugin-api";
 import { mountChat } from "../../../../../ui/src/lib/agent-chat/chat";
 import type { ChatSource, Piece } from "../../../../../ui/src/lib/agent-chat/types";
+import { splitRef, withProfile } from "../../../../../ui/src/lib/agent-chat/profiles";
 
 /** Claude Code's own commands, offered after `/` (the vault's and the account's custom ones are added from the helper). */
 const BUILT_IN: [string, string][] = [
@@ -23,18 +24,21 @@ export default async function view(host: HTMLElement, atlas: PluginApi): Promise
   try { arg = JSON.parse(atlas.arg ?? "{}") ?? {}; } catch { /* "conversation": the latest */ }
   let id = arg.id ?? "";
   const tab = arg.tab || "";
+  // a profile's tab runs with that profile's settings (its account folder: where its conversations are)
+  const settings = withProfile(atlas.plugin.settings, "profiles", splitRef(link?.agent ?? "")[1]);
   if (!tab && !id) {
-    const found = (await atlas.helper.call("conversations", {}).catch(() => null)) as { list?: { id: string }[] } | null;
+    const found = (await atlas.helper.call("conversations", { settings }).catch(() => null)) as { list?: { id: string }[] } | null;
     id = found?.list?.[0]?.id ?? "";
   }
-  const custom = (await atlas.helper.call("slash_commands", {}).catch(() => [])) as { name: string; hint?: string }[];
+  const custom = (await atlas.helper.call("slash_commands", { settings }).catch(() => [])) as { name: string; hint?: string }[];
   const source: ChatSource = {
     name: "Claude",
     stopKeys: "\x1b",
+    modeKeys: "\x1b[Z", // Shift+Tab: Claude Code's next permission mode
     commands: [...(Array.isArray(custom) ? custom : []), ...BUILT_IN.map(([name, hint]) => ({ name, hint }))],
     read: async (from, tail, wait) => {
       if (!tab && !id) return { id: "", size: 0, length: 0, skipped: 0, restart: false, more: false, entries: [] };
-      const p = (await atlas.helper.call("transcript", { ...(tab ? { tab } : { id }), from, tail, wait }, { timeout: 30 })) as Piece;
+      const p = (await atlas.helper.call("transcript", { ...(tab ? { tab } : { id }), settings, from, tail, wait }, { timeout: 30 })) as Piece;
       return p;
     },
   };

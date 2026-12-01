@@ -103,6 +103,15 @@ test("quick add shows what the engine understood, in three languages", async ({ 
   await expect(cal.locator(".qprev")).toContainText("all day");
   await page.keyboard.press("Escape");
   await expect(box).toHaveCount(0);
+  // the toolbar's button opens it and hides it again; its ✕ hides it too
+  const button = cal.getByRole("button", { name: "Quick add", exact: true });
+  await button.click();
+  await expect(box).toBeVisible();
+  await button.click();
+  await expect(box).toHaveCount(0);
+  await button.click();
+  await cal.getByRole("button", { name: "Hide quick add" }).click();
+  await expect(box).toHaveCount(0);
   // the key sheet lists the keys from the one command list
   await cal.locator("h1").click();
   await page.keyboard.press("?");

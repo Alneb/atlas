@@ -53,6 +53,8 @@ fn transcript(p: &Value, home: &Path, root: &Path) -> Result<Value, String> {
     out["id"] = json!(codex::id_of(&file).unwrap_or_default());
     out["length"] = json!(length);
     out["skipped"] = json!(skipped);
+    // when the file was last written (ms): a first read of a turn left open long ago is not taken as working
+    out["modified"] = json!(std::fs::metadata(&file).and_then(|m| m.modified()).ok().and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok()).map_or(0, |d| d.as_millis() as u64));
     Ok(out)
 }
 

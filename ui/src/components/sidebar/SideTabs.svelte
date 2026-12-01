@@ -32,7 +32,7 @@
       { label: "Shell", detail: `in ${app.workspace?.name ?? "the vault"}'s folder`, icon: "terminal", hint: keysOf("ui.terminal.new"), run: start("shell") },
       // the AI agents the plugins declare (agent_terminals.rs); without one, where to switch one on
       ...(agents().length
-        ? agents().map((a) => ({ label: `${a.title} session`, detail: `the ${a.plugin} plugin`, icon: "claude" as const, hint: a.id === "claude" ? keysOf("ui.claude.new") : undefined,
+        ? agents().map((a) => ({ label: `${a.title} session`, detail: `the ${a.plugin} plugin`, icon: "claude" as const, hint: a.id === "claude" && !a.profile ? keysOf("ui.claude.new") : undefined,
             run: () => { open({ kind: "terminal", preset: "claude", agent: a.ref, n: nextTerminalN(), title: a.title === "Claude" ? undefined : a.title }); } }))
         : [{ label: "AI agent…", detail: "switch on an agent plugin (Claude) in Settings → Plugins", icon: "claude" as const, run: () => open({ kind: "settings" }) }]),
       ...pluginMenu("terminal", {}), // e.g. the SSH plugin: one row per host

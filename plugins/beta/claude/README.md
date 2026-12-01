@@ -20,9 +20,11 @@ Claude Code as one of Atlas's AI agents, and your Claude plan's usage in the sta
     and answered — reads and searches in a row fold into one "Explored 3 files, 2 searches", edits and writes show
     their diff; thinking folded; at the end of a turn the files it changed, with the lines in and out;
   - while Claude works, a bar with Claude Code's own live status line (read off the terminal's screen, so it moves
-    before the transcript does), the time since you spoke and **Stop** (Escape into the terminal); a permission
-    Claude asks is said there with **Yes** / **No**; the to-do list pinned while unfinished; the context used in the
-    header;
+    before the transcript does), the time since you spoke and **Stop** (Escape into the terminal); whether a turn is
+    going comes from the transcript itself (your message starts one, the `turn_duration` line Claude Code writes ends
+    it); a permission Claude asks is said there with **Yes** / **No**; the to-do list pinned while unfinished; the
+    model, the context used and the permission mode in the header (a click on the mode moves to the next, as
+    Shift+Tab does);
   - a prompt: Enter sends it into `claude` as one paste, Shift+Enter a new line, `/` completes Claude Code's commands
     and your own (`~/.claude/commands`, the vault's `.claude/commands`); sent while Claude works, it waits as a chip
     and goes when the turn ends.
@@ -45,6 +47,19 @@ when a look fails, the last numbers are shown with their age.
   offered.
 - **Account folder** (optional): a Claude Code configuration folder (`CLAUDE_CONFIG_DIR`) to run as another account;
   folders found are offered. Empty: Claude Code's own.
+- **A new tab opens on** (terminal): the terminal, or the rendered conversation with its prompt. Each tab keeps the
+  face last chosen in it.
+- **Sessions** (each becomes Claude Code's own option when set, `options` in plugin.toml; empty: Claude Code's
+  default):
+  - **Model** (`--model`): an alias (opus, sonnet, haiku, fable) or a model's full name.
+  - **Effort** (`--effort`): low, medium, high, xhigh, max.
+  - **Permission mode** (`--permission-mode`): manual, acceptEdits, plan, auto, dontAsk, bypassPermissions.
+  - **Other folders it may work in** (`--add-dir`, one per line).
+  - Advanced: **Added to the system prompt** (`--append-system-prompt`), **Claude in Chrome** (`--chrome`).
+- **Profiles**: more ways to start Claude, each an entry of the terminal's + menu ("Claude · work"): a name and its own
+  account folder, command, model, effort, permission mode, folders and system prompt; an empty field keeps the setting
+  above. A tab keeps its profile across restarts (the tab's agent is `claude/claude@work`); its rendered view reads the
+  conversation from the profile's account. A renamed or removed profile's tabs start with the plugin's own settings.
 - **Look every (minutes)** (2): how often the usage is asked at most; 0: only on "Claude: show usage".
 - **Warn from (%)** (80).
 

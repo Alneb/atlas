@@ -3,4 +3,4 @@
 /**
  * One cell of a Bases table, typed so the UI picks the widget.
  */
-export type BaseCell = { "t": "null" } | { "t": "bool", value: boolean, } | { "t": "num", value: number, } | { "t": "text", value: string, } | { "t": "link", text: string, path: string | null, } | { "t": "date", text: string, } | { "t": "list", items: Array<BaseCell>, };
+export type BaseCell = { "t": "null" } | { "t": "bool", value: boolean, } | { "t": "num", value: number, text?: string, } | { "t": "text", value: string, } | { "t": "link", text: string, path: string | null, } | { "t": "date", text: string, } | { "t": "list", items: Array<BaseCell>, };

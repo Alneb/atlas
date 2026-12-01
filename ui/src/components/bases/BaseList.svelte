@@ -20,7 +20,7 @@
     switch (c.t) {
       case "null": return "";
       case "bool": return c.value ? "✓" : "";
-      case "num": return String(c.value);
+      case "num": return c.text ?? String(c.value);
       case "text": return c.value;
       case "link": case "date": return c.text;
       case "list": return c.items.map(text).join(", ");

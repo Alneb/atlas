@@ -5,7 +5,7 @@
 title = "Codex"
 description = "OpenAI Codex CLI sessions in the terminal with Atlas's tools, their conversation rendered (Super+Alt+K), and the plan's limits in the status bar"
 icon = "terminal"
-version = "0.2.0"
+version = "0.3.0"
 api = 16
 
 [[agent]]
@@ -17,11 +17,18 @@ env = { CODEX_HOME = "{account}" }
 # Codex picks a session's id itself: the plugin's helper finds the session that began in the tab and writes it as the
 # tab's report (engine/src/lib.rs `tab_rollout`); the tab then resumes it after a restart
 resume_session = ["resume", "{session}"]
-session_file = "{account:~/.codex}/sessions/**/rollout-*-{session}.jsonl"
+# `*` after the id: a reverted thread's file (`…-<id>_<rollout>.jsonl`) and one Codex compressed after a week (`.zst`,
+# made plain again when resumed)
+session_file = "{account:~/.codex}/sessions/**/rollout-*-{session}*.jsonl*"
 # Atlas's MCP server, given on the command line (Codex does not read the vault's .mcp.json); `env_vars` passes the tab's
 # agent token on, as Codex starts an MCP server with only a few of its own variables. Off: the setting below.
 mcp = ["-c", 'mcp_servers.atlas.command="atlas"', "-c", 'mcp_servers.atlas.args=["mcp"]', "-c", 'mcp_servers.atlas.env_vars=["ATLAS_AGENT_TOKEN"]']
 send_selection = "@{path} (lines {from}-{to}) "
+# the settings below that become Codex's own options when set (a profile's or the plugin's); given before `resume`,
+# which takes them as the main command does
+options = { model = ["-m", "{model}"], effort = ["-c", 'model_reasoning_effort="{effort}"'], approval = ["-a", "{approval}"], sandbox = ["-s", "{sandbox}"], config_profile = ["-p", "{config_profile}"], search = ["--search"], add_dirs = ["--add-dir", "{add_dirs}"] }
+# each card of the `profiles` setting is one more entry of the terminal's + menu ("Codex · work")
+profiles = "profiles"
 
 [[setting]]
 key = "command"
@@ -42,6 +49,86 @@ label = "Give Codex Atlas's tools"
 kind = "toggle"
 default = true
 hint = "each session gets Atlas's MCP server (search, notes, tasks, bases…) on its command line; off if you registered `atlas mcp` in Codex's config.toml yourself"
+
+[[setting]]
+key = "open_on"
+label = "A new tab opens on"
+kind = "choice"
+choices = ["terminal", "rendered"]
+default = "terminal"
+hint = "what a Codex tab shows first: its terminal, or the rendered conversation with its prompt. The switch at the top of the tab (Super+Alt+K) goes between them; each tab keeps the one last chosen"
+
+[[setting]]
+key = "model"
+label = "Model"
+kind = "text"
+group = "Sessions"
+hint = "the model a new session starts with (gpt-5-codex, gpt-5…); empty: config.toml's. /model changes it inside a session"
+
+[[setting]]
+key = "effort"
+label = "Reasoning effort"
+kind = "choice"
+choices = ["", "minimal", "low", "medium", "high", "xhigh"]
+group = "Sessions"
+hint = "how hard the model reasons; not set: config.toml's"
+
+[[setting]]
+key = "approval"
+label = "Asks before acting"
+kind = "choice"
+choices = ["", "on-request", "never"]
+group = "Sessions"
+hint = "on-request: Codex asks when it wants to go past the sandbox; never: it does not ask (a failure goes back to the model). Not set: config.toml's. /approvals changes it inside a session"
+
+[[setting]]
+key = "sandbox"
+label = "Sandbox"
+kind = "choice"
+choices = ["", "read-only", "workspace-write", "danger-full-access"]
+group = "Sessions"
+hint = "what the commands Codex runs may touch: read-only; workspace-write (the vault and the temp folder); danger-full-access (everything — only where nothing can be lost). Not set: config.toml's"
+
+[[setting]]
+key = "search"
+label = "Web search"
+kind = "toggle"
+group = "Sessions"
+hint = "Codex may search the web (--search)"
+
+[[setting]]
+key = "add_dirs"
+label = "Other folders it may write"
+kind = "list"
+group = "Sessions"
+hint = "folders outside the vault the sandbox lets Codex write (--add-dir), one per line"
+
+[[setting]]
+key = "config_profile"
+label = "config.toml profile"
+kind = "text"
+group = "Sessions"
+advanced = true
+hint = "a `[profiles.<name>]` of Codex's own config.toml to start with (-p): its model, provider, approvals"
+
+[[setting]]
+key = "profiles"
+label = "Profiles"
+kind = "records"
+name = "name"
+add = "Add a profile"
+hint = "more ways to start Codex: each profile is an entry of the terminal's + menu (“Codex · work”) with its own home (another account), model, approvals, sandbox… An empty field keeps the setting above. Tabs keep their profile across restarts."
+fields = [
+  { key = "name", label = "Name", kind = "text", hint = "shown in the + menu: Codex · <name>" },
+  { key = "account", label = "Codex home", kind = "text", hint = "a Codex configuration folder (CODEX_HOME): another account, its own sign-in, config.toml and sessions" },
+  { key = "command", label = "Command", kind = "text", hint = "what this profile runs: codex, a path, a wrapper" },
+  { key = "model", label = "Model", kind = "text" },
+  { key = "effort", label = "Reasoning effort", kind = "choice", choices = ["", "minimal", "low", "medium", "high", "xhigh"] },
+  { key = "approval", label = "Asks before acting", kind = "choice", choices = ["", "on-request", "never"] },
+  { key = "sandbox", label = "Sandbox", kind = "choice", choices = ["", "read-only", "workspace-write", "danger-full-access"] },
+  { key = "config_profile", label = "config.toml profile", kind = "text" },
+  { key = "add_dirs", label = "Other folders it may write", kind = "list" },
+]
 
 [[setting]]
 key = "every"

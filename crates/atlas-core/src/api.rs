@@ -1473,6 +1473,10 @@ pub enum BaseCell {
         /// a whole number goes out as one (`1996`, not `1996.0`)
         #[serde(serialize_with = "whole_or_fraction")]
         value: f64,
+        /// how the column's `format` writes it (`1,234.50`, `42%`); none: the number as it is
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        #[ts(optional)]
+        text: Option<String>,
     },
     Text {
         value: String,
@@ -1502,6 +1506,10 @@ pub struct BaseColumn {
     pub key: Option<String>,
     /// The view's summary of the column (Obsidian's `summaries`), worked out over the rows shown.
     pub summary: Option<ColumnSummary>,
+    /// How its values read (`properties: {note.x: {format}}`): a date or number pattern; none: as they are.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub format: Option<String>,
 }
 
 /// A column's summary and its value as shown under the table.
@@ -1653,6 +1661,9 @@ pub enum ViewEdit {
     BaseFilters { filters: Option<Filter> },
     /// A column's display name, base-wide (Obsidian's `properties: {note.x: {displayName}}`); none: the default.
     DisplayName { column: String, name: Option<String> },
+    /// How a column's values read, base-wide (`properties: {note.x: {format}}`, an Atlas addition): a date or number
+    /// pattern (bases/mod.rs `PropMeta::format`); none: as they are.
+    Format { column: String, format: Option<String> },
     /// A formula of the base, written or replaced (and shown in this view); none: removed, with its column in every view.
     /// `was`: the name it had, renamed (its columns keep their place).
     Formula {

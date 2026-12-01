@@ -5,6 +5,7 @@
 import type { PluginApi } from "../../../../../ui/src/lib/plugin-api";
 import { mountChat } from "../../../../../ui/src/lib/agent-chat/chat";
 import type { ChatSource, Piece } from "../../../../../ui/src/lib/agent-chat/types";
+import { splitRef, withProfile } from "../../../../../ui/src/lib/agent-chat/profiles";
 
 /** Codex's own commands, offered after `/`. */
 const BUILT_IN: [string, string][] = [
@@ -19,7 +20,8 @@ export default async function view(host: HTMLElement, atlas: PluginApi): Promise
   const link = atlas.pane?.terminal;
   let arg: { tab?: string; id?: string } = {};
   try { arg = JSON.parse(atlas.arg ?? "{}") ?? {}; } catch { /* "conversation": the newest */ }
-  const settings = atlas.plugin.settings;
+  // a profile's tab runs with that profile's settings (its Codex home: where its sessions are)
+  const settings = withProfile(atlas.plugin.settings, "profiles", splitRef(link?.agent ?? "")[1]);
   let id = arg.id ?? "";
   const tab = arg.tab || "";
   if (!tab && !id) {

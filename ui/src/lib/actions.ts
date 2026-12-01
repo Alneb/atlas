@@ -279,6 +279,7 @@ export const actions: Action[] = [
   { id: "ui.captures", title: "Captures: triage what was captured", icon: "inbox", run: () => openCaptures() },
   // the vault's trash (`.atlas/trash/`), to look through and restore: the `trash` block alone in a tab
   { id: "ui.trash", title: "Trash: show the vault's trash (restore)", icon: "trash", run: () => void open({ kind: "block", src: "type: trash\n", doc: "", title: "Trash", icon: "trash" }) },
+  { id: "ui.property-variants", title: "Properties: values written several ways (make them one)", icon: "hash", run: () => void open({ kind: "block", src: "type: property-variants\n", doc: "", title: "Property spellings", icon: "hash" }) },
   // what must be done by a day — dated tasks, notes with due:, deadline calendars (lib/deadlines.ts): its page, and its box on Home
   { id: "ui.deadlines", title: "Deadlines: what is due, overdue first", icon: "flag", label: "Deadlines", run: () => void import("./deadlines").then((m) => m.openDeadlines()) },
   { id: "ui.home.addDeadlines", title: "Home: add the deadlines box", icon: "flag", run: () => void import("./deadlines").then((m) => m.addDeadlinesToHome()) },

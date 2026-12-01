@@ -18,7 +18,7 @@ export function register(atlas) {
   // the rendered conversation: the tabs' other face (API 39); outside a Codex tab, in a tab of its own
   const rendered = (session) => atlas.openView(session ? JSON.stringify({ tab: session }) : "conversation", { title: "Codex, rendered", icon: "terminal" });
   if ((atlas.version ?? 0) >= 39 && typeof atlas.terminal?.face === "function") {
-    atlas.terminal.face({ id: "rendered", title: "Rendered", icon: "file-text", view: "view.js" });
+    atlas.terminal.face({ id: "rendered", title: "Rendered", icon: "file-text", view: "view.js", first: atlas.plugin.settings.open_on === "rendered" });
   }
   atlas.registerCommand({
     id: "conversation", title: "Codex: rendered conversation ⇄ terminal",
@@ -30,7 +30,24 @@ export function register(atlas) {
     },
   });
 
-  // the limits: one cell, its tooltip every window with when it resets, a notice once per window past `warn`
+  // Each Codex home its limits are read from: the plugin's own, then each profile with an account of its own (the
+  // `profiles` cards: a card's empty account keeps the plugin's), one per folder.
+  function homes() {
+    const s = settings();
+    const out = [{ name: "", settings: s }];
+    const seen = new Set([String(s.account ?? "").trim()]);
+    for (const card of Array.isArray(s.profiles) ? s.profiles : []) {
+      const account = String(card?.account ?? "").trim();
+      const name = String(card?.name ?? "").trim();
+      if (!name || !account || seen.has(account)) continue;
+      seen.add(account);
+      out.push({ name, settings: { ...s, account } });
+    }
+    return out;
+  }
+
+  // the limits: one cell (the fullest 5-hour window of any home), its tooltip each home's windows with when they
+  // reset, a notice once per window past `warn`
   const cell = atlas.shell.statusItem({ id: "limits", text: "", title: "Codex limits", run: () => void look(true) });
   const told = new Set();
   let looking = false;
@@ -38,23 +55,35 @@ export function register(atlas) {
     if (looking) return;
     looking = true;
     try {
-      const r = await atlas.helper.call("limits", { settings: settings() }, { timeout: 20 });
-      const limits = r?.limits ?? [];
+      const all = await Promise.all(homes().map(async (h) => ({ ...h, r: await atlas.helper.call("limits", { settings: h.settings }, { timeout: 20 }).catch((e) => ({ error: e.message ?? String(e) })) })));
+      const many = all.length > 1;
       const warn = Number(settings().warn ?? 80);
-      if (!limits.length) {
-        cell.set(asked ? "Codex" : "", "Codex has not reported its limits yet: they come with its first answer in a session");
+      const lines = [`Codex — the plan's limits`];
+      let top = null;
+      for (const { name, r } of all) {
+        const limits = r?.limits ?? [];
+        const plan = r?.plan ? ` · ${r.plan}` : "";
+        const credits = r?.credits?.has ? ` · credits${r.credits.unlimited ? " unlimited" : r.credits.balance ? ` ${r.credits.balance}` : ""}` : "";
+        if (many) lines.push("", `${name || "Codex's own home"}${plan}${credits}`);
+        else if (plan || credits) lines.push(`${plan}${credits}`.replace(/^ · /, ""));
+        if (r?.error) { lines.push(`    not read: ${r.error}`); continue; }
+        if (!limits.length) { lines.push("    none reported yet: they come with Codex's first answer"); continue; }
+        for (const l of limits) {
+          lines.push(`    ${l.label.padEnd(8)} ${String(Math.round(l.percent)).padStart(3)} %   ${resetText(l.resets_at)}`);
+          if (!l.weekly && (!top || l.percent > top.l.percent)) top = { name, l };
+          const key = `${name}:${l.label}:${l.resets_at ?? ""}`;
+          if (l.percent >= warn && !told.has(key)) { told.add(key); atlas.toast(`Codex${name ? ` (${name})` : ""}: ${Math.round(l.percent)} % of the ${l.label} limit used`, resetText(l.resets_at), "info"); }
+        }
+        if (r?.as_of) lines.push(`    as Codex reported them ${ago(r.as_of)}`);
+      }
+      lines.push("", "Click: read them again");
+      if (!top) {
+        cell.set(asked ? "Codex" : "", lines.join("\n"));
         if (asked) atlas.toast("Codex limits", "None reported yet: Codex writes them as it answers.");
         return;
       }
-      const top = limits[0];
-      const rows = limits.map((l) => `${l.label.padEnd(8)} ${String(Math.round(l.percent)).padStart(3)} %   ${resetText(l.resets_at)}`);
-      const tip = [`Codex — the plan's limits`, ...rows, "", `As Codex reported them ${ago(r.as_of)}`, "Click: read them again"].join("\n");
-      cell.set(`${top.percent >= warn ? "⚠ " : ""}Codex ${Math.round(top.percent)} %`, tip);
-      for (const l of limits) {
-        const key = `${l.label}:${l.resets_at ?? ""}`;
-        if (l.percent >= warn && !told.has(key)) { told.add(key); atlas.toast(`Codex: ${Math.round(l.percent)} % of the ${l.label} limit used`, resetText(l.resets_at), "info"); }
-      }
-      if (asked) atlas.toast("Codex limits", rows.join("\n"));
+      cell.set(`${top.l.percent >= warn ? "⚠ " : ""}Codex ${Math.round(top.l.percent)} %${many && top.name ? ` · ${top.name}` : ""}`, lines.join("\n"));
+      if (asked) atlas.toast("Codex limits", lines.slice(1, -2).join("\n"));
     } catch (e) {
       cell.set("Codex ?", `Limits not read: ${e.message ?? e}`);
     } finally { looking = false; }

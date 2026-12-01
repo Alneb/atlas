@@ -4,7 +4,8 @@
   // value's shape), the keys the note's `type:` requires and lacks, and "Add a property".
   // Every change is one edit of the editor's text (lib/frontmatter-edit.ts): undo and save as typing.
   import { editRawProperties } from "../lib/editor/live/live-preview.js";
-  import { known, loadKnown, valuesOf } from "../lib/known-properties.svelte";
+  import { known, loadKnown, otherSpellings, valuesOf } from "../lib/known-properties.svelte";
+  import { open as openPane } from "../lib/dock";
   import { errText } from "../lib/text";
   import { tick } from "svelte";
   import type { EditorView } from "@codemirror/view";
@@ -136,6 +137,16 @@
             {:else}<button type="button" class="icon-btn rm" aria-label="Remove {r.key}" title="Remove this property" onclick={() => remove(r.key)}><Icon name="close" size={12} /></button>{/if}
           </div>
           <PropertyField name={r.key} kind={r.kind} value={r.value} spec={spec?.properties[r.key]} values={valuesOf(r.key)} onset={(v) => set(r.key, v)} {onopen} />
+          {#if !r.missing}
+            {@const others = otherSpellings(r.key, r.value)}
+            {#if others.length}
+              <!-- the same value written another way in other notes: a base on one spelling misses the rest -->
+              <button type="button" class="spellings" title="A base or search on one spelling misses the notes with the other: open “Values written several ways” to make them one"
+                onclick={() => void openPane({ kind: "block", src: "type: property-variants\n", doc: "", title: "Property spellings", icon: "hash" })}>
+                Also written {others.map((o) => `“${o.value}” (${o.notes})`).join(", ")}
+              </button>
+            {/if}
+          {/if}
         </div>
       {/each}
       <form class="add" onsubmit={(e) => { e.preventDefault(); void addKey(); }}>
@@ -175,6 +186,8 @@
   .props-panel :global(input[type="number"]) { appearance: textfield; -moz-appearance: textfield; }
   .props-panel :global(input[type="number"]::-webkit-inner-spin-button), .props-panel :global(input[type="number"]::-webkit-outer-spin-button) { -webkit-appearance: none; margin: 0; }
   .row:hover { background: var(--bg-hover); }
+  .spellings { grid-column: 2; justify-self: start; margin: 0 0 2px; padding: 0 6px; border: 0; border-radius: var(--radius-sm); background: none; color: var(--yellow, var(--text-muted)); font: inherit; font-size: calc(11px * var(--ui-scale, 1)); text-align: left; cursor: pointer; }
+  .spellings:hover { background: var(--bg-alt); text-decoration: underline; }
   .row.missing .name { color: var(--text-faint); }
   .key { display: flex; align-items: center; gap: 6px; min-height: calc(20px * var(--ui-scale, 1)); padding-left: 3px; color: var(--text-muted); font-size: calc(11.5px * var(--ui-scale, 1)); }
   .icon { display: inline-grid; place-items: center; flex: none; opacity: .75; }

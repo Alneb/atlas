@@ -141,7 +141,36 @@ pub fn piece(file: &Path, from: u64) -> std::io::Result<Value> {
             out["context"] = json!(c);
         }
     }
+    // whether a turn is going, by the piece's last word on it: the person's message starts one, the `turn_duration`
+    // line Claude Code writes when it ends one ends it (the view's working bar, without guessing from the screen)
+    if let Some(t) = lines.iter().rev().find_map(turn_mark) {
+        out["turn"] = json!(t);
+    }
+    // the permission mode Claude Code writes as it changes (default, acceptEdits, plan, bypassPermissions)
+    if let Some(m) = lines.iter().rev().find_map(|v| if v["type"] == "permission-mode" { v["permissionMode"].as_str() } else { None }) {
+        out["mode"] = json!(m);
+    }
     Ok(out)
+}
+
+/// "working" for the person's own message (not a tool's answer, not Claude Code's bookkeeping), "idle" for the end of a
+/// turn; None for every other line.
+fn turn_mark(v: &Value) -> Option<&'static str> {
+    if v["type"] == "system" && v["subtype"] == "turn_duration" && v["isSidechain"] != true {
+        return Some("idle");
+    }
+    let e = entry(v)?;
+    if e["role"] != "user" {
+        return None;
+    }
+    let said = e["blocks"][0]["text"].as_str().unwrap_or_default().trim_start();
+    if said.starts_with("[Request interrupted") {
+        Some("idle") // Escape: the turn is over
+    } else if said.starts_with("<command-name>") || said.starts_with("<local-command") || said.starts_with("<bash-") {
+        None // a slash command or a `!` command typed in the terminal: no turn of Claude's
+    } else {
+        Some("working")
+    }
 }
 
 /// A reply that counts for the context: not a synthetic one (an interrupted turn's placeholder has no real usage).
@@ -249,6 +278,23 @@ mod tests {
         std::fs::write(t.path().join(format!(".atlas/cache/agent-sessions/{A}.json")), format!(r#"{{"session_id":"{moved}"}}"#)).unwrap();
         assert_eq!(tab_conversation(t.path(), A).as_deref(), Some(moved), "moved by /clear");
         assert_eq!(tab_conversation(t.path(), "../x"), None);
+    }
+
+    #[test]
+    fn a_turn_starts_with_the_persons_message_and_ends_with_its_duration_line() {
+        let t = tempfile::tempdir().unwrap();
+        let file = t.path().join("x.jsonl");
+        let user = |text: &str| json!({ "type": "user", "timestamp": "t", "uuid": "u", "message": { "role": "user", "content": text } });
+        let write = |lines: &[Value]| std::fs::write(&file, lines.iter().map(|l| format!("{l}\n")).collect::<String>()).unwrap();
+        write(&[json!({ "type": "permission-mode", "permissionMode": "plan" }), user("Fix the scroll")]);
+        let p = piece(&file, 0).unwrap();
+        assert_eq!((p["turn"].as_str(), p["mode"].as_str()), (Some("working"), Some("plan")));
+        write(&[user("Fix the scroll"), json!({ "type": "system", "subtype": "turn_duration", "durationMs": 5 })]);
+        assert_eq!(piece(&file, 0).unwrap()["turn"], "idle");
+        write(&[user("Fix the scroll"), user("[Request interrupted by user]")]);
+        assert_eq!(piece(&file, 0).unwrap()["turn"], "idle", "Escape ends it");
+        write(&[json!({ "type": "system", "subtype": "turn_duration" }), user("<command-name>/model</command-name>")]);
+        assert_eq!(piece(&file, 0).unwrap()["turn"], "idle", "a slash command is no turn");
     }
 
     #[test]

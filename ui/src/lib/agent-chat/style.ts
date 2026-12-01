@@ -9,6 +9,10 @@ export const STYLE = `
 .ac-title b { font-weight: 600; }
 .ac-title small { color: var(--text-faint); font-size: .82em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ac-title small.error { color: var(--red); }
+.ac-mode { font: inherit; font-size: .78em; padding: .05em .6em; border-radius: 1em; border: 1px solid var(--border); background: none; color: var(--text-muted); cursor: pointer; white-space: nowrap; }
+.ac-mode:hover:not(:disabled) { color: var(--text); border-color: var(--text-faint); }
+.ac-mode:disabled { cursor: default; }
+.ac-mode.danger { color: var(--red); border-color: color-mix(in srgb, var(--red) 45%, transparent); }
 .ac-meter { display: flex; align-items: center; gap: .45em; font-size: .78em; color: var(--text-muted); font-variant-numeric: tabular-nums; }
 .ac-meter i { width: 4.5em; height: .42em; border-radius: 1em; background: var(--border); overflow: hidden; position: relative; }
 .ac-meter i::after { content: ""; position: absolute; inset: 0 auto 0 0; width: var(--w); background: var(--accent); border-radius: inherit; }

@@ -17,4 +17,8 @@ key: string | null,
 /**
  * The view's summary of the column (Obsidian's `summaries`), worked out over the rows shown.
  */
-summary: ColumnSummary | null, };
+summary: ColumnSummary | null, 
+/**
+ * How its values read (`properties: {note.x: {format}}`): a date or number pattern; none: as they are.
+ */
+format?: string, };

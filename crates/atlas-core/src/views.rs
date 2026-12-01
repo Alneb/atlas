@@ -184,7 +184,7 @@ fn cell_text(c: &BaseCell) -> Option<String> {
     match c {
         BaseCell::Date { text } | BaseCell::Text { value: text } => Some(text.clone()),
         BaseCell::Link { text, path } => Some(path.clone().unwrap_or_else(|| text.clone())),
-        BaseCell::Num { value } => Some(value.to_string()),
+        BaseCell::Num { value, text } => Some(text.clone().unwrap_or_else(|| value.to_string())),
         BaseCell::Bool { value } => Some(value.to_string()),
         BaseCell::List { items } => items.first().and_then(cell_text),
         BaseCell::Null => None,

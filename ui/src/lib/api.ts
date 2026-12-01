@@ -341,6 +341,11 @@ export const api = {
   propertySpec: () => request<import("./types").PropertySpecs>("GET", "/api/properties/spec"),
   /** The properties the vault's notes use, with their commonest values (the panel's completion). */
   knownProperties: () => request<import("./gen/KnownProperty").KnownProperty[]>("GET", "/api/properties/known"),
+  /** Values of one property written several ways (case, a plural), the most used spelling first (property_variants.rs). */
+  propertyVariants: () => request<{ key: string; values: { value: string; notes: number }[]; to: string }[]>("GET", "/api/properties/variants"),
+  /** The notes whose `key` holds one of `from`: written with `to` when `apply`, else only listed. */
+  renamePropertyValue: (key: string, from: string[], to: string, apply: boolean) =>
+    request<{ notes: string[] }>("POST", "/api/properties/rename", { body: { key, from, to, apply } }),
   home: () => request<import("./gen/HomeDoc").HomeDoc>("GET", "/api/home"),
   /** The usage journal (core usage.rs): fire-and-forget, never in the way of what the user did. */
   usage: (e: import("./gen/UsageEvent").UsageEvent) => { void request<void>("POST", "/api/usage", { body: e }).catch(() => {}); },

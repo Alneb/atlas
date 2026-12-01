@@ -20,7 +20,7 @@
 {:else if cell.t === "bool"}
   <span class="check" class:on={cell.value} role="img" aria-label={cell.value ? "checked" : "not checked"}>{#if cell.value}<svg viewBox="0 0 16 16" width="11" height="11" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>{/if}</span>
 {:else if cell.t === "num"}
-  <span class="num">{num(cell.value)}</span>
+  <span class="num">{cell.text ?? num(cell.value)}</span>
 {:else if cell.t === "date" || (cell.t === "text" && isDate(cell.value))}
   {@const raw = cell.t === "date" ? cell.text : cell.value}
   <span class="date" title={dateTip(raw)} data-value={raw}>{showDate(raw)}</span>

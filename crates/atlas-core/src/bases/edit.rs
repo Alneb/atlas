@@ -149,7 +149,11 @@ pub fn edit_view(base_src: &str, view: &str, edit: &ViewEdit) -> Result<String> 
             return to_text(&doc);
         }
         ViewEdit::DisplayName { column, name } => {
-            display_name(&mut doc, column, name.as_deref().map(str::trim).filter(|n| !n.is_empty()));
+            column_field(&mut doc, column, "displayName", name.as_deref().map(str::trim).filter(|n| !n.is_empty()));
+            return to_text(&doc);
+        }
+        ViewEdit::Format { column, format } => {
+            column_field(&mut doc, column, "format", format.as_deref().map(str::trim).filter(|f| !f.is_empty()));
             return to_text(&doc);
         }
         ViewEdit::Formula { name, formula, was } => {
@@ -337,7 +341,7 @@ pub fn edit_view(base_src: &str, view: &str, edit: &ViewEdit) -> Result<String> 
                 set(&mut views[i], "order", Value::Sequence(o));
             }
         }
-        ViewEdit::BaseFilters { .. } | ViewEdit::DisplayName { .. } => unreachable!("handled above"),
+        ViewEdit::BaseFilters { .. } | ViewEdit::DisplayName { .. } | ViewEdit::Format { .. } => unreachable!("handled above"),
     }
     to_text(&doc)
 }
@@ -362,8 +366,9 @@ fn column_key(id: &str) -> String {
     }
 }
 
-/// Sets (or clears) `properties.<column>.displayName`, dropping the other spellings of the same column.
-fn display_name(doc: &mut Value, column: &str, name: Option<&str>) {
+/// Sets (or clears) `properties.<column>.<field>` (`displayName`, `format`), dropping the other spellings of the same
+/// column (their fields kept under the one).
+fn column_field(doc: &mut Value, column: &str, field: &str, value: Option<&str>) {
     let key = column_key(column);
     let mut props = doc.get("properties").and_then(Value::as_mapping).cloned().unwrap_or_default();
     let mut meta = Mapping::new();
@@ -376,12 +381,12 @@ fn display_name(doc: &mut Value, column: &str, name: Option<&str>) {
         }
         !same
     });
-    match name {
-        Some(n) => {
-            meta.insert("displayName".into(), n.into());
+    match value {
+        Some(v) => {
+            meta.insert(field.into(), v.into());
         }
         None => {
-            meta.remove("displayName");
+            meta.remove(field);
         }
     }
     if !meta.is_empty() {
@@ -508,6 +513,16 @@ mod tests {
         assert_eq!(pictured["views"][0]["image"], "note.cover");
         assert_eq!(one["views"].as_sequence().unwrap().len(), 1);
         assert!(edit_view(BASE, "Open", &ViewEdit::Remove).is_err(), "the last view stays");
+    }
+
+    #[test]
+    fn a_columns_format_is_kept_beside_its_name() {
+        let src = "properties:\n  status:\n    displayName: State\nviews: [{type: table, name: V}]\n";
+        let set: Value = serde_yaml::from_str(&edit_view(src, "V", &ViewEdit::Format { column: "status".into(), format: Some("0.0".into()) }).unwrap()).unwrap();
+        assert_eq!(set["properties"], serde_yaml::from_str::<Value>("{note.status: {displayName: State, format: '0.0'}}").unwrap());
+        let text = edit_view(&serde_yaml::to_string(&set).unwrap(), "V", &ViewEdit::Format { column: "note.status".into(), format: None }).unwrap();
+        let cleared: Value = serde_yaml::from_str(&text).unwrap();
+        assert_eq!(cleared["properties"], serde_yaml::from_str::<Value>("{note.status: {displayName: State}}").unwrap(), "cleared: the name stays");
     }
 
     #[test]

@@ -1048,6 +1048,33 @@ async fn properties_known_get(State(st): S) -> Result<Json<Vec<crate::property_s
     Ok(Json(with_ws(&st, |ws| Ok(crate::property_spec::known(ws.root(), &ws.config()?))).await?))
 }
 
+/// `GET /api/properties/variants`: values of one property written several ways (case, a plural), the most used
+/// spelling offered as the one to keep (property_variants.rs) — the "values written several ways" dialog.
+async fn properties_variants_get(State(st): S) -> Result<Json<Vec<crate::property_variants::Variants>>> {
+    Ok(Json(with_ws(&st, |ws| Ok(crate::property_variants::find(ws.root(), &ws.config()?))).await?))
+}
+
+#[derive(serde::Deserialize)]
+struct PropertyRename {
+    key: String,
+    from: Vec<String>,
+    to: String,
+    /// false: only say which notes would change
+    #[serde(default)]
+    apply: bool,
+}
+
+/// `POST /api/properties/rename { key, from, to, apply }` → `{ notes }`: the notes whose `key` holds one of `from`,
+/// written with `to` when `apply` (each through its own frontmatter edit), else only listed.
+async fn properties_rename_post(State(st): S, Json(r): Json<PropertyRename>) -> Result<Json<serde_json::Value>> {
+    let apply = r.apply;
+    let notes = with_ws(&st, move |ws| crate::property_variants::rename(&ws, &r.key, &r.from, &r.to, r.apply)).await?;
+    if apply && !notes.is_empty() {
+        st.bus.publish(Event::Fs { paths: notes.clone() });
+    }
+    Ok(Json(serde_json::json!({ "notes": notes })))
+}
+
 async fn link_mention_post(State(st): S, Json(m): Json<LinkMention>) -> Result<StatusCode> {
     let src = m.source.clone();
     with_ws(&st, move |ws| {
@@ -2824,6 +2851,8 @@ fn router(state: Arc<AppState>) -> Router {
         .route("/api/note/merge-template", post(merge_template_post))
         .route("/api/properties/spec", get(properties_spec_get))
         .route("/api/properties/known", get(properties_known_get))
+        .route("/api/properties/variants", get(properties_variants_get))
+        .route("/api/properties/rename", post(properties_rename_post))
         .route("/api/git/log", get(git_log_get))
         .route("/api/git/commit", get(git_commit_get).post(git_commit_post))
         .route("/api/git/status", get(git_status_get))

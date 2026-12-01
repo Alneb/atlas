@@ -64,7 +64,7 @@ export function register(atlas) {
   // On an older app, the API 36 button opens that tab's conversation beside it.
   const faces = (atlas.version ?? 0) >= 39 && typeof atlas.terminal?.face === "function";
   const rendered = (session) => atlas.openView(session ? JSON.stringify({ tab: session }) : "conversation", { title: "Claude, rendered", icon: "claude" });
-  if (faces) atlas.terminal.face({ id: "rendered", title: "Rendered", icon: "file-text", view: "view.js" });
+  if (faces) atlas.terminal.face({ id: "rendered", title: "Rendered", icon: "file-text", view: "view.js", first: atlas.plugin.settings.open_on === "rendered" });
   else if ((atlas.version ?? 0) >= 36 && atlas.terminal?.button) {
     atlas.terminal.button({ id: "rendered", title: "Rendered conversation (Super+Alt+K)", icon: "file-text", run: (tab) => rendered(tab.session) });
   }

@@ -48,4 +48,16 @@ send_selection?: string,
  * `.mcp.json` as Claude Code does (Codex: `-c mcp_servers.atlas.…`); settings filled, put right after the command's
  * own words. Left out when the plugin's setting `mcp` is false.
  */
-mcp: Array<string>, };
+mcp: Array<string>, 
+/**
+ * Arguments a setting adds when it has a value (`model = ["--model", "{model}"]`), put after the command's own words
+ * and `mcp`: empty text, a false toggle or a missing setting adds nothing, a true toggle its arguments as written,
+ * a list its arguments once per item (`{key}` the item). How a profile chooses a model, a permission mode, folders.
+ */
+options: { [key in string]: Array<string> }, 
+/**
+ * The plugin's `records` setting holding the agent's profiles (`profiles`): each card a `name` and the settings it
+ * changes (an account, a model, a permission mode…), an empty field keeping the plugin's own. Each profile is one
+ * more entry of the + menu (`<plugin>/<id>@<name>`); its tabs start with the plugin's settings and the card's on top.
+ */
+profiles?: string, };

@@ -90,7 +90,7 @@ pub fn rename(ws: &Workspace, key: &str, from: &[String], to: &str, apply: bool)
     let mut paths: Vec<String> = index
         .parsed
         .iter()
-        .filter(|(_, p)| p.props.iter().any(|(k, v)| k == key && texts(v).into_iter().any(|s| gone(s))))
+        .filter(|(_, p)| p.props.iter().any(|(k, v)| k == key && texts(v).into_iter().any(&gone)))
         .map(|(path, _)| path.clone())
         .collect();
     paths.sort();

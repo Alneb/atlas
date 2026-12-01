@@ -41,6 +41,8 @@
 
   let menu = $state<MenuAt | null>(null);
   let dialog = $state<{ column: string; label: string } | null>(null);
+  // the column whose format is being written (Format…)
+  let formatting = $state<{ column: string; label: string; format: string; kind: "date" | "number" } | null>(null);
   let editing = $state<{ path: string; col: number } | null>(null);
 
   // --- columns: width, order, menu -----------------------------------------------------------------------------------
@@ -76,6 +78,18 @@
   const move = (from: number, to: number) => { if (to >= 0 && to < ids.length && from !== to) onedit({ op: "order", columns: reorder(ids, from, to) }); };
   const sortedBy = (id: string) => view.sort[0]?.property === id ? view.sort[0].direction : null;
 
+  /** Whether column `i` holds numbers or dates (its property's kind, else what its cells are: a formula's), the
+   *  columns a format applies to. */
+  function formatKind(i: number): "date" | "number" | null {
+    const k = kindOf(view.columns[i].id);
+    if (k === "number") return "number";
+    if (k === "date" || k === "datetime") return "date";
+    const cells = view.rows.slice(0, 50).map((r) => r.cells[i]).map((c) => (c?.t === "list" ? c.items[0] : c)).filter((c) => c && c.t !== "null");
+    if (cells.length && cells.every((c) => c!.t === "num")) return "number";
+    if (cells.length && cells.every((c) => c!.t === "date")) return "date";
+    return null;
+  }
+
   function headerMenu(e: MouseEvent, i: number) {
     const c = view.columns[i];
     const items: MenuItem[] = [
@@ -87,6 +101,9 @@
       { label: "Move left", icon: "arrow-left", disabled: i === 0, run: () => move(i, i - 1) },
       { label: "Move right", icon: "arrow-right", disabled: i === ids.length - 1, run: () => move(i, i + 1) },
       { label: "Rename…", icon: "edit", run: () => (dialog = { column: c.id, label: c.label }) });
+    // a column of numbers or dates: how its values read (a pattern; the values themselves stay as they are)
+    const kind = formatKind(i);
+    if (kind) items.push({ label: c.format ? `Format: ${c.format}…` : "Format…", icon: "hash", run: () => (formatting = { column: c.id, label: c.label, format: c.format ?? "", kind }) });
     if (c.width) items.push({ label: "Reset the width", icon: "refresh", run: () => onedit({ op: "width", column: c.id, width: null }) });
     items.push("sep", { label: `Hide “${c.label}”`, icon: "eye", disabled: ids.length === 1, run: () => onedit({ op: "hide", column: c.id }) });
     menu = below(e, items);
@@ -222,6 +239,11 @@
 </div>
 
 {#if menu}<ContextMenu x={menu.x} y={menu.y} items={menu.items} onclose={() => (menu = null)} />{/if}
+{#if formatting}
+  <InputDialog title="How “{formatting.label}” reads (every view)" value={formatting.format}
+    hint={formatting.kind === "date" ? "A date pattern: YYYY-MM-DD, MMM YYYY, D MMM, YY.MM-DD, dddd… Empty: as written." : "A number pattern: 0 (whole), 0.00, #,##0 (thousands), 0% (times 100), $0.00, 0 kg… Empty: as it is."}
+    onsubmit={(v) => { const f = formatting!; formatting = null; onedit({ op: "format", column: f.column, format: v.trim() || null }); }} oncancel={() => (formatting = null)} />
+{/if}
 {#if dialog}
   <InputDialog title="Name of the column “{dialog.label}” (every view)" value={dialog.label} onsubmit={(v) => { const d = dialog!; dialog = null; onedit({ op: "display_name", column: d.column, name: v || null }); }} oncancel={() => (dialog = null)} />
 {/if}

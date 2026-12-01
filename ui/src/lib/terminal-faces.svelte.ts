@@ -5,7 +5,9 @@
 // draws: it mounts the plugin's view module with the tab.
 import type { IconName } from "./panes";
 
-export interface TerminalFace { plugin: string; id: string; title: string; icon?: IconName; view: string }
+/** `first`: a tab of the plugin's agents that has no choice kept yet opens on this face, not on the terminal (the
+ *  plugin's "open on" setting). */
+export interface TerminalFace { plugin: string; id: string; title: string; icon?: IconName; view: string; first?: boolean }
 
 export const terminalFaces = $state<TerminalFace[]>([]);
 
@@ -18,15 +20,16 @@ export function addTerminalFace(f: TerminalFace): () => void {
   };
 }
 
-/** Which face a tab shows ("" the terminal), kept per tab across reloads of the window. */
+/** Which face a tab shows ("" the terminal), kept per tab across reloads of the window; undefined: no choice made in
+ *  it yet (it opens on its plugin's `first` face, else the terminal). */
 const KEY = "atlas.terminal-face";
-export function shownFace(tab: string): string {
-  try { return (JSON.parse(localStorage.getItem(KEY) ?? "{}") as Record<string, string>)[tab] ?? ""; } catch { return ""; }
+export function shownFace(tab: string): string | undefined {
+  try { return (JSON.parse(localStorage.getItem(KEY) ?? "{}") as Record<string, string>)[tab]; } catch { return undefined; }
 }
 export function keepFace(tab: string, face: string): void {
   try {
     const all = JSON.parse(localStorage.getItem(KEY) ?? "{}") as Record<string, string>;
-    if (face) all[tab] = face; else delete all[tab];
+    all[tab] = face; // "" kept too: the terminal chosen over a `first` face
     localStorage.setItem(KEY, JSON.stringify(all));
   } catch { /* storage off: for this run only */ }
 }

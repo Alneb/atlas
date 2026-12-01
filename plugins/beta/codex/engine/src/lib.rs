@@ -43,10 +43,13 @@ pub fn rollouts(home: &Path) -> Vec<(u64, PathBuf)> {
     out
 }
 
-/// A rollout's session id: from its name (`…-<uuid>.jsonl`).
+/// A rollout's session (thread) id, from its name as Codex writes it: `rollout-<YYYY-MM-DDThh-mm-ss>-<uuid>.jsonl`, or
+/// `…-<uuid>_<rollout uuid>.jsonl` once a thread was reverted (the same thread, another file).
 pub fn id_of(file: &Path) -> Option<String> {
-    let stem = file.file_stem()?.to_string_lossy().into_owned();
-    let id = stem.get(stem.len().checked_sub(36)?..)?.to_string();
+    let name = file.file_name()?.to_string_lossy().into_owned();
+    let core = name.strip_prefix("rollout-")?.strip_suffix(".jsonl")?;
+    let ids = core.get(20..)?;
+    let id = ids.split_once('_').map_or(ids, |(thread, _)| thread).to_string();
     is_id(&id).then_some(id)
 }
 
@@ -65,7 +68,36 @@ fn same_dir(a: &str, b: &Path) -> bool {
     canon(Path::new(a.trim_end_matches('/'))) == canon(b)
 }
 
-/// The rollout an Atlas tab holds: the one its report names (`.atlas/cache/agent-sessions/<tab>.json`), else — Codex
+/// The rollout the Codex running in an Atlas tab has open for writing, found through /proc (Linux): the process whose
+/// environment has `ATLAS_AGENT_TAB=<tab>` (the core gives it to every agent terminal) and a file descriptor on a
+/// rollout. Exact where the time-based guess is not: two tabs started together, or `/new` moving the tab to a new
+/// session. Several open (a turn closing one as another begins): the latest written. None elsewhere, or before Codex
+/// wrote its first line (it creates the file on the first message).
+fn open_rollout(tab: &str) -> Option<PathBuf> {
+    let want = format!("ATLAS_AGENT_TAB={tab}");
+    let mut found: Vec<(std::time::SystemTime, PathBuf)> = Vec::new();
+    for proc_dir in std::fs::read_dir("/proc").ok()?.flatten() {
+        let name = proc_dir.file_name();
+        if !name.to_string_lossy().bytes().all(|b| b.is_ascii_digit()) {
+            continue;
+        }
+        let Ok(env) = std::fs::read(proc_dir.path().join("environ")) else { continue };
+        if !env.split(|&b| b == 0).any(|kv| kv == want.as_bytes()) {
+            continue;
+        }
+        for fd in std::fs::read_dir(proc_dir.path().join("fd")).into_iter().flatten().flatten() {
+            let Ok(target) = std::fs::read_link(fd.path()) else { continue };
+            if id_of(&target).is_some() && target.extension().is_some_and(|x| x == "jsonl") {
+                let at = std::fs::metadata(&target).and_then(|m| m.modified()).unwrap_or(std::time::UNIX_EPOCH);
+                found.push((at, target));
+            }
+        }
+    }
+    found.into_iter().max_by_key(|(at, _)| *at).map(|(_, f)| f)
+}
+
+/// The rollout an Atlas tab holds: the one its Codex has open (`open_rollout`, written as the tab's report when it
+/// changed), else the one its report names (`.atlas/cache/agent-sessions/<tab>.json`), else — Codex
 /// chooses its own ids, so a new tab's is found — the first session started in this vault since the tab's program
 /// started (`started`, ms) that no other tab has claimed, which is then written as the tab's report (so the tab resumes
 /// it after a restart: plugin.toml's `resume_session`).
@@ -75,6 +107,19 @@ pub fn tab_rollout(root: &Path, home: &Path, tab: &str, started: u64) -> Option<
     }
     let reports = root.join(".atlas/cache/agent-sessions");
     let report = reports.join(format!("{tab}.json"));
+    let write_report = |file: &Path| {
+        if let Some(id) = id_of(file) {
+            let line = json!({ "session_id": id }).to_string();
+            if std::fs::read_to_string(&report).ok().as_deref() != Some(line.as_str()) {
+                let _ = std::fs::create_dir_all(&reports);
+                let _ = std::fs::write(&report, line);
+            }
+        }
+    };
+    if let Some(open) = open_rollout(tab) {
+        write_report(&open);
+        return Some(open);
+    }
     let all = rollouts(home);
     let reported = std::fs::read_to_string(&report).ok().and_then(|t| serde_json::from_str::<Value>(&t).ok()).and_then(|v| v["session_id"].as_str().map(str::to_string));
     if let Some(id) = reported.filter(|id| is_id(id)) {
@@ -100,10 +145,7 @@ pub fn tab_rollout(root: &Path, home: &Path, tab: &str, started: u64) -> Option<
         .collect();
     fresh.sort_by_key(|(began, _)| *began);
     let (_, file) = fresh.into_iter().next()?;
-    if let Some(id) = id_of(&file) {
-        let _ = std::fs::create_dir_all(&reports);
-        let _ = std::fs::write(&report, json!({ "session_id": id }).to_string());
-    }
+    write_report(&file);
     Some(file)
 }
 
@@ -143,11 +185,21 @@ pub fn piece(file: &Path, from: u64) -> std::io::Result<Value> {
     let size = start + end as u64;
     let lines: Vec<Value> = String::from_utf8_lossy(&buf).lines().filter_map(|l| serde_json::from_str::<Value>(l).ok()).collect();
     let mut entries = Vec::new();
-    let (mut model, mut context) = (Value::Null, Value::Null);
+    let (mut model, mut context, mut turn, mut mode) = (Value::Null, Value::Null, Value::Null, Value::Null);
     for v in &lines {
         let (kind, p) = unwrap(v);
         match kind {
-            "turn_context" => if let Some(m) = p["model"].as_str() { model = json!(m) },
+            "turn_context" => {
+                if let Some(m) = p["model"].as_str() {
+                    // the reasoning effort beside the model, as Codex's own status line has it
+                    model = json!(match p["effort"].as_str() { Some(e) => format!("{m} · {e}"), None => m.to_string() });
+                }
+                // what Codex may do unasked: the approval policy ("on-request", "never"…)
+                if let Some(a) = p["approval_policy"].as_str() { mode = json!(a) }
+            }
+            // a turn begins and ends (`task_*`, `turn_*` in newer wire formats): the view's working bar, exactly
+            "event_msg" if matches!(p["type"].as_str(), Some("task_started" | "turn_started")) => turn = json!("working"),
+            "event_msg" if matches!(p["type"].as_str(), Some("task_complete" | "turn_complete" | "turn_aborted")) => turn = json!("idle"),
             "event_msg" if p["type"] == "token_count" => {
                 let info = &p["info"];
                 let window = info["model_context_window"].as_f64().unwrap_or(0.0);
@@ -163,6 +215,8 @@ pub fn piece(file: &Path, from: u64) -> std::io::Result<Value> {
     let mut out = json!({ "size": size, "restart": restart, "more": read == PIECE && size < len, "entries": entries });
     if !model.is_null() { out["model"] = model; }
     if !context.is_null() { out["context"] = context; }
+    if !turn.is_null() { out["turn"] = turn; }
+    if !mode.is_null() { out["mode"] = mode; }
     Ok(out)
 }
 
@@ -214,7 +268,7 @@ fn output(o: &Value) -> (String, bool) {
     let parsed = o.as_str().and_then(|s| serde_json::from_str::<Value>(s).ok().filter(Value::is_object));
     let o = parsed.as_ref().unwrap_or(o);
     match o {
-        Value::String(s) => (s.clone(), false),
+        Value::String(s) => plain_output(s),
         Value::Array(parts) => (parts.iter().filter_map(|p| p["text"].as_str()).collect::<Vec<_>>().join("\n"), false),
         Value::Object(_) => {
             let text = o["output"].as_str().or(o["content"].as_str()).map(str::to_string).unwrap_or_else(|| o.to_string());
@@ -223,6 +277,24 @@ fn output(o: &Value) -> (String, bool) {
         }
         _ => (String::new(), false),
     }
+}
+
+/// A command's output as Codex now writes it, plain text under a header: `Exit code: 1` (or `Process exited with code
+/// 1`), `Wall time: …`, … then `Output:` and the output. The output alone, failed when the code is not 0; text
+/// without that header is returned whole.
+fn plain_output(s: &str) -> (String, bool) {
+    let Some(at) = s.find("Output:\n").or_else(|| s.ends_with("Output:").then_some(s.len() - 7)) else { return (s.to_string(), false) };
+    let head = &s[..at];
+    let known = head.lines().all(|l| {
+        let l = l.trim();
+        l.is_empty() || ["Exit code:", "Process exited with code", "Wall time:", "Chunk ID:", "Process running with", "Original token count:", "Total output lines:"].iter().any(|k| l.starts_with(k))
+    });
+    if !known {
+        return (s.to_string(), false);
+    }
+    let code = head.lines().find_map(|l| l.trim().strip_prefix("Exit code:").or_else(|| l.trim().strip_prefix("Process exited with code")).and_then(|c| c.trim().parse::<i64>().ok()));
+    let body = s[at..].strip_prefix("Output:").unwrap_or_default().strip_prefix('\n').unwrap_or_default();
+    (body.to_string(), code.is_some_and(|c| c != 0))
 }
 
 /// One line of the rollout as an entry, or None for what the view does not draw.
@@ -299,7 +371,10 @@ pub fn limits(home: &Path) -> Value {
             Some(json!({ "label": label, "percent": percent, "resets_at": resets, "weekly": minutes >= 1440 }))
         };
         let list: Vec<Value> = [one(&rl["primary"], "session"), one(&rl["secondary"], "week")].into_iter().flatten().collect();
-        return json!({ "limits": list, "as_of": at });
+        // the plan ("plus", "pro"…) and its credits, when Codex says (credits go on once a limit is reached)
+        let credits = &rl["credits"];
+        let credits = credits.is_object().then(|| json!({ "has": credits["has_credits"], "unlimited": credits["unlimited"], "balance": credits["balance"] }));
+        return json!({ "limits": list, "as_of": at, "plan": rl["plan_type"], "credits": credits });
     }
     json!({ "limits": [], "as_of": null })
 }
@@ -366,6 +441,38 @@ mod tests {
         let other = "1b41ad3f-16d6-454e-956a-8cbf0de58e52";
         assert_eq!(tab_rollout(&vault, &home, other, started), None, "claimed by the first tab");
         assert_eq!(tab_rollout(&vault, &home, tab, 0), Some(file), "the report holds");
+    }
+
+    #[test]
+    fn todays_codex_plain_outputs_turns_and_reverted_files_are_read() {
+        // a command's output as plain text under Codex's header: the output alone, a non-zero code a failure
+        assert_eq!(plain_output("Exit code: 0\nWall time: 0.1 seconds\nOutput:\na.md\n"), ("a.md\n".to_string(), false));
+        assert_eq!(plain_output("Chunk ID: 3\nWall time: 0.0012 seconds\nProcess exited with code 2\nOutput:\nno such file"), ("no such file".to_string(), true));
+        assert_eq!(plain_output("Process running with session ID 7\nWall time: 1.0 seconds\nOutput:\n"), (String::new(), false));
+        assert_eq!(plain_output("Success. Updated the following files:\nM a.md\n"), ("Success. Updated the following files:\nM a.md\n".to_string(), false), "no header: whole");
+        assert_eq!(plain_output("Notes:\nOutput:\nx"), ("Notes:\nOutput:\nx".to_string(), false), "an unknown header is text");
+
+        let t = tempfile::tempdir().unwrap();
+        let file = t.path().join(format!("rollout-2026-12-01T10-00-00-{A}.jsonl"));
+        let lines = [
+            json!({ "timestamp": "t", "type": "turn_context", "payload": { "model": "gpt-5-codex", "effort": "high", "approval_policy": "on-request", "cwd": "/v" } }),
+            json!({ "timestamp": "t", "type": "event_msg", "payload": { "type": "task_started", "turn_id": "1" } }),
+            json!({ "timestamp": "t", "type": "response_item", "payload": { "type": "function_call", "name": "exec_command", "arguments": "{\"cmd\":\"cargo test\"}", "call_id": "c9" } }),
+            json!({ "timestamp": "t", "type": "response_item", "payload": { "type": "function_call_output", "call_id": "c9", "output": "Exit code: 101\nWall time: 3 seconds\nOutput:\nfailed" } }),
+        ];
+        let text: String = lines.iter().map(|l| format!("{l}\n")).collect();
+        std::fs::write(&file, &text).unwrap();
+        let p = piece(&file, 0).unwrap();
+        assert_eq!((p["turn"].as_str(), p["model"].as_str(), p["mode"].as_str()), (Some("working"), Some("gpt-5-codex · high"), Some("on-request")));
+        let e = p["entries"].as_array().unwrap();
+        assert_eq!(e[0]["blocks"][0]["input"]["cmd"], "cargo test");
+        assert_eq!((e[1]["blocks"][0]["text"].as_str(), e[1]["blocks"][0]["error"].as_bool()), (Some("failed"), Some(true)));
+        std::fs::write(&file, format!("{text}{}\n", json!({ "timestamp": "t", "type": "event_msg", "payload": { "type": "task_complete" } }))).unwrap();
+        assert_eq!(piece(&file, p["size"].as_u64().unwrap()).unwrap()["turn"], "idle");
+
+        // a reverted thread's file keeps the thread's id first
+        let rid = "2b41ad3f-16d6-454e-956a-8cbf0de58e52";
+        assert_eq!(id_of(Path::new(&format!("/x/rollout-2026-12-01T10-00-00-{A}_{rid}.jsonl"))).as_deref(), Some(A));
     }
 
     #[test]

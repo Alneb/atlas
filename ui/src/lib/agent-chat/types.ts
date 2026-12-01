@@ -30,6 +30,12 @@ export interface Piece {
   /** what the agent says of itself, when its transcript has it: the model, the context used (0–1) */
   model?: string;
   context?: number;
+  /** when the file was last written (ms since 1970), when the helper says */
+  modified?: number;
+  /** whether the agent's turn is going, when this piece says (a turn's start or end line in the transcript) */
+  turn?: "working" | "idle";
+  /** what the agent may do unasked, when this piece says (Claude Code's permission mode, Codex's approval policy) */
+  mode?: string;
 }
 
 /** What the view is told by the plugin that mounts it. */
@@ -43,4 +49,6 @@ export interface ChatSource {
   commands?: { name: string; hint?: string }[];
   /** The keys that stop the agent's turn in its terminal (Escape for Claude Code and Codex). */
   stopKeys?: string;
+  /** The keys that move the agent to its next permission mode (Claude Code's Shift+Tab); none: the mode is only shown. */
+  modeKeys?: string;
 }

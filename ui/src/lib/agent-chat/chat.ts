@@ -41,11 +41,14 @@ export function mountChat(host: HTMLElement, atlas: PluginApi, source: ChatSourc
   // --- the frame -----------------------------------------------------------------------------------------------
   const title = el("b", "", source.name);
   const sub = el("small", "", "");
+  // the permission mode, when not the default: a chip (a click moves Claude Code to its next mode, as Shift+Tab does)
+  const mode = el("button", "ac-mode", "");
+  mode.hidden = true;
   const meter = el("div", "ac-meter");
   meter.hidden = true;
   const head = el("header", "ac-head");
   const titles = el("div", "ac-title");
-  titles.append(title, sub);
+  titles.append(title, sub, mode);
   head.append(titles, meter);
   const list = el("div", "ac-list");
   const scroller = el("div", "ac-scroll");
@@ -127,21 +130,27 @@ export function mountChat(host: HTMLElement, atlas: PluginApi, source: ChatSourc
   let lastRole = "";
   let lastBlock: Block["kind"] | "" = "";
 
-  function closeTurn(): void {
-    if (turn && changes.size) {
-      const box = el("div", "ac-changes");
-      let added = 0, removed = 0;
-      for (const c of changes.values()) { added += c.added; removed += c.removed; }
-      box.append(el("span", "ac-changes-sum", `${changes.size} file${changes.size === 1 ? "" : "s"} changed`), el("span", "add", `+${added}`), el("span", "del", `−${removed}`));
-      for (const [p, c] of changes) {
-        const chip = el("button", "ac-chip", p.split("/").pop() ?? p);
-        chip.title = `${p}\n+${c.added} −${c.removed}${vaultPath(p) ? "\nClick: open it" : ""}`;
-        chip.addEventListener("click", () => openPath(p));
-        box.append(chip);
-      }
-      turn.append(box);
+  let changesBox: HTMLElement | null = null; // the turn's "N files changed" strip, once drawn
+  /** The files the turn changed, with lines in and out, at the end of the turn: drawn when the turn ends (or the next
+   *  begins), redrawn in place when a later read adds to it. */
+  function drawChanges(): void {
+    if (!turn || !changes.size) return;
+    const box = changesBox ?? el("div", "ac-changes");
+    changesBox = box;
+    let added = 0, removed = 0;
+    for (const c of changes.values()) { added += c.added; removed += c.removed; }
+    box.replaceChildren(el("span", "ac-changes-sum", `${changes.size} file${changes.size === 1 ? "" : "s"} changed`), el("span", "add", `+${added}`), el("span", "del", `−${removed}`));
+    for (const [p, c] of changes) {
+      const chip = el("button", "ac-chip", p.split("/").pop() ?? p);
+      chip.title = `${p}\n+${c.added} −${c.removed}${vaultPath(p) ? "\nClick: open it" : ""}`;
+      chip.addEventListener("click", () => openPath(p));
+      box.append(chip);
     }
-    turn = null; rail = null; group = null; changes = new Map(); pending = [];
+    turn.append(box); // at the end, after what came since it was drawn
+  }
+  function closeTurn(): void {
+    drawChanges();
+    turn = null; rail = null; group = null; changes = new Map(); pending = []; changesBox = null;
   }
   function newTurn(): HTMLElement {
     closeTurn();
@@ -257,17 +266,22 @@ export function mountChat(host: HTMLElement, atlas: PluginApi, source: ChatSourc
   }
   let working = false;
   let grewAt = 0;
-  /** Whether the agent's turn is still going: its last line is the person's, a step, or an answer to a step, and the
-   *  file grew lately; or the terminal shows the program's "esc to interrupt". */
+  /** The transcript's own word on the turn (a start or end line), once a piece said it. */
+  let turnSaid: "working" | "idle" | null = null;
+  /** Whether the agent's turn is still going: the terminal shows the program's "esc to interrupt"; else the transcript
+   *  says so (its turn lines); else, for a transcript without them, its last line is the person's, a step, or an answer
+   *  to a step. Past STALE_MS without the file growing, a turn left open is taken as over (the program stopped). */
   function looksBusy(screenSaysBusy: boolean): boolean {
     if (screenSaysBusy) return true;
     if (Date.now() - grewAt > STALE_MS) return false;
+    if (turnSaid) return turnSaid === "working";
     return lastRole === "user" || lastRole === "tool" || (lastRole === "assistant" && (lastBlock === "tool" || lastBlock === "thinking"));
   }
   const liveLine = (lines: string[]) => lines.map((l) => l.trim()).reverse().find((l) => /esc to (interrupt|cancel)/i.test(l)) ?? "";
   /** The program's own status line, its frame and hints taken off: "✻ Percolating… (12s · ↑ 3.1k tokens)". */
   const tidy = (l: string) => l.replace(/[│╭╮╰╯─]/g, "").replace(/\s*[·(]?\s*esc to (interrupt|cancel)\)?/i, "").replace(/\s+/g, " ").trim();
   function setWorking(on: boolean, live: string): void {
+    if (working && !on) drawChanges(); // the turn ended: what it changed
     working = on;
     status.hidden = !on;
     root.classList.toggle("working", on);
@@ -305,6 +319,16 @@ export function mountChat(host: HTMLElement, atlas: PluginApi, source: ChatSourc
     ask.replaceChildren(el("i", "ac-ask-dot"), q, ...buttons);
   }
   stop.addEventListener("click", () => link?.keys(source.stopKeys ?? "\x1b"));
+  if (link && source.modeKeys) mode.addEventListener("click", () => link.keys(source.modeKeys!));
+  else mode.disabled = true;
+  /** "bypassPermissions" → "bypass permissions"; the default mode is not shown. */
+  function drawMode(m: string): void {
+    const words = m.replace(/([a-z])([A-Z])/g, "$1 $2").replace(/[-_]/g, " ").toLowerCase();
+    mode.hidden = !m || m === "default";
+    mode.textContent = words;
+    mode.classList.toggle("danger", /bypass|never|danger|full/i.test(m));
+    mode.title = `What ${source.name} may do without asking: ${words}${source.modeKeys && link ? "\nClick: the next mode (as Shift+Tab in the terminal)" : ""}`;
+  }
   stop.hidden = !link;
 
   // --- the prompt ------------------------------------------------------------------------------------------------
@@ -401,12 +425,14 @@ export function mountChat(host: HTMLElement, atlas: PluginApi, source: ChatSourc
   // --- reading -----------------------------------------------------------------------------------------------------
   let size = 0, whole = false, gone = false, id = "";
   const visible = () => root.isConnected && root.offsetParent !== null;
-  function reset(): void { size = 0; closeTurn(); list.replaceChildren(); steps.clear(); lastPlan = null; lastRole = ""; lastBlock = ""; }
+  function reset(): void { size = 0; closeTurn(); list.replaceChildren(); steps.clear(); lastPlan = null; lastRole = ""; lastBlock = ""; turnSaid = null; }
   async function readOnce(wait: number): Promise<void> {
     const first = size === 0;
     const p: Piece = await source.read(size, first && !whole ? TAIL_BYTES : 0, first ? 0 : wait);
     if (gone) return;
-    if (id && p.id && p.id !== id) { reset(); }
+    // the tab moved to another conversation (Claude's /clear, Codex's /new): this piece was read at the old one's offset,
+    // so it is dropped and the new one read from its start
+    if (id && p.id && p.id !== id) { id = p.id; reset(); return readOnce(0); }
     id = p.id || id;
     if (p.restart) reset();
     if (first && p.skipped > 0) {
@@ -421,11 +447,15 @@ export function mountChat(host: HTMLElement, atlas: PluginApi, source: ChatSourc
       if (was || first) requestAnimationFrame(toEnd);
       else { newSince += p.entries.length; jump.textContent = `↓ ${newSince} new`; jump.classList.add("on"); }
     } else if (first) grewAt = p.length ? Date.now() - STALE_MS / 2 : 0;
+    // a first read knows when the file last grew when the helper says (a turn left open an hour ago is over)
+    if (first && p.modified) grewAt = p.modified;
     if (first) list.querySelector(".ac-empty")?.remove();
     if (!list.querySelector(".ac-turn, .ac-compact")) list.append(el("div", "ac-empty", `Nothing said in this conversation yet.${link ? " Write below to start." : ""}`));
     else list.querySelector(".ac-empty")?.remove();
     size = p.size;
     if (p.model) sub.textContent = p.model;
+    if (p.turn) turnSaid = p.turn;
+    if (p.mode) drawMode(p.mode);
     if (typeof p.context === "number") {
       meter.hidden = false;
       const pc = Math.round(p.context * 100);
@@ -433,6 +463,7 @@ export function mountChat(host: HTMLElement, atlas: PluginApi, source: ChatSourc
       meter.title = `Context used: ${pc}% of the window${pc >= 80 ? " — the agent will compact soon" : ""}`;
       meter.classList.toggle("high", pc >= 80);
     }
+    if (!working && !looksBusy(false)) drawChanges(); // a finished turn read (an old conversation, a read-only tab)
     if (p.more) return readOnce(0);
   }
   async function loop(): Promise<void> {

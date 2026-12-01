@@ -291,8 +291,9 @@ export interface PluginApi {
     /** (v39) Another face of this plugin's own agents' terminal tabs, drawn in the tab in place of the terminal: a
      *  switch in the tab's corner goes between "Terminal" and each face. `view` is a module of the plugin's (as for
      *  `openView`); it gets `atlas.pane.terminal` (TerminalLink) to type into the program, which keeps running under
-     *  it. Removed with the plugin. */
-    face(f: { id: string; title: string; icon?: string; view: string }): () => void;
+     *  it. `first`: a tab with no choice kept yet opens on this face (a plugin's "open on" setting; ignored before it
+     *  was added). Removed with the plugin. */
+    face(f: { id: string; title: string; icon?: string; view: string; first?: boolean }): () => void;
   };
   /** The file explorer (lib/file-sources.svelte.ts). `source(def)`: this plugin's places (hosts, servers) in it, one
    *  source per plugin, its local copies in `.atlas/remote/<plugin id>/`; `explore({ source?, place?, path? })` opens it

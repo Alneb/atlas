@@ -1160,27 +1160,87 @@ fn open_outside(url: &str) {
     }
 }
 
-/// The installed program is replaced by every rebuild (docs/scripts/auto-install.sh), but a running
-/// window keeps the old one: when the file on disk changes, say so once per new build — a toast
-/// through the core's own `notify` command, so the UI needs nothing new.
+/// A newer Atlas installed while this one runs: said once per new install, through the core's own `notify` command
+/// (a toast and the system's notification), naming the version when it can be read. Two ways to see it:
+/// - **the Flatpak** (how the desktop is installed): an update deploys a new commit beside the running one, whose
+///   `/app` never changes, so the file never does either. The running commit (`/.flatpak-info`, `app-commit`) is
+///   compared with the one the host has installed now (`flatpak info --show-commit`, through `flatpak-spawn --host`),
+///   every two minutes;
+/// - **anything else** (a build installed by hand, a package): the program's file on disk changes, every 20 s.
 fn watch_for_update(base: String) {
     let Ok(exe) = std::env::current_exe() else { return };
-    let stamp = |p: &std::path::Path| std::fs::metadata(p).and_then(|m| m.modified()).ok();
-    let mut seen = stamp(&exe);
+    let flatpak = atlas_core::platform::host::sandboxed().then(flatpak_running).flatten();
     tauri::async_runtime::spawn(async move {
+        let mut told: Option<String> = None;
+        let stamp = |p: &std::path::Path| std::fs::metadata(p).and_then(|m| m.modified()).ok();
+        let mut seen = stamp(&exe);
         loop {
-            tokio::time::sleep(std::time::Duration::from_secs(20)).await;
-            let now = stamp(&exe);
-            if now.is_none() || now == seen {
-                continue; // mid-install the file may be missing for a moment
+            tokio::time::sleep(std::time::Duration::from_secs(if flatpak.is_some() { 120 } else { 20 })).await;
+            let new = match &flatpak {
+                Some((id, running)) => {
+                    let id = id.clone();
+                    let installed = tokio::task::spawn_blocking(move || flatpak_installed(&id)).await.ok().flatten();
+                    match installed {
+                        // the host's install moved on: a new version, said once
+                        Some((commit, version)) if commit != *running => Some((commit, version)),
+                        _ => None,
+                    }
+                }
+                None => {
+                    let now = stamp(&exe);
+                    if now.is_none() || now == seen {
+                        None // mid-install the file may be missing for a moment
+                    } else {
+                        seen = now;
+                        Some((format!("{now:?}"), None))
+                    }
+                }
+            };
+            let Some((key, version)) = new else { continue };
+            if told.as_deref() == Some(key.as_str()) {
+                continue;
             }
-            seen = now;
-            let body = r#"{"args":{"title":"Atlas was updated","body":"A new build is installed. Restart Atlas to use it."}}"#;
-            if let Err(e) = post(&base, "/api/cmd/notify", body).await {
+            told = Some(key);
+            let title = match &version {
+                Some(v) => format!("Atlas {v} is installed"),
+                None => "Atlas was updated".to_string(),
+            };
+            let body = format!("This window still runs {}. Quit Atlas and start it again to use the new one (open notes are saved; terminals end).", env!("CARGO_PKG_VERSION"));
+            let req = serde_json::json!({ "args": { "title": title, "body": body } }).to_string();
+            if let Err(e) = post(&base, "/api/cmd/notify", &req).await {
                 eprintln!("atlas-app: update notice not shown: {e}");
             }
         }
     });
+}
+
+/// In the Flatpak: the app's id and the commit this process runs (`/.flatpak-info`).
+fn flatpak_running() -> Option<(String, String)> {
+    let info = std::fs::read_to_string("/.flatpak-info").ok()?;
+    let field = |key: &str| info.lines().find_map(|l| l.strip_prefix(key)).map(|v| v.trim().to_string()).filter(|v| !v.is_empty());
+    Some((field("name=")?, field("app-commit=")?))
+}
+
+/// The commit and version of the app the host has installed now, read on the host: `flatpak info --show-commit`, and
+/// the newest `<release version="…">` of the deploy's metainfo (`flatpak info` itself prints no version for it).
+fn flatpak_installed(id: &str) -> Option<(String, Option<String>)> {
+    let host = |args: &[&str]| -> Option<String> {
+        let out = std::process::Command::new("flatpak-spawn").arg("--host").args(args).output().ok()?;
+        out.status.success().then(|| String::from_utf8_lossy(&out.stdout).trim().to_string())
+    };
+    let commit = host(&["flatpak", "info", "--show-commit", id]).filter(|c| !c.is_empty())?;
+    let version = host(&["flatpak", "info", "--show-location", id])
+        .and_then(|at| host(&["cat", &format!("{at}/files/share/metainfo/{id}.metainfo.xml")]))
+        .and_then(|xml| release_version(&xml));
+    Some((commit, version))
+}
+
+/// The first (newest) `<release version="…">` of a metainfo file.
+fn release_version(xml: &str) -> Option<String> {
+    let at = xml.find("<release ")?;
+    let rest = &xml[at..xml[at..].find('>').map_or(xml.len(), |e| at + e)];
+    let v = rest.split("version=\"").nth(1)?.split('"').next()?;
+    (!v.is_empty()).then(|| v.to_string())
 }
 
 /// A bare HTTP POST to the core on localhost (no HTTP client dependency for one request); with the core's key when it
@@ -1246,6 +1306,13 @@ fn dev_ui(core: &str, key: Option<&str>) -> anyhow::Result<DevUi> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_newest_release_of_a_metainfo_is_its_version() {
+        let xml = r#"<component><releases><release version="0.5.3" date="2026-12-01"/><release version="0.5.2"/></releases></component>"#;
+        assert_eq!(release_version(xml).as_deref(), Some("0.5.3"));
+        assert_eq!(release_version("<component/>"), None);
+    }
 
     #[test]
     fn webview2_finds_its_proxy_through_winhttp_and_keeps_wrys_defaults() {

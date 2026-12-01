@@ -2558,9 +2558,9 @@ function er(t, n) {
 }
 K(["click"]);
 // plugins/stable/dav/ui/src/App.svelte
-var tr = q("<button class=\"tool svelte-1i74804\" title=\"Side panel (s)\" aria-label=\"Side panel\"><!></button>"), nr = q("<span class=\"spin svelte-1i74804\" aria-label=\"Working\"></span>"), rr = q("<option> </option>"), ir = q("<select class=\"vsel svelte-1i74804\" aria-label=\"View\"></select>"), ar = q("<button> </button>"), or = q("<div class=\"seg svelte-1i74804\" role=\"group\" aria-label=\"View\"></div>"), sr = q("<button class=\"tool svelte-1i74804\" title=\"Sync now (r)\" aria-label=\"Sync\"><!></button> <button class=\"tool svelte-1i74804\" title=\"All commands (Ctrl+K)\" aria-label=\"All commands\"><!></button>", 1), cr = q("<span class=\"qprev svelte-1i74804\"><b class=\"svelte-1i74804\"> </b> </span>"), lr = q("<div class=\"quick svelte-1i74804\"><!> <input placeholder=\"lunch with Ana tomorrow 13:00 · examen 15 nov · réunion lundi à 10h @ D3\" aria-label=\"Quick add\" class=\"svelte-1i74804\"/> <!> <!> <button class=\"atlas-btn primary\">Add</button></div>"), ur = q("<div class=\"placing svelte-1i74804\" role=\"status\"><span class=\"tbox svelte-1i74804\" aria-hidden=\"true\"></span> <span class=\"ptext svelte-1i74804\">Time-block <b> </b>: drag over the hours it takes, or click where it starts</span> <button class=\"atlas-btn\">Cancel</button></div>"), dr = q("<aside class=\"side svelte-1i74804\" aria-label=\"Calendars\"><!></aside>"), fr = q("<div class=\"atlas-notice error\"> <div class=\"actions\"><button class=\"atlas-btn\">Try again</button><button class=\"atlas-btn\">Settings…</button></div></div>"), pr = q("<div class=\"atlas-notice\">No calendar account yet: add one in Settings (its server address, user name and app password; as many as you have) — or subscribe to a public calendar there.<div class=\"actions\"><button class=\"atlas-btn primary\">Settings…</button></div></div>"), mr = q("<button class=\"fab svelte-1i74804\" aria-label=\"New event\" title=\"New event (c)\"><!></button>"), hr = q("<div class=\"popscrim svelte-1i74804\" role=\"presentation\"></div> <!>", 1), gr = q("<div tabindex=\"-1\" role=\"application\" aria-label=\"Calendar\"><header class=\"top svelte-1i74804\"><!> <button class=\"atlas-btn today svelte-1i74804\" title=\"Today (t)\">Today</button> <div class=\"nav svelte-1i74804\"><button class=\"tool svelte-1i74804\" title=\"Previous (k)\" aria-label=\"Previous\"><!></button> <button class=\"tool svelte-1i74804\" title=\"Next (j)\" aria-label=\"Next\"><!></button></div> <h1 class=\"svelte-1i74804\"> </h1> <!> <span class=\"grow svelte-1i74804\"></span> <div><!> <input aria-label=\"Search events\" class=\"svelte-1i74804\"/></div> <!> <button class=\"tool svelte-1i74804\" title=\"Quick add in words (q)\" aria-label=\"Quick add\"><!></button> <!></header> <!> <!> <div class=\"body svelte-1i74804\"><!> <main class=\"view svelte-1i74804\"><!> <!></main></div> <!> <!> <!> <!> <!></div>"), _r = {
+var tr = q("<button class=\"tool svelte-1i74804\" title=\"Side panel (s)\" aria-label=\"Side panel\"><!></button>"), nr = q("<span class=\"spin svelte-1i74804\" aria-label=\"Working\"></span>"), rr = q("<option> </option>"), ir = q("<select class=\"vsel svelte-1i74804\" aria-label=\"View\"></select>"), ar = q("<button> </button>"), or = q("<div class=\"seg svelte-1i74804\" role=\"group\" aria-label=\"View\"></div>"), sr = q("<button class=\"tool svelte-1i74804\" title=\"Sync now (r)\" aria-label=\"Sync\"><!></button> <button class=\"tool svelte-1i74804\" title=\"All commands (Ctrl+K)\" aria-label=\"All commands\"><!></button>", 1), cr = q("<span class=\"qprev svelte-1i74804\"><b class=\"svelte-1i74804\"> </b> </span>"), lr = q("<div class=\"quick svelte-1i74804\"><!> <input placeholder=\"lunch with Ana tomorrow 13:00 · examen 15 nov · réunion lundi à 10h @ D3\" aria-label=\"Quick add\" class=\"svelte-1i74804\"/> <!> <!> <button class=\"atlas-btn primary\">Add</button> <button class=\"tool qclose svelte-1i74804\" title=\"Hide quick add (Esc)\" aria-label=\"Hide quick add\"><!></button></div>"), ur = q("<div class=\"placing svelte-1i74804\" role=\"status\"><span class=\"tbox svelte-1i74804\" aria-hidden=\"true\"></span> <span class=\"ptext svelte-1i74804\">Time-block <b> </b>: drag over the hours it takes, or click where it starts</span> <button class=\"atlas-btn\">Cancel</button></div>"), dr = q("<aside class=\"side svelte-1i74804\" aria-label=\"Calendars\"><!></aside>"), fr = q("<div class=\"atlas-notice error\"> <div class=\"actions\"><button class=\"atlas-btn\">Try again</button><button class=\"atlas-btn\">Settings…</button></div></div>"), pr = q("<div class=\"atlas-notice\">No calendar account yet: add one in Settings (its server address, user name and app password; as many as you have) — or subscribe to a public calendar there.<div class=\"actions\"><button class=\"atlas-btn primary\">Settings…</button></div></div>"), mr = q("<button class=\"fab svelte-1i74804\" aria-label=\"New event\" title=\"New event (c)\"><!></button>"), hr = q("<div class=\"popscrim svelte-1i74804\" role=\"presentation\"></div> <!>", 1), gr = q("<div tabindex=\"-1\" role=\"application\" aria-label=\"Calendar\"><header class=\"top svelte-1i74804\"><!> <button class=\"atlas-btn today svelte-1i74804\" title=\"Today (t)\">Today</button> <div class=\"nav svelte-1i74804\"><button class=\"tool svelte-1i74804\" title=\"Previous (k)\" aria-label=\"Previous\"><!></button> <button class=\"tool svelte-1i74804\" title=\"Next (j)\" aria-label=\"Next\"><!></button></div> <h1 class=\"svelte-1i74804\"> </h1> <!> <span class=\"grow svelte-1i74804\"></span> <div><!> <input aria-label=\"Search events\" class=\"svelte-1i74804\"/></div> <!> <button aria-label=\"Quick add\"><!></button> <!></header> <!> <!> <div class=\"body svelte-1i74804\"><!> <main class=\"view svelte-1i74804\"><!> <!></main></div> <!> <!> <!> <!> <!></div>"), _r = {
 	hash: "svelte-1i74804",
-	code: ".calendar.svelte-1i74804:focus {outline:none;}.calendar.svelte-1i74804 {position:relative;height:100%;display:grid;grid-template-rows:auto auto 1fr;color:var(--text);background:var(--bg);font-size:calc(14px * var(--ui-scale, 1));container-type:inline-size;overflow:hidden;}.top.svelte-1i74804 {grid-row:1;display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--border);min-width:0;}h1.svelte-1i74804 {margin:0 0 0 4px;font-size:1.2em;font-weight:600;color:var(--heading);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:6em;flex:0 1 auto;}.nav.svelte-1i74804 {display:flex;}.grow.svelte-1i74804 {flex:1;}.today.svelte-1i74804 {flex:none;}.tool.svelte-1i74804 {all:unset;cursor:pointer;padding:6px;border-radius:var(--radius-sm);color:var(--text-muted);display:grid;place-items:center;min-width:24px;min-height:24px;flex:none;}.tool.svelte-1i74804:hover {background:var(--bg-hover);color:var(--text);}.tool.svelte-1i74804:focus-visible, .seg.svelte-1i74804 button:where(.svelte-1i74804):focus-visible, .fab.svelte-1i74804:focus-visible {outline:2px solid var(--accent);outline-offset:-2px;}.search.svelte-1i74804 {display:flex;align-items:center;gap:6px;background:var(--bg-hover);border:1px solid transparent;border-radius:var(--radius);padding:0 8px;color:var(--text-faint);width:200px;flex:0 1 auto;min-width:70px;}.search.svelte-1i74804:focus-within, .search.on.svelte-1i74804 {border-color:var(--accent);background:var(--bg);color:var(--text);}.search.svelte-1i74804 input:where(.svelte-1i74804) {all:unset;flex:1;min-width:0;padding:6px 0;color:var(--text);}.search.svelte-1i74804 input:where(.svelte-1i74804)::placeholder {color:var(--text-faint);}.seg.svelte-1i74804 {display:flex;border:1px solid var(--border-strong);border-radius:var(--radius-sm);overflow:hidden;flex:none;}.seg.svelte-1i74804 button:where(.svelte-1i74804) {all:unset;cursor:pointer;padding:4px 10px;font-size:0.86em;color:var(--text-muted);}.seg.svelte-1i74804 button:where(.svelte-1i74804) + button:where(.svelte-1i74804) {border-left:1px solid var(--border);}.seg.svelte-1i74804 button:where(.svelte-1i74804):hover {background:var(--bg-hover);color:var(--text);}.seg.svelte-1i74804 button.on:where(.svelte-1i74804) {background:var(--accent-soft);color:var(--accent-strong);font-weight:600;}.vsel.svelte-1i74804 {appearance:none;-webkit-appearance:none;font:inherit;color:var(--text);background-color:var(--bg);border:1px solid var(--border-strong);border-radius:var(--radius-sm);padding:4px 26px 4px 8px;flex:none;background-image:linear-gradient(45deg, transparent 50%, var(--text-muted) 50%), linear-gradient(135deg, var(--text-muted) 50%, transparent 50%);background-position:calc(100% - 14px) 50%, calc(100% - 9px) 50%;background-size:5px 5px;background-repeat:no-repeat;}.spin.svelte-1i74804 {width:12px;height:12px;border-radius:50%;border:2px solid var(--border-strong);border-top-color:var(--accent); animation: svelte-1i74804-spin 0.8s linear infinite;flex:none;}\n  @keyframes svelte-1i74804-spin { to { transform: rotate(360deg); } }\n  @media (prefers-reduced-motion: reduce) {.spin.svelte-1i74804 { animation: none;} }.quick.svelte-1i74804 {grid-row:2;display:flex;align-items:center;gap:10px;padding:8px 14px;border-bottom:1px solid var(--border);background:var(--bg-alt);color:var(--accent-strong);min-width:0;flex-wrap:wrap;}.quick.svelte-1i74804 input:where(.svelte-1i74804) {all:unset;flex:1 1 260px;min-width:0;color:var(--text);font-size:1.02em;padding:4px 0;}.quick.svelte-1i74804 input:where(.svelte-1i74804)::placeholder {color:var(--text-faint);}.qprev.svelte-1i74804 {color:var(--text-muted);font-size:0.9em;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}.qprev.svelte-1i74804 b:where(.svelte-1i74804) {color:var(--text);}.body.svelte-1i74804 {grid-row:3;display:flex;min-height:0;}.placing.svelte-1i74804 {grid-row:2;display:flex;align-items:center;gap:10px;padding:8px 14px;border-bottom:1px solid var(--border);background:var(--accent-soft);color:var(--text);min-width:0;flex-wrap:wrap;}.ptext.svelte-1i74804 {flex:1 1 240px;min-width:0;overflow-wrap:anywhere;}.placing.svelte-1i74804 .tbox:where(.svelte-1i74804) {width:11px;height:11px;border:1.5px solid var(--accent-strong);border-radius:3px;flex:none;box-sizing:border-box;}.side.svelte-1i74804 {flex:none;width:248px;border-right:1px solid var(--border);background:var(--bg-alt);min-height:0;}.view.svelte-1i74804 {flex:1;min-width:0;min-height:0;position:relative;display:flex;flex-direction:column;}.view.svelte-1i74804 > * {flex:1;min-height:0;}.view.svelte-1i74804 > .atlas-notice {flex:none;margin:10px 14px;}.popscrim.svelte-1i74804 {position:absolute;inset:0;z-index:49;}.fab.svelte-1i74804 {all:unset;cursor:pointer;position:absolute;right:18px;bottom:22px;z-index:40;width:52px;height:52px;border-radius:16px;display:grid;place-items:center;background:var(--accent);color:var(--accent-fg);box-shadow:var(--shadow-md, 0 6px 18px rgba(0,0,0,.3));}.narrow.svelte-1i74804 .top:where(.svelte-1i74804) {flex-wrap:wrap;row-gap:6px;padding:8px;}.narrow.svelte-1i74804 h1:where(.svelte-1i74804) {order:10;flex-basis:100%;margin:0;font-size:1.05em;}.narrow.svelte-1i74804 .search:where(.svelte-1i74804) {width:auto;flex:1 1 60px;min-width:60px;}\n  @container (max-width: 1100px) {.seg.svelte-1i74804 button:where(.svelte-1i74804) {padding:4px 7px;} }"
+	code: ".calendar.svelte-1i74804:focus {outline:none;}.calendar.svelte-1i74804 {position:relative;height:100%;display:grid;grid-template-rows:auto auto 1fr;color:var(--text);background:var(--bg);font-size:calc(14px * var(--ui-scale, 1));container-type:inline-size;overflow:hidden;}.top.svelte-1i74804 {grid-row:1;display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--border);min-width:0;}h1.svelte-1i74804 {margin:0 0 0 4px;font-size:1.2em;font-weight:600;color:var(--heading);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:6em;flex:0 1 auto;}.nav.svelte-1i74804 {display:flex;}.grow.svelte-1i74804 {flex:1;}.today.svelte-1i74804 {flex:none;}.tool.svelte-1i74804 {all:unset;cursor:pointer;padding:6px;border-radius:var(--radius-sm);color:var(--text-muted);display:grid;place-items:center;min-width:24px;min-height:24px;flex:none;}.tool.svelte-1i74804:hover {background:var(--bg-hover);color:var(--text);}.tool.on.svelte-1i74804 {background:var(--bg-hover);color:var(--accent);}.qclose.svelte-1i74804 {margin-left:-4px;}.tool.svelte-1i74804:focus-visible, .seg.svelte-1i74804 button:where(.svelte-1i74804):focus-visible, .fab.svelte-1i74804:focus-visible {outline:2px solid var(--accent);outline-offset:-2px;}.search.svelte-1i74804 {display:flex;align-items:center;gap:6px;background:var(--bg-hover);border:1px solid transparent;border-radius:var(--radius);padding:0 8px;color:var(--text-faint);width:200px;flex:0 1 auto;min-width:70px;}.search.svelte-1i74804:focus-within, .search.on.svelte-1i74804 {border-color:var(--accent);background:var(--bg);color:var(--text);}.search.svelte-1i74804 input:where(.svelte-1i74804) {all:unset;flex:1;min-width:0;padding:6px 0;color:var(--text);}.search.svelte-1i74804 input:where(.svelte-1i74804)::placeholder {color:var(--text-faint);}.seg.svelte-1i74804 {display:flex;border:1px solid var(--border-strong);border-radius:var(--radius-sm);overflow:hidden;flex:none;}.seg.svelte-1i74804 button:where(.svelte-1i74804) {all:unset;cursor:pointer;padding:4px 10px;font-size:0.86em;color:var(--text-muted);}.seg.svelte-1i74804 button:where(.svelte-1i74804) + button:where(.svelte-1i74804) {border-left:1px solid var(--border);}.seg.svelte-1i74804 button:where(.svelte-1i74804):hover {background:var(--bg-hover);color:var(--text);}.seg.svelte-1i74804 button.on:where(.svelte-1i74804) {background:var(--accent-soft);color:var(--accent-strong);font-weight:600;}.vsel.svelte-1i74804 {appearance:none;-webkit-appearance:none;font:inherit;color:var(--text);background-color:var(--bg);border:1px solid var(--border-strong);border-radius:var(--radius-sm);padding:4px 26px 4px 8px;flex:none;background-image:linear-gradient(45deg, transparent 50%, var(--text-muted) 50%), linear-gradient(135deg, var(--text-muted) 50%, transparent 50%);background-position:calc(100% - 14px) 50%, calc(100% - 9px) 50%;background-size:5px 5px;background-repeat:no-repeat;}.spin.svelte-1i74804 {width:12px;height:12px;border-radius:50%;border:2px solid var(--border-strong);border-top-color:var(--accent); animation: svelte-1i74804-spin 0.8s linear infinite;flex:none;}\n  @keyframes svelte-1i74804-spin { to { transform: rotate(360deg); } }\n  @media (prefers-reduced-motion: reduce) {.spin.svelte-1i74804 { animation: none;} }.quick.svelte-1i74804 {grid-row:2;display:flex;align-items:center;gap:10px;padding:8px 14px;border-bottom:1px solid var(--border);background:var(--bg-alt);color:var(--accent-strong);min-width:0;flex-wrap:wrap;}.quick.svelte-1i74804 input:where(.svelte-1i74804) {all:unset;flex:1 1 260px;min-width:0;color:var(--text);font-size:1.02em;padding:4px 0;}.quick.svelte-1i74804 input:where(.svelte-1i74804)::placeholder {color:var(--text-faint);}.qprev.svelte-1i74804 {color:var(--text-muted);font-size:0.9em;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}.qprev.svelte-1i74804 b:where(.svelte-1i74804) {color:var(--text);}.body.svelte-1i74804 {grid-row:3;display:flex;min-height:0;}.placing.svelte-1i74804 {grid-row:2;display:flex;align-items:center;gap:10px;padding:8px 14px;border-bottom:1px solid var(--border);background:var(--accent-soft);color:var(--text);min-width:0;flex-wrap:wrap;}.ptext.svelte-1i74804 {flex:1 1 240px;min-width:0;overflow-wrap:anywhere;}.placing.svelte-1i74804 .tbox:where(.svelte-1i74804) {width:11px;height:11px;border:1.5px solid var(--accent-strong);border-radius:3px;flex:none;box-sizing:border-box;}.side.svelte-1i74804 {flex:none;width:248px;border-right:1px solid var(--border);background:var(--bg-alt);min-height:0;}.view.svelte-1i74804 {flex:1;min-width:0;min-height:0;position:relative;display:flex;flex-direction:column;}.view.svelte-1i74804 > * {flex:1;min-height:0;}.view.svelte-1i74804 > .atlas-notice {flex:none;margin:10px 14px;}.popscrim.svelte-1i74804 {position:absolute;inset:0;z-index:49;}.fab.svelte-1i74804 {all:unset;cursor:pointer;position:absolute;right:18px;bottom:22px;z-index:40;width:52px;height:52px;border-radius:16px;display:grid;place-items:center;background:var(--accent);color:var(--accent-fg);box-shadow:var(--shadow-md, 0 6px 18px rgba(0,0,0,.3));}.narrow.svelte-1i74804 .top:where(.svelte-1i74804) {flex-wrap:wrap;row-gap:6px;padding:8px;}.narrow.svelte-1i74804 h1:where(.svelte-1i74804) {order:10;flex-basis:100%;margin:0;font-size:1.05em;}.narrow.svelte-1i74804 .search:where(.svelte-1i74804) {width:auto;flex:1 1 60px;min-width:60px;}\n  @container (max-width: 1100px) {.seg.svelte-1i74804 button:where(.svelte-1i74804) {padding:4px 7px;} }"
 };
 function vr(r, i) {
 	E(i, !0), me(r, _r);
@@ -2718,15 +2718,21 @@ function vr(r, i) {
 				detail: Jn(e.keys).join("  ·  ") || void 0,
 				section: e.group
 			})),
-			onpick: (e) => Gn.find((t) => t.id === e)?.run(s, be)
+			onpick: (e) => Gn.find((t) => t.id === e)?.run(s, xe)
 		});
 	}
 	function ye() {
 		Q(w, !0), Q(ne, s.newCalendar() ?? "", !0), Q(P, null), setTimeout(() => H(O)?.focus(), 0);
 	}
-	let be = {
+	function be() {
+		Q(w, !1), Q(T, ""), Q(A, null), H(d)?.focus({ preventScroll: !0 });
+	}
+	function X() {
+		H(w) ? be() : ye();
+	}
+	let xe = {
 		create: fe,
-		quick: ye,
+		quick: X,
 		edit: () => he(),
 		remove: () => {
 			let e = H(P)?.e;
@@ -2741,20 +2747,25 @@ function vr(r, i) {
 		back: ge,
 		sidebar: () => Q(h, !H(h))
 	};
-	function X(e) {
+	function Ce(e) {
 		let t = e.target;
-		if (t.closest("input, textarea, select, [contenteditable=true]") || !H(d) || !(H(d).contains(t) || t === document.body || t.classList.contains("dv-content-container") && t.contains(H(d))) || [
+		if (t.closest("input, textarea, select, [contenteditable=true]")) return;
+		if (e.key === "Escape" && H(w) && H(d)?.contains(t)) {
+			e.preventDefault(), e.stopPropagation(), be();
+			return;
+		}
+		if (!H(d) || !(H(d).contains(t) || t === document.body || t.classList.contains("dv-content-container") && t.contains(H(d))) || [
 			"shift",
 			"control",
 			"alt",
 			"meta"
 		].includes(e.key.toLowerCase())) return;
 		let n = qn.get(Kn(e));
-		n && (n.id !== "delete" && n.id !== "edit" || H(P)?.e) && (e.preventDefault(), e.stopPropagation(), n.run(s, be));
+		n && (n.id !== "delete" && n.id !== "edit" || H(P)?.e) && (e.preventDefault(), e.stopPropagation(), n.run(s, xe));
 	}
-	let xe;
-	function Ce() {
-		clearTimeout(xe), xe = setTimeout(async () => {
+	let we;
+	function Te() {
+		clearTimeout(we), we = setTimeout(async () => {
 			if (!H(T).trim()) Q(A, null);
 			else try {
 				Q(A, await L(i.atlas, "quick", { text: H(T) }), !0);
@@ -2763,7 +2774,7 @@ function vr(r, i) {
 			}
 		}, 120);
 	}
-	async function we() {
+	async function Ee() {
 		if (!H(T).trim()) return;
 		let e = H(A) ?? await L(i.atlas, "quick", { text: H(T) });
 		Q(w, !1), Q(T, ""), Q(A, null), await s.create({
@@ -2776,7 +2787,7 @@ function vr(r, i) {
 			calendar: H(ne) || void 0
 		}) && s.go(/* @__PURE__ */ new Date(`${e.start.slice(0, 10)}T12:00`));
 	}
-	let Te = Z(() => {
+	let De = Z(() => {
 		let e = H(A);
 		if (!e) return "";
 		let t = new Date(e.all_day ? `${e.start}T00:00` : e.start), n = new Date(e.all_day ? `${e.end}T00:00` : e.end), r = t.toLocaleDateString(void 0, {
@@ -2785,9 +2796,9 @@ function vr(r, i) {
 			month: "short"
 		}), i = (e) => V(e, s.h12);
 		return e.all_day ? `${r} · all day` : `${r} · ${i(t)} – ${i(n)}`;
-	}), Ee;
-	function De() {
-		clearTimeout(Ee), Ee = setTimeout(() => void s.search(H(x)), 160);
+	}), Oe;
+	function ke() {
+		clearTimeout(Oe), Oe = setTimeout(() => void s.search(H(x)), 160);
 	}
 	_(() => {
 		H(d)?.focus({ preventScroll: !0 }), (async () => {
@@ -2807,37 +2818,37 @@ function vr(r, i) {
 			e.forEach((e) => e()), clearInterval(t), window.removeEventListener("atlas-calendar:show", n);
 		};
 	});
-	var Oe = gr();
-	re("keydown", pe, X);
-	let ke;
-	var Ae = W(Oe), Me = W(Ae), Ne = (e) => {
+	var Ae = gr();
+	re("keydown", pe, Ce);
+	let Me;
+	var Ne = W(Ae), Pe = W(Ne), Fe = (e) => {
 		var t = tr(), n = W(t);
 		B(n, { name: "menu" }), o(t), J("click", t, () => Q(h, !H(h))), Y(e, t);
 	};
-	k(Me, (e) => {
-		H(ae) || e(Ne);
+	k(Pe, (e) => {
+		H(ae) || e(Fe);
 	});
-	var Pe = j(Me, 2), Fe = j(Pe, 2), Ie = W(Fe), Le = W(Ie);
-	B(Le, { name: "back" }), o(Ie);
-	var Re = j(Ie, 2), ze = W(Re);
-	B(ze, { name: "right" }), o(Re), o(Fe);
-	var Be = j(Fe, 2), Ve = R(Be, !0), He = j(Be, 2), Ue = (e) => {
+	var Ie = j(Pe, 2), Le = j(Ie, 2), Re = W(Le), ze = W(Re);
+	B(ze, { name: "back" }), o(Re);
+	var Be = j(Re, 2), Ve = W(Be);
+	B(Ve, { name: "right" }), o(Be), o(Le);
+	var He = j(Le, 2), Ue = R(He, !0), We = j(He, 2), Ge = (e) => {
 		var t = nr();
 		F(() => n(t, "title", s.syncing ? "Syncing with the server" : "Reading")), Y(e, t);
 	};
-	k(He, (e) => {
-		(s.loading || s.syncing) && e(Ue);
+	k(We, (e) => {
+		(s.loading || s.syncing) && e(Ge);
 	});
-	var We = j(He, 4);
-	let Ge;
-	var Ke = W(We);
-	B(Ke, {
+	var Ke = j(We, 4);
+	let qe;
+	var Je = W(Ke);
+	B(Je, {
 		name: "search",
 		size: 15
 	});
-	var qe = j(Ke, 2);
-	$(qe), l(qe, (e) => Q(b, e), () => H(b)), o(We);
-	var Je = j(We, 2), Ye = (t) => {
+	var Ye = j(Je, 2);
+	$(Ye), l(Ye, (e) => Q(b, e), () => H(b)), o(Ke);
+	var Ze = j(Ke, 2), Qe = (t) => {
 		var n = ir();
 		p(n, 21, () => ce, ([e, t]) => e, (t, n) => {
 			var r = Z(() => y(H(n), 2));
@@ -2851,7 +2862,7 @@ function vr(r, i) {
 		ee(n), F(() => {
 			r !== (r = s.view) && (n.value = (n.__value = r) ?? "", D(n, r));
 		}), J("change", n, (e) => s.setView(e.currentTarget.value)), Y(t, n);
-	}, Ze = (t) => {
+	}, $e = (t) => {
 		var r = or();
 		p(r, 21, () => ce, ([e, t]) => e, (t, r) => {
 			var i = Z(() => y(H(r), 2));
@@ -2864,21 +2875,23 @@ function vr(r, i) {
 			}, [() => Gn.find((e) => e.id === a())?.keys?.split(",")[0]]), J("click", c, () => s.setView(a())), Y(t, c);
 		}), o(r), Y(t, r);
 	};
-	k(Je, (e) => {
-		H(u) < 980 ? e(Ye) : e(Ze, -1);
+	k(Ze, (e) => {
+		H(u) < 980 ? e(Qe) : e($e, -1);
 	});
-	var Qe = j(Je, 2), $e = W(Qe);
-	B($e, { name: "sparkle" }), o(Qe);
-	var et = j(Qe, 2), tt = (e) => {
+	var et = j(Ze, 2);
+	let tt;
+	var nt = W(et);
+	B(nt, { name: "sparkle" }), o(et);
+	var rt = j(et, 2), it = (e) => {
 		var t = sr(), n = z(t), r = W(n);
 		B(r, { name: "refresh" }), o(n);
 		var i = j(n, 2), a = W(i);
 		B(a, { name: "keyboard" }), o(i), J("click", n, () => s.sync(!0)), J("click", i, ve), Y(e, t);
 	};
-	k(et, (e) => {
-		H(ae) || e(tt);
-	}), o(Ae);
-	var nt = j(Ae, 2), rt = (t) => {
+	k(rt, (e) => {
+		H(ae) || e(it);
+	}), o(Ne);
+	var at = j(Ne, 2), ot = (t) => {
 		var n = lr(), r = W(n);
 		B(r, {
 			name: "sparkle",
@@ -2889,7 +2902,7 @@ function vr(r, i) {
 		var a = j(i, 2), c = (t) => {
 			var n = cr(), r = W(n), i = R(r, !0), a = j(r);
 			o(n), F(() => {
-				e(i, H(A).title || "(no title)"), e(a, ` · ${H(Te) ?? ""}${H(A).rrule ? " · repeats" : ""}${H(A).location ? ` · ${H(A).location}` : ""}`);
+				e(i, H(A).title || "(no title)"), e(a, ` · ${H(De) ?? ""}${H(A).rrule ? " · repeats" : ""}${H(A).location ? ` · ${H(A).location}` : ""}`);
 			}), Y(t, n);
 		};
 		k(a, (e) => {
@@ -2912,24 +2925,27 @@ function vr(r, i) {
 		k(u, (e) => {
 			H(ne) && e(d);
 		});
-		var f = j(u, 2);
-		o(n), F((e) => f.disabled = e, [() => !H(T).trim()]), J("input", i, Ce), J("keydown", i, (e) => {
-			e.key === "Enter" ? (e.preventDefault(), we()) : e.key === "Escape" && (e.stopPropagation(), Q(w, !1));
-		}), S(i, () => H(T), (e) => Q(T, e)), J("click", f, we), Y(t, n);
+		var f = j(u, 2), p = j(f, 2), m = W(p);
+		B(m, {
+			name: "x",
+			size: 14
+		}), o(p), o(n), F((e) => f.disabled = e, [() => !H(T).trim()]), J("input", i, Te), J("keydown", i, (e) => {
+			e.key === "Enter" ? (e.preventDefault(), Ee()) : e.key === "Escape" && (e.stopPropagation(), be());
+		}), S(i, () => H(T), (e) => Q(T, e)), J("click", f, Ee), J("click", p, be), Y(t, n);
 	};
-	k(nt, (e) => {
-		H(w) && e(rt);
+	k(at, (e) => {
+		H(w) && e(ot);
 	});
-	var it = j(nt, 2), at = (t) => {
+	var st = j(at, 2), ct = (t) => {
 		var n = ur(), r = j(W(n), 2), i = j(W(r)), a = R(i, !0);
 		c(), o(r);
 		var l = j(r, 2);
 		o(n), F(() => e(a, s.placing.title)), J("click", l, () => s.placing = null), Y(t, n);
 	};
-	k(it, (e) => {
-		s.placing && e(at);
+	k(st, (e) => {
+		s.placing && e(ct);
 	});
-	var ot = j(it, 2), st = W(ot), ct = (e) => {
+	var lt = j(st, 2), ut = W(lt), ft = (e) => {
 		var t = dr();
 		Xe(W(t), {
 			get cal() {
@@ -2938,20 +2954,20 @@ function vr(r, i) {
 			oncreate: fe
 		}), o(t), Y(e, t);
 	};
-	k(st, (e) => {
-		H(oe) && e(ct);
+	k(ut, (e) => {
+		H(oe) && e(ft);
 	});
-	var lt = j(st, 2), ut = W(lt), ft = (t) => {
+	var pt = j(ut, 2), mt = W(pt), ht = (t) => {
 		var n = fr(), r = W(n, !0), a = j(r), c = W(a), l = j(c);
 		o(a), o(n), F(() => e(r, s.error)), J("click", c, () => s.load()), J("click", l, () => i.atlas.plugin.openSettings()), Y(t, n);
-	}, pt = (e) => {
+	}, gt = (e) => {
 		var t = pr(), n = j(W(t)), r = R(n);
 		o(t), J("click", r, () => i.atlas.plugin.openSettings()), Y(e, t);
 	};
-	k(ut, (e) => {
-		s.error ? e(ft) : !s.configured && !s.sources.length && e(pt, 1);
+	k(mt, (e) => {
+		s.error ? e(ht) : !s.configured && !s.sources.length && e(gt, 1);
 	});
-	var mt = j(ut, 2), ht = (e) => {
+	var _t = j(mt, 2), vt = (e) => {
 		{
 			let t = Z(() => a(/* @__PURE__ */ new Date())), n = Z(() => a(/* @__PURE__ */ new Date()));
 			Ft(e, {
@@ -2975,7 +2991,7 @@ function vr(r, i) {
 				search: !0
 			});
 		}
-	}, gt = (e) => {
+	}, yt = (e) => {
 		{
 			let t = Z(() => s.days());
 			St(e, {
@@ -2993,7 +3009,7 @@ function vr(r, i) {
 				oncreate: K
 			});
 		}
-	}, _t = (e) => {
+	}, bt = (e) => {
 		{
 			let t = Z(() => s.shownEvents()), n = Z(() => s.range().from), r = Z(() => s.range().to);
 			Ft(e, {
@@ -3016,11 +3032,11 @@ function vr(r, i) {
 				onmenu: de
 			});
 		}
-	}, vt = (e) => {
+	}, xt = (e) => {
 		Ht(e, { get cal() {
 			return s;
 		} });
-	}, yt = (e) => {
+	}, Ct = (e) => {
 		var t = G(), n = z(t);
 		te(n, () => H(se) + s.range().from.getTime(), (e) => {
 			{
@@ -3042,20 +3058,20 @@ function vr(r, i) {
 			}
 		}), Y(e, t);
 	};
-	k(mt, (e) => {
-		s.results ? e(ht) : H(se) === "month" ? e(gt, 1) : H(se) === "agenda" ? e(_t, 2) : H(se) === "year" ? e(vt, 3) : e(yt, -1);
-	}), o(lt), o(ot);
-	var bt = j(ot, 2), xt = (e) => {
+	k(_t, (e) => {
+		s.results ? e(vt) : H(se) === "month" ? e(yt, 1) : H(se) === "agenda" ? e(bt, 2) : H(se) === "year" ? e(xt, 3) : e(Ct, -1);
+	}), o(pt), o(lt);
+	var wt = j(lt, 2), Tt = (e) => {
 		var t = mr(), n = W(t);
 		B(n, {
 			name: "plus",
 			size: 22
 		}), o(t), J("click", t, fe), Y(e, t);
 	};
-	k(bt, (e) => {
-		H(ae) && e(xt);
+	k(wt, (e) => {
+		H(ae) && e(Tt);
 	});
-	var Ct = j(bt, 2), wt = (e) => {
+	var Et = j(wt, 2), Dt = (e) => {
 		var t = hr(), n = z(t), r = j(n, 2);
 		te(r, () => H(P), (e) => {
 			{
@@ -3083,10 +3099,10 @@ function vr(r, i) {
 			}
 		}), J("click", n, () => Q(P, null)), Y(e, t);
 	};
-	k(Ct, (e) => {
-		H(P) && e(wt);
+	k(Et, (e) => {
+		H(P) && e(Dt);
 	});
-	var Tt = j(Ct, 2), Et = (e) => {
+	var Ot = j(Et, 2), kt = (e) => {
 		{
 			let t = Z(() => H(I).e ?? null), n = Z(() => H(I).title ?? ""), r = Z(() => H(I).calendar ?? "");
 			Ln(e, {
@@ -3115,23 +3131,23 @@ function vr(r, i) {
 			});
 		}
 	};
-	k(Tt, (e) => {
-		H(I) && e(Et);
+	k(Ot, (e) => {
+		H(I) && e(kt);
 	});
-	var Dt = j(Tt, 2), Ot = (e) => {
+	var At = j(Ot, 2), jt = (e) => {
 		er(e, { onclose: () => Q(v, !1) });
 	};
-	k(Dt, (e) => {
-		H(v) && e(Ot);
-	}), Un(j(Dt, 2), { get cal() {
+	k(At, (e) => {
+		H(v) && e(jt);
+	}), Un(j(At, 2), { get cal() {
 		return s;
-	} }), o(Oe), l(Oe, (e) => Q(d, e), () => H(d)), F((t, r) => {
-		ke = m(Oe, 1, "calendar svelte-1i74804", null, ke, { narrow: H(ae) }), n(Be, "title", t), e(Ve, r), Ge = m(We, 1, "search svelte-1i74804", null, Ge, { on: !!H(x) }), n(qe, "placeholder", H(ae) ? "" : "Search events");
-	}, [() => s.title(), () => s.title()]), J("pointerdown", Oe, (e) => {
+	} }), o(Ae), l(Ae, (e) => Q(d, e), () => H(d)), F((t, r) => {
+		Me = m(Ae, 1, "calendar svelte-1i74804", null, Me, { narrow: H(ae) }), n(He, "title", t), e(Ue, r), qe = m(Ke, 1, "search svelte-1i74804", null, qe, { on: !!H(x) }), n(Ye, "placeholder", H(ae) ? "" : "Search events"), tt = m(et, 1, "tool svelte-1i74804", null, tt, { on: H(w) }), n(et, "title", H(w) ? "Hide quick add (Esc)" : "Quick add in words (q)"), n(et, "aria-pressed", H(w));
+	}, [() => s.title(), () => s.title()]), J("pointerdown", Ae, (e) => {
 		e.target.closest("input, textarea, select, button, [tabindex='0']") || H(d)?.focus({ preventScroll: !0 });
-	}), J("click", Pe, () => s.today()), J("click", Ie, () => s.step(-1)), J("click", Re, () => s.step(1)), J("input", qe, De), J("keydown", qe, (e) => {
+	}), J("click", Ie, () => s.today()), J("click", Re, () => s.step(-1)), J("click", Be, () => s.step(1)), J("input", Ye, ke), J("keydown", Ye, (e) => {
 		e.key === "Escape" && (Q(x, ""), s.search(""), H(b)?.blur());
-	}), S(qe, () => H(x), (e) => Q(x, e)), J("click", Qe, ye), f(Oe, "clientWidth", (e) => Q(u, e)), Y(r, Oe), Se();
+	}), S(Ye, () => H(x), (e) => Q(x, e)), J("click", et, X), f(Ae, "clientWidth", (e) => Q(u, e)), Y(r, Ae), Se();
 }
 K([
 	"pointerdown",

@@ -128,6 +128,8 @@ registerBlock({ ...lazyBlock("review", "Review (notes waiting, one at a time)", 
 registerBlock({ ...lazyBlock("captures", "Captures (every capture, to triage)", () => import("../components/views/Captures.svelte"), (c) => ({ src: c.src })), icon: "inbox", card: true });
 // the vault's own trash, to look through and restore (components/views/Trash.svelte)
 registerBlock({ ...lazyBlock("trash", "Vault trash (restore what went there)", () => import("../components/views/Trash.svelte"), () => ({})), icon: "trash", card: true });
+// a property's values written several ways, to make one (components/views/PropertyVariants.svelte)
+registerBlock({ ...lazyBlock("property-variants", "Property values written several ways (make them one)", () => import("../components/views/PropertyVariants.svelte"), () => ({})), icon: "hash", card: true });
 registerBlock({ ...lazyBlock("sync-conflicts", "Sync conflicts (copies Syncthing left to settle)", () => import("../components/views/SyncConflicts.svelte"), () => ({})), icon: "refresh", card: true });
 // what must be done by a day (the core's `from: deadlines`, lib/deadlines.ts): a task list grouped Overdue · Today · This
 // week · Later; the block's own options (`horizon`, `scheduled`, `limit`) go with the query

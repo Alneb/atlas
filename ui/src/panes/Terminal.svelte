@@ -35,10 +35,11 @@
   // its faces (terminal-faces.svelte.ts): which one shows ("" the terminal), and those mounted so far (kept, hidden,
   // while another shows: switching back is instant and keeps their scroll and half-typed prompt)
   const faces = $derived(agent ? terminalFaces.filter((f) => f.plugin === agent.plugin) : []);
-  let face = $state(""); // the tab's kept choice, read once it is mounted (the panel is known then)
+  let face = $state<string | undefined>(undefined); // the tab's kept choice, read once it is mounted (the panel is known then)
   onMount(() => { face = shownFace(panel.id); });
   let mounted = $state<string[]>([]);
-  const shown = $derived(faces.some((f) => f.id === face) ? face : "");
+  // no choice yet: the face its plugin opens on (`first`), else the terminal
+  const shown = $derived(face === undefined ? (faces.find((f) => f.first)?.id ?? "") : faces.some((f) => f.id === face) ? face : "");
   $effect(() => { if (shown && !mounted.includes(shown)) mounted = [...mounted, shown]; });
   function showFace(id: string): void {
     face = id;
@@ -388,7 +389,7 @@
   {#if conn === "connecting"}<div class="term-status">connecting…</div>{/if}
   {#each faces.filter((f) => mounted.includes(f.id)) as f (f.plugin + f.id)}
     <div class="face-slot" class:hidden={shown !== f.id}>
-      <TerminalFaceHost face={f} {link} arg={agent ? JSON.stringify({ tab: spec.session ?? "", id: panel.id }) : undefined} onclose={() => showFace("")} />
+      <TerminalFaceHost face={f} {link} arg={agent ? JSON.stringify({ tab: spec.session ?? "", agent: agent.ref }) : undefined} onclose={() => showFace("")} />
     </div>
   {/each}
   {#if faces.length}

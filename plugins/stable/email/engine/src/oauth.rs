@@ -422,7 +422,7 @@ pub fn finish(redirect: Option<&str>, wait: u64, post: &Post) -> Result<Value, S
         }
         let j = post(&idp.token_url, &idp.form(&grant))?;
         let rt = j["refresh_token"].as_str().ok_or_else(|| format!("sign-in failed: {}", refused(&j)))?;
-        Ok(signed_in(&account, rt))
+        Ok(signed_in(account, rt))
     };
     match pending {
         Pending::Automatic { account, idp, verifier, redirect, answer } => {

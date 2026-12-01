@@ -296,6 +296,42 @@ atlas.plugin.registerSettingsSection?.({ id: "rules", title: "Rules", hint: "Wha
 
 `place`: `"before"` or `"after"` (default) the generated settings. Settings a section changes go through `ctx.save`, so the settings file stays the one truth (Settings as text, Claude's view of the settings). Email draws its rules there (`plugins/stable/email/ui/src/main.ts`).
 
+### An AI agent — `[[agent]]`
+
+A plugin may declare an agent that runs in Atlas's terminal (the + menu, Super+K, "send the selection"); the core knows
+no agent by name and starts what the declaration says (`agent_terminals.rs`). The Claude and Codex plugins are the
+examples.
+
+```toml
+[[agent]]
+id = "codex"
+title = "Codex"
+command = "{command:codex}"            # {key}: the plugin's setting; {key:fallback} when it is empty
+env = { CODEX_HOME = "{account}" }     # an entry empty once filled is not set
+new_session = []                       # arguments starting the tab's own session ({session}: the tab's UUID)…
+resume_session = ["resume", "{session}"]  # …and resuming it, when session_file exists
+session_file = "{account:~/.codex}/sessions/**/rollout-*-{session}*.jsonl*"  # /*/ one folder, /**/ any, * in a name
+session_report = []                    # arguments making the agent write its current session to $ATLAS_SESSION_REPORT
+mcp = ["-c", 'mcp_servers.atlas.command="atlas"']  # Atlas's MCP server for an agent that does not read .mcp.json
+options = { model = ["-m", "{model}"], search = ["--search"], add_dirs = ["--add-dir", "{add_dirs}"] }
+profiles = "profiles"                  # the records setting holding its profiles
+send_selection = "@{path} (lines {from}-{to}) "
+commit_marks = ["co-authored-by: codex"]
+```
+
+- **`options`**: a setting that becomes the agent's own arguments when it has a value — text (not empty), a number, a
+  true toggle (its arguments as written), a list (its arguments once per item, `{key}` the item). Put after the
+  command's own words and `mcp`, before the session's.
+- **`profiles`**: the key of a `records` setting whose cards are profiles — a `name`, and any of the plugin's settings
+  (an account folder, a command, a model…); an empty field keeps the plugin's own. Each profile is one more entry of
+  the + menu ("Codex · work"), its tabs' agent `<plugin>/<id>@<name>`; the core starts them with the plugin's settings
+  and the card's on top (`with_profile`), a renamed or removed profile's tabs with the plugin's own. A page asking its
+  helper for such a tab sends the profile's settings (`atlas.pane.terminal.agent` names it;
+  `ui/src/lib/agent-chat/profiles.ts` `withProfile`).
+- The agent's terminal gets `ATLAS_AGENT_TAB` (the tab's id) and `ATLAS_AGENT_TOKEN` (the MCP server's): a helper can
+  find the agent's process by the first (Codex's open session file, through /proc).
+- A setting `mcp = false` leaves `mcp` out (the user registered the server with the agent).
+
 ## A pane in Svelte — `ui/` built by `scripts/dev/plugin-ui.mjs`
 
 A plugin of this repo may write its pane and its page side in Svelte 5 + TypeScript instead of plain JS. What reaches a vault is still `view.js` / `main.js`: the sources are built, and the build is committed beside them (as a helper's `bin/` is).
@@ -532,7 +568,7 @@ export default function mount(host, atlas) {
 | `await atlas.terminal.shell()` (API 17) | what words the terminal's shell reads: `"posix"` (sh, bash, zsh, fish…), `"powershell"` or `"cmd"` — the shell of the machine the terminal runs on (a server's too), so a command typed with `run` is quoted for it. Run tools is the example |
 | `atlas.terminal.quote(arg, shell?)` · `atlas.terminal.line(shell, program, ...args)` (v23) | one argument quoted the way that shell (`posix` by default, `powershell`, `cmd`) reads it back, plain words left bare; a whole command line, PowerShell's `&` before a quoted program. Ask `shell()` once, then quote with it: never hand-write POSIX quotes into a command a Windows terminal will read (ssh's Copy to host is the example) |
 | `atlas.terminal.button({ id, title, icon?, run(tab) })` (v36) | a button in the corner of this plugin's own agents' terminal tabs (its `[[agent]]`); `run` gets `{ id, agent, session?, show() }` — the tab's own session id and a way back to it. The app knows nothing of what it does: Claude's "Rendered conversation" is one |
-| `atlas.terminal.face({ id, title, icon?, view })` (v39) | another face of this plugin's own agents' terminal tabs, drawn in the tab in place of the terminal; a switch at the top of the tab goes between **Terminal** and each face, and the choice is kept per tab. `view` is a module of the plugin's (as for `openView`); its `atlas.arg` is `{"tab": session, "id": tabId}` and `atlas.pane.terminal` is the link to the program, which keeps running underneath: `{ id, agent, session?, submit(text, enter = true), keys(data), show(), running(), screen(n), started() }` — `submit` sends a prompt as one paste then Enter, `keys` raw keys (`"\x1b"` Escape), `show()` back to the terminal, `screen(n)` the last n lines of the screen as text (a TUI's live status line, a question it asks), `started()` when the program started (ms; kept across a reload). A face stays mounted (hidden) while the terminal shows: switching is instant and keeps its scroll. Claude's and Codex's rendered conversations are faces |
+| `atlas.terminal.face({ id, title, icon?, view })` (v39) | another face of this plugin's own agents' terminal tabs, drawn in the tab in place of the terminal; a switch at the top of the tab goes between **Terminal** and each face, and the choice is kept per tab. `view` is a module of the plugin's (as for `openView`); its `atlas.arg` is `{"tab": session, "agent": "<plugin>/<id>[@profile]"}` and `atlas.pane.terminal` is the link to the program, which keeps running underneath: `{ id, agent, session?, submit(text, enter = true), keys(data), show(), running(), screen(n), started() }` — `submit` sends a prompt as one paste then Enter, `keys` raw keys (`"\x1b"` Escape), `show()` back to the terminal, `screen(n)` the last n lines of the screen as text (a TUI's live status line, a question it asks), `started()` when the program started (ms; kept across a reload). A face stays mounted (hidden) while the terminal shows: switching is instant and keeps its scroll. `first: true`: a tab with no choice kept yet opens on this face (a plugin's "open on" setting). Claude's and Codex's rendered conversations are faces |
 | `atlas.other(id)` | another plugin's `settings` and `data(args)`; `null` when absent or off |
 
 ## The helper's protocol

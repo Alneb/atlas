@@ -48,6 +48,67 @@ pub struct AgentDecl {
     /// own words. Left out when the plugin's setting `mcp` is false.
     #[serde(default)]
     pub mcp: Vec<String>,
+    /// Arguments a setting adds when it has a value (`model = ["--model", "{model}"]`), put after the command's own words
+    /// and `mcp`: empty text, a false toggle or a missing setting adds nothing, a true toggle its arguments as written,
+    /// a list its arguments once per item (`{key}` the item). How a profile chooses a model, a permission mode, folders.
+    #[serde(default)]
+    pub options: BTreeMap<String, Vec<String>>,
+    /// The plugin's `records` setting holding the agent's profiles (`profiles`): each card a `name` and the settings it
+    /// changes (an account, a model, a permission mode…), an empty field keeping the plugin's own. Each profile is one
+    /// more entry of the + menu (`<plugin>/<id>@<name>`); its tabs start with the plugin's settings and the card's on top.
+    #[serde(default)]
+    #[ts(optional)]
+    pub profiles: Option<String>,
+}
+
+/// An agent's name in a terminal spec, `<plugin>/<id>` or `<plugin>/<id>@<profile>`: (the agent, the profile).
+pub fn split_ref(name: &str) -> (&str, Option<&str>) {
+    match name.split_once('@') {
+        Some((agent, profile)) if !profile.trim().is_empty() => (agent, Some(profile.trim())),
+        Some((agent, _)) => (agent, None),
+        None => (name, None),
+    }
+}
+
+/// The settings a tab of `profile` starts with: the plugin's, with the fields the profile's card sets on top (an empty
+/// text keeps the plugin's). An unknown profile (renamed, removed) is the plugin's own settings.
+pub fn with_profile(decl: &AgentDecl, settings: &toml::Table, profile: Option<&str>) -> toml::Table {
+    let mut out = settings.clone();
+    let (Some(key), Some(name)) = (decl.profiles.as_deref(), profile) else { return out };
+    let card = settings.get(key).and_then(toml::Value::as_array).into_iter().flatten().filter_map(toml::Value::as_table)
+        .find(|c| c.get("name").and_then(toml::Value::as_str).map(str::trim) == Some(name));
+    for (k, v) in card.into_iter().flatten() {
+        let empty = match v {
+            toml::Value::String(s) => s.trim().is_empty(),
+            toml::Value::Array(a) => a.is_empty(),
+            _ => false,
+        };
+        if k != "name" && !empty {
+            out.insert(k.clone(), v.clone());
+        }
+    }
+    out
+}
+
+/// The arguments the declaration's `options` add for these settings (see [`AgentDecl::options`]).
+fn option_args(decl: &AgentDecl, settings: &toml::Table) -> Vec<String> {
+    let mut out = Vec::new();
+    for (key, args) in &decl.options {
+        match settings.get(key) {
+            Some(toml::Value::Boolean(true)) => out.extend(args.iter().cloned()),
+            Some(toml::Value::String(s)) if !s.trim().is_empty() => out.extend(args.iter().map(|a| fill(a, settings, None))),
+            Some(toml::Value::Integer(_) | toml::Value::Float(_)) => out.extend(args.iter().map(|a| fill(a, settings, None))),
+            Some(toml::Value::Array(items)) => {
+                for item in items.iter().filter_map(toml::Value::as_str).map(str::trim).filter(|i| !i.is_empty()) {
+                    let mut one = settings.clone();
+                    one.insert(key.clone(), toml::Value::String(item.to_string()));
+                    out.extend(args.iter().map(|a| fill(a, &one, None)));
+                }
+            }
+            _ => {}
+        }
+    }
+    out
 }
 
 /// `{key}` / `{key:fallback}` filled from the settings (text values; other kinds as TOML writes them), `~/` expanded.
@@ -142,8 +203,12 @@ pub fn command(decl: &AgentDecl, settings: &toml::Table, session: Option<&str>, 
     if settings.get("mcp").and_then(toml::Value::as_bool) != Some(false) {
         args.extend(decl.mcp.iter().map(|a| fill(a, settings, None)));
     }
+    args.extend(option_args(decl, settings));
     let mut env: Vec<(String, String)> = decl.env.iter().map(|(k, v)| (k.clone(), fill(v, settings, None))).filter(|(_, v)| !v.is_empty()).collect();
     if let Some(tab) = session.filter(|id| crate::pty::is_uuid(id)) {
+        // the tab's id in the agent's environment: a plugin's helper finds the agent's process by it (Codex's open
+        // session file, read through /proc), whatever session the agent moved to
+        env.push(("ATLAS_AGENT_TAB".into(), tab.to_string()));
         // the agent's report: asked for on its command line (`session_report`), or written by its plugin's helper (Codex,
         // whose sessions are found by the session that began in the tab)
         let report = report.filter(|r| !decl.session_report.is_empty() || r.exists());
@@ -177,9 +242,14 @@ pub fn declared(root: &Path, off: &[String]) -> Vec<(String, AgentDecl, toml::Ta
 
 /// The declaration a terminal names (`<plugin>/<id>`), or the first agent with that id (`claude`: a tab saved with
 /// the old built-in preset finds the Claude plugin).
+/// `<plugin>/<id>@<profile>`: that profile's settings ([`with_profile`]).
 pub fn find(root: &Path, off: &[String], name: &str) -> Option<(AgentDecl, toml::Table)> {
+    let (name, profile) = split_ref(name);
     let (plugin, id) = name.split_once('/').map_or((None, name), |(p, i)| (Some(p), i));
-    declared(root, off).into_iter().find(|(p, a, _)| a.id == id && plugin.is_none_or(|w| w == p)).map(|(_, a, s)| (a, s))
+    declared(root, off).into_iter().find(|(p, a, _)| a.id == id && plugin.is_none_or(|w| w == p)).map(|(_, a, s)| {
+        let s = with_profile(&a, &s, profile);
+        (a, s)
+    })
 }
 
 #[cfg(test)]
@@ -201,6 +271,39 @@ session_file = "{account:~/.claude}/projects/*/{session}.jsonl"
     }
 
     #[test]
+    fn a_profile_lays_its_card_over_the_plugins_settings_and_options_become_arguments() {
+        let mut decl = claude();
+        decl.profiles = Some("profiles".into());
+        decl.options.insert("model".into(), vec!["--model".into(), "{model}".into()]);
+        decl.options.insert("bypass".into(), vec!["--dangerously-skip-permissions".into()]);
+        decl.options.insert("dirs".into(), vec!["--add-dir".into(), "{dirs}".into()]);
+        let s: toml::Table = toml::from_str(
+            r#"command = "claude"
+model = "sonnet"
+bypass = false
+dirs = ["~/papers"]
+[[profiles]]
+name = "work"
+account = "/w/.claude"
+model = ""
+bypass = true
+dirs = ["/data", " "]
+"#,
+        )
+        .unwrap();
+        assert_eq!(split_ref("claude/claude@work"), ("claude/claude", Some("work")));
+        assert_eq!(split_ref("claude/claude@"), ("claude/claude", None));
+        let (_, a, env) = command(&decl, &with_profile(&decl, &s, None), None, None);
+        assert_eq!(a, ["--add-dir", crate::pty::expand_home_words("~/papers").as_str(), "--model", "sonnet"], "the plugin's own: a false toggle adds nothing");
+        assert!(env.is_empty());
+        let work = with_profile(&decl, &s, Some("work"));
+        let (_, a, env) = command(&decl, &work, None, None);
+        assert_eq!(a, ["--dangerously-skip-permissions", "--add-dir", "/data", "--model", "sonnet"], "the card's; its empty model keeps the plugin's");
+        assert_eq!(env, [("CLAUDE_CONFIG_DIR".to_string(), "/w/.claude".to_string())]);
+        assert_eq!(with_profile(&decl, &s, Some("gone")), s, "an unknown profile: the plugin's settings");
+    }
+
+    #[test]
     fn a_declared_agent_starts_from_its_settings_and_resumes_its_own_session() {
         let t = tempfile::tempdir().unwrap();
         let id = "0b1c2d3e-4f50-4617-8293-a4b5c6d7e8f9";
@@ -211,7 +314,7 @@ session_file = "{account:~/.claude}/projects/*/{session}.jsonl"
         s.insert("account".into(), t.path().to_string_lossy().into_owned().into());
         let (p, a, env) = command(&claude(), &s, Some(id), None);
         assert_eq!((p.as_str(), a), ("claude-acc", vec!["personal".to_string(), "--x".into(), "--session-id".into(), id.into()]));
-        assert_eq!(env, vec![("CLAUDE_CONFIG_DIR".to_string(), t.path().to_string_lossy().into_owned())]);
+        assert_eq!(env, vec![("CLAUDE_CONFIG_DIR".to_string(), t.path().to_string_lossy().into_owned()), ("ATLAS_AGENT_TAB".to_string(), id.to_string())]);
         std::fs::create_dir_all(t.path().join("projects/-home-x")).unwrap();
         std::fs::write(t.path().join(format!("projects/-home-x/{id}.jsonl")), "").unwrap();
         assert_eq!(command(&claude(), &s, Some(id), None).1[2..], ["--resume".to_string(), id.into()], "the transcript exists: resumed");

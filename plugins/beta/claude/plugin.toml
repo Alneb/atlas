@@ -4,7 +4,7 @@
 title = "Claude"
 description = "Claude Code sessions in the terminal, their conversation rendered with its formulas (Super+Alt+K), and the plan's usage (5-hour session, week) in the status bar"
 icon = "claude"
-version = "0.10.0"
+version = "0.11.0"
 api = 16
 
 [[agent]]
@@ -21,6 +21,10 @@ session_file = "{account:~/.claude}/projects/*/{session}.jsonl"
 session_report = ["--settings", '{"hooks":{"SessionStart":[{"hooks":[{"type":"command","command":"cat > \"$ATLAS_SESSION_REPORT\""}]}]}}']
 commit_marks = ["co-authored-by: claude", "noreply@anthropic.com"]
 send_selection = "@{path}#L{from}-{to} "
+# the settings below that become Claude Code's own options when set (a profile's or the plugin's)
+options = { model = ["--model", "{model}"], effort = ["--effort", "{effort}"], permission = ["--permission-mode", "{permission}"], add_dirs = ["--add-dir", "{add_dirs}"], append_prompt = ["--append-system-prompt", "{append_prompt}"], chrome = ["--chrome"] }
+# each card of the `profiles` setting is one more entry of the terminal's + menu ("Claude · work")
+profiles = "profiles"
 
 [[setting]]
 key = "command"
@@ -36,6 +40,78 @@ label = "Account folder (optional)"
 kind = "text"
 suggest = "account_folders"
 hint = "a Claude Code configuration folder (CLAUDE_CONFIG_DIR), to run as another account: ~/.claude-switch/accounts/personal; empty: Claude Code's own"
+
+[[setting]]
+key = "open_on"
+label = "A new tab opens on"
+kind = "choice"
+choices = ["terminal", "rendered"]
+default = "terminal"
+hint = "what a Claude tab shows first: its terminal, or the rendered conversation with its prompt. The switch at the top of the tab (Super+Alt+K) goes between them; each tab keeps the one last chosen"
+
+[[setting]]
+key = "model"
+label = "Model"
+kind = "text"
+group = "Sessions"
+hint = "the model a new session starts with: an alias (opus, sonnet, haiku, fable) or a model's full name; empty: the account's own choice. /model changes it inside a session"
+
+[[setting]]
+key = "effort"
+label = "Effort"
+kind = "choice"
+choices = ["", "low", "medium", "high", "xhigh", "max"]
+group = "Sessions"
+hint = "how hard the model thinks; not set: Claude Code's default"
+
+[[setting]]
+key = "permission"
+label = "Permission mode"
+kind = "choice"
+choices = ["", "manual", "acceptEdits", "plan", "auto", "dontAsk", "bypassPermissions"]
+group = "Sessions"
+hint = "what Claude may do without asking, from the start: manual asks for every edit and command; acceptEdits edits files unasked; plan only plans; auto and dontAsk decide without asking; bypassPermissions skips every check (only where nothing can be lost). Not set: the account's own setting. Shift+Tab (or the mode chip in the rendered view) changes it inside a session"
+
+[[setting]]
+key = "add_dirs"
+label = "Other folders it may work in"
+kind = "list"
+group = "Sessions"
+hint = "folders outside the vault Claude may read and change (--add-dir), one per line"
+
+[[setting]]
+key = "append_prompt"
+label = "Added to the system prompt"
+kind = "longtext"
+group = "Sessions"
+advanced = true
+hint = "text every new session gets after Claude Code's own instructions (--append-system-prompt); a resumed session keeps what it started with"
+
+[[setting]]
+key = "chrome"
+label = "Claude in Chrome"
+kind = "toggle"
+group = "Sessions"
+advanced = true
+hint = "sessions can drive the browser through the Claude in Chrome extension (--chrome)"
+
+[[setting]]
+key = "profiles"
+label = "Profiles"
+kind = "records"
+name = "name"
+add = "Add a profile"
+hint = "more ways to start Claude: each profile is an entry of the terminal's + menu (“Claude · work”) with its own account, model, permissions… An empty field keeps the setting above. Tabs keep their profile across restarts."
+fields = [
+  { key = "name", label = "Name", kind = "text", hint = "shown in the + menu: Claude · <name>" },
+  { key = "account", label = "Account folder", kind = "text", suggest = "account_folders", hint = "a Claude Code configuration folder (CLAUDE_CONFIG_DIR): another account, its own sign-in and conversations" },
+  { key = "command", label = "Command", kind = "text", suggest = "commands", hint = "what this profile runs: claude, a path, a wrapper" },
+  { key = "model", label = "Model", kind = "text", hint = "opus, sonnet, haiku, fable, or a model's full name" },
+  { key = "effort", label = "Effort", kind = "choice", choices = ["", "low", "medium", "high", "xhigh", "max"] },
+  { key = "permission", label = "Permission mode", kind = "choice", choices = ["", "manual", "acceptEdits", "plan", "auto", "dontAsk", "bypassPermissions"] },
+  { key = "add_dirs", label = "Other folders", kind = "list", hint = "folders outside the vault it may work in" },
+  { key = "append_prompt", label = "Added to the system prompt", kind = "longtext" },
+]
 
 [permissions]
 net = ["api.anthropic.com"]       # the usage endpoint, asked through the core's fetch

@@ -35,6 +35,10 @@ struct BaseFile {
 struct PropMeta {
     #[serde(rename = "displayName")]
     display_name: Option<String>,
+    /// How the column's values read (an Atlas addition; Obsidian has none): a date pattern for a date (`YYYY-MM`,
+    /// `D MMM YYYY`: the `format()` function's), a number pattern for a number (`0`, `0.00`, `#,##0`, `0%`, `$0.00`,
+    /// `0 kg`). It changes what is shown, never the value: sorting, filters and edits see the value.
+    format: Option<String>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -267,11 +271,14 @@ fn columns_raw(order: &[String], note: &Note) -> Vec<Option<String>> {
         .collect()
 }
 
-fn column_label(id: &str, props: &BTreeMap<String, PropMeta>) -> String {
+/// A column's entry under `properties:`, however the column is spelled there (`note.x`, `x`).
+fn column_meta<'a, T>(id: &str, props: &'a BTreeMap<String, PropMeta>, field: impl Fn(&'a PropMeta) -> Option<T>) -> Option<T> {
     let bare = id.strip_prefix("note.").unwrap_or(id);
-    [id.to_string(), format!("note.{bare}"), bare.to_string()]
-        .iter()
-        .find_map(|c| props.get(c)?.display_name.clone())
+    [id.to_string(), format!("note.{bare}"), bare.to_string()].iter().find_map(|c| field(props.get(c)?))
+}
+
+fn column_label(id: &str, props: &BTreeMap<String, PropMeta>) -> String {
+    column_meta(id, props, |m| m.display_name.clone())
         .unwrap_or_else(|| {
             let last = id.rsplit('.').next().unwrap_or(id);
             let mut c = last.chars();
@@ -279,11 +286,53 @@ fn column_label(id: &str, props: &BTreeMap<String, PropMeta>) -> String {
         })
 }
 
+/// A cell as its column's `format` says ([`PropMeta::format`]): a date or a number read by the pattern (a list item by
+/// item); anything else, or no format, as [`cell`] has it.
+fn formatted_cell(v: &Val, format: Option<&str>, resolve: &dyn Fn(&str) -> Option<String>) -> BaseCell {
+    match (v, format.map(str::trim).filter(|f| !f.is_empty())) {
+        (Val::Date(d), Some(f)) => BaseCell::Date { text: dates::format(d, f) },
+        (Val::Num(n), Some(f)) => BaseCell::Num { value: *n, text: Some(number_text(*n, f)) },
+        (Val::List(items), Some(_)) => BaseCell::List { items: items.iter().map(|i| formatted_cell(i, format, resolve)).collect() },
+        _ => cell(v, resolve),
+    }
+}
+
+/// A number by a spreadsheet's pattern: the run of `0 # , .` is the number — as many decimals as follow the `.`, a `,`
+/// in it groups the thousands — and what stands around it is kept (`$0.00`, `0 kg`); a `%` after it shows the value
+/// times 100. A pattern without that run puts the number in front of it as written.
+pub(crate) fn number_text(n: f64, pattern: &str) -> String {
+    let is_num = |c: char| matches!(c, '0' | '#' | ',' | '.');
+    let Some(start) = pattern.find(|c: char| c == '0' || c == '#') else { return format!("{n}{pattern}") };
+    let end = pattern[start..].find(|c: char| !is_num(c)).map_or(pattern.len(), |i| start + i);
+    let (before, core, after) = (&pattern[..start], &pattern[start..end], &pattern[end..]);
+    let n = if after.contains('%') { n * 100.0 } else { n };
+    let decimals = core.split_once('.').map_or(0, |(_, d)| d.chars().filter(|c| *c == '0' || *c == '#').count());
+    let fixed = format!("{:.*}", decimals, n.abs());
+    let (int, frac) = fixed.split_once('.').unwrap_or((fixed.as_str(), ""));
+    let int = if core.contains(',') {
+        let digits: Vec<char> = int.chars().collect();
+        let mut out = String::new();
+        for (i, c) in digits.iter().enumerate() {
+            if i > 0 && (digits.len() - i).is_multiple_of(3) {
+                out.push(',');
+            }
+            out.push(*c);
+        }
+        out
+    } else {
+        int.to_string()
+    };
+    // a negative number keeps its sign, unless it rounds to zero
+    let sign = if n < 0.0 && fixed.chars().any(|c| c.is_ascii_digit() && c != '0') { "-" } else { "" };
+    let frac = if frac.is_empty() { String::new() } else { format!(".{frac}") };
+    format!("{before}{sign}{int}{frac}{after}")
+}
+
 fn cell(v: &Val, resolve: &dyn Fn(&str) -> Option<String>) -> BaseCell {
     match v {
         Val::Null | Val::Map(_) => BaseCell::Null,
         Val::Bool(b) => BaseCell::Bool { value: *b },
-        Val::Num(n) => BaseCell::Num { value: *n },
+        Val::Num(n) => BaseCell::Num { value: *n, text: None },
         Val::Str(s) => BaseCell::Text { value: s.clone() },
         Val::Link(t) => {
             let (raw, alias) = t.split_once('|').map_or((t.trim(), None), |(a, b)| (a.trim(), Some(b.trim())));
@@ -352,7 +401,7 @@ pub fn cell_text(c: &BaseCell) -> String {
     match c {
         BaseCell::Null => String::new(),
         BaseCell::Bool { value } => value.to_string(),
-        BaseCell::Num { value } => value.to_string(),
+        BaseCell::Num { value, text } => text.clone().unwrap_or_else(|| value.to_string()),
         BaseCell::Text { value } => value.clone(),
         BaseCell::Link { text, .. } | BaseCell::Date { text } => text.clone(),
         BaseCell::List { items } => items.iter().map(cell_text).collect::<Vec<_>>().join(", "),
@@ -491,9 +540,13 @@ pub fn evaluate(root: &Path, cfg: &Config, base_src: &str, this: Option<&str>) -
             rows.truncate(view.limit.unwrap_or(usize::MAX));
             let group_by = view.group_by.as_ref().map(|g| g.property().to_string());
             let order = if view.order.is_empty() { vec!["file.name".to_string()] } else { view.order.clone() };
+            // each column's `format` (properties:), by position
+            let formats: Vec<Option<String>> = order.iter().map(|id| column_meta(id, &base.properties, |m| m.format.clone())).collect();
             let columns = order
                 .iter()
-                .map(|id| BaseColumn {
+                .zip(&formats)
+                .map(|(id, format)| BaseColumn {
+                    format: format.clone(),
                     id: id.clone(),
                     label: column_label(id, &base.properties),
                     width: view.column_size.get(id).or_else(|| view.column_size.get(&format!("note.{id}"))).copied(),
@@ -522,11 +575,12 @@ pub fn evaluate(root: &Path, cfg: &Config, base_src: &str, this: Option<&str>) -
                     path: ctx.note.path.to_string(),
                     cells: order
                         .iter()
-                        .map(|id| match id.as_str() {
+                        .zip(&formats)
+                        .map(|(id, format)| match id.as_str() {
                             "file.name" => {
                                 BaseCell::Link { text: ctx.note.name.clone(), path: Some(ctx.note.path.to_string()) }
                             }
-                            _ => cell(&resolve_field(ctx, id), &resolve),
+                            _ => formatted_cell(&resolve_field(ctx, id), format.as_deref(), &resolve),
                         })
                         .collect(),
                     }
@@ -623,7 +677,7 @@ views:
         assert_eq!(total.sort, vec![crate::api::SortKey { property: "formula.Date".into(), direction: crate::api::SortDir::Desc }]);
         assert_eq!(total.columns.iter().map(|c| c.label.as_str()).collect::<Vec<_>>(), vec!["Date", "Name", "Links"]);
         assert!(matches!(&total.rows[0].cells[0], BaseCell::Text { value } if value == "25.03-01"));
-        assert!(matches!(&total.rows[1].cells[2], BaseCell::Num { value } if *value == 1.0));
+        assert!(matches!(&total.rows[1].cells[2], BaseCell::Num { value, .. } if *value == 1.0));
         let lectures = &r.views[1];
         assert_eq!(lectures.count, 1);
         assert!(matches!(&lectures.rows[0].cells[2], BaseCell::List { items }
@@ -673,7 +727,7 @@ views:
         let src = "formulas:\n  a: formula.z * 2\n  z: price + 1\nviews:\n  - type: table\n    filters: 'file.name == \"row\"'\n    order: [formula.a, up]\n";
         let r = evaluate(d.path(), &Config::default(), src, None);
         let row = &r.views[0].rows[0];
-        assert!(matches!(&row.cells[0], BaseCell::Num { value } if *value == 10.0), "{:?}", row.cells[0]);
+        assert!(matches!(&row.cells[0], BaseCell::Num { value, .. } if *value == 10.0), "{:?}", row.cells[0]);
         assert!(matches!(&row.cells[1], BaseCell::Link { path, .. } if path.as_deref() == Some("z/x.md")), "the row's own folder: {:?}", row.cells[1]);
     }
 
@@ -697,12 +751,39 @@ views:
 
     #[test]
     fn a_whole_number_goes_out_without_a_fraction() {
-        let j = |v: f64| serde_json::to_string(&BaseCell::Num { value: v }).unwrap();
+        let j = |v: f64| serde_json::to_string(&BaseCell::Num { value: v, text: None }).unwrap();
         assert_eq!(j(1996.0), r#"{"t":"num","value":1996}"#);
         assert_eq!(j(-3.0), r#"{"t":"num","value":-3}"#);
         assert_eq!(j(2.5), r#"{"t":"num","value":2.5}"#);
         // and reads back as the same number
-        assert!(matches!(serde_json::from_str::<BaseCell>(&j(1996.0)).unwrap(), BaseCell::Num { value } if value == 1996.0));
+        assert!(matches!(serde_json::from_str::<BaseCell>(&j(1996.0)).unwrap(), BaseCell::Num { value, .. } if value == 1996.0));
+    }
+
+    #[test]
+    fn a_columns_format_writes_its_numbers_and_dates_without_changing_the_values() {
+        assert_eq!(number_text(1234.5, "#,##0.00"), "1,234.50");
+        assert_eq!(number_text(1234567.0, "#,##0"), "1,234,567");
+        assert_eq!(number_text(0.426, "0%"), "43%");
+        assert_eq!(number_text(0.425, "0.0%"), "42.5%");
+        assert_eq!(number_text(3.14159, "$0.00"), "$3.14");
+        assert_eq!(number_text(72.0, "0 kg"), "72 kg");
+        assert_eq!(number_text(-2.5, "0.0"), "-2.5");
+        assert_eq!(number_text(-0.04, "0.0"), "0.0", "no sign on a number that rounds to zero");
+        assert_eq!(number_text(1996.0, "0"), "1996");
+        assert_eq!(number_text(7.0, " pages"), "7 pages", "no digits in the pattern: the number in front");
+
+        let d = tempfile::tempdir().unwrap();
+        std::fs::write(d.path().join("a.md"), "---\nprice: 1234.5\ndue: 2025-02-01\nscores: [0.5, 0.25]\n---\n").unwrap();
+        std::fs::write(d.path().join("b.md"), "---\nprice: 99\ndue: 2024-12-31\n---\n").unwrap();
+        let src = "properties:\n  note.price:\n    format: \"#,##0.00\"\n  due:\n    format: MMM YYYY\n  scores:\n    format: 0%\nviews:\n  - type: table\n    order: [file.name, price, due, scores]\n    sort: [{property: price, direction: DESC}]\n";
+        let r = evaluate(d.path(), &Config::default(), src, None);
+        let rows = &r.views[0].rows;
+        assert_eq!(rows[0].path, "a.md", "sorted by the value, not by its text");
+        assert!(matches!(&rows[0].cells[1], BaseCell::Num { value, text: Some(t) } if *value == 1234.5 && t == "1,234.50"), "{:?}", rows[0].cells[1]);
+        assert_eq!(cell_text(&rows[0].cells[2]), "Feb 2025");
+        assert_eq!(cell_text(&rows[0].cells[3]), "50%, 25%");
+        assert_eq!(cell_text(&rows[1].cells[1]), "99.00");
+        assert_eq!(rows[0].edit[1].as_deref(), Some("1234.5"), "an edit starts from the value");
     }
 
     #[test]

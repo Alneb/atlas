@@ -125,9 +125,13 @@
     });
   }
   function openQuick() { quickOpen = true; quickCal = cal.newCalendar() ?? ""; pop = null; setTimeout(() => quickBox?.focus(), 0); }
+  /** The bar put away: what was typed is dropped, the keys go back to the calendar. */
+  function closeQuick() { quickOpen = false; quickText = ""; quickSeen = null; root?.focus({ preventScroll: true }); }
+  /** The toolbar's button (and the q key) open the bar, or put it away when it is open. */
+  function toggleQuick() { if (quickOpen) closeQuick(); else openQuick(); }
 
   const ui: Ui = {
-    create: newEvent, quick: openQuick, edit: () => edit(), remove: () => { const e = pop?.e; if (e?.task) { pop = null; void cal.deleteTask(e.task); } else if (e?.writable) { pop = null; void cal.remove(e); } },
+    create: newEvent, quick: toggleQuick, edit: () => edit(), remove: () => { const e = pop?.e; if (e?.task) { pop = null; void cal.deleteTask(e.task); } else if (e?.writable) { pop = null; void cal.remove(e); } },
     focusSearch: () => { searchBox?.focus(); searchBox?.select(); }, help: () => (help = !help), palette, goto, back,
     sidebar: () => (sideOpen = !sideOpen),
   };
@@ -137,6 +141,8 @@
   function key(e: KeyboardEvent) {
     const t = e.target as HTMLElement;
     if (t.closest("input, textarea, select, [contenteditable=true]")) return;
+    // Escape in the pane puts the quick add bar away first (its own box handles Escape itself)
+    if (e.key === "Escape" && quickOpen && root?.contains(t)) { e.preventDefault(); e.stopPropagation(); closeQuick(); return; }
     // ours: focus in the pane, on the page, or on the dock group holding the pane (where a click on bare space leaves it)
     if (!root || !(root.contains(t) || t === document.body || (t.classList.contains("dv-content-container") && t.contains(root)))) return;
     if (["shift", "control", "alt", "meta"].includes(e.key.toLowerCase())) return;
@@ -226,7 +232,7 @@
         {#each VIEWS as [v, l] (v)}<button class:on={cal.view === v} onclick={() => cal.setView(v)} title="{l} ({COMMANDS.find((c) => c.id === v)?.keys?.split(',')[0]})">{l}</button>{/each}
       </div>
     {/if}
-    <button class="tool" onclick={openQuick} title="Quick add in words (q)" aria-label="Quick add"><Icon name="sparkle" /></button>
+    <button class="tool" class:on={quickOpen} onclick={toggleQuick} title={quickOpen ? "Hide quick add (Esc)" : "Quick add in words (q)"} aria-label="Quick add" aria-pressed={quickOpen}><Icon name="sparkle" /></button>
     {#if !narrow}
       <button class="tool" onclick={() => cal.sync(true)} title="Sync now (r)" aria-label="Sync"><Icon name="refresh" /></button>
       <button class="tool" onclick={palette} title="All commands (Ctrl+K)" aria-label="All commands"><Icon name="keyboard" /></button>
@@ -237,10 +243,11 @@
     <div class="quick">
       <Icon name="sparkle" size={15} />
       <input bind:this={quickBox} bind:value={quickText} oninput={quickTyped} placeholder="lunch with Ana tomorrow 13:00 · examen 15 nov · réunion lundi à 10h @ D3"
-        aria-label="Quick add" onkeydown={(e) => { if (e.key === "Enter") { e.preventDefault(); void quickSave(); } else if (e.key === "Escape") { e.stopPropagation(); quickOpen = false; } }} />
+        aria-label="Quick add" onkeydown={(e) => { if (e.key === "Enter") { e.preventDefault(); void quickSave(); } else if (e.key === "Escape") { e.stopPropagation(); closeQuick(); } }} />
       {#if quickSeen}<span class="qprev"><b>{quickSeen.title || "(no title)"}</b> · {quickWhen}{quickSeen.rrule ? " · repeats" : ""}{quickSeen.location ? ` · ${quickSeen.location}` : ""}</span>{/if}
       {#if quickCal}<CalendarPicker {cal} bind:value={quickCal} compact />{/if}
       <button class="atlas-btn primary" onclick={quickSave} disabled={!quickText.trim()}>Add</button>
+      <button class="tool qclose" onclick={closeQuick} title="Hide quick add (Esc)" aria-label="Hide quick add"><Icon name="x" size={14} /></button>
     </div>
   {/if}
 
@@ -296,6 +303,8 @@
   .today { flex: none; }
   .tool { all: unset; cursor: pointer; padding: 6px; border-radius: var(--radius-sm); color: var(--text-muted); display: grid; place-items: center; min-width: 24px; min-height: 24px; flex: none; }
   .tool:hover { background: var(--bg-hover); color: var(--text); }
+  .tool.on { background: var(--bg-hover); color: var(--accent); }
+  .qclose { margin-left: -4px; }
   .tool:focus-visible, .seg button:focus-visible, .fab:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
   .search { display: flex; align-items: center; gap: 6px; background: var(--bg-hover); border: 1px solid transparent; border-radius: var(--radius); padding: 0 8px; color: var(--text-faint); width: 200px; flex: 0 1 auto; min-width: 70px; }
   .search:focus-within, .search.on { border-color: var(--accent); background: var(--bg); color: var(--text); }

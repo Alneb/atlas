@@ -66,15 +66,28 @@ export function patchFiles(text: string): { path: string; verb: string; lines: s
 /** The files a step changed, and how many lines went in and out: what the turn's summary adds up. */
 export function changesOf(i: Input | undefined): { path: string; added: number; removed: number }[] {
   if (!i) return [];
-  const count = (t: string) => (t ? t.split("\n").length : 0);
+  // an edit's lines in and out: those of the new text not in the old and the other way round (an unchanged line the
+  // edit quotes for context counts neither way)
+  const diff = (was: string, now: string) => {
+    const left = new Map<string, number>();
+    for (const l of was ? was.split("\n") : []) left.set(l, (left.get(l) ?? 0) + 1);
+    let added = 0;
+    for (const l of now ? now.split("\n") : []) {
+      const n = left.get(l) ?? 0;
+      if (n > 0) left.set(l, n - 1); else added++;
+    }
+    let removed = 0;
+    for (const n of left.values()) removed += n;
+    return { added, removed };
+  };
   const patch = isPatch(i.patch) ? str(i.patch) : isPatch(i.input) ? str(i.input) : "";
   if (patch) return patchFiles(patch).map((f) => ({ path: f.path, added: f.lines.filter((l) => l.startsWith("+")).length, removed: f.lines.filter((l) => l.startsWith("-")).length }));
   if (Array.isArray(i.edits)) {
-    const edits = i.edits as Input[];
-    return [{ path: path(i), added: edits.reduce((n, e) => n + count(str(e.new_string)), 0), removed: edits.reduce((n, e) => n + count(str(e.old_string)), 0) }];
+    const each = (i.edits as Input[]).map((e) => diff(str(e.old_string), str(e.new_string)));
+    return [{ path: path(i), added: each.reduce((n, d) => n + d.added, 0), removed: each.reduce((n, d) => n + d.removed, 0) }];
   }
-  if (i.old_string !== undefined) return [{ path: path(i), added: count(str(i.new_string)), removed: count(str(i.old_string)) }];
-  if (typeof i.content === "string" && path(i)) return [{ path: path(i), added: count(i.content), removed: 0 }];
+  if (i.old_string !== undefined) return [{ path: path(i), ...diff(str(i.old_string), str(i.new_string)) }];
+  if (typeof i.content === "string" && path(i)) return [{ path: path(i), added: diff("", i.content).added, removed: 0 }];
   return [];
 }
 
