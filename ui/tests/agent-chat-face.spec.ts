@@ -141,3 +141,26 @@ test("a Claude tab's rendered face draws the conversation, says the turn, and ty
   await expect(chat.locator(".ac-you")).toContainText("A new conversation");
   expect(errs).toEqual([]);
 });
+
+test("a picture pasted into Claude's rendered prompt goes to Claude Code as its own paste does (Ctrl+V), shown until the message goes", async ({ page, request }) => {
+  await serve(request, { id: A, turn: "idle", entries: [user("Look at this")] });
+  await claudeTab(page);
+  await page.locator(".term-faces").getByRole("tab", { name: "Rendered" }).click();
+  const chat = page.locator(".ac").last();
+  await expect(chat.locator(".ac-you")).toContainText("Look at this", { timeout: 15_000 });
+  const box = chat.locator(".ac-input-box");
+  await box.click();
+  // a screenshot on the clipboard, pasted: not saved as a file nor typed as a path, but handed to the program's prompt
+  await box.evaluate((el) => {
+    const png = Uint8Array.from(atob("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=="), (c) => c.charCodeAt(0));
+    const data = new DataTransfer();
+    data.items.add(new File([png], "shot.png", { type: "image/png" }));
+    el.dispatchEvent(new ClipboardEvent("paste", { clipboardData: data, bubbles: true, cancelable: true }));
+  });
+  await expect(chat.locator(".ac-given-pic img")).toHaveCount(1);
+  await expect(chat.locator(".ac-given-pic")).toHaveAttribute("title", /\[Image #1\]/);
+  await expect(box).toHaveValue("");
+  // Enter with no text: the picture waiting in the program's prompt is sent; the chip goes
+  await box.press("Enter");
+  await expect(chat.locator(".ac-given-pic")).toHaveCount(0);
+});

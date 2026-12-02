@@ -469,6 +469,20 @@ export function mountChat(host: HTMLElement, atlas: PluginApi, source: ChatSourc
   // --- the prompt ------------------------------------------------------------------------------------------------
   const queue: string[] = [];
   const chips = el("div", "ac-queue");
+  // pictures handed to the program's own prompt (`imageKeys`), shown until the message goes: blob URLs ("" when the
+  // paste carried none — the program read the clipboard itself)
+  const given: string[] = [];
+  const givenRow = el("div", "ac-given");
+  givenRow.hidden = true;
+  function drawGiven(): void {
+    givenRow.hidden = !given.length;
+    givenRow.replaceChildren(...given.map((u, i) => {
+      const chip = el("span", "ac-given-pic");
+      chip.title = `In ${source.name}'s prompt as [Image #${i + 1}]: it goes with the next message`;
+      if (u) { const img = el("img"); img.src = u; img.alt = "a picture given"; chip.append(img); } else chip.textContent = `[Image #${i + 1}]`;
+      return chip;
+    }));
+  }
   const box = el("textarea", "ac-input-box");
   const send = el("button", "ac-send", "↑");
   const hints = el("div", "ac-hints");
@@ -481,13 +495,23 @@ export function mountChat(host: HTMLElement, atlas: PluginApi, source: ChatSourc
     send.title = "Send (Enter)";
     const prompt = el("div", "ac-prompt");
     prompt.append(box, send);
-    foot.append(chips, hints, prompt);
+    foot.append(chips, givenRow, hints, prompt);
     const grow = () => { box.style.height = "auto"; box.style.height = `${Math.min(box.scrollHeight, 220)}px`; };
     box.addEventListener("input", () => { grow(); suggest(); });
-    // a picture pasted (a screenshot): saved in the vault's cache and its path put in the prompt, which the program
-    // takes as a picture the way it takes one dragged into its terminal (Claude Code: "[Image #1]")
+    // a picture pasted (a screenshot). With `imageKeys` the program takes it itself, from the clipboard, as a paste in
+    // its own terminal does (Claude Code's Ctrl+V: "[Image #1]" waits in its prompt, the text typed after it) — also
+    // when the paste carries nothing (WebKitGTK hands some pictures over empty, lib/attach.ts). Else it is saved in the
+    // vault's cache and its path put in the prompt, which any program takes as a picture dragged into it.
     box.addEventListener("paste", (e) => {
       const pics = [...(e.clipboardData?.files ?? [])].filter((f) => f.type.startsWith("image/"));
+      const empty = !pics.length && !(e.clipboardData?.getData("text/plain") ?? "");
+      if (source.imageKeys && (pics.length || empty)) {
+        e.preventDefault();
+        link!.keys(source.imageKeys);
+        given.push(pics[0] ? URL.createObjectURL(pics[0]) : "");
+        drawGiven();
+        return;
+      }
       if (!pics.length) return;
       e.preventDefault();
       void pastePictures(pics).then((paths) => {
@@ -521,8 +545,10 @@ export function mountChat(host: HTMLElement, atlas: PluginApi, source: ChatSourc
     });
     send.addEventListener("click", submit);
     function submit(): void {
-      const t = box.value.trim();
-      if (!t) return;
+      const t = box.value.trim(), pictures = given.length;
+      if (pictures) { for (const u of given) if (u) URL.revokeObjectURL(u); given.length = 0; drawGiven(); }
+      // pictures alone: they wait in the program's prompt already, Enter sends them
+      if (!t) { if (pictures) link!.keys("\r"); return; }
       box.value = "";
       grow();
       hints.hidden = true;

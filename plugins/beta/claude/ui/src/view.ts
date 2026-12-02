@@ -35,6 +35,7 @@ export default async function view(host: HTMLElement, atlas: PluginApi): Promise
     name: "Claude",
     stopKeys: "\x1b",
     modeKeys: "\x1b[Z", // Shift+Tab: Claude Code's next permission mode
+    imageKeys: "\x16", // Ctrl+V: Claude Code reads the clipboard's picture itself ("[Image #1]"), as in its terminal
     commands: [...(Array.isArray(custom) ? custom : []), ...BUILT_IN.map(([name, hint]) => ({ name, hint }))],
     read: async (from, tail, wait) => {
       if (!tab && !id) return { id: "", size: 0, length: 0, skipped: 0, restart: false, more: false, entries: [] };

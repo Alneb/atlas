@@ -86,6 +86,9 @@ export interface ChatSource {
   stopKeys?: string;
   /** The keys that move the agent to its next permission mode (Claude Code's Shift+Tab); none: the mode is only shown. */
   modeKeys?: string;
+  /** The keys that make the program take the clipboard's picture itself, as a paste in its own terminal does (Claude
+   *  Code's Ctrl+V, `"\x16"`: its "[Image #1]"). None: a pasted picture is saved and its path typed in the prompt. */
+  imageKeys?: string;
   /** Sends a prompt through the agent itself rather than by typing into its terminal; `busy`: the agent is in a turn
    *  (the agent queues it its own way). Answers false when it cannot (no bridge running): the view then types it. */
   send?(text: string, busy: boolean): Promise<boolean>;

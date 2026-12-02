@@ -97,6 +97,8 @@ jobs:
 
   flatpak-repo:
     needs: publish
+    # once the release is out, whatever else failed (a Mac with no runner skipped it in 0.6.1)
+    if: ${{ always() && needs.publish.result == 'success' }}
     uses: ./.github/workflows/flatpak-repo.yml
     with:
       tag: ${{ github.ref_name }}

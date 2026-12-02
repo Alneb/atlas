@@ -86,7 +86,9 @@ jobs:
   desktop:
     name: desktop (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 90  # a release on a cold cache: fat LTO, then the bundler (0.6.1 ran out at 60)
+    # the Mac is optional: its runners are scarce and a cold build is slow; the release goes out without its .dmg
+    continue-on-error: ${{ matrix.os == 'macos-latest' }}
+    timeout-minutes: 150  # a release on a cold cache: the Mac compiled 71 min, then the bundler (0.6.1 ran out at 60, then 90)
     strategy:
       fail-fast: false
       matrix:

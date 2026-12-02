@@ -136,6 +136,9 @@ export const STYLE = `
 .ac-plan-card { border: 1px solid var(--border); border-radius: .6em; padding: .4em .75em; background: var(--bg-alt, var(--bg)); max-height: 10em; overflow: auto; }
 .ac-plan-head { font-size: .8em; color: var(--text-faint); margin-bottom: .15em; }
 .ac-queue { display: flex; flex-direction: column; gap: .3em; }
+.ac-given { display: flex; flex-wrap: wrap; gap: .3em; }
+.ac-given-pic { display: inline-flex; align-items: center; height: 3em; padding: 0 .4em; border: 1px dashed var(--border-strong, var(--border)); border-radius: .4em; font-size: .85em; color: var(--text-faint); }
+.ac-given-pic img { height: 2.6em; max-width: 6em; object-fit: cover; border-radius: .25em; }
 .ac-queue:empty { display: none; }
 .ac-queued { display: flex; align-items: center; gap: .5em; font-size: .88em; border: 1px dashed var(--border-strong, var(--border)); border-radius: .5em; padding: .2em .3em .2em .6em; }
 .ac-queued-label { color: var(--text-faint); font-size: .85em; white-space: nowrap; }

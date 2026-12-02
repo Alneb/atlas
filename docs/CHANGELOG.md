@@ -5,6 +5,9 @@ and versions follow [Semantic Versioning](https://semver.org/) once 1.0 is out.
 
 ## [Unreleased]
 
+### Changed
+- A picture pasted into Claude's rendered view goes to Claude Code as a paste in its terminal does (Ctrl+V: Claude Code reads the clipboard itself, `[Image #1]`), shown as a chip until the message goes; Codex and omp still get the picture's path (Claude 0.11.4, Codex 0.3.4).
+
 ## [0.6.1] - 2026-12-01
 
 ### Added
