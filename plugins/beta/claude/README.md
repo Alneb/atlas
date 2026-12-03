@@ -21,8 +21,12 @@ Claude Code as one of Atlas's AI agents, and your Claude plan's usage in the sta
     their diff; thinking folded; at the end of a turn the files it changed, with the lines in and out;
   - while Claude works, a bar with Claude Code's own live status line (read off the terminal's screen, so it moves
     before the transcript does), the time since you spoke and **Stop** (Escape into the terminal); whether a turn is
-    going comes from the transcript itself (your message starts one, the `turn_duration` line Claude Code writes ends
-    it); a permission Claude asks is said there with **Yes** / **No**; the to-do list pinned while unfinished; the
+    going comes from Claude Code itself: its hooks (given to each new tab with `--settings`) write each turn's events
+    beside the tab — a message taken, a tool about to run, the turn over, the session ended — and the transcript says
+    the rest (your message starts a turn, the `turn_duration` line ends it, an Esc's "[Request interrupted…"); the
+    newer of the two wins, so a session that ended mid-turn or a background task's notice left unanswered no longer
+    keeps the bar on; a message typed in the terminal while Claude works (Claude Code's own queue, which no file holds
+    until the turn takes it) is read off the screen and shown waiting, with ↑ to send it now; a permission Claude asks is said there with **Yes** / **No**; the to-do list pinned while unfinished; the
     model, the context used and the permission mode in the header (a click on the mode moves to the next, as
     Shift+Tab does);
   - a prompt: Enter sends it into `claude` as one paste, Shift+Enter a new line, `/` completes Claude Code's commands

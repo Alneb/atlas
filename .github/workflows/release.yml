@@ -29,7 +29,8 @@ jobs:
           path: artifacts
       # the release's text is the annotated tag's message less its first line "Atlas x.y.z" (release-tag.mjs writes
       # it from docs/CHANGELOG.md); read through the API, as a checkout can turn an annotated tag into a lightweight
-      # one. A lightweight tag or an empty message falls back to GitHub's list of the commits.
+      # one. A lightweight tag (a tag moved by hand) or an empty message takes the version's section of the CHANGELOG at
+      # the tag; only when that is missing too does the release list the commits.
       - name: Release notes from the tag
         id: notes
         env:
@@ -39,6 +40,11 @@ jobs:
           ref=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$TAG")
           if [ "$(jq -r .object.type <<<"$ref")" = tag ]; then
             gh api "repos/$GITHUB_REPOSITORY/git/tags/$(jq -r .object.sha <<<"$ref")" --jq .message | sed '1,2d' > notes.md
+          fi
+          if [ ! -s notes.md ]; then
+            gh api "repos/$GITHUB_REPOSITORY/contents/docs/CHANGELOG.md?ref=$TAG" -H "Accept: application/vnd.github.raw" \
+              | awk -v v="${TAG#v}" 'index($0, "## [" v "]") == 1 {f=1; next} /^## \[/ {if (f) exit} f' > notes.md || true
+            sed -i '/./,$!d' notes.md
           fi
           if [ ! -s notes.md ]; then
             echo "generate=true" >> "$GITHUB_OUTPUT"

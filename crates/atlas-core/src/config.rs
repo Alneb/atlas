@@ -121,7 +121,7 @@ pub struct TemplateRule {
     #[serde(default)]
     #[ts(optional)]
     pub folder: Option<String>,
-    /// A new note that other notes already name through this property (`topics`): see template_rules.rs `linked_by`.
+    /// A new note that other notes already name through this property (`topics`) gets this template.
     #[serde(default)]
     #[ts(optional)]
     pub linked_by: Option<String>,
@@ -188,7 +188,8 @@ pub struct PluginsConfig {
     /// archives beside it (a release's files need no sign-in). Empty: none offered.
     pub release_index: String,
     /// Keep the vault's plugins at the release's versions by themselves: checked when the vault opens and every few
-    /// hours (plugin_install.rs `auto_candidates`). A plugin changed in the vault since it was installed is left alone.
+    /// hours. A plugin changed in the vault since it was installed is left alone. Does nothing while "Where plugins install
+    /// from" is empty.
     pub auto_update: bool,
 }
 
@@ -219,7 +220,7 @@ pub struct LspConfig {
     /// C / C++. Auto: clangd.
     pub c: String,
     /// The locale the servers write their messages in (e.g. en_US.UTF-8, es_ES.UTF-8). Empty = the
-    /// system's (yours is Spanish; the default asks for English).
+    /// system's locale.
     pub language: String,
     /// Hints the server draws inside the code, faint: a parameter's name at a call, the type a variable was given.
     pub inlay_hints: bool,
@@ -1061,15 +1062,15 @@ pub struct DrawConfig {
     pub page_format: PageFormat,
     // ── the notepad: the Boox's (org.atlas.notepad) and the desktop's pen mode (draw-excalidraw.ts) start from the
     // same pen, paper, width, colour, snapping and recogniser; scribble, eraser, shape and text size are the Boox's ──
-    /// Pen at the start (knote2's pens, Boox Notes'); the pen menu changes it while drawing.
+    /// Pen at the start (Boox Notes' pens); the pen menu changes it while drawing.
     pub pen: NotepadPen,
     /// Paper of a new page.
     pub paper: NotepadPaper,
     /// Hold the pen still for half a second at the end of a stroke: a line, rectangle, ellipse or triangle drawn
     /// cleanly, as Boox Notes does.
     pub snap: bool,
-    /// Shape recogniser. openink: boox_5c_re's trained one (lines, boxes, ellipses, triangles, polygons, arcs,
-    /// arrows); atlas: the earlier one (lines, boxes, ellipses, triangles).
+    /// Shape recogniser. Trained: more shapes (lines, boxes, ellipses, triangles, polygons, arcs, arrows); simple:
+    /// lines, boxes, ellipses, triangles.
     pub shapes: ShapeRecogniser,
     /// Scribble back and forth over strokes (as Boox Notes does) and they are erased instead of the scribble kept
     /// (the Boox's notepad).

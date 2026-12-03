@@ -3,6 +3,9 @@
 //! to the shell followed by a marker line carrying its exit status; its output is what comes before the marker.
 //! Sessions run with BatchMode (nobody can type into them): a host that wants a passphrase or 2FA is logged in to in
 //! the page's login tab first (ssh.rs `login`). Everything sent and received goes to <cache>/sessions/<name>.log.
+//! An open session is also recorded in <cache>/sessions/<name>.json (its host and settings) until it is closed: the
+//! helper is restarted with the app, and a call naming a session it lost opens it again — a new shell, said so — rather
+//! than failing while the agent still holds it open.
 use crate::ssh::{self, Settings};
 use serde_json::{json, Value};
 use std::collections::HashMap;
@@ -202,29 +205,62 @@ fn open_named(s: &Settings, host: &str, name: &str) -> Answer {
         made = start(name, host, s)?;
     }
     let sess = made.map_err(|why| format!("could not open a shell on {host}: {why}"))?;
+    remember(name, host, s);
     lock(&SESSIONS).insert(name.to_string(), sess);
     Ok(json!({ "session": name, "host": host }))
 }
 
-/// The session a call names; one whose connection dropped is opened again first (logging in if the host asks).
+fn record(name: &str) -> std::path::PathBuf {
+    log_dir().join(format!("{}.json", ssh::safe(name, ".-")))
+}
+
+/// Notes an open session (its host and settings) for a helper started later.
+fn remember(name: &str, host: &str, s: &Settings) {
+    let _ = std::fs::create_dir_all(log_dir());
+    let _ = std::fs::write(record(name), json!({ "host": host, "settings": s.raw() }).to_string());
+}
+
+fn forget(name: &str) {
+    let _ = std::fs::remove_file(record(name));
+}
+
+/// A session opened before this helper started (the app restarted) and never closed → its host and settings.
+fn remembered(name: &str) -> Option<(String, Settings)> {
+    let v: Value = serde_json::from_str(&std::fs::read_to_string(record(name)).ok()?).ok()?;
+    Some((v["host"].as_str()?.to_string(), Settings::of(&v)))
+}
+
+/// The session a call names; one whose connection dropped, or that an earlier helper had open, is opened again first
+/// (logging in if the host asks).
 fn get(p: &Value) -> Result<Arc<Session>, String> {
     let name = p["session"].as_str().unwrap_or_default();
-    let Some(sess) = lock(&SESSIONS).get(name).cloned() else {
-        let mut open: Vec<String> = lock(&SESSIONS).keys().cloned().collect();
-        open.sort();
-        return Err(format!("no session {name:?}; open one first (open: {open:?})"));
+    let (settings, host) = match lock(&SESSIONS).get(name).cloned() {
+        Some(sess) if sess.alive() => return Ok(sess),
+        Some(sess) => (sess.settings.clone(), sess.host.clone()),
+        None => match remembered(name) {
+            Some((host, settings)) => (settings, host),
+            None => {
+                let mut open: Vec<String> = lock(&SESSIONS).keys().cloned().collect();
+                open.sort();
+                return Err(format!("no session {name:?}; open one first (open: {open:?})"));
+            }
+        },
     };
-    if sess.alive() {
-        return Ok(sess);
-    }
     lock(&PENDING).remove(name);
-    let again = open_named(&sess.settings, &sess.host, &sess.name)?;
+    let again = open_named(&settings, &host, name)?;
     if again.get("waiting_for_login").is_some() {
-        return Err(format!("the connection to {} dropped; {}", sess.host, again["message"].as_str().unwrap_or_default()));
+        return Err(format!("session {name:?} on {host} has to be opened again; {}", again["message"].as_str().unwrap_or_default()));
     }
     let fresh = lock(&SESSIONS).get(name).cloned().ok_or("the session went away")?;
     fresh.reconnected.store(true, Ordering::Relaxed);
     Ok(fresh)
+}
+
+/// Said once, with the first answer from a session opened again.
+fn tell_reconnected(sess: &Session, answer: &mut Value) {
+    if sess.reconnected.swap(false, Ordering::Relaxed) {
+        answer["reconnected"] = json!("the session had ended (its connection dropped, or Atlas restarted): this is a new shell — cd, variables and environments are reset, and a command that was running is not followed any more");
+    }
 }
 
 fn seconds(v: &Value, default: f64) -> Duration {
@@ -242,9 +278,7 @@ pub fn run(p: &Value) -> Answer {
     sess.write(&format!("{command}\nprintf '\\n{m} %s\\n' $?\n"))?;
     let (output, status) = sess.until(&m, seconds(&p["timeout"], 30.0));
     let mut answer = json!({ "output": output });
-    if sess.reconnected.swap(false, Ordering::Relaxed) {
-        answer["reconnected"] = json!("the connection had dropped: this is a new shell (cd, variables, environments reset)");
-    }
+    tell_reconnected(&sess, &mut answer);
     match status {
         None => {
             lock(&PENDING).insert(sess.name.clone(), m);
@@ -257,15 +291,18 @@ pub fn run(p: &Value) -> Answer {
 
 pub fn read(p: &Value) -> Answer {
     let sess = get(p)?;
-    let Some(m) = lock(&PENDING).get(&sess.name).cloned() else { return Ok(json!({ "output": "", "running": false })) };
-    let (output, status) = sess.until(&m, seconds(&p["wait"], 10.0));
-    Ok(match status {
-        None => json!({ "output": output, "running": true }),
-        Some(code) => {
-            lock(&PENDING).remove(&sess.name);
-            json!({ "output": output, "exit": code })
-        }
-    })
+    let mut answer = match lock(&PENDING).get(&sess.name).cloned() {
+        None => json!({ "output": "", "running": false }),
+        Some(m) => match sess.until(&m, seconds(&p["wait"], 10.0)) {
+            (output, None) => json!({ "output": output, "running": true }),
+            (output, Some(code)) => {
+                lock(&PENDING).remove(&sess.name);
+                json!({ "output": output, "exit": code })
+            }
+        },
+    };
+    tell_reconnected(&sess, &mut answer);
+    Ok(answer)
 }
 
 pub fn send(p: &Value) -> Answer {
@@ -273,11 +310,23 @@ pub fn send(p: &Value) -> Answer {
     let text = p["text"].as_str().ok_or("text: the line to type")?;
     sess.note(&format!("\n> {text}\n"));
     sess.write(&if text.ends_with('\n') { text.to_string() } else { format!("{text}\n") })?;
-    Ok(json!({ "sent": true }))
+    let mut answer = json!({ "sent": true });
+    tell_reconnected(&sess, &mut answer);
+    Ok(answer)
 }
 
 pub fn close(p: &Value) -> Answer {
-    let sess = get(p)?;
+    let name = p["session"].as_str().unwrap_or_default();
+    let Some(sess) = lock(&SESSIONS).get(name).cloned() else {
+        // one an earlier helper had open is only forgotten, not opened to be closed
+        return if std::fs::metadata(record(name)).is_ok() {
+            forget(name);
+            Ok(json!({ "closed": name }))
+        } else {
+            Err(format!("no session {name:?}"))
+        };
+    };
+    forget(&sess.name);
     lock(&SESSIONS).remove(&sess.name);
     lock(&PENDING).remove(&sess.name);
     sess.end();
@@ -313,6 +362,7 @@ pub fn end_host(host: &str) {
         names.iter().filter_map(|n| all.remove(n)).collect()
     };
     for s in gone {
+        forget(&s.name);
         lock(&PENDING).remove(&s.name);
         s.end();
     }
@@ -321,6 +371,22 @@ pub fn end_host(host: &str) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn an_open_session_is_remembered_by_the_next_helper_until_closed() {
+        let t = tempfile::tempdir().unwrap();
+        std::env::set_var("ATLAS_PLUGIN_CACHE", t.path());
+        let s = Settings::of(&json!({ "settings": { "config": "/home/u/.ssh/config", "persist": "8h" } }));
+        remember("runs", "cluster", &s);
+        let (host, again) = remembered("runs").expect("recorded");
+        assert_eq!(host, "cluster");
+        assert_eq!(again.persist(), "8h");
+        assert_eq!(again.raw()["config"], "/home/u/.ssh/config");
+        assert!(remembered("other").is_none());
+        assert_eq!(close(&json!({ "session": "runs" })).unwrap()["closed"], "runs", "a lost session is closed by forgetting it");
+        assert!(remembered("runs").is_none());
+        assert!(close(&json!({ "session": "runs" })).is_err());
+    }
 
     #[test]
     fn a_marker_ends_the_output_only_once_its_line_is_complete() {

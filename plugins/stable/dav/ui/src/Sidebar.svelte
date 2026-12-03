@@ -2,7 +2,7 @@
   // The side panel (Google's and Apple's): Create, a mini month to jump anywhere (the range on screen marked), and
   // the calendars under their account (one heading each, its sync error beside it), each with a colour box — a click
   // shows or hides one, the box's menu picks its colour.
-  import { addDays, addMonths, sameDay, startOfWeek, TASKS, type Source } from "./api";
+  import { addDays, addMonths, DAYS, sameDay, startOfWeek, TASKS, type Source } from "./api";
   import { NOTES, type Cal } from "./store.svelte";
   import Icon from "./Icon.svelte";
 
@@ -96,6 +96,14 @@
         <span class="name">Tasks &amp; deadlines</span>
       </button>
     </li>
+    {#if cal.canDays}
+      <li>
+        <button class="cal" role="checkbox" aria-checked={!cal.isHidden(DAYS, "Daily notes")} onclick={() => cal.toggle(DAYS, "Daily notes")} title="The timed lines of your day notes (- 10:00–11:00 Seminar) as events; a click opens the note there. The note button on each day opens or makes that day's note.">
+          <span class="box" class:off={cal.isHidden(DAYS, "Daily notes")} style:--c={cal.colorOf(DAYS)}>{#if !cal.isHidden(DAYS, "Daily notes")}<svg viewBox="0 0 12 12" width="10" height="10" aria-hidden="true"><path d="M2.5 6.5l2.2 2.2L9.5 3.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg>{/if}</span>
+          <span class="name">Daily notes</span>
+        </button>
+      </li>
+    {/if}
     {#if notesOn}
       <li>
         <button class="cal" role="checkbox" aria-checked={!cal.isHidden(NOTES, "Notes")} onclick={() => cal.toggle(NOTES, "Notes")} title="Notes marked important: true with due: / event:">

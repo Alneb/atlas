@@ -50,14 +50,15 @@
   }
 
   function onWheel(e: WheelEvent): void {
-    e.preventDefault();
     const r = frame!.getBoundingClientRect();
-    if (e.ctrlKey) return zoomAt(view.s * Math.exp(-wheelPixels(e) * 0.0025), e.clientX - r.left, e.clientY - r.top);
+    if (e.ctrlKey) { e.preventDefault(); return zoomAt(view.s * Math.exp(-wheelPixels(e) * 0.0025), e.clientX - r.left, e.clientY - r.top); }
     // a shift+wheel goes sideways (a mouse has one wheel); the view stays "fit" while nothing can move
     const d = wheelXY(e), sideways = e.shiftKey && !d.x;
     const dx = sideways ? d.y : d.x, dy = sideways ? 0 : d.y;
     const next = clamped({ ...view, x: view.x - dx, y: view.y - dy });
-    if (next.x !== view.x || next.y !== view.y) view = { ...next, fit: false };
+    if (next.x !== view.x || next.y !== view.y) { e.preventDefault(); view = { ...next, fit: false }; return; }
+    // nothing moved: a sideways swipe is the app's Back / Forward (lib/nav-input.ts); anything else stays the picture's
+    if (Math.abs(e.deltaX) <= 2 * Math.abs(e.deltaY)) e.preventDefault();
   }
 
   let drag = $state<{ x: number; y: number } | null>(null);
@@ -89,7 +90,8 @@
   $effect(() => {
     const f = frame;
     if (!f) return;
-    // a non-passive listener: the wheel is the picture's, never the page's scroll or the app's back swipe
+    // a non-passive listener: the wheel is the picture's, never the page's scroll; a sideways swipe with nothing to pan
+    // that way is left to the app's Back
     f.addEventListener("wheel", onWheel, { passive: false });
     const ro = new ResizeObserver(() => { if (view.fit) fitView(); });
     ro.observe(f);
@@ -104,7 +106,7 @@
 </script>
 
 <!-- svelte-ignore a11y_no_static_element_interactions -->
-<div class="image-pane checker" bind:this={frame} data-wheel onpointerdown={onDown} onpointermove={onMove} onpointerup={() => (drag = null)} onpointercancel={() => (drag = null)} ondblclick={onDouble}>
+<div class="image-pane checker" bind:this={frame} onpointerdown={onDown} onpointermove={onMove} onpointerup={() => (drag = null)} onpointercancel={() => (drag = null)} ondblclick={onDouble}>
   {#if error}
     <div class="pane-empty"><p class="muted">Could not load image.</p><p class="faint small">{error}</p></div>
   {:else if src}

@@ -5,6 +5,7 @@
   // (across days too), drag its lower edge resizes it — 15-minute steps; Esc cancels; a click selects.
   import { onMount } from "svelte";
   import { addDays, evEnd, evStart, sameDay, startOfDay, timeText, notePath, type Ev, type TaskRow } from "./api";
+  import DayNote from "./DayNote.svelte";
   import { dayColumns, laneBars } from "./layout";
   import type { Cal } from "./store.svelte";
 
@@ -21,7 +22,7 @@
   let scroller: HTMLDivElement | undefined = $state();
   let cols: HTMLDivElement | undefined = $state();
 
-  const placed = $derived(days.map((d) => dayColumns(cal.events, d)));
+  const placed = $derived(days.map((d) => dayColumns(cal.daySlots.length ? [...cal.events, ...cal.daySlots] : cal.events, d))); // a day note's timed lines among the hours
   const bars = $derived(laneBars(cal.shownEvents(), days));
   const laneRows = $derived(Math.max(1, ...bars.map((b) => b.row + 1)));
   const hours = Array.from({ length: 24 }, (_, h) => h);
@@ -178,10 +179,13 @@
   <div class="head">
     <div class="gutter tz" title="Times in your zone">{Intl.DateTimeFormat().resolvedOptions().timeZone.split("/").pop()?.replace("_", " ")}</div>
     {#each days as d, i (i)}
-      <button class="dayhead" class:today={sameDay(d, cal.now)} onclick={() => cal.go(d, "day")} title="Open this day">
-        <span class="wd">{d.toLocaleDateString(undefined, { weekday: "short" })}</span>
-        <span class="num">{d.getDate()}</span>
-      </button>
+      <div class="dh">
+        <button class="dayhead" class:today={sameDay(d, cal.now)} onclick={() => cal.go(d, "day")} title="Open this day">
+          <span class="wd">{d.toLocaleDateString(undefined, { weekday: "short" })}</span>
+          <span class="num">{d.getDate()}</span>
+        </button>
+        <DayNote {cal} {d} />
+      </div>
     {/each}
   </div>
   <div class="lane" style:--rows={laneRows}>
@@ -209,7 +213,7 @@
           <div class="col" class:today={sameDay(d, cal.now)} class:weekend={d.getDay() === 0 || d.getDay() === 6} role="gridcell" tabindex="-1" onpointerdown={(ev) => down(ev, "create")}>
             {#each placed[i] as p (p.e.calendar + p.e.uid + (p.e.rid ?? ""))}
               {@const short = p.bottom - p.top < 40}
-              <div class="ev" class:sel={isSel(p.e)} class:short class:over={p.depth > 0} class:ro={!p.e.writable} class:cancel={p.e.status === "CANCELLED"} class:free={p.e.free}
+              <div class="ev" class:sel={isSel(p.e)} class:short class:over={p.depth > 0} class:ro={!p.e.writable} class:cancel={p.e.status === "CANCELLED"} class:free={p.e.free} class:dayline={!!p.e.day}
                 class:ghosted={drag?.e === p.e && drag.moved}
                 style:--c={color(p.e)} style:top="{(p.top / 60) * HOUR}px" style:height="{Math.max(14, ((p.bottom - p.top) / 60) * HOUR - 2)}px"
                 style:left={px(p.box.x, p.box.xpx + 1)} style:width={px(p.box.w, p.box.wpx - 3)} style:--depth={p.depth}
@@ -244,6 +248,9 @@
   .head { grid-template-columns: var(--gutter) repeat(var(--n), 1fr); }
   .gutter { color: var(--text-faint); font-size: 0.75em; }
   .tz { align-self: end; padding: 0 6px 6px; font-size: 0.68em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .dh { position: relative; display: grid; min-width: 0; }
+  .dh .dayhead { padding-right: 22px; } /* room for the note button beside the day's number */
+  .dh :global(.daynote) { position: absolute; right: 3px; top: 50%; transform: translateY(-50%); }
   .dayhead { all: unset; cursor: pointer; display: flex; align-items: baseline; justify-content: center; gap: 6px; padding: 6px 2px; color: var(--text-muted); border-left: 1px solid var(--border); min-width: 0; }
   .dayhead:hover { background: var(--bg-hover); }
   .dayhead:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
@@ -286,6 +293,8 @@
   .ev.short .t { flex: 0 1 auto; min-width: 2.5em; }
   .ev.short .when { flex: 0 100 auto; min-width: 0; }
   .ev.ro { cursor: default; }
+  /* a timed line of a day's note: the note's, not a calendar's — a dashed edge, and it opens the note on a click */
+  .ev.dayline { cursor: pointer; border-left-style: dashed; }
   .ev.free { background: color-mix(in srgb, var(--c) 10%, var(--bg)); }
   .ev.cancel .t, .bar.cancel { text-decoration: line-through; opacity: 0.7; }
   .ev.ghosted { opacity: 0.35; }

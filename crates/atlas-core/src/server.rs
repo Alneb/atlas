@@ -767,6 +767,37 @@ async fn today_log_post(State(st): S) -> Result<Json<crate::api::TodayLog>> {
     Ok(Json(r))
 }
 
+/// `POST /api/log/day {day}`: that day's log, made from the template if it is not there yet (a day clicked in the
+/// calendar). A made day's own hooks (the weather of the day) run only for today: they speak of now.
+#[derive(serde::Deserialize)]
+struct DayLogReq {
+    day: String,
+}
+async fn day_log_post(State(st): S, Json(req): Json<DayLogReq>) -> Result<Json<crate::api::TodayLog>> {
+    let day = chrono::NaiveDate::parse_from_str(req.day.trim(), "%Y-%m-%d").map_err(|_| Error::BadRequest(format!("not a day: {:?}", req.day)))?;
+    let now = chrono::Local::now().naive_local();
+    let r = with_ws(&st, move |ws| capture::day_log_made(ws.root(), &ws.config()?, day, now)).await?;
+    if r.created {
+        st.bus.publish(Event::Fs { paths: vec![r.path.clone()] });
+        if day == now.date() {
+            crate::capture_hooks::log_made(st.ws.clone(), st.helpers.clone(), r.path.clone());
+        }
+    }
+    Ok(Json(r))
+}
+
+/// `GET /api/log/days?from=&to=`: the days of the range that have a log, with the timed lines in each (day_notes.rs).
+#[derive(serde::Deserialize)]
+struct DaysQuery {
+    from: String,
+    to: String,
+}
+async fn log_days_get(State(st): S, Query(q): Query<DaysQuery>) -> Result<Json<Vec<crate::day_notes::DayNote>>> {
+    let day = |s: &str| chrono::NaiveDate::parse_from_str(s.trim(), "%Y-%m-%d").map_err(|_| Error::BadRequest(format!("not a day: {s:?}")));
+    let (from, to) = (day(&q.from)?, day(&q.to)?);
+    Ok(Json(with_ws(&st, move |ws| Ok(crate::day_notes::days(ws.root(), &ws.config()?, from, to))).await?))
+}
+
 #[derive(serde::Deserialize)]
 struct DescribeRequest {
     text: String,
@@ -2793,6 +2824,8 @@ fn router(state: Arc<AppState>) -> Router {
         .route("/api/captures", get(captures_get))
         .route("/api/captures/triage", post(captures_triage))
         .route("/api/log/today", post(today_log_post))
+        .route("/api/log/day", post(day_log_post))
+        .route("/api/log/days", get(log_days_get))
         .route("/api/note/new", post(note_new))
         .route("/api/note/templates", get(note_templates))
         .route("/api/search", get(search_get))

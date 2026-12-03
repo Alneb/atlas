@@ -22,7 +22,7 @@
 import type { PluginApi, TerminalLink } from "../plugin-api";
 import type { Block, ChatSource, Control, Entry, Live, Piece, Usage } from "./types";
 import { markdown } from "./md";
-import { askAnswers, changesOf, cleanUser, el, harnessEvents, headline, kindOf, planList, screenMenu, str, stripAnsi, toolBody, toolResult, type Input, type ToolKind } from "./tools";
+import { askAnswers, changesOf, cleanUser, el, harnessEvents, headline, kindOf, planList, screenMenu, screenQueue, str, stripAnsi, toolBody, toolResult, type Input, type ToolKind } from "./tools";
 import { STYLE } from "./style";
 
 /** A long conversation opens on its last part (a day's session is tens of MB); the start is a click away. */
@@ -194,7 +194,8 @@ export function mountChat(host: HTMLElement, atlas: PluginApi, source: ChatSourc
   }
   const ensureTurn = () => turn ?? newTurn();
   function railOf(): HTMLElement {
-    if (!rail) { rail = el("div", "ac-rail"); ensureTurn().append(rail); }
+    // the turn first: starting one closes the last, which forgets its rail
+    if (!rail) { const t = ensureTurn(); rail = el("div", "ac-rail"); t.append(rail); }
     return rail;
   }
 
@@ -222,13 +223,14 @@ export function mountChat(host: HTMLElement, atlas: PluginApi, source: ChatSourc
     // a read, a search or a look joins the run of them before it, drawn as one "Explored" line
     if (kind === "read" || kind === "search") {
       if (!group) {
+        const into = railOf(); // before `group` is set: a new turn forgets the last turn's group
         const g = el("div", "ac-step ac-group");
         const gl = el("button", "ac-step-line");
         const inner = el("div", "ac-step-body ac-group-body");
         g.append(gl, inner);
         gl.addEventListener("click", () => g.classList.toggle("open"));
         group = { row: g, reads: 0, searches: 0, looks: 0, inner };
-        railOf().append(g);
+        into.append(g);
       }
       if (kind === "search") group.searches++; else if (b.input?.command !== undefined) group.looks++; else group.reads++;
       const parts = [group.reads && `${group.reads} file${group.reads === 1 ? "" : "s"}`, group.searches && `${group.searches} search${group.searches === 1 ? "" : "es"}`, group.looks && `${group.looks} look${group.looks === 1 ? "" : "s"}`].filter(Boolean);
@@ -241,6 +243,21 @@ export function mountChat(host: HTMLElement, atlas: PluginApi, source: ChatSourc
     }
     if (b.id) steps.set(b.id, step);
     pending.push(step);
+    if (kind === "ask" && link) askInTerminal(step);
+  }
+  /** A question step still waiting: the question and its options are drawn as cards (askCards), and the answer is given
+   *  in the program's own dialog — Claude Code's numbered menu (shown in the foot by drawAsk, with its option buttons),
+   *  omp's ask deck (its own TUI, an animated multi-card picker). The view does not type the answer into that dialog:
+   *  it is the program's, tested and live, and it marks the person's pick here once the program reports it
+   *  (markAnswers). A button takes the person to the terminal where that dialog is. The bar goes once answered. */
+  function askInTerminal(step: Step): void {
+    if (step.done || !link) return;
+    const bar = el("div", "ac-q-bar");
+    const go = el("button", "ac-btn", `Answer in ${source.name}`);
+    go.title = `Answer in ${source.name}'s own dialog (the terminal)`;
+    go.addEventListener("click", () => link!.show());
+    bar.append(el("span", "ac-note", `Answer in ${source.name}'s dialog`), go);
+    step.body.append(bar);
   }
   function answer(b: Extract<Block, { kind: "result" }>): void {
     const step = (b.for && steps.get(b.for)) || pending.find((s) => !s.done);
@@ -249,6 +266,7 @@ export function mountChat(host: HTMLElement, atlas: PluginApi, source: ChatSourc
     pending = pending.filter((s) => s !== step);
     step.row.classList.remove("running");
     if (b.error) { step.row.classList.add("failed", "open"); step.open = true; }
+    if (step.kind === "ask") step.body.querySelector(".ac-q-bar")?.remove(); // answered (or not) in the program: no more picking
     if (step.kind === "ask" && !b.error) markAnswers(step, b.text);
     else if (b.text && step.kind === "agent" && !b.error) step.body.append(text(b.text, "ac-text ac-report"));
     else if (b.text && step.kind === "doc" && !b.error) step.body.append(el("div", "ac-note", b.text.split("\n")[0]));
@@ -264,13 +282,19 @@ export function mountChat(host: HTMLElement, atlas: PluginApi, source: ChatSourc
     for (const q of ((i?.questions as Input[]) ?? [])) {
       const card = el("div", "ac-q");
       card.dataset.q = str(q.question);
-      if (q.header) card.append(el("span", "ac-q-head", str(q.header) + (q.multiSelect ? " · several" : "")));
+      card.dataset.id = str(q.id);
+      const multi = !!(q.multiSelect ?? q.multi); // Claude's name, omp's
+      if (multi) card.dataset.multi = "1";
+      if (q.header) card.append(el("span", "ac-q-head", str(q.header) + (multi ? " · several" : "")));
       card.append(text(str(q.question), "ac-text ac-q-text"));
       const opts = el("div", "ac-q-opts");
-      for (const o of ((q.options as Input[]) ?? [])) {
+      for (const [k, o] of ((q.options as Input[]) ?? []).entries()) {
         const opt = el("div", "ac-q-opt");
         opt.dataset.label = str(o.label);
+        if (o.value !== undefined && str(o.value) !== str(o.label)) opt.dataset.value = str(o.value);
+        opt.dataset.k = String(k);
         opt.append(el("b", "", str(o.label)));
+        if (q.recommended === k) opt.append(el("span", "ac-q-rec", "recommended"));
         if (o.description) opt.append(text(str(o.description), "ac-text ac-q-desc"));
         opts.append(opt);
       }
@@ -282,12 +306,14 @@ export function mountChat(host: HTMLElement, atlas: PluginApi, source: ChatSourc
   /** The person's answers on the cards: the chosen option(s) marked, an answer of their own written under the card. */
   function markAnswers(step: Step, result: string): void {
     const cards = [...step.body.querySelectorAll<HTMLElement>(".ac-q")];
-    const answers = askAnswers(result, cards.map((c) => c.dataset.q ?? ""));
+    const answers = askAnswers(result, cards.map((c) => c.dataset.q ?? ""), cards.map((c) => c.dataset.id ?? ""));
     for (const card of cards) {
       const a = answers.get(card.dataset.q ?? "");
       if (a === undefined) continue;
       const opts = [...card.querySelectorAll<HTMLElement>(".ac-q-opt")];
-      const chosen = opts.filter((o) => { const l = o.dataset.label ?? ""; return a === l || a.split(", ").includes(l); });
+      // the answer is matched by an option's shown label or, for omp whose form reports a field's value, by that value
+      const picked = a.split(", ");
+      const chosen = opts.filter((o) => { const l = o.dataset.label ?? "", v = o.dataset.value ?? ""; return a === l || a === v || picked.includes(l) || (v && picked.includes(v)); });
       for (const o of chosen) o.classList.add("chosen");
       card.classList.add("answered");
       if (!chosen.length) {
@@ -469,6 +495,27 @@ export function mountChat(host: HTMLElement, atlas: PluginApi, source: ChatSourc
   // --- the prompt ------------------------------------------------------------------------------------------------
   const queue: string[] = [];
   const chips = el("div", "ac-queue");
+  // what the program itself holds for its turn (typed in its terminal while it worked): only on its screen
+  const held = el("div", "ac-queue");
+  let heldDrawn = "";
+  function drawHeld(lines: string[]): void {
+    const q = working ? screenQueue(lines) : null;
+    const key = q ? JSON.stringify(q) : "";
+    if (key === heldDrawn) return;
+    heldDrawn = key;
+    held.replaceChildren(...(q?.texts ?? []).map((t) => {
+      const chip = el("div", "ac-queued");
+      chip.title = t;
+      chip.append(el("span", "ac-queued-label", `Waiting in ${source.name}`), el("span", "ac-queued-text", t));
+      if (q!.sendNow && link) {
+        const now = el("button", "", "↑");
+        now.title = "Send it now (into the turn that is running)";
+        now.addEventListener("click", () => link?.keys(q!.sendNow));
+        chip.append(now);
+      }
+      return chip;
+    }));
+  }
   // pictures handed to the program's own prompt (`imageKeys`), shown until the message goes: blob URLs ("" when the
   // paste carried none — the program read the clipboard itself)
   const given: string[] = [];
@@ -495,7 +542,7 @@ export function mountChat(host: HTMLElement, atlas: PluginApi, source: ChatSourc
     send.title = "Send (Enter)";
     const prompt = el("div", "ac-prompt");
     prompt.append(box, send);
-    foot.append(chips, givenRow, hints, prompt);
+    foot.append(held, chips, givenRow, hints, prompt);
     const grow = () => { box.style.height = "auto"; box.style.height = `${Math.min(box.scrollHeight, 220)}px`; };
     box.addEventListener("input", () => { grow(); suggest(); });
     // a picture pasted (a screenshot). With `imageKeys` the program takes it itself, from the clipboard, as a paste in
@@ -554,7 +601,12 @@ export function mountChat(host: HTMLElement, atlas: PluginApi, source: ChatSourc
       hints.hidden = true;
       // a command (`/…`) always goes through the terminal: it is the TUI's to run
       if (t.startsWith("/")) { if (working) { queue.push(t); drawQueue(); } else link!.submit(t); }
-      else if (working && !source.send) { queue.push(t); drawQueue(); } else deliver(t, working);
+      // a message mid-turn is held in the view when the agent neither takes it through its own channel (`send`) nor
+      // queues it in its terminal (`queues`) — and also while the program is showing a question on screen (a permission
+      // menu): sending then would land in that prompt as its answer, not as a new message, so it waits for the prompt to
+      // clear. Otherwise it goes now, queued where the agent would queue it.
+      else if (working && !source.send && (!source.queues || !ask.hidden)) { queue.push(t); drawQueue(); }
+      else deliver(t, working);
     }
   } else {
     send.remove();
@@ -744,6 +796,7 @@ export function mountChat(host: HTMLElement, atlas: PluginApi, source: ChatSourc
       setWorking(looksBusy(!!line, lines.length > 0), line);
     }
     drawAsk(lines);
+    drawHeld(lines);
   }
   const live = setInterval(() => {
     if (gone) return;

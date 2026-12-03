@@ -34,6 +34,9 @@ export default async function view(host: HTMLElement, atlas: PluginApi): Promise
   const source: ChatSource = {
     name: "Claude",
     stopKeys: "\x1b",
+    // Claude Code queues a message typed while it works and shows it on its screen, so a mid-turn prompt is handed to
+    // the terminal at once (not held in the view) and the waiting message renders from its queue (drawHeld)
+    queues: true,
     modeKeys: "\x1b[Z", // Shift+Tab: Claude Code's next permission mode
     imageKeys: "\x16", // Ctrl+V: Claude Code reads the clipboard's picture itself ("[Image #1]"), as in its terminal
     commands: [...(Array.isArray(custom) ? custom : []), ...BUILT_IN.map(([name, hint]) => ({ name, hint }))],

@@ -336,10 +336,57 @@ export function screenMenu(lines: string[]): ScreenMenu | null {
   return { tabs, question: q.join(" "), options };
 }
 
-/** The answers in an AskUserQuestion result, by question: `The user answered: "<q>"="<a>", "<q2>"="<a2>". …`. The
- *  questions are known, so each answer runs to the next question's start (an answer may itself hold quotes). */
-export function askAnswers(text: string, questions: string[]): Map<string, string> {
+/** The messages a program holds for its running turn, off its screen — Claude Code's queue: each message starts with
+ *  "❯", its lines wrapped below it, and the block ends with its hint "<keys> to send now". It is in no file until the
+ *  turn takes it in, so the screen is the only place it shows. `sendNow`: the hint's keys as bytes (only the Ctrl
+ *  chords it names, "ctrl+x ctrl+s"), to send it into the turn at once. */
+export type ScreenQueue = { texts: string[]; sendNow: string };
+export function screenQueue(lines: string[]): ScreenQueue | null {
+  const clean = lines.map((l) => stripAnsi(l).replace(/[│┃]/g, " ").replace(/\s+$/, ""));
+  const hint = clean.findLastIndex((l) => /\bto send now\s*$/i.test(l));
+  if (hint < 0) return null;
+  const texts: string[] = [];
+  let cur: string[] = [];
+  for (let i = hint - 1; i >= 0; i--) {
+    const t = clean[i].trim();
+    if (!t || /^[─━╭╰]/.test(t) || /esc to (interrupt|cancel)/i.test(t)) break; // the box, a gap, the status line
+    const m = /^[❯›>]\s?(.*)$/.exec(t);
+    cur.unshift(m ? m[1] : t);
+    if (m) { texts.unshift(cur.join(" ").trim()); cur = []; }
+  }
+  if (!texts.length) return null; // no "❯" above the hint: not a queue
+  const keys = (/((?:ctrl\+[a-z]\s*)+)to send now/i.exec(clean[hint])?.[1] ?? "").trim();
+  const sendNow = keys ? keys.split(/\s+/).map((k) => String.fromCharCode(k.toLowerCase().charCodeAt(5) - 96)).join("") : "";
+  return { texts, sendNow };
+}
+
+/** The answers in a question step's result, by question. Claude's AskUserQuestion: `The user answered: "<q>"="<a>",
+ *  "<q2>"="<a2>". …` (the questions are known, so each answer runs to the next question's start: an answer may itself
+ *  hold quotes). omp's ask: `User selected: <a>` or `User provided custom input: <text>` for one question, and
+ *  `User answers:` then a JSON object `{ "<id>": "<value>" }` (an array when several), keyed by the questions' `ids`. */
+export function askAnswers(text: string, questions: string[], ids: string[] = []): Map<string, string> {
   const out = new Map<string, string>();
+  const one = /^User (?:selected|provided custom input): ([\s\S]*)$/.exec(text.trim());
+  if (one && questions.length) { out.set(questions[0], one[1].trim()); return out; }
+  if (text.startsWith("User answers:")) {
+    // omp's form answer: a JSON object keyed by each field's `name` (the question's id), the value picked (an array
+    // when several). The value is matched to an option by its `value` (markAnswers), since it is not the shown label.
+    const body = text.slice(text.indexOf("\n") + 1).trim();
+    try {
+      const obj = JSON.parse(body) as Record<string, unknown>;
+      for (const [id, v] of Object.entries(obj)) {
+        const i = ids.indexOf(id);
+        if (i >= 0) out.set(questions[i], Array.isArray(v) ? v.map(String).join(", ") : String(v));
+      }
+      if (out.size) return out;
+    } catch { /* an older line form: fall through */ }
+    for (const line of text.split("\n").slice(1)) {
+      const m = /^([^:]+):\s*(.*)$/.exec(line);
+      const i = m ? ids.indexOf(m[1].trim()) : -1;
+      if (m && i >= 0) out.set(questions[i], m[2].replace(/^\[(.*)\]$/, "$1").trim());
+    }
+    return out;
+  }
   const starts = questions.map((q) => ({ q, at: text.indexOf(`"${q}"="`) })).filter((x) => x.at >= 0).sort((a, b) => a.at - b.at);
   starts.forEach(({ q, at }, k) => {
     const from = at + q.length + 4;

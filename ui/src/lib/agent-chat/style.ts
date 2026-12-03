@@ -126,7 +126,6 @@ export const STYLE = `
 @keyframes ac-turn { to { transform: rotate(360deg); } }
 .ac-stop, .ac-btn { border: 1px solid var(--border); background: var(--bg); color: var(--text); border-radius: .45em; padding: .1em .75em; font: inherit; font-size: .9em; cursor: pointer; white-space: nowrap; }
 .ac-stop:hover, .ac-btn:hover { background: var(--bg-hover, var(--bg-alt)); }
-.ac-btn.primary { background: var(--accent); color: var(--accent-text, #fff); border-color: var(--accent); }
 .ac-ask { display: flex; flex-wrap: wrap; align-items: center; gap: .4em .55em; padding: .45em .7em; border: 1px solid color-mix(in srgb, var(--orange, #d97757) 55%, var(--border)); border-radius: .6em;
   background: color-mix(in srgb, var(--orange, #d97757) 9%, var(--bg)); font-size: .9em; }
 /* the question takes the first line and truncates; its buttons wrap below it when the pane is too narrow for one row */
@@ -186,6 +185,8 @@ export const STYLE = `
 .ac-q.answered .ac-q-opt:not(.chosen) { opacity: .55; }
 .ac-q-opt.chosen { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, transparent); }
 .ac-q-opt.chosen > b::before { content: "✓ "; color: var(--accent); }
+.ac-q-rec { margin-left: .5em; font-size: .75em; color: var(--accent-strong, var(--accent)); text-transform: uppercase; letter-spacing: .04em; }
+.ac-q-bar { display: flex; gap: .5em; flex-wrap: wrap; align-items: center; margin-top: .45em; }
 .ac-q-own { border-left: 3px solid var(--accent); padding: .2em 0 .2em .7em; }
 .ac-report { border-left: 2px solid var(--border); padding-left: .8em; }
 .ac { container: ac / inline-size; }

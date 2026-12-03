@@ -25,6 +25,12 @@ they type keys. omp is open and loads extensions, so this plugin also runs a sma
     what the conversation has cost so far (sub-agents included), the model with its thinking level, and the context
     used.
   - **Each step carries omp's intent**, its one-line reason, beside the command or file.
+  - **omp's questions are shown as cards**: omp's `ask` carries its question as an HTML form (`<fieldset>`/`<legend>`,
+    radio and checkbox `<label>`s, selects, free fields), parsed into cards (`ui/src/ask-form.ts`) with the recommended
+    option labelled. The answer is given in omp's own ask dialog — an animated, multi-card picker in its TUI — not
+    typed in by the view (that dialog is omp's, tested and live; simulating its keys across its modes is not reliable);
+    a button takes you there. Once omp reports the answer, the chosen option (matched by the form field's value) is
+    marked on the cards.
   - **Each turn ends with what it cost:** "7 requests · $0.0031 · 96% from cache · 2.1k written".
   - **Prompts go to omp itself** (`sendUserMessage`). A prompt sent while omp works is queued by omp as a follow-up.
     No waiting chip and no pasting into the TUI. A `/command` is still typed into the terminal, because it is the

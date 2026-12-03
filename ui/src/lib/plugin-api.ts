@@ -20,7 +20,10 @@ import type { EmbedRender } from "./embed-registry";
 import type { Live, LiveHandlers } from "./live";
 import type { Player } from "./player.svelte";
 
-export const PLUGIN_API_VERSION = 40;
+export const PLUGIN_API_VERSION = 41;
+
+/** (v41) A day's note and its timed lines (the core's `day_notes::DayNote`). */
+export interface DayNote { day: string; path: string; slots: { start: string; end: string; title: string; line: number }[] }
 
 /** What a plugin's view gets. Kept small and stable: plugins outlive app refactors. */
 export interface PluginApi {
@@ -203,6 +206,12 @@ export interface PluginApi {
   applyTemplate(path: string, template: string): Promise<string[]>;
   /** Capture text as the capture box does (today's log, or a note — the vault's setting); `[] ` makes a to-do. */
   capture(text: string): Promise<{ path: string; line: number }>;
+  /** (v41) The day's note (`YYYY-MM-DD`): its path, made first from the vault's log template when it does not exist —
+   *  the note the capture box writes into for that day. */
+  dayNote(day: string): Promise<{ path: string; created: boolean }>;
+  /** (v41) The days from `from` to `to` (`YYYY-MM-DD`, both included, at most 92) that have a note, each with its timed
+   *  lines (`- 10:00–11:00 Seminar` → `{ start, end, title, line }`): a calendar's daily-note layer. */
+  dayNotes(from: string, to: string): Promise<DayNote[]>;
   /** Write a new file; false (and nothing written) when it already exists. */
   createFile(path: string, text: string): Promise<boolean>;
   /** Ask the user to choose (or type) a value in the palette: Atlas's one chooser. Returns a function that

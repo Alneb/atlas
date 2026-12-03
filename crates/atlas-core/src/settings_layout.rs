@@ -19,6 +19,8 @@ const LABELS: &[(&str, &str)] = &[
     ("tab_switcher", "Ctrl+Tab"), ("libraries", "Libraries shown"), ("apps_order", "Apps: order in the left bar"), ("apps_hidden", "Apps: hidden from the left bar"), ("properties", "Properties"), ("properties_spec", "Property spec (file)"),
     ("dir", "Folder"), ("templates", "Templates folder"), ("template_rules", "Templates by name or folder"),
     ("default_template", "Default template (a plain note starts from it)"), ("strict_line_breaks", "Strict line breaks"),
+    // the shape recogniser's two choices, said by what they do
+    ("openink", "Trained (more shapes)"), ("atlas", "Simple"),
 ];
 
 /// One field's label, where its key alone is vague or would collide ("dir" is the notes' and the drawings' folder).
@@ -39,6 +41,15 @@ const FIELD_LABELS: &[(&str, &str)] = &[
     ("notifications.system_seconds", "A system notification stays (seconds)"),
     ("ui.sleep_after_min", "Tabs sleep after (minutes)"), ("desktop.on_close", "Closing the window"),
     ("desktop.sleep_after_min", "Hidden window closes after (minutes)"),
+    ("ui.font_size", "Interface text size"), ("ui.awake_tabs", "Recent tabs that never sleep"), ("ui.notices", "Where notices appear"),
+    ("plugins.release_index", "Where plugins install from (plugins.json address)"),
+    ("terminal.renderer", "How the terminal draws"), ("terminal.position", "Terminal docks at"), ("pdf.engine", "PDF engine"),
+    ("lsp.enabled", "Language servers"), ("editor.paste_html", "Paste rich text as Markdown"), ("editor.breadcrumbs", "Path bar"),
+    ("editor.prose_font", "Note font"), ("editor.prose_font_size", "Note text size"), ("editor.prose_line_height", "Note line height"),
+    ("editor.prose_width", "Note width"), ("editor.date_names", "Language of month and day names"),
+    ("player.stamp_lines", "Start lines with the film's time"), ("automation.schedules_on", "Computers that run schedules"),
+    ("notifications.this_device_only", "Sources kept on this device"),
+    ("draw.shapes", "Shape recogniser"), ("draw.shape", "Shape tool at the start"),
 ];
 
 /// Where Settings runs (the web's `hostOf`): this machine's app, a server's vault through it, the phone apps, a
@@ -59,6 +70,9 @@ const ONLY: &[(&str, &[Host])] = &[
     ("lsp", &[Host::App, Host::Bridged, Host::Browser]),
     ("ui.gpu_rendering", &[Host::App, Host::Bridged]),
     ("web.block_ads", &[Host::App, Host::Bridged]),
+    ("web.filter_lists", &[Host::App, Host::Bridged]),
+    // the phone notepad's pen; the desktop's drawing keeps its own
+    ("draw.scribble", &[Host::Phone]), ("draw.eraser", &[Host::Phone]), ("draw.shape", &[Host::Phone]), ("draw.text_size", &[Host::Phone]),
     ("desktop", &[Host::App]),
 ];
 

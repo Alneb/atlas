@@ -51,12 +51,17 @@
 
   // ----- what the commands need
 
-  function select(e: Ev, at: DOMRect) { pop = { e, at }; editor = null; }
+  /** A click on an event: its card; a line of a day's note opens the note at that line (it is the note's, not an event). */
+  function select(e: Ev, at: DOMRect) {
+    if (e.day) { atlas.open(e.day.path, e.day.line); return; }
+    pop = { e, at }; editor = null;
+  }
   /** An event's right-click menu: what its card and editor do, at the pointer; then, for an event from a note, the
    *  rows every file has (the shell's popMenu). A task of the deadlines layer has only its note. */
   function eventMenu(e: Ev, ev: MouseEvent) {
     if (typeof atlas.shell.popMenu !== "function") return; // an app before API v34: the WebView's own menu
     const at = (ev.currentTarget as HTMLElement).getBoundingClientRect();
+    if (e.day) { atlas.shell.popMenu(ev, [], { path: e.day.path, openLabel: "Open the day's note" }); return; } // the note's own rows
     const note = e.task?.path ?? notePath(e) ?? undefined;
     const t = e.task;
     const taskRows = t && t.line != null && t.props.from !== "note" ? [

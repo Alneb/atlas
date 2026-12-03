@@ -44,6 +44,15 @@ test("Ctrl+Tab glances over this split's tabs, most recent first", async ({ page
   await expect.poll(() => title(page)).toContain("g-three.md");
   await page.keyboard.press("Tab");
   await expect(cards.nth(2)).toHaveClass(/chosen/);
+  // the arrows move too, Ctrl still held
+  await page.keyboard.press("ArrowLeft");
+  await expect(cards.nth(1)).toHaveClass(/chosen/);
+  await page.keyboard.press("ArrowRight");
+  await expect(cards.nth(2)).toHaveClass(/chosen/);
+  // the cards wrap into rows inside the window, never a strip wider than it
+  const box = (await glance.boundingBox())!;
+  expect(box.x).toBeGreaterThanOrEqual(0);
+  expect(box.x + box.width).toBeLessThanOrEqual(page.viewportSize()!.width);
   await page.keyboard.up("Control");
   await expect(glance).toHaveCount(0);
   await expect.poll(() => title(page)).toContain("g-one.md");

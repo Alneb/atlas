@@ -358,10 +358,10 @@ function _e(e, t, n, r) {
 	}
 	return -1;
 }
-function ve(e, t, n) {
+function N(e, t, n) {
 	return n === 1 ? String.fromCharCode(e[t] & k.VALUE_MASK) : n === 2 ? String.fromCharCode(e[t + 1]) : String.fromCharCode(e[t + 1], e[t + 2]);
 }
-function ye(e, t, n) {
+function ve(e, t, n) {
 	let r = t + 1, i = 0, a = r;
 	if (r < n && (e.charCodeAt(r) | se) === A.LOWER_X) for (r += 1, a = r; r < n;) {
 		let t = e.charCodeAt(r);
@@ -380,14 +380,14 @@ function ye(e, t, n) {
 	let o = r - t;
 	return o >= le && (ue = o, o = le), o << j | i;
 }
-function be(e, t, n) {
+function ye(e, t, n) {
 	let r = oe, i = e.indexOf("&");
 	if (i < 0) return e;
 	let a = e.length, o = 0, s = "", c = r[0], l = c & k.JUMP_TABLE, u = (c & k.BRANCH_LENGTH) >> 7;
 	do {
 		let c = i + 1, d = e.charCodeAt(c), f, p;
 		if (d === A.NUM) {
-			let n = ye(e, c, a);
+			let n = ve(e, c, a);
 			f = M(n), t && f > 0 && e.charCodeAt(c + f - 1) !== A.SEMI && (f = 0), p = f === 0 ? "" : E(n & ce);
 		} else if (pe(d)) {
 			f = 0, p = "";
@@ -432,7 +432,7 @@ function be(e, t, n) {
 				let n = m >>> 14, l = e.charCodeAt(h);
 				if (n !== 0) {
 					if (l === A.SEMI) {
-						f = h - c + 1, p = n === 1 ? String.fromCharCode(m & k.VALUE_MASK) : ve(r, i, n);
+						f = h - c + 1, p = n === 1 ? String.fromCharCode(m & k.VALUE_MASK) : N(r, i, n);
 						break;
 					}
 					if (!t && (m & k.FLAG13) === 0 && (f = h - c, o = i, s = n), n === 1) break;
@@ -443,18 +443,18 @@ function be(e, t, n) {
 			}
 			if (p === "") {
 				let e = m >>> 14;
-				e !== 0 && !t && (m & k.FLAG13) === 0 && (f = h - c, o = i, s = e), f > 0 && (p = ve(r, o, s));
+				e !== 0 && !t && (m & k.FLAG13) === 0 && (f = h - c, o = i, s = e), f > 0 && (p = N(r, o, s));
 			}
 		} else f = 0, p = "";
 		f === 0 || n && d !== A.NUM && e.charCodeAt(c + f - 1) !== A.SEMI && c + f < a && me(e.charCodeAt(c + f)) ? i = c : (o < i && (s += e.slice(o, i)), s += p, i = o = c + f), e.charCodeAt(i) !== A.AMP && (i = e.indexOf("&", i));
 	} while (i >= 0);
 	return s + e.slice(o);
 }
-function xe(e) {
-	return be(e, !0, !1);
+function be(e) {
+	return ye(e, !0, !1);
 }
 // ui/node_modules/linkify-it/build/index.mjs
-var Se = class {
+var xe = class {
 	src_Any = C.source;
 	src_Cc = ee.source;
 	src_Z = re.source;
@@ -584,7 +584,7 @@ var Se = class {
 	get_schema_at_start() {
 		return this.cache.schema_at_start ??= RegExp(`^${this.get_schema_search().source}`, "i");
 	}
-}, Ce = {
+}, Se = {
 	validate: (e, t, n) => {
 		let r = n.re.get_http_validator();
 		r.lastIndex = t;
@@ -592,10 +592,10 @@ var Se = class {
 		return i ? i[0].length : 0;
 	},
 	normalize: (e, t) => t.normalize(e)
-}, we = {
-	"http:": Ce,
-	"https:": Ce,
-	"ftp:": Ce,
+}, Ce = {
+	"http:": Se,
+	"https:": Se,
+	"ftp:": Se,
 	"//": {
 		validate: function(e, t, n) {
 			let r = n.re.get_relative_proto_validator();
@@ -614,23 +614,23 @@ var Se = class {
 		},
 		normalize: (e, t) => t.normalize(e)
 	}
-}, Te = "a:cdefgilmnoqrstuwxz|b:abdefghijmnorstvwyz|c:acdfghiklmnoruvwxyz|d:ejkmoz|e:cegrstu|f:ijkmor|g:abdefghilmnpqrstuwy|h:kmnrtu|i:delmnoqrst|j:emop|k:eghimnprwyz|l:abcikrstuvy|m:acdeghklmnopqrstuvwxyz|n:acefgilopruz|o:m|p:aefghklmnrstwy|q:a|r:eosuw|s:abcdeghijklmnortuvxyz|t:cdfghjklmnortvwz|u:agksyz|v:aceginu|w:fs|y:et|z:amw", Ee = "biz|com|edu|gov|net|org|pro|web|xxx|aero|asia|coop|info|museum|name|shop|рф";
-function N() {
-	let e = Ee.split("|");
-	return Te.split("|").forEach((t) => {
+}, we = "a:cdefgilmnoqrstuwxz|b:abdefghijmnorstvwyz|c:acdfghiklmnoruvwxyz|d:ejkmoz|e:cegrstu|f:ijkmor|g:abdefghilmnpqrstuwy|h:kmnrtu|i:delmnoqrst|j:emop|k:eghimnprwyz|l:abcikrstuvy|m:acdeghklmnopqrstuvwxyz|n:acefgilopruz|o:m|p:aefghklmnrstwy|q:a|r:eosuw|s:abcdeghijklmnortuvxyz|t:cdfghjklmnortvwz|u:agksyz|v:aceginu|w:fs|y:et|z:amw", Te = "biz|com|edu|gov|net|org|pro|web|xxx|aero|asia|coop|info|museum|name|shop|рф";
+function Ee() {
+	let e = Te.split("|");
+	return we.split("|").forEach((t) => {
 		let n = t.indexOf(":"), r = t.slice(0, n);
 		for (let i of t.slice(n + 1)) e.push(r + i);
 	}), e;
 }
-var De = {
+var P = {
 	fuzzyLink: !1,
 	fuzzyEmail: !0,
 	fuzzyIP: !1,
 	"---": !1,
-	tlds: N(),
+	tlds: Ee(),
 	urlAuth: !1,
 	maxLength: 1e4
-}, Oe = class {
+}, De = class {
 	schema;
 	index;
 	lastIndex;
@@ -641,16 +641,16 @@ var De = {
 		let i = e.slice(n, r);
 		this.schema = t.toLowerCase(), this.index = n, this.lastIndex = r, this.raw = i, this.text = i, this.url = i;
 	}
-}, P = class {
+}, Oe = class {
 	__opts__;
 	__schemas__;
 	re;
 	constructor(e = {}) {
 		let { rebuilder: t, ...n } = e;
 		this.__opts__ = {
-			...De,
+			...P,
 			...n
-		}, this.__schemas__ = { ...we }, this.re = t || new Se(), this.re.set({
+		}, this.__schemas__ = { ...Ce }, this.re = t || new xe(), this.re.set({
 			...this.__opts__,
 			schema_names: Object.keys(this.__schemas__)
 		});
@@ -766,7 +766,7 @@ var De = {
 			let g = h;
 			if ((!g || s && (s.index < g.index || s.index === g.index && s.lastIndex > g.lastIndex)) && (g = s), (!g || o && (o.index < g.index || o.index === g.index && o.lastIndex > g.lastIndex)) && (g = o), !g) break;
 			g === s ? s = void 0 : g === o && (o = void 0);
-			let _ = new Oe(e, g.schema, g.index, g.lastIndex);
+			let _ = new De(e, g.schema, g.index, g.lastIndex);
 			_.schema ? this.__schemas__[_.schema].normalize(_, this) : this.normalize(_), t.push(_), f = g.lastIndex;
 		}
 		return t.length ? t : null;
@@ -777,7 +777,7 @@ var De = {
 		if (!t) return null;
 		let n = this.testSchemaAt(e, t[2], t[0].length);
 		if (!n) return null;
-		let r = new Oe(e, t[2], t.index + t[1].length, t.index + t[0].length + n);
+		let r = new De(e, t[2], t.index + t[1].length, t.index + t[0].length + n);
 		return this.__schemas__[r.schema].normalize(r, this), r;
 	}
 	tlds(e, t = !1) {
@@ -789,26 +789,26 @@ var De = {
 	normalize(e) {
 		e.schema || (e.url = `http://${e.url}`), e.schema === "mailto:" && !/^mailto:/i.test(e.url) && (e.url = `mailto:${e.url}`);
 	}
-}, F = 2147483647, I = 36, ke = 1, Ae = 26, je = 38, Me = 700, Ne = 72, Pe = 128, L = "-", Fe = /^xn--/, R = /[^\0-\x7F]/, Ie = /[\x2E\u3002\uFF0E\uFF61]/g, Le = {
+}, F = 2147483647, I = 36, ke = 1, Ae = 26, je = 38, Me = 700, Ne = 72, Pe = 128, Fe = "-", L = /^xn--/, Ie = /[^\0-\x7F]/, Le = /[\x2E\u3002\uFF0E\uFF61]/g, Re = {
 	overflow: "Overflow: input needs wider integers to process",
 	"not-basic": "Illegal input >= 0x80 (not a basic code point)",
 	"invalid-input": "Invalid input"
-}, z = 35, B = Math.floor, V = String.fromCharCode;
-function H(e) {
-	throw RangeError(Le[e]);
+}, ze = 35, R = Math.floor, Be = String.fromCharCode;
+function z(e) {
+	throw RangeError(Re[e]);
 }
-function Re(e, t) {
+function B(e, t) {
 	let n = [], r = e.length;
 	for (; r--;) n[r] = t(e[r]);
 	return n;
 }
-function ze(e, t) {
+function Ve(e, t) {
 	let n = e.split("@"), r = "";
-	n.length > 1 && (r = n[0] + "@", e = n[1]), e = e.replace(Ie, ".");
-	let i = Re(e.split("."), t).join(".");
+	n.length > 1 && (r = n[0] + "@", e = n[1]), e = e.replace(Le, ".");
+	let i = B(e.split("."), t).join(".");
 	return r + i;
 }
-function U(e) {
+function V(e) {
 	let t = [], n = 0, r = e.length;
 	for (; n < r;) {
 		let i = e.charCodeAt(n++);
@@ -819,113 +819,113 @@ function U(e) {
 	}
 	return t;
 }
-var Be = (e) => String.fromCodePoint(...e), Ve = function(e) {
+var He = (e) => String.fromCodePoint(...e), Ue = function(e) {
 	return e >= 48 && e < 58 ? 26 + (e - 48) : e >= 65 && e < 91 ? e - 65 : e >= 97 && e < 123 ? e - 97 : I;
-}, He = function(e, t) {
+}, We = function(e, t) {
 	return e + 22 + 75 * (e < 26) - ((t != 0) << 5);
-}, W = function(e, t, n) {
+}, H = function(e, t, n) {
 	let r = 0;
-	for (e = n ? B(e / Me) : e >> 1, e += B(e / t); e > 455; r += I) e = B(e / z);
-	return B(r + 36 * e / (e + je));
-}, Ue = function(e) {
-	let t = [], n = e.length, r = 0, i = Pe, a = Ne, o = e.lastIndexOf(L);
+	for (e = n ? R(e / Me) : e >> 1, e += R(e / t); e > 455; r += I) e = R(e / ze);
+	return R(r + 36 * e / (e + je));
+}, Ge = function(e) {
+	let t = [], n = e.length, r = 0, i = Pe, a = Ne, o = e.lastIndexOf(Fe);
 	o < 0 && (o = 0);
-	for (let n = 0; n < o; ++n) e.charCodeAt(n) >= 128 && H("not-basic"), t.push(e.charCodeAt(n));
+	for (let n = 0; n < o; ++n) e.charCodeAt(n) >= 128 && z("not-basic"), t.push(e.charCodeAt(n));
 	for (let s = o > 0 ? o + 1 : 0; s < n;) {
 		let o = r;
 		for (let t = 1, i = I;; i += I) {
-			s >= n && H("invalid-input");
-			let o = Ve(e.charCodeAt(s++));
-			o >= I && H("invalid-input"), o > B((F - r) / t) && H("overflow"), r += o * t;
+			s >= n && z("invalid-input");
+			let o = Ue(e.charCodeAt(s++));
+			o >= I && z("invalid-input"), o > R((F - r) / t) && z("overflow"), r += o * t;
 			let c = i <= a ? ke : i >= a + Ae ? Ae : i - a;
 			if (o < c) break;
 			let l = I - c;
-			t > B(F / l) && H("overflow"), t *= l;
+			t > R(F / l) && z("overflow"), t *= l;
 		}
 		let c = t.length + 1;
-		a = W(r - o, c, o == 0), B(r / c) > F - i && H("overflow"), i += B(r / c), r %= c, t.splice(r++, 0, i);
+		a = H(r - o, c, o == 0), R(r / c) > F - i && z("overflow"), i += R(r / c), r %= c, t.splice(r++, 0, i);
 	}
 	return String.fromCodePoint(...t);
-}, We = function(e) {
+}, Ke = function(e) {
 	let t = [];
-	e = U(e);
+	e = V(e);
 	let n = e.length, r = Pe, i = 0, a = Ne;
-	for (let n of e) n < 128 && t.push(V(n));
+	for (let n of e) n < 128 && t.push(Be(n));
 	let o = t.length, s = o;
-	for (o && t.push(L); s < n;) {
+	for (o && t.push(Fe); s < n;) {
 		let n = F;
 		for (let t of e) t >= r && t < n && (n = t);
 		let c = s + 1;
-		n - r > B((F - i) / c) && H("overflow"), i += (n - r) * c, r = n;
-		for (let n of e) if (n < r && ++i > F && H("overflow"), n === r) {
+		n - r > R((F - i) / c) && z("overflow"), i += (n - r) * c, r = n;
+		for (let n of e) if (n < r && ++i > F && z("overflow"), n === r) {
 			let e = i;
 			for (let n = I;; n += I) {
 				let r = n <= a ? ke : n >= a + Ae ? Ae : n - a;
 				if (e < r) break;
 				let i = e - r, o = I - r;
-				t.push(V(He(r + i % o, 0))), e = B(i / o);
+				t.push(Be(We(r + i % o, 0))), e = R(i / o);
 			}
-			t.push(V(He(e, 0))), a = W(i, c, s === o), i = 0, ++s;
+			t.push(Be(We(e, 0))), a = H(i, c, s === o), i = 0, ++s;
 		}
 		++i, ++r;
 	}
 	return t.join("");
-}, Ge = {
+}, qe = {
 	version: "2.3.1",
 	ucs2: {
-		decode: U,
-		encode: Be
+		decode: V,
+		encode: He
 	},
-	decode: Ue,
-	encode: We,
+	decode: Ge,
+	encode: Ke,
 	toASCII: function(e) {
-		return ze(e, function(e) {
-			return R.test(e) ? "xn--" + We(e) : e;
+		return Ve(e, function(e) {
+			return Ie.test(e) ? "xn--" + Ke(e) : e;
 		});
 	},
 	toUnicode: function(e) {
-		return ze(e, function(e) {
-			return Fe.test(e) ? Ue(e.slice(4).toLowerCase()) : e;
+		return Ve(e, function(e) {
+			return L.test(e) ? Ge(e.slice(4).toLowerCase()) : e;
 		});
 	}
-}, Ke = Object.defineProperty, qe = (e, t) => {
+}, U = Object.defineProperty, Je = (e, t) => {
 	let n = {};
-	for (var r in e) Ke(n, r, {
+	for (var r in e) U(n, r, {
 		get: e[r],
 		enumerable: !0
 	});
-	return t || Ke(n, Symbol.toStringTag, { value: "Module" }), n;
-}, Je = /* @__PURE__ */ qe({
-	arrayReplaceAt: () => Xe,
+	return t || U(n, Symbol.toStringTag, { value: "Module" }), n;
+}, Ye = /* @__PURE__ */ Je({
+	arrayReplaceAt: () => Ze,
 	asciiTrim: () => gt,
-	callable: () => Ye,
-	escapeHtml: () => st,
+	callable: () => Xe,
+	escapeHtml: () => K,
 	escapeRE: () => lt,
-	fromCodePoint: () => G,
+	fromCodePoint: () => W,
 	isMdAsciiPunct: () => pt,
 	isPunctChar: () => dt,
 	isPunctCharCode: () => ft,
 	isSpace: () => q,
-	isValidEntityCode: () => Ze,
+	isValidEntityCode: () => Qe,
 	isWhiteSpace: () => ut,
 	lib: () => _t,
 	normalizeReference: () => mt,
-	unescapeAll: () => K,
-	unescapeMd: () => nt
+	unescapeAll: () => G,
+	unescapeMd: () => rt
 });
-function Ye(e) {
+function Xe(e) {
 	let t = function(...n) {
 		return Reflect.construct(e, n, new.target && new.target !== t ? new.target : e);
 	};
 	return Object.defineProperty(t, "name", { value: e.name }), Object.setPrototypeOf(t, e), t.prototype = e.prototype, t;
 }
-function Xe(e, t, n) {
+function Ze(e, t, n) {
 	return [].concat(e.slice(0, t), n, e.slice(t + 1));
 }
-function Ze(e) {
+function Qe(e) {
 	return !(e >= 55296 && e <= 57343 || e >= 64976 && e <= 65007 || (e & 65535) == 65535 || (e & 65535) == 65534 || e >= 0 && e <= 8 || e === 11 || e >= 14 && e <= 31 || e >= 127 && e <= 159 || e > 1114111);
 }
-function G(e) {
+function W(e) {
 	if (e > 65535) {
 		e -= 65536;
 		let t = 55296 + (e >> 10), n = 56320 + (e & 1023);
@@ -933,34 +933,34 @@ function G(e) {
 	}
 	return String.fromCharCode(e);
 }
-var Qe = /\\([!"#$%&'()*+,\-./:;<=>?@[\\\]^_`{|}~])/g, $e = RegExp(`${Qe.source}|&([a-z#][a-z0-9]{1,31});`, "gi"), et = /^#((?:x[a-f0-9]{1,8}|[0-9]{1,8}))$/i;
-function tt(e, t) {
-	if (t.charCodeAt(0) === 35 && et.test(t)) {
+var $e = /\\([!"#$%&'()*+,\-./:;<=>?@[\\\]^_`{|}~])/g, et = RegExp(`${$e.source}|&([a-z#][a-z0-9]{1,31});`, "gi"), tt = /^#((?:x[a-f0-9]{1,8}|[0-9]{1,8}))$/i;
+function nt(e, t) {
+	if (t.charCodeAt(0) === 35 && tt.test(t)) {
 		let n = t[1].toLowerCase() === "x" ? parseInt(t.slice(2), 16) : parseInt(t.slice(1), 10);
-		return Ze(n) ? G(n) : e;
+		return Qe(n) ? W(n) : e;
 	}
-	let n = xe(e);
+	let n = be(e);
 	return n === e ? e : n;
 }
-function nt(e) {
-	return e.indexOf("\\") < 0 ? e : e.replace(Qe, "$1");
+function rt(e) {
+	return e.indexOf("\\") < 0 ? e : e.replace($e, "$1");
 }
-function K(e) {
-	return e.indexOf("\\") < 0 && e.indexOf("&") < 0 ? e : e.replace($e, function(e, t, n) {
-		return t || tt(e, n);
+function G(e) {
+	return e.indexOf("\\") < 0 && e.indexOf("&") < 0 ? e : e.replace(et, function(e, t, n) {
+		return t || nt(e, n);
 	});
 }
-var rt = /[&<>"]/, it = /[&<>"]/g, at = {
+var it = /[&<>"]/, at = /[&<>"]/g, ot = {
 	"&": "&amp;",
 	"<": "&lt;",
 	">": "&gt;",
 	"\"": "&quot;"
 };
-function ot(e) {
-	return at[e];
-}
 function st(e) {
-	return rt.test(e) ? e.replace(it, ot) : e;
+	return ot[e];
+}
+function K(e) {
+	return it.test(e) ? e.replace(at, st) : e;
 }
 var ct = /[.?*+^$[\]\\(){}|-]/g;
 function lt(e) {
@@ -994,7 +994,7 @@ function dt(e) {
 	return ne.test(e) || w.test(e);
 }
 function ft(e) {
-	return dt(G(e));
+	return dt(W(e));
 }
 function pt(e) {
 	switch (e) {
@@ -1074,7 +1074,7 @@ function yt(e, t, n) {
 	if (e.charCodeAt(i) === 60) {
 		for (i++; i < n;) {
 			if (r = e.charCodeAt(i), r === 10 || r === 60) return a;
-			if (r === 62) return a.pos = i + 1, a.str = K(e.slice(t + 1, i)), a.ok = !0, a;
+			if (r === 62) return a.pos = i + 1, a.str = G(e.slice(t + 1, i)), a.ok = !0, a;
 			r === 92 && i + 1 < n ? i += 2 : i++;
 		}
 		return a;
@@ -1094,7 +1094,7 @@ function yt(e, t, n) {
 		}
 		i++;
 	}
-	return t === i || o !== 0 || (a.str = K(e.slice(t, i)), a.pos = i, a.ok = !0), a;
+	return t === i || o !== 0 || (a.str = G(e.slice(t, i)), a.pos = i, a.ok = !0), a;
 }
 function bt(e, t, n, r) {
 	let i, a = t, o = {
@@ -1112,13 +1112,13 @@ function bt(e, t, n, r) {
 		t++, a++, r === 40 && (r = 41), o.marker = r;
 	}
 	for (; a < n;) {
-		if (i = e.charCodeAt(a), i === o.marker) return o.pos = a + 1, o.str += K(e.slice(t, a)), o.ok = !0, o;
+		if (i = e.charCodeAt(a), i === o.marker) return o.pos = a + 1, o.str += G(e.slice(t, a)), o.ok = !0, o;
 		if (i === 40 && o.marker === 41) return o;
 		i === 92 && a + 1 < n && a++, a++;
 	}
-	return o.can_continue = !0, o.str += K(e.slice(t, a)), o;
+	return o.can_continue = !0, o.str += G(e.slice(t, a)), o;
 }
-var xt = /* @__PURE__ */ qe({
+var xt = /* @__PURE__ */ Je({
 	parseLinkDestination: () => yt,
 	parseLinkLabel: () => vt,
 	parseLinkTitle: () => bt
@@ -1268,18 +1268,18 @@ var Tt = class {
 }, Y = {};
 Y.code_inline = function(e, t, n, r, i) {
 	let a = e[t];
-	return `<code${i.renderAttrs(a)}>${st(a.content)}</code>`;
+	return `<code${i.renderAttrs(a)}>${K(a.content)}</code>`;
 }, Y.code_block = function(e, t, n, r, i) {
 	let a = e[t];
-	return `<pre${i.renderAttrs(a)}><code>${st(e[t].content)}</code></pre>\n`;
+	return `<pre${i.renderAttrs(a)}><code>${K(e[t].content)}</code></pre>\n`;
 }, Y.fence = function(e, t, n, r, i) {
-	let a = e[t], o = a.info ? K(a.info).trim() : "", s = "", c = "";
+	let a = e[t], o = a.info ? G(a.info).trim() : "", s = "", c = "";
 	if (o) {
 		let e = o.split(/(\s+)/g);
 		s = e[0], c = e.slice(2).join("");
 	}
 	let l;
-	if (l = n.highlight && n.highlight(a.content, s, c) || st(a.content), l.indexOf("<pre") === 0) return l + "\n";
+	if (l = n.highlight && n.highlight(a.content, s, c) || K(a.content), l.indexOf("<pre") === 0) return l + "\n";
 	if (o) {
 		let e = a.attrIndex("class"), t = a.attrs ? a.attrs.slice() : [];
 		e < 0 ? t.push(["class", `${n.langPrefix}${s}`]) : (t[e] = [t[e][0], t[e][1]], t[e][1] += ` ${n.langPrefix}${s}`);
@@ -1295,7 +1295,7 @@ Y.code_inline = function(e, t, n, r, i) {
 }, Y.softbreak = function(e, t, n) {
 	return n.breaks ? n.xhtmlOut ? "<br />\n" : "<br>\n" : "\n";
 }, Y.text = function(e, t) {
-	return st(e[t].content);
+	return K(e[t].content);
 }, Y.html_block = function(e, t) {
 	return e[t].content;
 }, Y.html_inline = function(e, t) {
@@ -1308,7 +1308,7 @@ var Dt = class {
 	renderAttrs(e) {
 		let t, n, r;
 		if (!e.attrs) return "";
-		for (r = "", t = 0, n = e.attrs.length; t < n; t++) r += ` ${st(e.attrs[t][0])}="${st(String(e.attrs[t][1]))}"`;
+		for (r = "", t = 0, n = e.attrs.length; t < n; t++) r += ` ${K(e.attrs[t][0])}="${K(String(e.attrs[t][1]))}"`;
 		return r;
 	}
 	renderToken(e, t, n) {
@@ -2628,14 +2628,14 @@ function fr(e, t) {
 		if (r) {
 			if (!t) {
 				let t = r[1][0].toLowerCase() === "x" ? parseInt(r[1].slice(1), 16) : parseInt(r[1], 10), n = e.push("text_special", "", 0);
-				n.content = Ze(t) ? G(t) : G(65533), n.markup = r[0], n.info = "entity";
+				n.content = Qe(t) ? W(t) : W(65533), n.markup = r[0], n.info = "entity";
 			}
 			return e.pos += r[0].length, !0;
 		}
 	} else {
 		let r = e.src.slice(n).match(dr);
 		if (r) {
-			let n = xe(r[0]);
+			let n = be(r[0]);
 			if (n !== r[0]) {
 				if (!t) {
 					let t = e.push("text_special", "", 0);
@@ -2862,19 +2862,19 @@ var gr = [
 	normalizeLink(e) {
 		let t = b(e, !0);
 		if (t.hostname && (!t.protocol || Sr.indexOf(t.protocol) >= 0)) try {
-			t.hostname = Ge.toASCII(t.hostname);
+			t.hostname = qe.toASCII(t.hostname);
 		} catch {}
 		return t.auth &&= s(t.auth), t.hostname &&= s(t.hostname), t.pathname &&= s(t.pathname), t.search &&= s(t.search), t.hash &&= s(t.hash), c(t);
 	}
 	normalizeLinkText(e) {
 		let t = b(e, !0);
 		if (t.hostname && (!t.protocol || Sr.indexOf(t.protocol) >= 0)) try {
-			t.hostname = Ge.toUnicode(t.hostname);
+			t.hostname = qe.toUnicode(t.hostname);
 		} catch {}
 		return i(c(t), i.defaultChars + "%");
 	}
 	constructor(...e) {
-		J(this, "inline", new vr()), J(this, "block", new Pn()), J(this, "core", new an()), J(this, "renderer", new Dt()), J(this, "linkify", new P()), J(this, "utils", Je), J(this, "helpers", Object.assign({}, xt));
+		J(this, "inline", new vr()), J(this, "block", new Pn()), J(this, "core", new an()), J(this, "renderer", new Dt()), J(this, "linkify", new Oe()), J(this, "utils", Ye), J(this, "helpers", Object.assign({}, xt));
 		let [t, n] = e;
 		typeof t == "string" ? (this.configure(t), n && this.set(n)) : (this.configure("default"), this.set(t || {}));
 	}
@@ -2950,7 +2950,7 @@ var gr = [
 	}
 };
 J(X, "Token", Tt), J(X, "Ruler", Et), J(X, "Renderer", Dt), J(X, "ParserCore", an), J(X, "StateCore", Ot), J(X, "ParserBlock", Pn), J(X, "StateBlock", on), J(X, "ParserInline", vr), J(X, "StateInline", Fn);
-var Cr = Ye(X);
+var Cr = Xe(X);
 // ui/src/lib/agent-chat/md.ts
 function wr(e, t) {
 	let n = e.src, r = e.pos;
@@ -3324,27 +3324,62 @@ function Gr(e) {
 		options: i
 	};
 }
-function Kr(e, t) {
-	let n = /* @__PURE__ */ new Map(), r = t.map((t) => ({
+function Kr(e) {
+	let t = e.map((e) => Or(e).replace(/[│┃]/g, " ").replace(/\s+$/, "")), n = t.findLastIndex((e) => /\bto send now\s*$/i.test(e));
+	if (n < 0) return null;
+	let r = [], i = [];
+	for (let e = n - 1; e >= 0; e--) {
+		let n = t[e].trim();
+		if (!n || /^[─━╭╰]/.test(n) || /esc to (interrupt|cancel)/i.test(n)) break;
+		let a = /^[❯›>]\s?(.*)$/.exec(n);
+		i.unshift(a ? a[1] : n), a && (r.unshift(i.join(" ").trim()), i = []);
+	}
+	if (!r.length) return null;
+	let a = (/((?:ctrl\+[a-z]\s*)+)to send now/i.exec(t[n])?.[1] ?? "").trim();
+	return {
+		texts: r,
+		sendNow: a ? a.split(/\s+/).map((e) => String.fromCharCode(e.toLowerCase().charCodeAt(5) - 96)).join("") : ""
+	};
+}
+function qr(e, t, n = []) {
+	let r = /* @__PURE__ */ new Map(), i = /^User (?:selected|provided custom input): ([\s\S]*)$/.exec(e.trim());
+	if (i && t.length) return r.set(t[0], i[1].trim()), r;
+	if (e.startsWith("User answers:")) {
+		let i = e.slice(e.indexOf("\n") + 1).trim();
+		try {
+			let e = JSON.parse(i);
+			for (let [i, a] of Object.entries(e)) {
+				let e = n.indexOf(i);
+				e >= 0 && r.set(t[e], Array.isArray(a) ? a.map(String).join(", ") : String(a));
+			}
+			if (r.size) return r;
+		} catch {}
+		for (let i of e.split("\n").slice(1)) {
+			let e = /^([^:]+):\s*(.*)$/.exec(i), a = e ? n.indexOf(e[1].trim()) : -1;
+			e && a >= 0 && r.set(t[a], e[2].replace(/^\[(.*)\]$/, "$1").trim());
+		}
+		return r;
+	}
+	let a = t.map((t) => ({
 		q: t,
 		at: e.indexOf(`"${t}"="`)
 	})).filter((e) => e.at >= 0).sort((e, t) => e.at - t.at);
-	return r.forEach(({ q: t, at: i }, a) => {
-		let o = i + t.length + 4, s = a + 1 < r.length ? e.lastIndexOf("\", ", r[a + 1].at) : -1;
+	return a.forEach(({ q: t, at: n }, i) => {
+		let o = n + t.length + 4, s = i + 1 < a.length ? e.lastIndexOf("\", ", a[i + 1].at) : -1;
 		if (s < o) {
 			let t = e.indexOf("\". ", o);
 			s = t >= 0 ? t : e.lastIndexOf("\"");
 		}
-		s >= o && n.set(t, e.slice(o, s));
-	}), n;
+		s >= o && r.set(t, e.slice(o, s));
+	}), r;
 }
 // ui/src/lib/agent-chat/style.ts
-var qr = "\n.ac { --ac-w: 62em; position: relative; display: flex; flex-direction: column; height: 100%; min-height: 0; background: var(--bg); color: var(--text);\n  font-family: var(--font-ui); font-size: calc(14px * var(--ui-scale, 1)); line-height: 1.6; outline: none; }\n.ac-head { display: flex; align-items: center; gap: .8em; padding: .5em 1.1em; padding-right: 9em; /* the tab's switch sits at the top centre */\n  border-bottom: 1px solid var(--border); min-height: 2.6em; box-sizing: border-box; }\n.ac-title { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: .6em; }\n.ac-title b { font-weight: 600; }\n.ac-title small { color: var(--text-faint); font-size: .82em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }\n.ac-title small.error { color: var(--red); }\n.ac-mode { font: inherit; font-size: .78em; padding: .05em .6em; border-radius: 1em; border: 1px solid var(--border); background: none; color: var(--text-muted); cursor: pointer; white-space: nowrap; }\n.ac-mode:hover:not(:disabled) { color: var(--text); border-color: var(--text-faint); }\n.ac-mode:disabled { cursor: default; }\n.ac-mode.danger { color: var(--red); border-color: color-mix(in srgb, var(--red) 45%, transparent); }\n.ac-meter { display: flex; align-items: center; gap: .45em; font-size: .78em; color: var(--text-muted); font-variant-numeric: tabular-nums; }\n.ac-meter i { width: 4.5em; height: .42em; border-radius: 1em; background: var(--border); overflow: hidden; position: relative; }\n.ac-meter i::after { content: \"\"; position: absolute; inset: 0 auto 0 0; width: var(--w); background: var(--accent); border-radius: inherit; }\n.ac-meter.high i::after { background: var(--orange, #d97757); }\n.ac-scroll { flex: 1; min-height: 0; overflow: auto; }\n.ac-list { max-width: var(--ac-w); margin: 0 auto; padding: 1.4em clamp(1em, 5%, 3em) 2em; display: flex; flex-direction: column; gap: 1.6em; }\n.ac-turn { display: flex; flex-direction: column; gap: .7em; min-width: 0; content-visibility: auto; contain-intrinsic-size: auto 200px; }\n.ac-empty { color: var(--text-faint); text-align: center; padding: 3em 0; }\n.ac-earlier { align-self: center; }\n\n/* you */\n.ac-you { align-self: flex-end; max-width: 85%; background: var(--bg-elev, var(--bg-alt)); border: 1px solid var(--border); border-radius: .9em .9em .25em .9em;\n  padding: .45em .85em; }\n.ac-you .ac-text > :first-child { margin-top: 0; } .ac-you .ac-text > :last-child { margin-bottom: 0; }\n.ac-pics { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: .4em; }\n.ac-pic { max-width: 160px; max-height: 120px; border-radius: 6px; border: 1px solid var(--border); cursor: zoom-in; object-fit: cover; }\n.ac-pic.big { max-width: 100%; max-height: none; cursor: zoom-out; }\n.ac-pic-gone { font-size: .85em; color: var(--text-muted); font-style: italic; }\n\n/* the agent's text */\n.ac-text { min-width: 0; overflow-wrap: anywhere; }\n.ac-text p { margin: .45em 0; }\n.ac-text h1, .ac-text h2, .ac-text h3 { font-size: 1.05em; margin: .9em 0 .3em; }\n.ac-text ul, .ac-text ol { margin: .35em 0; padding-left: 1.4em; }\n.ac-text code { font-family: var(--font-mono); font-size: .88em; background: var(--code-bg, var(--bg-alt)); padding: .05em .3em; border-radius: .3em; }\n.ac-text code.ac-path { cursor: pointer; text-decoration: underline dotted; }\n.ac-text table { border-collapse: collapse; font-size: .92em; }\n.ac-text th, .ac-text td { border: 1px solid var(--border); padding: .2em .55em; }\n.ac-text a { color: var(--accent); } .ac-text a.is-unresolved { color: var(--red); opacity: .85; }\n.ac-text blockquote { margin: .4em 0; padding-left: .8em; border-left: 3px solid var(--border); color: var(--text-muted); }\n.ac-code { border: 1px solid var(--border); border-radius: .5em; overflow: hidden; margin: .5em 0; }\n.ac-code-head { display: flex; justify-content: space-between; align-items: center; padding: .15em .7em; font-size: .78em; color: var(--text-faint); background: var(--bg-alt, var(--bg)); }\n.ac-code pre { margin: 0; padding: .6em .8em; overflow: auto; font-size: .85em; background: var(--code-bg, var(--bg)); }\n.ac-code pre code { background: none; padding: 0; }\n.ac-copy { border: 0; background: none; color: var(--text-muted); font: inherit; cursor: pointer; }\n.ac-display { display: block; text-align: center; margin: .5em 0; overflow-x: auto; }\n\n/* thinking, compaction */\n.ac-think, .ac-compact { color: var(--text-muted); font-size: .92em; }\n.ac-think summary, .ac-compact summary { cursor: pointer; font-style: italic; color: var(--text-faint); list-style: none; }\n.ac-think summary::before, .ac-compact summary::before { content: \"› \"; }\n.ac-think[open] summary::before, .ac-compact[open] summary::before { content: \"⌄ \"; }\n.ac-think-text { border-left: 2px solid var(--border); padding-left: .8em; margin-top: .3em; }\n\n/* the steps: a rail of dots */\n.ac-rail { display: flex; flex-direction: column; position: relative; margin-left: .3em; }\n.ac-rail::before { content: \"\"; position: absolute; left: .32em; top: .9em; bottom: .9em; width: 1px; background: var(--border); }\n.ac-step { position: relative; min-width: 0; }\n.ac-step-line { display: flex; align-items: baseline; gap: .5em; width: 100%; border: 0; background: none; color: var(--text-muted); font: inherit; font-size: .92em;\n  text-align: left; padding: .18em 0; cursor: pointer; min-width: 0; }\n.ac-step-line:hover { color: var(--text); }\n.ac-step-line b { font-weight: 600; color: var(--text); white-space: nowrap; }\n.ac-obj { font-family: var(--font-mono); font-size: .9em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }\n.ac-obj-plain { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }\n.ac-dot { flex: none; width: .66em; height: .66em; border-radius: 50%; background: var(--text-faint); position: relative; top: .05em; box-shadow: 0 0 0 .22em var(--bg); }\n.ac-step.failed > .ac-step-line .ac-dot { background: var(--red); }\n.ac-step.running > .ac-step-line .ac-dot { background: var(--accent); animation: ac-pulse 1.2s ease-in-out infinite; }\n.ac-step.edit > .ac-step-line .ac-dot, .ac-step.patch > .ac-step-line .ac-dot, .ac-step.write > .ac-step-line .ac-dot { background: var(--green, #4a9); }\n@keyframes ac-pulse { 50% { opacity: .35; } }\n.ac-step-body { display: none; margin: .2em 0 .5em 1.2em; }\n/* an opened step (an edit's diff, a tool's in/out) scrolls within itself past this height, so a very long one does not\n   bury the conversation — click the step line again to hide it */\n.ac-step.open > .ac-step-body { display: block; max-height: 22em; overflow: auto; overscroll-behavior: contain; }\n.ac-group-body .ac-step-line { font-size: .95em; }\n.ac-group-body .ac-dot { width: .5em; height: .5em; }\n.ac-input, .ac-out { margin: .25em 0; }\n/* a harness notice (a background task or monitor reporting back): one muted line, its detail a click away */\n.ac-event { font-size: .86em; color: var(--text-muted); border-left: .18em solid var(--border); padding: .1em .6em; }\n.ac-event > summary { cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; list-style: none; }\n.ac-event > summary::before { content: \"⚙ \"; color: var(--text-faint); }\n.ac-event.bare > summary { cursor: default; }\n.ac-event.failed { border-left-color: var(--red); }\n.ac-event > :not(summary) { margin-top: .3em; }\n.ac-note { color: var(--text-muted); font-size: .9em; margin-bottom: .2em; }\n.ac-field { display: flex; gap: .6em; font-size: .88em; } .ac-key { color: var(--text-faint); min-width: 3.5em; } .ac-key-block { margin-top: .3em; }\n.ac-val { font-family: var(--font-mono); overflow-wrap: anywhere; }\n.ac-file { font-family: var(--font-mono); font-size: .85em; color: var(--text-muted); margin-top: .4em; }\n.ac-io { border: 1px solid var(--border); border-radius: .45em; background: var(--code-bg, var(--bg-alt)); overflow: hidden; }\n.ac-io pre { margin: 0; padding: .5em .75em; font-family: var(--font-mono); font-size: .82em; line-height: 1.45; overflow: auto; max-height: 32em; white-space: pre-wrap; overflow-wrap: anywhere; }\n.ac-io.failed { border-color: color-mix(in srgb, var(--red) 50%, var(--border)); }\n.ac-io.failed pre { color: var(--red); }\n.ac-io.folded pre { mask-image: linear-gradient(to bottom, #000 70%, transparent); }\n.ac-diff .add { background: color-mix(in srgb, var(--green, #4a9) 16%, transparent); color: var(--text); display: block; }\n.ac-diff .del { background: color-mix(in srgb, var(--red) 14%, transparent); color: var(--text); display: block; }\n.ac-diff .hunk { color: var(--text-faint); display: block; } .ac-diff .ctx { color: var(--text-muted); display: block; }\n.ac-more { display: block; width: 100%; border: 0; border-top: 1px solid var(--border); background: none; color: var(--accent); font: inherit; font-size: .82em; padding: .25em; cursor: pointer; }\n.ac-plan { list-style: none; margin: .2em 0; padding: 0; font-size: .92em; }\n.ac-plan li { display: flex; gap: .55em; align-items: baseline; padding: .08em 0; }\n.ac-plan li.completed { color: var(--text-faint); text-decoration: line-through; }\n.ac-plan li.in_progress { font-weight: 600; }\n.ac-box { flex: none; width: 1em; height: 1em; border: 1px solid var(--border-strong, var(--border)); border-radius: .25em; font-size: .8em; display: inline-grid; place-items: center; }\n\n/* the turn's changes */\n.ac-changes { display: flex; flex-wrap: wrap; align-items: center; gap: .4em .5em; font-size: .85em; padding: .45em .7em; border: 1px solid var(--border); border-radius: .6em; background: var(--bg-alt, var(--bg)); }\n.ac-changes-sum { font-weight: 600; }\n.ac-changes .add { color: var(--green, #4a9); font-variant-numeric: tabular-nums; } .ac-changes .del { color: var(--red); font-variant-numeric: tabular-nums; }\n.ac-chip { border: 1px solid var(--border); background: var(--bg); color: var(--text); border-radius: 1em; padding: 0 .6em; font: inherit; font-size: .95em; font-family: var(--font-mono); cursor: pointer; }\n.ac-chip:hover { border-color: var(--accent); }\n\n/* the foot: a question, the plan, the working bar, waiting messages, the prompt */\n.ac-foot { flex: none; max-width: var(--ac-w); width: 100%; margin: 0 auto; padding: 0 clamp(1em, 5%, 3em) .8em; box-sizing: border-box; display: flex; flex-direction: column; gap: .45em; }\n.ac-jump { position: absolute; left: 50%; transform: translateX(-50%); bottom: 7.5em; border: 1px solid var(--border); background: var(--bg-elev, var(--bg)); color: var(--text); border-radius: 1em;\n  padding: .15em .9em; font: inherit; font-size: .85em; cursor: pointer; box-shadow: var(--shadow-sm, none); display: none; z-index: 2; }\n.ac-jump.on { display: block; }\n/* an author display rule beats the hidden attribute: hidden always hides inside the chat */\n.ac [hidden] { display: none !important; }\n.ac-status { display: flex; align-items: center; gap: .6em; font-size: .88em; color: var(--text-muted); }\n.ac-status-text { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }\n.ac-status-time { font-variant-numeric: tabular-nums; color: var(--text-faint); }\n.ac-spin { width: .8em; height: .8em; border: .16em solid var(--border); border-top-color: var(--accent); border-radius: 50%; animation: ac-turn 0.9s linear infinite; flex: none; }\n@keyframes ac-turn { to { transform: rotate(360deg); } }\n.ac-stop, .ac-btn { border: 1px solid var(--border); background: var(--bg); color: var(--text); border-radius: .45em; padding: .1em .75em; font: inherit; font-size: .9em; cursor: pointer; white-space: nowrap; }\n.ac-stop:hover, .ac-btn:hover { background: var(--bg-hover, var(--bg-alt)); }\n.ac-btn.primary { background: var(--accent); color: var(--accent-text, #fff); border-color: var(--accent); }\n.ac-ask { display: flex; flex-wrap: wrap; align-items: center; gap: .4em .55em; padding: .45em .7em; border: 1px solid color-mix(in srgb, var(--orange, #d97757) 55%, var(--border)); border-radius: .6em;\n  background: color-mix(in srgb, var(--orange, #d97757) 9%, var(--bg)); font-size: .9em; }\n/* the question takes the first line and truncates; its buttons wrap below it when the pane is too narrow for one row */\n.ac-ask-q { flex: 1 1 60%; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }\n.ac-ask .ac-btn { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }\n.ac-ask-dot { width: .6em; height: .6em; border-radius: 50%; background: var(--orange, #d97757); flex: none; animation: ac-pulse 1.2s ease-in-out infinite; }\n.ac-plan-card { border: 1px solid var(--border); border-radius: .6em; padding: .4em .75em; background: var(--bg-alt, var(--bg)); max-height: 10em; overflow: auto; }\n.ac-plan-head { font-size: .8em; color: var(--text-faint); margin-bottom: .15em; }\n.ac-queue { display: flex; flex-direction: column; gap: .3em; }\n.ac-given { display: flex; flex-wrap: wrap; gap: .3em; }\n.ac-given-pic { display: inline-flex; align-items: center; height: 3em; padding: 0 .4em; border: 1px dashed var(--border-strong, var(--border)); border-radius: .4em; font-size: .85em; color: var(--text-faint); }\n.ac-given-pic img { height: 2.6em; max-width: 6em; object-fit: cover; border-radius: .25em; }\n.ac-queue:empty { display: none; }\n.ac-queued { display: flex; align-items: center; gap: .5em; font-size: .88em; border: 1px dashed var(--border-strong, var(--border)); border-radius: .5em; padding: .2em .3em .2em .6em; }\n.ac-queued-label { color: var(--text-faint); font-size: .85em; white-space: nowrap; }\n.ac-queued-text { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }\n.ac-queued button { border: 0; background: none; color: var(--text-muted); cursor: pointer; font: inherit; padding: 0 .3em; }\n.ac-hints { border: 1px solid var(--border); border-radius: .5em; background: var(--bg-elev, var(--bg)); overflow: hidden; }\n.ac-hints button { display: flex; gap: .8em; width: 100%; border: 0; background: none; color: var(--text); font: inherit; font-size: .9em; padding: .25em .7em; text-align: left; cursor: pointer; }\n.ac-hints button.on, .ac-hints button:hover { background: var(--accent-soft, var(--bg-hover)); }\n.ac-hints span { color: var(--text-faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }\n.ac-prompt { display: flex; align-items: flex-end; gap: .4em; border: 1px solid var(--border-strong, var(--border)); border-radius: .8em; padding: .35em .4em .35em .8em; background: var(--bg-elev, var(--bg)); }\n.ac-prompt:focus-within { border-color: var(--accent); box-shadow: 0 0 0 .2em color-mix(in srgb, var(--accent) 14%, transparent); }\n.ac.working .ac-prompt { border-style: dashed; }\n.ac-input-box { flex: 1; border: 0; outline: none; resize: none; background: none; color: var(--text); font: inherit; line-height: 1.45; max-height: 15em; padding: .25em 0; }\n.ac-send { flex: none; width: 2em; height: 2em; border: 0; border-radius: .55em; background: var(--accent); color: var(--accent-text, #fff); font-weight: 700; cursor: pointer; }\n.ac-controls { display: flex; align-items: center; gap: .35em; flex-wrap: wrap; justify-content: flex-end; }\n.ac-ctl { font: inherit; font-size: .78em; padding: .1em .65em; border-radius: 1em; border: 1px solid var(--border); background: none; color: var(--text-muted); cursor: pointer; white-space: nowrap; max-width: 16em; overflow: hidden; text-overflow: ellipsis; }\n.ac-ctl.menu::after { content: \" ▾\"; color: var(--text-faint); }\n.ac-ctl:hover:not(:disabled) { color: var(--text); border-color: var(--text-faint); }\n.ac-ctl:disabled { opacity: .55; cursor: progress; }\n.ac-menu { position: absolute; z-index: 20; min-width: 15em; max-width: 26em; max-height: 22em; overflow: auto; display: flex; flex-direction: column; padding: .3em; border: 1px solid var(--border); border-radius: .6em; background: var(--bg); box-shadow: 0 .5em 1.6em rgb(0 0 0 / .22); }\n.ac-menu button { display: flex; flex-direction: column; align-items: flex-start; gap: .05em; text-align: left; font: inherit; font-size: .86em; padding: .35em .6em; border: 0; border-radius: .4em; background: none; color: var(--text); cursor: pointer; }\n.ac-menu button span { color: var(--text-faint); font-size: .88em; }\n.ac-menu button.on b::before { content: \"✓ \"; color: var(--accent); }\n.ac-menu button:hover, .ac-menu button.on { background: color-mix(in srgb, var(--accent) 14%, transparent); }\n.ac-spend { font-size: .78em; color: var(--text-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }\n.ac-note { color: var(--text-faint); font-size: .9em; margin-left: .5em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }\n.ac-turn-cost { align-self: flex-end; font-size: .76em; color: var(--text-faint); font-variant-numeric: tabular-nums; }\n.ac-ask.menu { flex-direction: column; align-items: stretch; gap: .5em; }\n.ac-ask-head { display: flex; align-items: baseline; gap: .55em; flex-wrap: wrap; }\n.ac-ask.menu .ac-ask-q { white-space: normal; font-weight: 600; flex: 1 1 20em; }\n.ac-ask-tabs { font-size: .8em; color: var(--text-faint); }\n.ac-ask-opts { display: flex; flex-direction: column; gap: .3em; }\n.ac-ask-opt { display: flex; flex-direction: column; align-items: flex-start; gap: .1em; text-align: left; font: inherit; padding: .4em .7em; border: 1px solid var(--border); border-radius: .5em; background: var(--bg); color: var(--text); cursor: pointer; }\n.ac-ask-opt span { color: var(--text-muted); font-size: .88em; }\n.ac-ask-opt:hover:not(:disabled), .ac-ask-opt.on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, var(--bg)); }\n.ac-ask.menu > .ac-btn { align-self: flex-end; }\n.ac-asked { display: flex; flex-direction: column; gap: .6em; }\n.ac-q { border: 1px solid var(--border); border-radius: .6em; padding: .55em .75em; display: flex; flex-direction: column; gap: .35em; }\n.ac-q-head { font-size: .78em; color: var(--text-faint); text-transform: uppercase; letter-spacing: .04em; }\n.ac-q-text p { margin: 0; }\n.ac-q-opts { display: flex; flex-direction: column; gap: .3em; }\n.ac-q-opt { padding: .3em .6em; border-radius: .45em; border: 1px solid transparent; }\n.ac-q-opt .ac-q-desc { color: var(--text-muted); font-size: .9em; }\n.ac-q-opt .ac-q-desc p { margin: .1em 0 0; }\n.ac-q.answered .ac-q-opt:not(.chosen) { opacity: .55; }\n.ac-q-opt.chosen { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, transparent); }\n.ac-q-opt.chosen > b::before { content: \"✓ \"; color: var(--accent); }\n.ac-q-own { border-left: 3px solid var(--accent); padding: .2em 0 .2em .7em; }\n.ac-report { border-left: 2px solid var(--border); padding-left: .8em; }\n.ac { container: ac / inline-size; }\n.ac-head { display: grid; grid-template-columns: minmax(0, 1fr) 15em minmax(0, 1fr); padding-right: 1.1em; }\n.ac-head > .ac-title { grid-column: 1; }\n.ac-right { grid-column: 3; display: flex; align-items: center; justify-content: flex-end; gap: .6em; flex-wrap: wrap; min-width: 0; }\n.ac-head > .ac-title b { flex: 0 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }\n.ac-head > .ac-title small { flex: 1 1 0; min-width: 3em; }\n@container ac (max-width: 46em) {\n  /* too narrow to keep the middle free: below the switch, the title on a row of its own and the controls under it */\n  .ac-head { grid-template-columns: minmax(0, 1fr); padding-top: 2.4em; row-gap: .35em; }\n  .ac-right { grid-column: 1; justify-content: flex-start; }\n}\n.ac .ac-input-box:focus, .ac .ac-input-box:focus-visible { outline: none; box-shadow: none; }\n", Jr = 6 << 20, Yr = 800, Xr = 6e5, Zr = 2e3, Qr = (e) => !Or(e).trim();
-function $r(e, t, n, r) {
+var Jr = "\n.ac { --ac-w: 62em; position: relative; display: flex; flex-direction: column; height: 100%; min-height: 0; background: var(--bg); color: var(--text);\n  font-family: var(--font-ui); font-size: calc(14px * var(--ui-scale, 1)); line-height: 1.6; outline: none; }\n.ac-head { display: flex; align-items: center; gap: .8em; padding: .5em 1.1em; padding-right: 9em; /* the tab's switch sits at the top centre */\n  border-bottom: 1px solid var(--border); min-height: 2.6em; box-sizing: border-box; }\n.ac-title { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: .6em; }\n.ac-title b { font-weight: 600; }\n.ac-title small { color: var(--text-faint); font-size: .82em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }\n.ac-title small.error { color: var(--red); }\n.ac-mode { font: inherit; font-size: .78em; padding: .05em .6em; border-radius: 1em; border: 1px solid var(--border); background: none; color: var(--text-muted); cursor: pointer; white-space: nowrap; }\n.ac-mode:hover:not(:disabled) { color: var(--text); border-color: var(--text-faint); }\n.ac-mode:disabled { cursor: default; }\n.ac-mode.danger { color: var(--red); border-color: color-mix(in srgb, var(--red) 45%, transparent); }\n.ac-meter { display: flex; align-items: center; gap: .45em; font-size: .78em; color: var(--text-muted); font-variant-numeric: tabular-nums; }\n.ac-meter i { width: 4.5em; height: .42em; border-radius: 1em; background: var(--border); overflow: hidden; position: relative; }\n.ac-meter i::after { content: \"\"; position: absolute; inset: 0 auto 0 0; width: var(--w); background: var(--accent); border-radius: inherit; }\n.ac-meter.high i::after { background: var(--orange, #d97757); }\n.ac-scroll { flex: 1; min-height: 0; overflow: auto; }\n.ac-list { max-width: var(--ac-w); margin: 0 auto; padding: 1.4em clamp(1em, 5%, 3em) 2em; display: flex; flex-direction: column; gap: 1.6em; }\n.ac-turn { display: flex; flex-direction: column; gap: .7em; min-width: 0; content-visibility: auto; contain-intrinsic-size: auto 200px; }\n.ac-empty { color: var(--text-faint); text-align: center; padding: 3em 0; }\n.ac-earlier { align-self: center; }\n\n/* you */\n.ac-you { align-self: flex-end; max-width: 85%; background: var(--bg-elev, var(--bg-alt)); border: 1px solid var(--border); border-radius: .9em .9em .25em .9em;\n  padding: .45em .85em; }\n.ac-you .ac-text > :first-child { margin-top: 0; } .ac-you .ac-text > :last-child { margin-bottom: 0; }\n.ac-pics { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: .4em; }\n.ac-pic { max-width: 160px; max-height: 120px; border-radius: 6px; border: 1px solid var(--border); cursor: zoom-in; object-fit: cover; }\n.ac-pic.big { max-width: 100%; max-height: none; cursor: zoom-out; }\n.ac-pic-gone { font-size: .85em; color: var(--text-muted); font-style: italic; }\n\n/* the agent's text */\n.ac-text { min-width: 0; overflow-wrap: anywhere; }\n.ac-text p { margin: .45em 0; }\n.ac-text h1, .ac-text h2, .ac-text h3 { font-size: 1.05em; margin: .9em 0 .3em; }\n.ac-text ul, .ac-text ol { margin: .35em 0; padding-left: 1.4em; }\n.ac-text code { font-family: var(--font-mono); font-size: .88em; background: var(--code-bg, var(--bg-alt)); padding: .05em .3em; border-radius: .3em; }\n.ac-text code.ac-path { cursor: pointer; text-decoration: underline dotted; }\n.ac-text table { border-collapse: collapse; font-size: .92em; }\n.ac-text th, .ac-text td { border: 1px solid var(--border); padding: .2em .55em; }\n.ac-text a { color: var(--accent); } .ac-text a.is-unresolved { color: var(--red); opacity: .85; }\n.ac-text blockquote { margin: .4em 0; padding-left: .8em; border-left: 3px solid var(--border); color: var(--text-muted); }\n.ac-code { border: 1px solid var(--border); border-radius: .5em; overflow: hidden; margin: .5em 0; }\n.ac-code-head { display: flex; justify-content: space-between; align-items: center; padding: .15em .7em; font-size: .78em; color: var(--text-faint); background: var(--bg-alt, var(--bg)); }\n.ac-code pre { margin: 0; padding: .6em .8em; overflow: auto; font-size: .85em; background: var(--code-bg, var(--bg)); }\n.ac-code pre code { background: none; padding: 0; }\n.ac-copy { border: 0; background: none; color: var(--text-muted); font: inherit; cursor: pointer; }\n.ac-display { display: block; text-align: center; margin: .5em 0; overflow-x: auto; }\n\n/* thinking, compaction */\n.ac-think, .ac-compact { color: var(--text-muted); font-size: .92em; }\n.ac-think summary, .ac-compact summary { cursor: pointer; font-style: italic; color: var(--text-faint); list-style: none; }\n.ac-think summary::before, .ac-compact summary::before { content: \"› \"; }\n.ac-think[open] summary::before, .ac-compact[open] summary::before { content: \"⌄ \"; }\n.ac-think-text { border-left: 2px solid var(--border); padding-left: .8em; margin-top: .3em; }\n\n/* the steps: a rail of dots */\n.ac-rail { display: flex; flex-direction: column; position: relative; margin-left: .3em; }\n.ac-rail::before { content: \"\"; position: absolute; left: .32em; top: .9em; bottom: .9em; width: 1px; background: var(--border); }\n.ac-step { position: relative; min-width: 0; }\n.ac-step-line { display: flex; align-items: baseline; gap: .5em; width: 100%; border: 0; background: none; color: var(--text-muted); font: inherit; font-size: .92em;\n  text-align: left; padding: .18em 0; cursor: pointer; min-width: 0; }\n.ac-step-line:hover { color: var(--text); }\n.ac-step-line b { font-weight: 600; color: var(--text); white-space: nowrap; }\n.ac-obj { font-family: var(--font-mono); font-size: .9em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }\n.ac-obj-plain { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }\n.ac-dot { flex: none; width: .66em; height: .66em; border-radius: 50%; background: var(--text-faint); position: relative; top: .05em; box-shadow: 0 0 0 .22em var(--bg); }\n.ac-step.failed > .ac-step-line .ac-dot { background: var(--red); }\n.ac-step.running > .ac-step-line .ac-dot { background: var(--accent); animation: ac-pulse 1.2s ease-in-out infinite; }\n.ac-step.edit > .ac-step-line .ac-dot, .ac-step.patch > .ac-step-line .ac-dot, .ac-step.write > .ac-step-line .ac-dot { background: var(--green, #4a9); }\n@keyframes ac-pulse { 50% { opacity: .35; } }\n.ac-step-body { display: none; margin: .2em 0 .5em 1.2em; }\n/* an opened step (an edit's diff, a tool's in/out) scrolls within itself past this height, so a very long one does not\n   bury the conversation — click the step line again to hide it */\n.ac-step.open > .ac-step-body { display: block; max-height: 22em; overflow: auto; overscroll-behavior: contain; }\n.ac-group-body .ac-step-line { font-size: .95em; }\n.ac-group-body .ac-dot { width: .5em; height: .5em; }\n.ac-input, .ac-out { margin: .25em 0; }\n/* a harness notice (a background task or monitor reporting back): one muted line, its detail a click away */\n.ac-event { font-size: .86em; color: var(--text-muted); border-left: .18em solid var(--border); padding: .1em .6em; }\n.ac-event > summary { cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; list-style: none; }\n.ac-event > summary::before { content: \"⚙ \"; color: var(--text-faint); }\n.ac-event.bare > summary { cursor: default; }\n.ac-event.failed { border-left-color: var(--red); }\n.ac-event > :not(summary) { margin-top: .3em; }\n.ac-note { color: var(--text-muted); font-size: .9em; margin-bottom: .2em; }\n.ac-field { display: flex; gap: .6em; font-size: .88em; } .ac-key { color: var(--text-faint); min-width: 3.5em; } .ac-key-block { margin-top: .3em; }\n.ac-val { font-family: var(--font-mono); overflow-wrap: anywhere; }\n.ac-file { font-family: var(--font-mono); font-size: .85em; color: var(--text-muted); margin-top: .4em; }\n.ac-io { border: 1px solid var(--border); border-radius: .45em; background: var(--code-bg, var(--bg-alt)); overflow: hidden; }\n.ac-io pre { margin: 0; padding: .5em .75em; font-family: var(--font-mono); font-size: .82em; line-height: 1.45; overflow: auto; max-height: 32em; white-space: pre-wrap; overflow-wrap: anywhere; }\n.ac-io.failed { border-color: color-mix(in srgb, var(--red) 50%, var(--border)); }\n.ac-io.failed pre { color: var(--red); }\n.ac-io.folded pre { mask-image: linear-gradient(to bottom, #000 70%, transparent); }\n.ac-diff .add { background: color-mix(in srgb, var(--green, #4a9) 16%, transparent); color: var(--text); display: block; }\n.ac-diff .del { background: color-mix(in srgb, var(--red) 14%, transparent); color: var(--text); display: block; }\n.ac-diff .hunk { color: var(--text-faint); display: block; } .ac-diff .ctx { color: var(--text-muted); display: block; }\n.ac-more { display: block; width: 100%; border: 0; border-top: 1px solid var(--border); background: none; color: var(--accent); font: inherit; font-size: .82em; padding: .25em; cursor: pointer; }\n.ac-plan { list-style: none; margin: .2em 0; padding: 0; font-size: .92em; }\n.ac-plan li { display: flex; gap: .55em; align-items: baseline; padding: .08em 0; }\n.ac-plan li.completed { color: var(--text-faint); text-decoration: line-through; }\n.ac-plan li.in_progress { font-weight: 600; }\n.ac-box { flex: none; width: 1em; height: 1em; border: 1px solid var(--border-strong, var(--border)); border-radius: .25em; font-size: .8em; display: inline-grid; place-items: center; }\n\n/* the turn's changes */\n.ac-changes { display: flex; flex-wrap: wrap; align-items: center; gap: .4em .5em; font-size: .85em; padding: .45em .7em; border: 1px solid var(--border); border-radius: .6em; background: var(--bg-alt, var(--bg)); }\n.ac-changes-sum { font-weight: 600; }\n.ac-changes .add { color: var(--green, #4a9); font-variant-numeric: tabular-nums; } .ac-changes .del { color: var(--red); font-variant-numeric: tabular-nums; }\n.ac-chip { border: 1px solid var(--border); background: var(--bg); color: var(--text); border-radius: 1em; padding: 0 .6em; font: inherit; font-size: .95em; font-family: var(--font-mono); cursor: pointer; }\n.ac-chip:hover { border-color: var(--accent); }\n\n/* the foot: a question, the plan, the working bar, waiting messages, the prompt */\n.ac-foot { flex: none; max-width: var(--ac-w); width: 100%; margin: 0 auto; padding: 0 clamp(1em, 5%, 3em) .8em; box-sizing: border-box; display: flex; flex-direction: column; gap: .45em; }\n.ac-jump { position: absolute; left: 50%; transform: translateX(-50%); bottom: 7.5em; border: 1px solid var(--border); background: var(--bg-elev, var(--bg)); color: var(--text); border-radius: 1em;\n  padding: .15em .9em; font: inherit; font-size: .85em; cursor: pointer; box-shadow: var(--shadow-sm, none); display: none; z-index: 2; }\n.ac-jump.on { display: block; }\n/* an author display rule beats the hidden attribute: hidden always hides inside the chat */\n.ac [hidden] { display: none !important; }\n.ac-status { display: flex; align-items: center; gap: .6em; font-size: .88em; color: var(--text-muted); }\n.ac-status-text { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }\n.ac-status-time { font-variant-numeric: tabular-nums; color: var(--text-faint); }\n.ac-spin { width: .8em; height: .8em; border: .16em solid var(--border); border-top-color: var(--accent); border-radius: 50%; animation: ac-turn 0.9s linear infinite; flex: none; }\n@keyframes ac-turn { to { transform: rotate(360deg); } }\n.ac-stop, .ac-btn { border: 1px solid var(--border); background: var(--bg); color: var(--text); border-radius: .45em; padding: .1em .75em; font: inherit; font-size: .9em; cursor: pointer; white-space: nowrap; }\n.ac-stop:hover, .ac-btn:hover { background: var(--bg-hover, var(--bg-alt)); }\n.ac-ask { display: flex; flex-wrap: wrap; align-items: center; gap: .4em .55em; padding: .45em .7em; border: 1px solid color-mix(in srgb, var(--orange, #d97757) 55%, var(--border)); border-radius: .6em;\n  background: color-mix(in srgb, var(--orange, #d97757) 9%, var(--bg)); font-size: .9em; }\n/* the question takes the first line and truncates; its buttons wrap below it when the pane is too narrow for one row */\n.ac-ask-q { flex: 1 1 60%; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }\n.ac-ask .ac-btn { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }\n.ac-ask-dot { width: .6em; height: .6em; border-radius: 50%; background: var(--orange, #d97757); flex: none; animation: ac-pulse 1.2s ease-in-out infinite; }\n.ac-plan-card { border: 1px solid var(--border); border-radius: .6em; padding: .4em .75em; background: var(--bg-alt, var(--bg)); max-height: 10em; overflow: auto; }\n.ac-plan-head { font-size: .8em; color: var(--text-faint); margin-bottom: .15em; }\n.ac-queue { display: flex; flex-direction: column; gap: .3em; }\n.ac-given { display: flex; flex-wrap: wrap; gap: .3em; }\n.ac-given-pic { display: inline-flex; align-items: center; height: 3em; padding: 0 .4em; border: 1px dashed var(--border-strong, var(--border)); border-radius: .4em; font-size: .85em; color: var(--text-faint); }\n.ac-given-pic img { height: 2.6em; max-width: 6em; object-fit: cover; border-radius: .25em; }\n.ac-queue:empty { display: none; }\n.ac-queued { display: flex; align-items: center; gap: .5em; font-size: .88em; border: 1px dashed var(--border-strong, var(--border)); border-radius: .5em; padding: .2em .3em .2em .6em; }\n.ac-queued-label { color: var(--text-faint); font-size: .85em; white-space: nowrap; }\n.ac-queued-text { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }\n.ac-queued button { border: 0; background: none; color: var(--text-muted); cursor: pointer; font: inherit; padding: 0 .3em; }\n.ac-hints { border: 1px solid var(--border); border-radius: .5em; background: var(--bg-elev, var(--bg)); overflow: hidden; }\n.ac-hints button { display: flex; gap: .8em; width: 100%; border: 0; background: none; color: var(--text); font: inherit; font-size: .9em; padding: .25em .7em; text-align: left; cursor: pointer; }\n.ac-hints button.on, .ac-hints button:hover { background: var(--accent-soft, var(--bg-hover)); }\n.ac-hints span { color: var(--text-faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }\n.ac-prompt { display: flex; align-items: flex-end; gap: .4em; border: 1px solid var(--border-strong, var(--border)); border-radius: .8em; padding: .35em .4em .35em .8em; background: var(--bg-elev, var(--bg)); }\n.ac-prompt:focus-within { border-color: var(--accent); box-shadow: 0 0 0 .2em color-mix(in srgb, var(--accent) 14%, transparent); }\n.ac.working .ac-prompt { border-style: dashed; }\n.ac-input-box { flex: 1; border: 0; outline: none; resize: none; background: none; color: var(--text); font: inherit; line-height: 1.45; max-height: 15em; padding: .25em 0; }\n.ac-send { flex: none; width: 2em; height: 2em; border: 0; border-radius: .55em; background: var(--accent); color: var(--accent-text, #fff); font-weight: 700; cursor: pointer; }\n.ac-controls { display: flex; align-items: center; gap: .35em; flex-wrap: wrap; justify-content: flex-end; }\n.ac-ctl { font: inherit; font-size: .78em; padding: .1em .65em; border-radius: 1em; border: 1px solid var(--border); background: none; color: var(--text-muted); cursor: pointer; white-space: nowrap; max-width: 16em; overflow: hidden; text-overflow: ellipsis; }\n.ac-ctl.menu::after { content: \" ▾\"; color: var(--text-faint); }\n.ac-ctl:hover:not(:disabled) { color: var(--text); border-color: var(--text-faint); }\n.ac-ctl:disabled { opacity: .55; cursor: progress; }\n.ac-menu { position: absolute; z-index: 20; min-width: 15em; max-width: 26em; max-height: 22em; overflow: auto; display: flex; flex-direction: column; padding: .3em; border: 1px solid var(--border); border-radius: .6em; background: var(--bg); box-shadow: 0 .5em 1.6em rgb(0 0 0 / .22); }\n.ac-menu button { display: flex; flex-direction: column; align-items: flex-start; gap: .05em; text-align: left; font: inherit; font-size: .86em; padding: .35em .6em; border: 0; border-radius: .4em; background: none; color: var(--text); cursor: pointer; }\n.ac-menu button span { color: var(--text-faint); font-size: .88em; }\n.ac-menu button.on b::before { content: \"✓ \"; color: var(--accent); }\n.ac-menu button:hover, .ac-menu button.on { background: color-mix(in srgb, var(--accent) 14%, transparent); }\n.ac-spend { font-size: .78em; color: var(--text-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }\n.ac-note { color: var(--text-faint); font-size: .9em; margin-left: .5em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }\n.ac-turn-cost { align-self: flex-end; font-size: .76em; color: var(--text-faint); font-variant-numeric: tabular-nums; }\n.ac-ask.menu { flex-direction: column; align-items: stretch; gap: .5em; }\n.ac-ask-head { display: flex; align-items: baseline; gap: .55em; flex-wrap: wrap; }\n.ac-ask.menu .ac-ask-q { white-space: normal; font-weight: 600; flex: 1 1 20em; }\n.ac-ask-tabs { font-size: .8em; color: var(--text-faint); }\n.ac-ask-opts { display: flex; flex-direction: column; gap: .3em; }\n.ac-ask-opt { display: flex; flex-direction: column; align-items: flex-start; gap: .1em; text-align: left; font: inherit; padding: .4em .7em; border: 1px solid var(--border); border-radius: .5em; background: var(--bg); color: var(--text); cursor: pointer; }\n.ac-ask-opt span { color: var(--text-muted); font-size: .88em; }\n.ac-ask-opt:hover:not(:disabled), .ac-ask-opt.on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, var(--bg)); }\n.ac-ask.menu > .ac-btn { align-self: flex-end; }\n.ac-asked { display: flex; flex-direction: column; gap: .6em; }\n.ac-q { border: 1px solid var(--border); border-radius: .6em; padding: .55em .75em; display: flex; flex-direction: column; gap: .35em; }\n.ac-q-head { font-size: .78em; color: var(--text-faint); text-transform: uppercase; letter-spacing: .04em; }\n.ac-q-text p { margin: 0; }\n.ac-q-opts { display: flex; flex-direction: column; gap: .3em; }\n.ac-q-opt { padding: .3em .6em; border-radius: .45em; border: 1px solid transparent; }\n.ac-q-opt .ac-q-desc { color: var(--text-muted); font-size: .9em; }\n.ac-q-opt .ac-q-desc p { margin: .1em 0 0; }\n.ac-q.answered .ac-q-opt:not(.chosen) { opacity: .55; }\n.ac-q-opt.chosen { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, transparent); }\n.ac-q-opt.chosen > b::before { content: \"✓ \"; color: var(--accent); }\n.ac-q-rec { margin-left: .5em; font-size: .75em; color: var(--accent-strong, var(--accent)); text-transform: uppercase; letter-spacing: .04em; }\n.ac-q-bar { display: flex; gap: .5em; flex-wrap: wrap; align-items: center; margin-top: .45em; }\n.ac-q-own { border-left: 3px solid var(--accent); padding: .2em 0 .2em .7em; }\n.ac-report { border-left: 2px solid var(--border); padding-left: .8em; }\n.ac { container: ac / inline-size; }\n.ac-head { display: grid; grid-template-columns: minmax(0, 1fr) 15em minmax(0, 1fr); padding-right: 1.1em; }\n.ac-head > .ac-title { grid-column: 1; }\n.ac-right { grid-column: 3; display: flex; align-items: center; justify-content: flex-end; gap: .6em; flex-wrap: wrap; min-width: 0; }\n.ac-head > .ac-title b { flex: 0 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }\n.ac-head > .ac-title small { flex: 1 1 0; min-width: 3em; }\n@container ac (max-width: 46em) {\n  /* too narrow to keep the middle free: below the switch, the title on a row of its own and the controls under it */\n  .ac-head { grid-template-columns: minmax(0, 1fr); padding-top: 2.4em; row-gap: .35em; }\n  .ac-right { grid-column: 1; justify-content: flex-start; }\n}\n.ac .ac-input-box:focus, .ac .ac-input-box:focus-visible { outline: none; box-shadow: none; }\n", Yr = 6 << 20, Xr = 800, Zr = 6e5, Qr = 2e3, $r = (e) => !Or(e).trim();
+function ei(e, t, n, r) {
 	let i = Dr(), a = Z("div", "ac");
 	a.tabIndex = -1;
 	let o = Z("style");
-	o.textContent = qr;
+	o.textContent = Jr;
 	let s = Z("b", "", n.name), c = Z("small", "", ""), l = Z("button", "ac-mode", "");
 	l.hidden = !0;
 	let u = Z("div", "ac-meter");
@@ -3451,26 +3486,30 @@ function $r(e, t, n, r) {
 	function _e() {
 		return ge(), E = Z("section", "ac-turn"), g.append(E), E;
 	}
-	let ve = () => E ?? _e();
-	function ye() {
-		return D || (D = Z("div", "ac-rail"), ve().append(D)), D;
+	let N = () => E ?? _e();
+	function ve() {
+		if (!D) {
+			let e = N();
+			D = Z("div", "ac-rail"), e.append(D);
+		}
+		return D;
 	}
-	function be(e) {
-		let t = Mr(e.name, e.input), { verb: n, object: r } = zr(e.name, t, e.input, e.what), i = Z("div", `ac-step ${t}`), a = Z("button", "ac-step-line");
-		a.append(Z("i", "ac-dot"), Z("b", "", n), Z("code", "ac-obj", r)), e.note && a.append(Z("span", "ac-note", e.note)), a.title = `${e.name}${e.what && e.what !== r ? ` — ${e.what}` : ""}${e.note ? `\n${e.note}` : ""}`;
-		let o = Z("div", "ac-step-body"), s = t === "ask" ? Se(e.input) : t === "doc" ? T(Q(e.input?.plan)) : Br(t, e.input);
-		s && o.append(s), i.append(a, o);
-		let c = {
-			row: i,
-			body: o,
+	function ye(e) {
+		let t = Mr(e.name, e.input), { verb: n, object: i } = zr(e.name, t, e.input, e.what), a = Z("div", `ac-step ${t}`), o = Z("button", "ac-step-line");
+		o.append(Z("i", "ac-dot"), Z("b", "", n), Z("code", "ac-obj", i)), e.note && o.append(Z("span", "ac-note", e.note)), o.title = `${e.name}${e.what && e.what !== i ? ` — ${e.what}` : ""}${e.note ? `\n${e.note}` : ""}`;
+		let s = Z("div", "ac-step-body"), c = t === "ask" ? Se(e.input) : t === "doc" ? T(Q(e.input?.plan)) : Br(t, e.input);
+		c && s.append(c), a.append(o, s);
+		let l = {
+			row: a,
+			body: s,
 			kind: t,
 			done: !1,
 			open: t === "edit" || t === "patch" || t === "write" || t === "ask" || t === "doc",
 			input: e.input
 		};
-		i.classList.toggle("open", c.open), a.addEventListener("click", () => {
-			c.open = !c.open, i.classList.toggle("open", c.open);
-		}), i.classList.add("running");
+		a.classList.toggle("open", l.open), o.addEventListener("click", () => {
+			l.open = !l.open, a.classList.toggle("open", l.open);
+		}), a.classList.add("running");
 		for (let t of Pr(e.input)) {
 			let e = A.get(t.path) ?? {
 				added: 0,
@@ -3483,14 +3522,14 @@ function $r(e, t, n, r) {
 		}
 		if (t === "plan" && e.input && (j = e.input, Ee()), t === "read" || t === "search") {
 			if (!O) {
-				let e = Z("div", "ac-step ac-group"), t = Z("button", "ac-step-line"), n = Z("div", "ac-step-body ac-group-body");
-				e.append(t, n), t.addEventListener("click", () => e.classList.toggle("open")), O = {
-					row: e,
+				let e = ve(), t = Z("div", "ac-step ac-group"), n = Z("button", "ac-step-line"), r = Z("div", "ac-step-body ac-group-body");
+				t.append(n, r), n.addEventListener("click", () => t.classList.toggle("open")), O = {
+					row: t,
 					reads: 0,
 					searches: 0,
 					looks: 0,
-					inner: n
-				}, ye().append(e);
+					inner: r
+				}, e.append(t);
 			}
 			t === "search" ? O.searches++ : e.input?.command === void 0 ? O.reads++ : O.looks++;
 			let n = [
@@ -3498,14 +3537,19 @@ function $r(e, t, n, r) {
 				O.searches && `${O.searches} search${O.searches === 1 ? "" : "es"}`,
 				O.looks && `${O.looks} look${O.looks === 1 ? "" : "s"}`
 			].filter(Boolean);
-			O.row.firstElementChild.replaceChildren(Z("i", "ac-dot"), Z("b", "", "Explored"), Z("span", "ac-obj-plain", n.join(", "))), O.inner.append(i);
-		} else O = null, ye().append(i);
-		e.id && oe.set(e.id, c), k.push(c);
+			O.row.firstElementChild.replaceChildren(Z("i", "ac-dot"), Z("b", "", "Explored"), Z("span", "ac-obj-plain", n.join(", "))), O.inner.append(a);
+		} else O = null, ve().append(a);
+		e.id && oe.set(e.id, l), k.push(l), t === "ask" && r && be(l);
+	}
+	function be(e) {
+		if (e.done || !r) return;
+		let t = Z("div", "ac-q-bar"), i = Z("button", "ac-btn", `Answer in ${n.name}`);
+		i.title = `Answer in ${n.name}'s own dialog (the terminal)`, i.addEventListener("click", () => r.show()), t.append(Z("span", "ac-note", `Answer in ${n.name}'s dialog`), i), e.body.append(t);
 	}
 	function xe(e) {
 		let t = e.for && oe.get(e.for) || k.find((e) => !e.done);
 		if (!t) return;
-		t.done = !0, k = k.filter((e) => e !== t), t.row.classList.remove("running"), e.error && (t.row.classList.add("failed", "open"), t.open = !0), t.kind === "ask" && !e.error ? Ce(t, e.text) : e.text && t.kind === "agent" && !e.error ? t.body.append(T(e.text, "ac-text ac-report")) : e.text && t.kind === "doc" && !e.error ? t.body.append(Z("div", "ac-note", e.text.split("\n")[0])) : e.text && t.kind !== "plan" && t.body.append(Hr(e.text, e.error));
+		t.done = !0, k = k.filter((e) => e !== t), t.row.classList.remove("running"), e.error && (t.row.classList.add("failed", "open"), t.open = !0), t.kind === "ask" && t.body.querySelector(".ac-q-bar")?.remove(), t.kind === "ask" && !e.error ? Ce(t, e.text) : e.text && t.kind === "agent" && !e.error ? t.body.append(T(e.text, "ac-text ac-report")) : e.text && t.kind === "doc" && !e.error ? t.body.append(Z("div", "ac-note", e.text.split("\n")[0])) : e.text && t.kind !== "plan" && t.body.append(Hr(e.text, e.error));
 		let n = t.row.closest(".ac-group");
 		n && (n.classList.toggle("failed", !!n.querySelector(".ac-step.failed")), n.classList.toggle("running", !!n.querySelector(".ac-step.running")));
 	}
@@ -3513,27 +3557,29 @@ function $r(e, t, n, r) {
 		let t = Z("div", "ac-asked");
 		for (let n of e?.questions ?? []) {
 			let e = Z("div", "ac-q");
-			e.dataset.q = Q(n.question), n.header && e.append(Z("span", "ac-q-head", Q(n.header) + (n.multiSelect ? " · several" : ""))), e.append(T(Q(n.question), "ac-text ac-q-text"));
-			let r = Z("div", "ac-q-opts");
-			for (let e of n.options ?? []) {
-				let t = Z("div", "ac-q-opt");
-				t.dataset.label = Q(e.label), t.append(Z("b", "", Q(e.label))), e.description && t.append(T(Q(e.description), "ac-text ac-q-desc")), r.append(t);
+			e.dataset.q = Q(n.question), e.dataset.id = Q(n.id);
+			let r = !!(n.multiSelect ?? n.multi);
+			r && (e.dataset.multi = "1"), n.header && e.append(Z("span", "ac-q-head", Q(n.header) + (r ? " · several" : ""))), e.append(T(Q(n.question), "ac-text ac-q-text"));
+			let i = Z("div", "ac-q-opts");
+			for (let [e, t] of (n.options ?? []).entries()) {
+				let r = Z("div", "ac-q-opt");
+				r.dataset.label = Q(t.label), t.value !== void 0 && Q(t.value) !== Q(t.label) && (r.dataset.value = Q(t.value)), r.dataset.k = String(e), r.append(Z("b", "", Q(t.label))), n.recommended === e && r.append(Z("span", "ac-q-rec", "recommended")), t.description && r.append(T(Q(t.description), "ac-text ac-q-desc")), i.append(r);
 			}
-			e.append(r), t.append(e);
+			e.append(i), t.append(e);
 		}
 		return t;
 	}
 	function Ce(e, t) {
-		let n = [...e.body.querySelectorAll(".ac-q")], r = Kr(t, n.map((e) => e.dataset.q ?? ""));
+		let n = [...e.body.querySelectorAll(".ac-q")], r = qr(t, n.map((e) => e.dataset.q ?? ""), n.map((e) => e.dataset.id ?? ""));
 		for (let e of n) {
 			let t = r.get(e.dataset.q ?? "");
 			if (t === void 0) continue;
-			let n = [...e.querySelectorAll(".ac-q-opt")].filter((e) => {
-				let n = e.dataset.label ?? "";
-				return t === n || t.split(", ").includes(n);
+			let n = [...e.querySelectorAll(".ac-q-opt")], i = t.split(", "), a = n.filter((e) => {
+				let n = e.dataset.label ?? "", r = e.dataset.value ?? "";
+				return t === n || t === r || i.includes(n) || r && i.includes(r);
 			});
-			for (let e of n) e.classList.add("chosen");
-			if (e.classList.add("answered"), !n.length) {
+			for (let e of a) e.classList.add("chosen");
+			if (e.classList.add("answered"), !a.length) {
 				let n = Z("div", "ac-q-own");
 				n.append(Z("span", "ac-q-head", "Your answer"), T(t.replace(/^"|"$/g, ""), "ac-text")), e.append(n);
 			}
@@ -3545,10 +3591,10 @@ function $r(e, t, n, r) {
 		if (e.role === "user") {
 			for (let t of e.blocks) if (t.kind === "text") for (let e of Ur(t.text)) {
 				let t = Z("details", "ac-event" + (/fail|error|kill/i.test(e.status) ? " failed" : ""));
-				t.append(Z("summary", "", e.summary)), e.detail ? t.append(T(e.detail)) : t.classList.add("bare"), O = null, D = null, ve().append(t);
+				t.append(Z("summary", "", e.summary)), e.detail ? t.append(T(e.detail)) : t.classList.add("bare"), O = null, D = null, N().append(t);
 			}
 			let t = e.blocks.filter((e) => e.kind === "image"), n = e.blocks.filter((e) => e.kind === "text").map((e) => Wr(e.text)).map((e) => t.length ? e.replace(/\[Image #\d+\]\s?/g, "").trim() : e).filter(Boolean).join("\n\n");
-			if ((!n || Qr(n)) && !t.length) return;
+			if ((!n || $r(n)) && !t.length) return;
 			if (e.queued) we.add(n);
 			else if (we.delete(n)) return;
 			let r = _e(), i = Z("div", "ac-you");
@@ -3580,17 +3626,17 @@ function $r(e, t, n, r) {
 					cached: 0,
 					output: 0,
 					requests: 0
-				}, M.cost += t.cost ?? 0, M.input += t.input ?? 0, M.cached += t.cached ?? 0, M.output += t.output ?? 0, M.requests++, ve();
+				}, M.cost += t.cost ?? 0, M.input += t.input ?? 0, M.cached += t.cached ?? 0, M.output += t.output ?? 0, M.requests++, N();
 			}
 			for (let t of e.blocks) {
 				if (t.kind === "text") {
-					if (!t.text.trim() || Qr(t.text)) continue;
-					O = null, D = null, ve().append(T(t.text));
+					if (!t.text.trim() || $r(t.text)) continue;
+					O = null, D = null, N().append(T(t.text));
 				} else if (t.kind === "thinking") {
 					O = null, D = null;
 					let e = Z("details", "ac-think");
-					e.append(Z("summary", "", "Thinking"), T(t.text, "ac-text ac-think-text")), ve().append(e);
-				} else t.kind === "tool" ? be(t) : t.kind === "result" && xe(t);
+					e.append(Z("summary", "", "Thinking"), T(t.text, "ac-text ac-think-text")), N().append(e);
+				} else t.kind === "tool" ? ye(t) : t.kind === "result" && xe(t);
 				le = t.kind;
 			}
 		}
@@ -3598,18 +3644,18 @@ function $r(e, t, n, r) {
 	}
 	function Ee() {
 		let e = j?.todos ?? j?.plan ?? [], t = e.filter((e) => e.status !== "completed").length;
-		if (ee.hidden = !e.length || !t || !N, ee.hidden || !j) return;
+		if (ee.hidden = !e.length || !t || !P, ee.hidden || !j) return;
 		let n = Z("div", "ac-plan-head", `Plan · ${e.length - t} of ${e.length} done`);
 		ee.replaceChildren(n, Vr(j));
 	}
-	let N = !1, De = 0, Oe = null, P = null;
-	function F(e, t = !1) {
-		return e ? !0 : t && Oe !== "working" || Date.now() - De > Xr ? !1 : Oe ? Oe === "working" : ce === "user" || ce === "tool" || ce === "assistant" && (le === "tool" || le === "thinking");
+	let P = !1, De = 0, Oe = null, F = null;
+	function I(e, t = !1) {
+		return e ? !0 : t && Oe !== "working" || Date.now() - De > Zr ? !1 : Oe ? Oe === "working" : ce === "user" || ce === "tool" || ce === "assistant" && (le === "tool" || le === "thinking");
 	}
-	let I = (e) => e.map((e) => e.trim()).reverse().find((e) => /esc to (interrupt|cancel)/i.test(e)) ?? "", ke = (e) => e.replace(/[│╭╮╰╯─]/g, "").replace(/\s*[·(]?\s*esc to (interrupt|cancel)\)?/i, "").replace(/\s+/g, " ").trim();
-	function Ae(e, t, r) {
-		if (N && !e && (he(), me()), N = e, y.hidden = !e, a.classList.toggle("working", e), e) {
-			b.textContent = t ? ke(t) : `${n.name} is working…`;
+	let ke = (e) => e.map((e) => e.trim()).reverse().find((e) => /esc to (interrupt|cancel)/i.test(e)) ?? "", Ae = (e) => e.replace(/[│╭╮╰╯─]/g, "").replace(/\s*[·(]?\s*esc to (interrupt|cancel)\)?/i, "").replace(/\s+/g, " ").trim();
+	function je(e, t, r) {
+		if (P && !e && (he(), me()), P = e, y.hidden = !e, a.classList.toggle("working", e), e) {
+			b.textContent = t ? Ae(t) : `${n.name} is working…`;
 			let e = r ?? Date.parse(se);
 			if (isNaN(e)) x.textContent = "";
 			else {
@@ -3617,18 +3663,18 @@ function $r(e, t, n, r) {
 				x.textContent = t < 60 ? `${t}s` : `${Math.floor(t / 60)}m ${t % 60}s`;
 			}
 		}
-		Ee(), Ve();
+		Ee(), Ke();
 	}
-	let je = "", Me = (e) => !/^\s*[⎿└]/.test(e) && /do you want|allow|approve|proceed|permission/i.test(e) && /\?|\(y\/n\)|\[y\/n\]/i.test(e);
-	function Ne(e) {
-		let t = Gr(e), i = t ? -1 : e.findIndex(Me), a = t ? JSON.stringify(t) : i >= 0 ? e[i] : "";
-		if (a === je || (je = a, C.hidden = !t && i < 0, C.classList.toggle("menu", !!t), C.hidden)) return;
+	let Me = "", Ne = (e) => !/^\s*[⎿└]/.test(e) && /do you want|allow|approve|proceed|permission/i.test(e) && /\?|\(y\/n\)|\[y\/n\]/i.test(e);
+	function Pe(e) {
+		let t = Gr(e), i = t ? -1 : e.findIndex(Ne), a = t ? JSON.stringify(t) : i >= 0 ? e[i] : "";
+		if (a === Me || (Me = a, C.hidden = !t && i < 0, C.classList.toggle("menu", !!t), C.hidden)) return;
 		let o = () => {
 			let e = Z("button", "ac-btn", "Answer in the terminal");
 			return e.addEventListener("click", () => r?.show()), e;
 		};
 		if (!t) {
-			C.replaceChildren(Z("i", "ac-ask-dot"), Z("span", "ac-ask-q", ke(e[i])), ...r ? [o()] : []);
+			C.replaceChildren(Z("i", "ac-ask-dot"), Z("span", "ac-ask-q", Ae(e[i])), ...r ? [o()] : []);
 			return;
 		}
 		let s = Z("div", "ac-ask-head");
@@ -3645,15 +3691,27 @@ function $r(e, t, n, r) {
 		C.replaceChildren(s, c, ...r ? [o()] : []);
 	}
 	S.addEventListener("click", () => r?.keys(n.stopKeys ?? "\x1B")), r && n.modeKeys ? l.addEventListener("click", () => r.keys(n.modeKeys)) : l.disabled = !0;
-	function Pe(e) {
+	function Fe(e) {
 		let t = e.replace(/([a-z])([A-Z])/g, "$1 $2").replace(/[-_]/g, " ").toLowerCase();
 		l.hidden = !e || e === "default", l.textContent = t, l.classList.toggle("danger", /bypass|never|danger|full/i.test(e)), l.title = `What ${n.name} may do without asking: ${t}${n.modeKeys && r ? "\nClick: the next mode (as Shift+Tab in the terminal)" : ""}`;
 	}
 	S.hidden = !r;
-	let L = [], Fe = Z("div", "ac-queue"), R = [], Ie = Z("div", "ac-given");
-	Ie.hidden = !0;
-	function Le() {
-		Ie.hidden = !R.length, Ie.replaceChildren(...R.map((e, t) => {
+	let L = [], Ie = Z("div", "ac-queue"), Le = Z("div", "ac-queue"), Re = "";
+	function ze(e) {
+		let t = P ? Kr(e) : null, i = t ? JSON.stringify(t) : "";
+		i !== Re && (Re = i, Le.replaceChildren(...(t?.texts ?? []).map((e) => {
+			let i = Z("div", "ac-queued");
+			if (i.title = e, i.append(Z("span", "ac-queued-label", `Waiting in ${n.name}`), Z("span", "ac-queued-text", e)), t.sendNow && r) {
+				let e = Z("button", "", "↑");
+				e.title = "Send it now (into the turn that is running)", e.addEventListener("click", () => r?.keys(t.sendNow)), i.append(e);
+			}
+			return i;
+		})));
+	}
+	let R = [], Be = Z("div", "ac-given");
+	Be.hidden = !0;
+	function z() {
+		Be.hidden = !R.length, Be.replaceChildren(...R.map((e, t) => {
 			let r = Z("span", "ac-given-pic");
 			if (r.title = `In ${n.name}'s prompt as [Image #${t + 1}]: it goes with the next message`, e) {
 				let t = Z("img");
@@ -3662,60 +3720,60 @@ function $r(e, t, n, r) {
 			return r;
 		}));
 	}
-	let z = Z("textarea", "ac-input-box"), B = Z("button", "ac-send", "↑"), V = Z("div", "ac-hints");
+	let B = Z("textarea", "ac-input-box"), Ve = Z("button", "ac-send", "↑"), V = Z("div", "ac-hints");
 	if (V.hidden = !0, r) {
-		z.rows = 1, z.placeholder = `Message ${n.name}…`, z.title = "Enter sends · Shift+Enter: a new line · / for commands (Tab completes one)", B.title = "Send (Enter)";
+		B.rows = 1, B.placeholder = `Message ${n.name}…`, B.title = "Enter sends · Shift+Enter: a new line · / for commands (Tab completes one)", Ve.title = "Send (Enter)";
 		let e = Z("div", "ac-prompt");
-		e.append(z, B), te.append(Fe, Ie, V, e);
+		e.append(B, Ve), te.append(Le, Ie, Be, V, e);
 		let i = () => {
-			z.style.height = "auto", z.style.height = `${Math.min(z.scrollHeight, 220)}px`;
+			B.style.height = "auto", B.style.height = `${Math.min(B.scrollHeight, 220)}px`;
 		};
-		z.addEventListener("input", () => {
-			i(), Re();
-		}), z.addEventListener("paste", (e) => {
+		B.addEventListener("input", () => {
+			i(), Ue();
+		}), B.addEventListener("paste", (e) => {
 			let a = [...e.clipboardData?.files ?? []].filter((e) => e.type.startsWith("image/")), o = !a.length && !(e.clipboardData?.getData("text/plain") ?? "");
-			n.imageKeys && (a.length || o) ? (e.preventDefault(), r.keys(n.imageKeys), R.push(a[0] ? URL.createObjectURL(a[0]) : ""), Le()) : a.length && (e.preventDefault(), ze(a).then((e) => {
-				let t = z.selectionStart ?? z.value.length, n = e.map((e) => `${e} `).join("");
-				z.setRangeText(n, t, z.selectionEnd ?? t, "end"), i(), z.focus();
+			n.imageKeys && (a.length || o) ? (e.preventDefault(), r.keys(n.imageKeys), R.push(a[0] ? URL.createObjectURL(a[0]) : ""), z()) : a.length && (e.preventDefault(), We(a).then((e) => {
+				let t = B.selectionStart ?? B.value.length, n = e.map((e) => `${e} `).join("");
+				B.setRangeText(n, t, B.selectionEnd ?? t, "end"), i(), B.focus();
 			}, (e) => {
 				t.toast("The picture was not pasted", e instanceof Error ? e.message : String(e), "error");
 			}));
-		}), z.addEventListener("keydown", (e) => {
+		}), B.addEventListener("keydown", (e) => {
 			if (e.key === "Enter" && !e.shiftKey && !e.isComposing) {
 				e.preventDefault();
 				let t = V.querySelector(".on");
 				if (!V.hidden && t) {
-					z.value = `${t.dataset.cmd} `, V.hidden = !0, i();
+					B.value = `${t.dataset.cmd} `, V.hidden = !0, i();
 					return;
 				}
 				a();
 			} else if (e.key === "Tab" && !e.shiftKey && !V.hidden) {
 				e.preventDefault();
 				let t = V.querySelector(".on") ?? V.querySelector("button");
-				t && (z.value = `${t.dataset.cmd} `, V.hidden = !0, i());
-			} else if (e.key === "Escape") V.hidden ? N && (r.keys(n.stopKeys ?? "\x1B"), e.preventDefault()) : (V.hidden = !0, e.preventDefault());
+				t && (B.value = `${t.dataset.cmd} `, V.hidden = !0, i());
+			} else if (e.key === "Escape") V.hidden ? P && (r.keys(n.stopKeys ?? "\x1B"), e.preventDefault()) : (V.hidden = !0, e.preventDefault());
 			else if ((e.key === "ArrowDown" || e.key === "ArrowUp") && !V.hidden) {
 				e.preventDefault();
 				let t = [...V.querySelectorAll("button")], n = t.findIndex((e) => e.classList.contains("on"));
 				t[n]?.classList.remove("on"), t[(n + (e.key === "ArrowDown" ? 1 : t.length - 1)) % t.length]?.classList.add("on");
 			}
-		}), B.addEventListener("click", a);
+		}), Ve.addEventListener("click", a);
 		function a() {
-			let e = z.value.trim(), t = R.length;
+			let e = B.value.trim(), t = R.length;
 			if (t) {
 				for (let e of R) e && URL.revokeObjectURL(e);
-				R.length = 0, Le();
+				R.length = 0, z();
 			}
-			e ? (z.value = "", i(), V.hidden = !0, e.startsWith("/") ? N ? (L.push(e), U()) : r.submit(e) : N && !n.send ? (L.push(e), U()) : H(e, N)) : t && r.keys("\r");
+			e ? (B.value = "", i(), V.hidden = !0, e.startsWith("/") ? P ? (L.push(e), H()) : r.submit(e) : P && !n.send && (!n.queues || !C.hidden) ? (L.push(e), H()) : He(e, P)) : t && r.keys("\r");
 		}
-	} else B.remove();
-	function H(e, t) {
+	} else Ve.remove();
+	function He(e, t) {
 		n.send ? n.send(e, t).catch(() => !1).then((n) => {
-			n || (t && N ? (L.push(e), U()) : r?.submit(e));
+			n || (t && P ? (L.push(e), H()) : r?.submit(e));
 		}) : r?.submit(e);
 	}
-	function Re() {
-		let e = /^\/(\S*)$/.exec(z.value), t = n.commands ?? [];
+	function Ue() {
+		let e = /^\/(\S*)$/.exec(B.value), t = n.commands ?? [];
 		if (!e || !t.length) {
 			V.hidden = !0;
 			return;
@@ -3724,11 +3782,11 @@ function $r(e, t, n, r) {
 		V.hidden = !r.length, V.replaceChildren(...r.map((e, t) => {
 			let n = Z("button", t === 0 ? "on" : "");
 			return n.dataset.cmd = `/${e.name}`, n.append(Z("b", "", `/${e.name}`), Z("span", "", e.hint ?? "")), n.addEventListener("mousedown", (e) => e.preventDefault()), n.addEventListener("click", () => {
-				z.value = `/${e.name} `, V.hidden = !0, z.focus();
+				B.value = `/${e.name} `, V.hidden = !0, B.focus();
 			}), n;
 		}));
 	}
-	async function ze(e) {
+	async function We(e) {
 		let n = t.version >= 40 ? await t.vaultRoot() : "", r = [];
 		for (let [i, a] of e.entries()) {
 			let e = (a.type.split("/")[1] || "png").replace("jpeg", "jpg").replace("svg+xml", "svg"), o = `.atlas/cache/agent-pictures/${(/* @__PURE__ */ new Date()).toISOString().replace(/[:.]/g, "-")}-${i}.${e}`;
@@ -3736,30 +3794,30 @@ function $r(e, t, n, r) {
 		}
 		return r;
 	}
-	function U() {
-		Fe.replaceChildren(...L.map((e, t) => {
+	function H() {
+		Ie.replaceChildren(...L.map((e, t) => {
 			let n = Z("div", "ac-queued");
 			n.append(Z("span", "ac-queued-label", "Waiting to send"), Z("span", "ac-queued-text", e));
 			let i = Z("button", "", "↑");
 			i.title = "Send it now (into the turn that is running)", i.addEventListener("click", () => {
-				L.splice(t, 1), U(), r?.submit(e);
+				L.splice(t, 1), H(), r?.submit(e);
 			});
 			let a = Z("button", "", "✕");
 			return a.title = "Take it back into the box", a.addEventListener("click", () => {
-				L.splice(t, 1), U(), z.value = z.value ? `${z.value}\n${e}` : e, z.focus();
+				L.splice(t, 1), H(), B.value = B.value ? `${B.value}\n${e}` : e, B.focus();
 			}), n.append(i, a), n;
 		}));
 	}
-	let Be = 0;
-	function Ve() {
-		N || !L.length || !r ? (clearTimeout(Be), Be = 0) : Be ||= window.setTimeout(() => {
-			Be = 0, !N && L.length && r && (r.submit(L.splice(0, L.length).join("\n\n")), U());
-		}, Zr);
+	let Ge = 0;
+	function Ke() {
+		P || !L.length || !r ? (clearTimeout(Ge), Ge = 0) : Ge ||= window.setTimeout(() => {
+			Ge = 0, !P && L.length && r && (r.submit(L.splice(0, L.length).join("\n\n")), H());
+		}, Qr);
 	}
-	let He = "", W = null, Ue = () => {
-		W?.remove(), W = null;
+	let qe = "", U = null, Je = () => {
+		U?.remove(), U = null;
 	};
-	function We(e) {
+	function Ye(e) {
 		let t = JSON.stringify(e.map((e) => [
 			e.id,
 			e.label,
@@ -3767,15 +3825,15 @@ function $r(e, t, n, r) {
 			e.title,
 			e.choices?.map((e) => e.value + e.hint)
 		]));
-		t !== He && (He = t, Ue(), d.replaceChildren(...e.map((e) => {
+		t !== qe && (qe = t, Je(), d.replaceChildren(...e.map((e) => {
 			let t = Z("button", `ac-ctl${e.choices ? " menu" : ""}`, e.label);
 			return t.title = e.title ?? "", t.dataset.id = e.id, t.addEventListener("click", (n) => {
 				if (n.stopPropagation(), !e.choices) {
 					t.disabled = !0, Promise.resolve(e.run()).finally(() => t.disabled = !1);
 					return;
 				}
-				if (W) {
-					Ue();
+				if (U) {
+					Je();
 					return;
 				}
 				let r = Z("div", "ac-menu");
@@ -3783,90 +3841,90 @@ function $r(e, t, n, r) {
 				for (let n of e.choices) {
 					let i = Z("button", n.value === (e.value ?? e.label) || n.label === e.label ? "on" : "");
 					i.setAttribute("role", "menuitem"), i.append(Z("b", "", n.label), ...n.hint ? [Z("span", "", n.hint)] : []), i.addEventListener("click", () => {
-						Ue(), t.textContent = n.label, e.run(n.value);
+						Je(), t.textContent = n.label, e.run(n.value);
 					}), r.append(i);
 				}
 				let i = t.getBoundingClientRect(), o = a.getBoundingClientRect();
-				r.style.top = `${i.bottom - o.top + 4}px`, a.append(r), r.style.left = `${Math.max(8, Math.min(i.left - o.left, o.width - r.offsetWidth - 8))}px`, W = r;
+				r.style.top = `${i.bottom - o.top + 4}px`, a.append(r), r.style.left = `${Math.max(8, Math.min(i.left - o.left, o.width - r.offsetWidth - 8))}px`, U = r;
 			}), t;
 		})));
 	}
 	a.addEventListener("click", (e) => {
-		W && !W.contains(e.target) && Ue();
+		U && !U.contains(e.target) && Je();
 	}), a.addEventListener("keydown", (e) => {
-		e.key === "Escape" && W && (Ue(), e.stopPropagation());
+		e.key === "Escape" && U && (Je(), e.stopPropagation());
 	});
-	let Ge = 0, Ke = () => _.scrollHeight - _.scrollTop - _.clientHeight < 80, qe = () => {
-		_.scrollTop = _.scrollHeight, Ge = 0, v.classList.remove("on");
-	}, Je = !0;
+	let Xe = 0, Ze = () => _.scrollHeight - _.scrollTop - _.clientHeight < 80, Qe = () => {
+		_.scrollTop = _.scrollHeight, Xe = 0, v.classList.remove("on");
+	}, W = !0;
 	_.addEventListener("scroll", () => {
-		Je = Ke(), Je && (Ge = 0, v.classList.remove("on"));
-	}, { passive: !0 }), v.addEventListener("click", qe);
-	let Ye = new ResizeObserver(() => {
-		Je && (_.scrollTop = _.scrollHeight);
+		W = Ze(), W && (Xe = 0, v.classList.remove("on"));
+	}, { passive: !0 }), v.addEventListener("click", Qe);
+	let $e = new ResizeObserver(() => {
+		W && (_.scrollTop = _.scrollHeight);
 	});
-	Ye.observe(g);
-	let Xe = 0, Ze = !1, G = !1, Qe = "", $e = () => a.isConnected && a.offsetParent !== null;
-	function et() {
-		Xe = 0, ge(), g.replaceChildren(), oe.clear(), j = null, ce = "", le = "", Oe = null, P = null;
+	$e.observe(g);
+	let et = 0, tt = !1, nt = !1, rt = "", G = () => a.isConnected && a.offsetParent !== null;
+	function it() {
+		et = 0, ge(), g.replaceChildren(), oe.clear(), j = null, ce = "", le = "", Oe = null, F = null;
 	}
-	async function tt(e) {
-		let t = Xe === 0, i = await n.read(Xe, t && !Ze ? Jr : 0, t ? 0 : e);
-		if (!G) {
-			if (Qe && i.id && i.id !== Qe) return Qe = i.id, et(), tt(0);
-			if (Qe = i.id || Qe, i.restart && et(), t && i.skipped > 0) {
+	async function at(e) {
+		let t = et === 0, i = await n.read(et, t && !tt ? Yr : 0, t ? 0 : e);
+		if (!nt) {
+			if (rt && i.id && i.id !== rt) return rt = i.id, it(), at(0);
+			if (rt = i.id || rt, i.restart && it(), t && i.skipped > 0) {
 				let e = Z("button", "ac-btn ac-earlier", `Show the earlier part (${(i.skipped / 1048576).toFixed(1)} MB)`);
 				e.addEventListener("click", () => {
-					Ze = !0, et();
+					tt = !0, it();
 				}), g.append(e);
 			}
 			if (i.entries.length) {
-				let e = Je;
+				let e = W;
 				for (let e of i.entries) Te(e);
-				t || (De = Date.now()), e || t ? requestAnimationFrame(qe) : (Ge += i.entries.length, v.textContent = `↓ ${Ge} new`, v.classList.add("on"));
-			} else t && (De = i.length ? Date.now() - Xr / 2 : 0);
-			if (t && i.modified && (De = i.modified), t && g.querySelector(".ac-empty")?.remove(), g.querySelector(".ac-turn, .ac-compact") ? g.querySelector(".ac-empty")?.remove() : g.append(Z("div", "ac-empty", `Nothing said in this conversation yet.${r ? " Write below to start." : ""}`)), Xe = i.size, i.model && (c.textContent = i.model), i.title && (s.textContent = i.title, s.title = n.name), typeof i.cost == "number" && i.cost > 0 && (f.hidden = !1, f.textContent = pe(i.cost), f.title = `What this conversation has cost so far: ${pe(i.cost)}`), i.live && (P = i.live, rt()), n.controls && We(n.controls(i)), i.turn && (Oe = i.turn), i.mode && Pe(i.mode), typeof i.context == "number") {
+				t || (De = Date.now()), e || t ? requestAnimationFrame(Qe) : (Xe += i.entries.length, v.textContent = `↓ ${Xe} new`, v.classList.add("on"));
+			} else t && (De = i.length ? Date.now() - Zr / 2 : 0);
+			if (t && i.modified && (De = i.modified), t && g.querySelector(".ac-empty")?.remove(), g.querySelector(".ac-turn, .ac-compact") ? g.querySelector(".ac-empty")?.remove() : g.append(Z("div", "ac-empty", `Nothing said in this conversation yet.${r ? " Write below to start." : ""}`)), et = i.size, i.model && (c.textContent = i.model), i.title && (s.textContent = i.title, s.title = n.name), typeof i.cost == "number" && i.cost > 0 && (f.hidden = !1, f.textContent = pe(i.cost), f.title = `What this conversation has cost so far: ${pe(i.cost)}`), i.live && (F = i.live, K()), n.controls && Ye(n.controls(i)), i.turn && (Oe = i.turn), i.mode && Fe(i.mode), typeof i.context == "number") {
 				u.hidden = !1;
 				let e = Math.round(i.context * 100);
 				u.replaceChildren(Z("span", "", `${e}%`), Object.assign(Z("i"), { style: `--w:${Math.min(100, e)}%` })), u.title = `Context used: ${e}% of the window${e >= 80 ? " — the agent will compact soon" : ""}`, u.classList.toggle("high", e >= 80);
 			}
-			if (!N && (P ? !P.working : !F(!1)) && (he(), me()), i.more) return tt(0);
+			if (!P && (F ? !F.working : !I(!1)) && (he(), me()), i.more) return at(0);
 		}
 	}
-	async function nt() {
-		for (; !G;) if (!$e()) await new Promise((e) => setTimeout(e, 500));
+	async function ot() {
+		for (; !nt;) if (!G()) await new Promise((e) => setTimeout(e, 500));
 		else try {
-			await tt(Yr), c.classList.remove("error");
+			await at(Xr), c.classList.remove("error");
 		} catch (e) {
 			c.textContent = `Not read: ${e.message ?? e}`, c.classList.add("error"), await new Promise((e) => setTimeout(e, 2e3));
 		}
 	}
-	let K = !1;
-	function rt() {
-		if (G || !$e()) return;
+	let st = !1;
+	function K() {
+		if (nt || !G()) return;
 		let e = r?.screen(40) ?? [];
-		if (P) Ae(P.working, P.text ?? "", P.since);
+		if (F) je(F.working, F.text ?? "", F.since);
 		else {
-			let t = I(e.slice(-14));
-			Ae(F(!!t, e.length > 0), t);
+			let t = ke(e.slice(-14));
+			je(I(!!t, e.length > 0), t);
 		}
-		Ne(e);
+		Pe(e), ze(e);
 	}
-	let it = setInterval(() => {
-		if (G) return;
-		let e = $e();
-		e && !K && Je && requestAnimationFrame(qe), K = e, e && rt();
+	let ct = setInterval(() => {
+		if (nt) return;
+		let e = G();
+		e && !st && W && requestAnimationFrame(Qe), st = e, e && K();
 	}, 300);
-	return nt(), queueMicrotask(() => (r ? z : a).focus({ preventScroll: !0 })), () => {
-		G = !0, clearInterval(it), clearTimeout(Be), Ye.disconnect(), a.remove();
+	return ot(), queueMicrotask(() => (r ? B : a).focus({ preventScroll: !0 })), () => {
+		nt = !0, clearInterval(ct), clearTimeout(Ge), $e.disconnect(), a.remove();
 	};
 }
 // ui/src/lib/agent-chat/profiles.ts
-function ei(e) {
+function ti(e) {
 	let t = e.indexOf("@");
 	return t < 0 ? [e, ""] : [e.slice(0, t), e.slice(t + 1).trim()];
 }
-function ti(e, t, n) {
+function ni(e, t, n) {
 	let r = t ? e[t] : void 0, i = n && Array.isArray(r) ? r.find((e) => String(e?.name ?? "").trim() === n) : void 0;
 	if (!i) return e;
 	let a = { ...e };
@@ -3876,8 +3934,87 @@ function ti(e, t, n) {
 	}
 	return a;
 }
+// plugins/beta/omp/ui/src/ask-form.ts
+function ri(e) {
+	if (typeof e != "string" || !/<(form|fieldset|input|select|textarea)\b/i.test(e)) return null;
+	let t = new DOMParser().parseFromString(e, "text/html"), n = t.querySelector("form") ?? t.body;
+	if (!n) return null;
+	let r = [...n.querySelectorAll("fieldset")], i = r.length ? r : [n], a = [], o = 0;
+	for (let e of i) {
+		let t = e.querySelector("legend")?.textContent?.trim() ?? "", n = /* @__PURE__ */ new Map(), r = [], i = (e) => (r.push(e), e);
+		for (let r of e.querySelectorAll("input, select, textarea")) {
+			let e = r.tagName.toLowerCase(), a = r.getAttribute("name") || "";
+			if (e === "input") {
+				let e = (r.getAttribute("type") || "text").toLowerCase();
+				if (e === "radio" || e === "checkbox") {
+					let s = a || `q${o}`, c = n.get(s);
+					c || (c = i({
+						id: s,
+						question: t,
+						multi: e === "checkbox",
+						recommended: 0,
+						options: []
+					}), n.set(s, c));
+					let l = ii(r) || r.getAttribute("value") || `Option ${c.options.length + 1}`;
+					r.hasAttribute("checked") && !c.multi && (c.recommended = c.options.length), c.options.push({
+						label: l,
+						value: r.getAttribute("value") ?? l
+					});
+					continue;
+				}
+				i({
+					id: a || `q${o++}`,
+					question: t || ii(r),
+					multi: !1,
+					recommended: 0,
+					options: []
+				});
+			} else if (e === "select") {
+				let e = i({
+					id: a || `q${o++}`,
+					question: t,
+					multi: r.hasAttribute("multiple"),
+					recommended: 0,
+					options: []
+				});
+				for (let t of r.querySelectorAll("option")) t.hasAttribute("selected") && !e.multi && (e.recommended = e.options.length), e.options.push({
+					label: (t.textContent || t.getAttribute("value") || "").trim(),
+					value: t.getAttribute("value") ?? (t.textContent || "").trim()
+				});
+			} else i({
+				id: a || `q${o++}`,
+				question: t,
+				multi: !1,
+				recommended: 0,
+				options: []
+			});
+		}
+		a.push(...r);
+	}
+	let s = [...n.children].filter((e) => e.tagName.toLowerCase() === "p").map((e) => e.textContent?.trim()).filter(Boolean);
+	return s.length && a.length && (a[0].question = [a[0].question, ...s].filter(Boolean).join("\n\n")), a.length ? a : null;
+}
+function ii(e) {
+	let t = e.closest("label");
+	if (t) {
+		let e = t.cloneNode(!0);
+		return e.querySelectorAll("input, select, textarea").forEach((e) => e.remove()), (e.textContent || "").replace(/\s+/g, " ").trim();
+	}
+	let n = e.getAttribute("id");
+	return ((n ? e.ownerDocument?.querySelector(`label[for="${CSS.escape(n)}"]`) : null)?.textContent || "").replace(/\s+/g, " ").trim();
+}
 // plugins/beta/omp/ui/src/view.ts
-var ni = [
+function ai(e) {
+	for (let t of e.entries ?? []) for (let e of t.blocks ?? []) if (e.kind === "tool" && e.name === "ask" && e.input && typeof e.input.html == "string" && !Array.isArray(e.input.questions)) {
+		let t = ri(e.input.html);
+		t && (e.input = {
+			...e.input,
+			questions: t
+		});
+	}
+	return e;
+}
+var oi = [
 	["new", "start a new conversation"],
 	["resume", "go back to an earlier conversation"],
 	["compact", "summarise the conversation to free context"],
@@ -3893,12 +4030,12 @@ var ni = [
 	["login", "sign in to a provider"],
 	["reload", "reload extensions and skills"]
 ];
-async function ri(e, t) {
+async function si(e, t) {
 	let n = t.pane?.terminal, r = {};
 	try {
 		r = JSON.parse(t.arg ?? "{}") ?? {};
 	} catch {}
-	let i = ti(t.plugin.settings, "profiles", ei(n?.agent ?? "")[1]), a = r.id ?? "", o = r.tab || "";
+	let i = ni(t.plugin.settings, "profiles", ti(n?.agent ?? "")[1]), a = r.id ?? "", o = r.tab || "";
 	!o && !a && (a = (await t.helper.call("conversations", { settings: i }).catch(() => null))?.list?.[0]?.id ?? "");
 	let s = async (e, n = {}) => o ? !!(await t.helper.call("control", {
 		tab: o,
@@ -3906,10 +4043,10 @@ async function ri(e, t) {
 		...n,
 		settings: i
 	}).catch(() => null))?.ok : !1, c = (e) => e.split("/").pop() ?? e;
-	return $r(e, t, {
+	return ei(e, t, {
 		name: "omp",
 		stopKeys: "\x1B",
-		commands: ni.map(([e, t]) => ({
+		commands: oi.map(([e, t]) => ({
 			name: e,
 			hint: t
 		})),
@@ -3921,13 +4058,13 @@ async function ri(e, t) {
 			restart: !1,
 			more: !1,
 			entries: []
-		} : await t.helper.call("transcript", {
+		} : ai(await t.helper.call("transcript", {
 			...o ? { tab: o } : { id: a },
 			settings: i,
 			from: e,
 			tail: n,
 			wait: r
-		}, { timeout: 30 }),
+		}, { timeout: 30 })),
 		send: n && o ? (e) => s("prompt", { text: e }) : void 0,
 		controls: (e) => {
 			let t = e.omp;
@@ -3961,4 +4098,4 @@ async function ri(e, t) {
 		}
 	}, n);
 }
-export { ri as default };
+export { si as default };

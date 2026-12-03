@@ -410,6 +410,8 @@ Every `register…` / `on…` returns a function that undoes it (rarely needed).
 | `await atlas.writeBytes(path, blob)` (v23) | write bytes whole (a picture the plugin made); the same rule as `writeText`: the plugin's own files |
 | `await atlas.vaultRoot()` (v40) | the vault's folder on the machine running the core (absolute): for a program started there that takes files by path — the agents' rendered view hands a pasted picture to the program this way |
 | `await atlas.capture(text)` | capture as the capture box does (today's log, or a note); `[] ` makes a to-do |
+| `await atlas.dayNote(day)` (v41) | the day's note (`YYYY-MM-DD`, the note the capture box writes that day) → `{ path, created }`, made first from the vault's log template when missing (`POST /api/log/day`) |
+| `await atlas.dayNotes(from, to)` (v41) | the days from `from` to `to` (both included, at most 92) that have a note → `[{ day, path, slots }]`, `slots` the note's timed list lines `- 10:00–11:00 Seminar` as `{ start, end, title, line }` (a single time is a capture's stamp, not a slot; tasks and code are skipped) — the Calendar's daily-note layer (`GET /api/log/days`) |
 | `await atlas.createFile(path, text)` | a new file; `false` (nothing written) when it exists |
 | `await atlas.noteProps(path)` | a note's frontmatter as an object |
 | `await atlas.writeProperty(path, key, value)` | one frontmatter key (an array → a YAML list) |

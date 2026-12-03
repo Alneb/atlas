@@ -1,6 +1,6 @@
 // Back / forward from the mouse's side buttons and a horizontal two-finger swipe, like a browser.
 // A swipe only navigates when nothing under the pointer scrolls sideways, even at its end (tables, code, tab strips, wide
-// formulas keep it) or took
+// formulas keep it; a reader's pages marked `data-swipe-edge` give it back at their edge) or took
 // the wheel itself (a drawing pans with it: Excalidraw's handler cancels the event).
 import { canNavigate, navigate } from "./dock";
 import { hideSwipe, swipeSign } from "./nav-signs";
@@ -11,10 +11,14 @@ const COOLDOWN_MS = 700; // one navigation per gesture (momentum keeps sending w
 
 /** Something under the pointer scrolls sideways: a swipe there is its scrolling, even at its end (scrolling a bar to its
  *  edge and on must not go back a page). */
-function scrollsX(el: Element | null): boolean {
+function scrollsX(el: Element | null, dx: number): boolean {
   for (let e = el; e && e !== document.body; e = e.parentElement) {
     const s = getComputedStyle(e);
-    if (/(auto|scroll)/.test(s.overflowX) && e.scrollWidth > e.clientWidth) return true;
+    if (!/(auto|scroll)/.test(s.overflowX) || e.scrollWidth <= e.clientWidth) continue;
+    // a reader's pages (`data-swipe-edge`) give the swipe back once they cannot go further that way; the gesture's latch
+    // (below) keeps a pan that reached the edge from going on into a page change
+    if (!(e as HTMLElement).dataset?.swipeEdge) return true;
+    if (dx < 0 ? e.scrollLeft > 0 : e.scrollLeft + e.clientWidth < e.scrollWidth - 1) return true;
   }
   return false;
 }
@@ -35,15 +39,16 @@ export function installNavInput(): () => void {
     navigate(e.button === 3 ? -1 : 1, e.target as Element); // the pane under the pointer steps first (lib/pane-nav.ts)
   };
 
-  let acc = 0, last = 0, until = 0, idle: ReturnType<typeof setTimeout> | undefined;
+  // `latched`: something under the pointer took this gesture once (a pan, a scroll): the rest of it is never a swipe
+  let acc = 0, last = 0, until = 0, latched = false, idle: ReturnType<typeof setTimeout> | undefined;
   const onWheel = (e: WheelEvent) => {
     if (e.ctrlKey || Math.abs(e.deltaX) <= 2 * Math.abs(e.deltaY)) return; // vertical scroll or pinch
     const now = performance.now();
     if (now < until) return;
-    if (now - last > SWIPE_IDLE_MS) acc = 0;
+    if (now - last > SWIPE_IDLE_MS) { acc = 0; latched = false; }
     last = now;
     // a two-finger pan inside a drawing (or anything that scrolls sideways) is never a swipe back
-    if (e.defaultPrevented || ownsWheel(e.target as Element) || scrollsX(e.target as Element)) { acc = 0; hideSwipe(); return; }
+    if (latched || e.defaultPrevented || ownsWheel(e.target as Element) || scrollsX(e.target as Element, e.deltaX)) { acc = 0; latched = true; hideSwipe(); return; }
     acc += e.deltaX;
     // the sign at the edge follows the fingers; a pause ends the gesture and takes it away
     const step = acc < 0 ? -1 : 1; // fingers to the right (negative deltaX) = back, as in browsers

@@ -1,197 +1,197 @@
-import { $ as e, A as t, B as n, C as r, Ct as i, D as a, Dt as o, E as s, Et as c, H as l, J as u, K as d, N as f, O as p, Ot as m, P as h, Q as g, St as _, Tt as v, V as y, Y as b, _t as x, a as S, b as C, bt as w, c as T, ct as E, et as D, f as O, ft as k, g as A, gt as j, h as M, ht as N, i as P, it as F, lt as I, m as L, nt as R, ot as z, q as B, r as V, rt as ee, st as H, tt as U, ut as W, vt as G, x as te, xt as K, y as ne, yt as q, z as J } from "./ui-lib/layout.js";
+import { $ as e, At as t, B as n, Ct as r, D as i, Dt as a, F as o, H as s, J as c, O as l, Ot as u, P as d, S as f, St as p, U as m, V as h, X as g, Y as _, _ as v, _t as y, at as b, b as x, bt as S, ct as C, dt as w, et as T, g as E, gt as D, h as O, i as k, it as A, j, k as M, kt as ee, l as N, lt as P, nt as F, o as I, p as L, pt as R, q as z, r as B, rt as V, tt as H, ut as te, vt as U, w as W, wt as G, x as K, xt as q, yt as J } from "./ui-lib/layout.js";
 // plugins/stable/dav/ui/src/Upcoming.svelte
-var re = F("<div class=\"atlas-notice error\"> <div class=\"actions\"><button class=\"atlas-btn\">Settings…</button></div></div>"), ie = F("<div class=\"atlas-empty\">Reading the calendar…</div>"), Y = F("<div class=\"atlas-empty\">Nothing.</div>"), ae = F("<button class=\"ev svelte-10ncuqf\"><span class=\"bar svelte-10ncuqf\" aria-hidden=\"true\"></span> <span class=\"t svelte-10ncuqf\"> </span> <span class=\"s svelte-10ncuqf\"> </span></button>"), X = F("<button class=\"more svelte-10ncuqf\"> </button>"), oe = F("<section class=\"svelte-10ncuqf\"><button class=\"day svelte-10ncuqf\"> </button> <!> <!> <!></section>"), se = F("<div class=\"up svelte-10ncuqf\"><!></div>"), ce = {
+var ne = b("<div class=\"atlas-notice error\"> <div class=\"actions\"><button class=\"atlas-btn\">Settings…</button></div></div>"), re = b("<div class=\"atlas-empty\">Reading the calendar…</div>"), Y = b("<div class=\"atlas-empty\">Nothing.</div>"), X = b("<button class=\"ev svelte-10ncuqf\"><span class=\"bar svelte-10ncuqf\" aria-hidden=\"true\"></span> <span class=\"t svelte-10ncuqf\"> </span> <span class=\"s svelte-10ncuqf\"> </span></button>"), ie = b("<button class=\"more svelte-10ncuqf\"> </button>"), ae = b("<section class=\"svelte-10ncuqf\"><button class=\"day svelte-10ncuqf\"> </button> <!> <!> <!></section>"), oe = b("<div class=\"up svelte-10ncuqf\"><!></div>"), Z = {
 	hash: "svelte-10ncuqf",
 	code: ".up.svelte-10ncuqf {display:grid;gap:8px;container-type:inline-size;}section.svelte-10ncuqf {display:grid;gap:1px;}.day.svelte-10ncuqf {all:unset;cursor:pointer;font-size:0.75em;text-transform:uppercase;letter-spacing:0.06em;color:var(--text-faint);font-weight:600;padding:2px 0;}.day.svelte-10ncuqf:hover {color:var(--text);}.ev.svelte-10ncuqf, .more.svelte-10ncuqf {all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:8px;padding:3px 6px;border-radius:var(--radius-sm);min-width:0;}.ev.svelte-10ncuqf:hover, .more.svelte-10ncuqf:hover {background:var(--bg-hover);}.ev.svelte-10ncuqf:focus-visible, .day.svelte-10ncuqf:focus-visible, .more.svelte-10ncuqf:focus-visible {outline:2px solid var(--accent);outline-offset:-1px;}.bar.svelte-10ncuqf {width:3px;align-self:stretch;border-radius:2px;background:var(--c);flex:none;}.t.svelte-10ncuqf {width:4.6em;flex:none;color:var(--text-muted);font-variant-numeric:tabular-nums;font-size:0.9em;}.s.svelte-10ncuqf {flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}.more.svelte-10ncuqf {color:var(--text-muted);font-size:0.85em;}"
 };
-function le(e, n) {
-	c(n, !0), u(e, ce);
-	let i = K(q([])), a = K(""), o = K(!1), l = Math.max(1, Math.min(31, Number(n.options.days ?? 7) || 7)), S = p(/* @__PURE__ */ new Date()), C = _(() => M(n.atlas.plugin.settings.time_format));
-	async function A() {
+function se(n, r) {
+	u(r, !0), _(n, Z);
+	let c = p(S([])), l = p(""), f = p(!1), m = Math.max(1, Math.min(31, Number(r.options.days ?? 7) || 7)), h = M(/* @__PURE__ */ new Date()), v = G(() => E(r.atlas.plugin.settings.time_format));
+	async function b() {
 		try {
-			let e = await O(n.atlas, "range", {
-				from: f(S),
-				to: f(T(S, l - 1)),
-				notes: n.atlas.plugin.settings.show_notes !== !1
+			let e = await L(r.atlas, "range", {
+				from: d(h),
+				to: d(N(h, m - 1)),
+				notes: r.atlas.plugin.settings.show_notes !== !1
 			}, 30);
-			w(i, e.events, !0), w(a, "");
+			q(c, e.events, !0), q(l, "");
 		} catch (e) {
-			w(a, e.message, !0);
+			q(l, e.message, !0);
 		}
-		w(o, !0);
+		q(f, !0);
 	}
-	h(() => {
-		A(), O(n.atlas, "watch", {}, 30).then(A, () => {});
-		let e, t = n.atlas.helper.on("changed", () => {
-			clearTimeout(e), e = setTimeout(() => void A(), 250);
+	o(() => {
+		b(), L(r.atlas, "watch", {}, 30).then(b, () => {});
+		let e, t = r.atlas.helper.on("changed", () => {
+			clearTimeout(e), e = setTimeout(() => void b(), 250);
 		});
 		return () => {
 			clearTimeout(e), t();
 		};
 	});
-	let P = _(() => Array.from({ length: l }, (e, t) => T(S, t)).map((e) => ({
+	let x = G(() => Array.from({ length: m }, (e, t) => N(h, t)).map((e) => ({
 		d: e,
-		evs: V(W(i), e).sort((e, t) => Number(!e.all_day) - Number(!t.all_day) || L(e).getTime() - L(t).getTime())
-	})).filter((e, t) => t < 2 || e.evs.length)), F = (e) => s(e, S) ? "Today" : s(e, T(S, 1)) ? "Tomorrow" : e.toLocaleDateString(void 0, {
+		evs: B(w(c), e).sort((e, t) => Number(!e.all_day) - Number(!t.all_day) || O(e).getTime() - O(t).getTime())
+	})).filter((e, t) => t < 2 || e.evs.length)), C = (e) => i(e, h) ? "Today" : i(e, N(h, 1)) ? "Tomorrow" : e.toLocaleDateString(void 0, {
 		weekday: "long",
 		day: "numeric",
 		month: "short"
 	});
-	function I(e, t) {
-		let i = e ? r(e) : null;
-		i ? n.atlas.open(i) : n.onopen(f(t));
+	function T(e, t) {
+		let n = e ? W(e) : null;
+		n ? r.atlas.open(n) : r.onopen(d(t));
 	}
-	var z = se(), B = N(z), H = (e) => {
-		var t = re(), r = N(t, !0), i = G(r), o = x(i);
-		m(t), k(() => D(r, W(a))), E("click", o, () => n.atlas.plugin.openSettings()), R(e, t);
-	}, U = (e) => {
-		var t = ie();
-		R(e, t);
-	}, te = (e) => {
-		var n = ee(), r = j(n);
-		b(r, 17, () => W(P), (e) => e.d.getTime(), (e, n) => {
-			var r = oe(), i = N(r), a = x(i, !0), o = G(i, 2), s = (e) => {
+	var k = oe(), ee = D(k), F = (e) => {
+		var n = ne(), i = D(n, !0), a = J(i), o = U(a);
+		t(n), R(() => H(i, w(l))), P("click", o, () => r.atlas.plugin.openSettings()), V(e, n);
+	}, I = (e) => {
+		var t = re();
+		V(e, t);
+	}, te = (n) => {
+		var r = A(), i = y(r);
+		g(i, 17, () => w(x), (e) => e.d.getTime(), (n, r) => {
+			var i = ae(), a = D(i), o = U(a, !0), c = J(a, 2), l = (e) => {
 				var t = Y();
-				R(e, t);
+				V(e, t);
 			};
-			g(o, (e) => {
-				W(n).evs.length || e(s);
+			e(c, (e) => {
+				w(r).evs.length || e(l);
 			});
-			var c = G(o, 2);
-			b(c, 17, () => W(n).evs.slice(0, 6), (e) => e.calendar + e.uid + (e.rid ?? ""), (e, r) => {
-				var i = ae();
+			var u = J(c, 2);
+			g(u, 17, () => w(r).evs.slice(0, 6), (e) => e.calendar + e.uid + (e.rid ?? ""), (e, n) => {
+				var i = X();
 				let a;
-				var o = G(N(i), 2), s = x(o, !0), c = G(o, 2), l = x(c, !0);
-				m(i), k((e) => {
-					y(i, "title", W(r).calendar_name), a = d(i, "", a, { "--c": W(r).color ?? "var(--accent)" }), D(s, e), D(l, W(r).summary || "(no title)");
-				}, [() => W(r).all_day ? "all day" : t(L(W(r)), W(C))]), E("click", i, () => I(W(r), W(n).d)), R(e, i);
+				var o = J(D(i), 2), c = U(o, !0), l = J(o, 2), u = U(l, !0);
+				t(i), R((e) => {
+					s(i, "title", w(n).calendar_name), a = z(i, "", a, { "--c": w(n).color ?? "var(--accent)" }), H(c, e), H(u, w(n).summary || "(no title)");
+				}, [() => w(n).all_day ? "all day" : j(O(w(n)), w(v))]), P("click", i, () => T(w(n), w(r).d)), V(e, i);
 			});
-			var l = G(c, 2), u = (e) => {
-				var t = X(), r = x(t);
-				k(() => D(r, `+${W(n).evs.length - 6} more`)), E("click", t, () => I(null, W(n).d)), R(e, t);
+			var d = J(u, 2), f = (e) => {
+				var t = ie(), n = U(t);
+				R(() => H(n, `+${w(r).evs.length - 6} more`)), P("click", t, () => T(null, w(r).d)), V(e, t);
 			};
-			g(l, (e) => {
-				W(n).evs.length > 6 && e(u);
-			}), m(r), k((e) => D(a, e), [() => F(W(n).d)]), E("click", i, () => I(null, W(n).d)), R(e, r);
-		}), R(e, n);
+			e(d, (e) => {
+				w(r).evs.length > 6 && e(f);
+			}), t(i), R((e) => H(o, e), [() => C(w(r).d)]), P("click", a, () => T(null, w(r).d)), V(n, i);
+		}), V(n, r);
 	};
-	g(B, (e) => {
-		W(a) ? e(H) : W(o) ? e(te, -1) : e(U, 1);
-	}), m(z), R(e, z), v();
+	e(ee, (e) => {
+		w(l) ? e(F) : w(f) ? e(te, -1) : e(I, 1);
+	}), t(k), V(n, k), a();
 }
-H(["click"]);
+C(["click"]);
 // plugins/stable/dav/ui/src/EventBlock.svelte
-var ue = F("<div class=\"atlas-notice error\"> </div>"), de = F("<div class=\"atlas-empty\">Reading the calendar…</div>"), fe = F("<div class=\"atlas-empty\"> </div>"), Z = F("<span class=\"warn svelte-1bk2mts\">Cancelled</span>"), Q = F("<span class=\"line svelte-1bk2mts\"><!> </span>"), $ = F("<a class=\"atlas-btn join svelte-1bk2mts\" target=\"_blank\" rel=\"noreferrer\" data-outside=\"\"><!>Join</a>"), pe = F("<span class=\"sq svelte-1bk2mts\" aria-hidden=\"true\"></span> <div class=\"main svelte-1bk2mts\"><button title=\"Open this day in the calendar\"> </button> <!> <!> <!> <span class=\"line faint svelte-1bk2mts\"><!> </span></div> <!>", 1), me = F("<div class=\"evb svelte-1bk2mts\"><!></div>"), he = {
+var ce = b("<div class=\"atlas-notice error\"> </div>"), le = b("<div class=\"atlas-empty\">Reading the calendar…</div>"), ue = b("<div class=\"atlas-empty\"> </div>"), de = b("<span class=\"warn svelte-1bk2mts\">Cancelled</span>"), Q = b("<span class=\"line svelte-1bk2mts\"><!> </span>"), fe = b("<a class=\"atlas-btn join svelte-1bk2mts\" target=\"_blank\" rel=\"noreferrer\" data-outside=\"\"><!>Join</a>"), pe = b("<span class=\"sq svelte-1bk2mts\" aria-hidden=\"true\"></span> <div class=\"main svelte-1bk2mts\"><button title=\"Open this day in the calendar\"> </button> <!> <!> <!> <span class=\"line faint svelte-1bk2mts\"><!> </span></div> <!>", 1), me = b("<div class=\"evb svelte-1bk2mts\"><!></div>"), he = {
 	hash: "svelte-1bk2mts",
 	code: ".evb.svelte-1bk2mts {display:flex;gap:10px;align-items:flex-start;container-type:inline-size;min-width:0;}.sq.svelte-1bk2mts {width:12px;height:12px;border-radius:3px;background:var(--c);flex:none;margin-top:4px;}.main.svelte-1bk2mts {display:grid;gap:2px;flex:1;min-width:0;}.when.svelte-1bk2mts {all:unset;cursor:pointer;font-weight:600;color:var(--heading);overflow-wrap:anywhere;border-radius:var(--radius-sm);}.when.svelte-1bk2mts:hover {text-decoration:underline;}.when.svelte-1bk2mts:focus-visible {outline:2px solid var(--accent);}.cancel.svelte-1bk2mts {text-decoration:line-through;}.warn.svelte-1bk2mts {color:var(--red);font-size:0.88em;}.line.svelte-1bk2mts {display:flex;gap:6px;align-items:center;color:var(--text);font-size:0.9em;min-width:0;overflow-wrap:anywhere;}.line.svelte-1bk2mts .icon {color:var(--text-faint);flex:none;}.faint.svelte-1bk2mts {color:var(--text-muted);}.join.svelte-1bk2mts {display:inline-flex;align-items:center;gap:6px;text-decoration:none;flex:none;}"
 };
-function ge(e, t) {
-	c(t, !0), u(e, he);
-	let n = K(null), r = K(""), i = K(""), s = _(() => M(t.atlas.plugin.settings.time_format)), l = _(() => W(n)?.event ?? null), f = _(() => W(l) ? C(W(l)) : null);
-	async function p() {
+function ge(n, r) {
+	u(r, !0), _(n, he);
+	let i = p(null), d = p(""), f = p(""), m = G(() => E(r.atlas.plugin.settings.time_format)), h = G(() => w(i)?.event ?? null), g = G(() => w(h) ? K(w(h)) : null);
+	async function v() {
 		try {
-			let e = await t.props(), a = (t) => e[t] === void 0 || e[t] === null ? "" : String(e[t]);
-			if (!a("uid")) {
-				w(r, "This note names no event (its uid property is empty).");
+			let e = await r.props(), t = (t) => e[t] === void 0 || e[t] === null ? "" : String(e[t]);
+			if (!t("uid")) {
+				q(d, "This note names no event (its uid property is empty).");
 				return;
 			}
-			w(i, a("start"), !0), w(n, await O(t.atlas, "event", {
-				uid: a("uid"),
-				rid: a("recurrence_id") || void 0,
-				start: W(i)
-			}, 30), !0), w(r, "");
+			q(f, t("start"), !0), q(i, await L(r.atlas, "event", {
+				uid: t("uid"),
+				rid: t("recurrence_id") || void 0,
+				start: w(f)
+			}, 30), !0), q(d, "");
 		} catch (e) {
-			w(r, e.message, !0);
+			q(d, e.message, !0);
 		}
 	}
-	h(() => {
-		p();
-		let e, n = t.atlas.helper.on("changed", () => {
-			clearTimeout(e), e = setTimeout(() => void p(), 300);
+	o(() => {
+		v();
+		let e, t = r.atlas.helper.on("changed", () => {
+			clearTimeout(e), e = setTimeout(() => void v(), 300);
 		});
 		return () => {
-			clearTimeout(e), n();
+			clearTimeout(e), t();
 		};
 	});
-	let b = _(() => W(l)?.status === "CANCELLED" || !W(l) && !!W(n)?.note?.cancelled);
-	var S = me();
-	let T;
-	var A = N(S), F = (e) => {
-		var t = ue(), n = x(t, !0);
-		k(() => D(n, W(r))), R(e, t);
-	}, I = (e) => {
-		var t = de();
-		R(e, t);
-	}, L = (e) => {
-		var t = fe(), n = x(t, !0);
-		k(() => D(n, W(b) ? "This event was deleted from its calendar; the note is kept." : "This event is not in the calendar's cache (not synced yet, or its calendar is hidden).")), R(e, t);
-	}, z = (e) => {
-		var n = pe(), r = G(j(n), 2), c = N(r);
+	let b = G(() => w(h)?.status === "CANCELLED" || !w(h) && !!w(i)?.note?.cancelled);
+	var x = me();
+	let S;
+	var C = D(x), T = (e) => {
+		var t = ce(), n = U(t, !0);
+		R(() => H(n, w(d))), V(e, t);
+	}, O = (e) => {
+		var t = le();
+		V(e, t);
+	}, A = (e) => {
+		var t = ue(), n = U(t, !0);
+		R(() => H(n, w(b) ? "This event was deleted from its calendar; the note is kept." : "This event is not in the calendar's cache (not synced yet, or its calendar is hidden).")), V(e, t);
+	}, j = (n) => {
+		var i = pe(), a = J(y(i), 2), o = D(a);
 		let u;
-		var d = x(c, !0), p = G(c, 2), h = (e) => {
-			var t = Z();
-			R(e, t);
+		var d = U(o, !0), p = J(o, 2), _ = (e) => {
+			var t = de();
+			V(e, t);
 		};
-		g(p, (e) => {
-			W(b) && e(h);
+		e(p, (e) => {
+			w(b) && e(_);
 		});
-		var _ = G(p, 2), v = (e) => {
-			var t = Q(), n = N(t);
-			P(n, {
+		var v = J(p, 2), x = (e) => {
+			var n = Q(), r = D(n);
+			k(r, {
 				name: "pin",
 				size: 13
 			});
-			var r = G(n, 1, !0);
-			m(t), k(() => D(r, W(l).location)), R(e, t);
+			var i = J(r, 1, !0);
+			t(n), R(() => H(i, w(h).location)), V(e, n);
 		};
-		g(_, (e) => {
-			W(l).location && e(v);
+		e(v, (e) => {
+			w(h).location && e(x);
 		});
-		var S = G(_, 2), C = (e) => {
-			var t = Q(), n = N(t);
-			P(n, {
+		var S = J(v, 2), C = (e) => {
+			var n = Q(), r = D(n);
+			k(r, {
 				name: "people",
 				size: 13
 			});
-			var r = G(n);
-			m(t), k((e) => D(r, `${e ?? ""}${W(l).attendees.length > 4 ? ` and ${W(l).attendees.length - 4} more` : ""}`), [() => W(l).attendees.slice(0, 4).map((e) => e.name ?? e.email).join(", ")]), R(e, t);
+			var i = J(r);
+			t(n), R((e) => H(i, `${e ?? ""}${w(h).attendees.length > 4 ? ` and ${w(h).attendees.length - 4} more` : ""}`), [() => w(h).attendees.slice(0, 4).map((e) => e.name ?? e.email).join(", ")]), V(e, n);
 		};
-		g(S, (e) => {
-			W(l).attendees?.length && e(C);
+		e(S, (e) => {
+			w(h).attendees?.length && e(C);
 		});
-		var w = G(S, 2), T = N(w);
-		P(T, {
+		var T = J(S, 2), E = D(T);
+		k(E, {
 			name: "calendar",
 			size: 13
 		});
-		var O = G(T, 1, !0);
-		m(w), m(r);
-		var A = G(r, 2), M = (e) => {
-			var t = $(), n = N(t);
-			P(n, {
+		var O = J(E, 1, !0);
+		t(T), t(a);
+		var A = J(a, 2), j = (e) => {
+			var n = fe(), r = D(n);
+			k(r, {
 				name: "video",
 				size: 14
-			}), o(), m(t), k(() => y(t, "href", W(f))), R(e, t);
+			}), ee(), t(n), R(() => s(n, "href", w(g))), V(e, n);
 		};
-		g(A, (e) => {
-			W(f) && e(M);
-		}), k((e) => {
-			u = B(c, 1, "when svelte-1bk2mts", null, u, { cancel: W(b) }), D(d, e), D(O, W(l).calendar_name);
-		}, [() => a(W(l), W(s))]), E("click", c, () => t.onopen((W(l).start ?? W(i)).slice(0, 10))), R(e, n);
+		e(A, (e) => {
+			w(g) && e(j);
+		}), R((e) => {
+			u = c(o, 1, "when svelte-1bk2mts", null, u, { cancel: w(b) }), H(d, e), H(O, w(h).calendar_name);
+		}, [() => l(w(h), w(m))]), P("click", o, () => r.onopen((w(h).start ?? w(f)).slice(0, 10))), V(n, i);
 	};
-	g(A, (e) => {
-		W(r) ? e(F) : W(n) ? W(l) ? e(z, -1) : e(L, 2) : e(I, 1);
-	}), m(S), k(() => T = d(S, "", T, { "--c": W(l)?.color ?? "var(--accent)" })), R(e, S), v();
+	e(C, (e) => {
+		w(d) ? e(T) : w(i) ? w(h) ? e(j, -1) : e(A, 2) : e(O, 1);
+	}), t(x), R(() => S = z(x, "", S, { "--c": w(h)?.color ?? "var(--accent)" })), V(n, x), a();
 }
-H(["click"]);
+C(["click"]);
 // plugins/stable/dav/ui/src/CalendarsSection.svelte
-var _e = F("<p class=\"none svelte-1ajrurb\"> </p>"), ve = F("<p class=\"none svelte-1ajrurb\">Reading your calendars…</p>"), ye = F("<p class=\"none svelte-1ajrurb\">No calendar yet. Make one in the vault (nothing to set up), or connect the calendar you already use.</p>"), be = F("<span class=\"err svelte-1ajrurb\">!</span>"), xe = F("<button class=\"pc svelte-1ajrurb\" role=\"radio\"></button>"), Se = F("<span class=\"pal svelte-1ajrurb\" role=\"radiogroup\"></span>"), Ce = F("<input type=\"radio\" name=\"dav-target\"/>"), we = F("<tr><td class=\"svelte-1ajrurb\"><input type=\"checkbox\" title=\"Shown in the pane\"/></td><td class=\"name svelte-1ajrurb\"><button class=\"sq svelte-1ajrurb\" title=\"Colour\"></button> <span class=\"svelte-1ajrurb\"> </span><!> <!></td><td class=\"from svelte-1ajrurb\"> <!></td><td class=\"svelte-1ajrurb\"><!></td><td class=\"svelte-1ajrurb\"><input type=\"checkbox\"/></td></tr>"), Te = F("<table class=\"svelte-1ajrurb\"><thead><tr><th class=\"svelte-1ajrurb\"></th><th class=\"svelte-1ajrurb\">Calendar</th><th class=\"svelte-1ajrurb\">From</th><th title=\"New events, invitations and agents' events go here unless they say otherwise\" class=\"svelte-1ajrurb\">New events</th><th title=\"Its events join dated tasks on Home's deadlines and the Deadlines page\" class=\"svelte-1ajrurb\">Deadlines</th></tr></thead><tbody></tbody></table>"), Ee = F("<form class=\"form svelte-1ajrurb\"><p class=\"svelte-1ajrurb\">A calendar kept as a <code>.ics</code> file in the vault's <code>calendars/</code> folder: synced with the vault, readable by any calendar app. No account or server.</p> <label class=\"svelte-1ajrurb\">Name <input placeholder=\"Personal\" class=\"svelte-1ajrurb\"/></label> <button class=\"atlas-btn primary svelte-1ajrurb\">Make it</button></form>"), De = F("<label class=\"svelte-1ajrurb\">Server address <input placeholder=\"https://cloud.example.org/remote.php/dav/\" class=\"svelte-1ajrurb\"/></label> <label class=\"svelte-1ajrurb\">User name <input class=\"svelte-1ajrurb\"/></label> <label class=\"svelte-1ajrurb\">Name (optional) <input placeholder=\"home\" class=\"svelte-1ajrurb\"/></label>", 1), Oe = F("<label class=\"svelte-1ajrurb\">Address <input type=\"email\" placeholder=\"you@example.org\" class=\"svelte-1ajrurb\"/></label>"), ke = F("<form class=\"form svelte-1ajrurb\"><div class=\"kinds svelte-1ajrurb\" role=\"radiogroup\" aria-label=\"Kind of account\"><button type=\"button\" role=\"radio\"><b>Google Calendar</b><small class=\"svelte-1ajrurb\">through Email's Gmail sign-in</small></button> <button type=\"button\" role=\"radio\"><b>Outlook / Microsoft 365</b><small class=\"svelte-1ajrurb\">through Email's Outlook sign-in</small></button> <button type=\"button\" role=\"radio\"><b>CalDAV server</b><small class=\"svelte-1ajrurb\">Nextcloud, RustiCal, iCloud, Fastmail…</small></button></div> <!> <button class=\"atlas-btn primary svelte-1ajrurb\">Connect</button></form>"), Ae = F("<form class=\"form svelte-1ajrurb\"><p class=\"svelte-1ajrurb\">A public calendar by its address — holidays, a seminar series. Read-only.</p> <label class=\"svelte-1ajrurb\">Address <input placeholder=\"https://… .ics or webcal://…\" class=\"svelte-1ajrurb\"/></label> <label class=\"svelte-1ajrurb\">Name (optional) <input placeholder=\"holidays\" class=\"svelte-1ajrurb\"/></label> <button class=\"atlas-btn primary svelte-1ajrurb\">Subscribe</button></form>"), je = F("<p class=\"said svelte-1ajrurb\" role=\"status\"> </p>"), Me = F("<div class=\"hub svelte-1ajrurb\"><!> <div class=\"adds svelte-1ajrurb\"><button>+ New calendar in the vault</button> <button class=\"atlas-btn\">+ Connect an account</button> <button class=\"atlas-btn\">+ Subscribe by address</button></div> <!> <!></div>"), Ne = {
+var _e = b("<p class=\"none svelte-1ajrurb\"> </p>"), ve = b("<p class=\"none svelte-1ajrurb\">Reading your calendars…</p>"), ye = b("<p class=\"none svelte-1ajrurb\">No calendar yet. Make one in the vault (nothing to set up), or connect the calendar you already use.</p>"), be = b("<span class=\"err svelte-1ajrurb\"> </span>"), xe = b("<span class=\"acts svelte-1ajrurb\"><button class=\"link svelte-1ajrurb\">Test</button> <button class=\"link svelte-1ajrurb\">Details</button></span>"), Se = b("<span class=\"err svelte-1ajrurb\">!</span>"), Ce = b("<small class=\"svelte-1ajrurb\">· read-only</small>"), we = b("<label title=\"New events, invitations and agents' events go here unless they say otherwise\"><input type=\"radio\" name=\"dav-target\" class=\"svelte-1ajrurb\"/>New events here</label>"), Te = b("<button class=\"pc svelte-1ajrurb\" role=\"radio\"></button>"), Ee = b("<span class=\"pal svelte-1ajrurb\" role=\"radiogroup\"></span>"), De = b("<li><input type=\"checkbox\" title=\"Shown in the pane\"/> <button class=\"sq svelte-1ajrurb\" title=\"Colour\"></button> <span class=\"cname svelte-1ajrurb\"> <!><!></span> <span class=\"opts svelte-1ajrurb\"><!> <label title=\"Its events join dated tasks on Home's deadlines and the Deadlines page\"><input type=\"checkbox\" class=\"svelte-1ajrurb\"/>Deadlines</label></span> <!></li>"), Oe = b("<ul class=\"cals svelte-1ajrurb\"></ul>"), ke = b("<p class=\"none small svelte-1ajrurb\"> </p>"), Ae = b("<label class=\"svelte-1ajrurb\">Server address <input placeholder=\"https://cloud.example.org/remote.php/dav/\" class=\"svelte-1ajrurb\"/></label> <label class=\"svelte-1ajrurb\">User name <input class=\"svelte-1ajrurb\"/></label> <label class=\"svelte-1ajrurb\">App password <input type=\"password\" placeholder=\"unchanged\" autocomplete=\"new-password\" class=\"svelte-1ajrurb\"/></label>", 1), je = b("<label class=\"svelte-1ajrurb\">Address <input type=\"email\" class=\"svelte-1ajrurb\"/></label> <p class=\"svelte-1ajrurb\"> </p>", 1), Me = b("<label class=\"svelte-1ajrurb\">Folder <input placeholder=\"calendars\" class=\"svelte-1ajrurb\"/></label>"), Ne = b("<label class=\"svelte-1ajrurb\">Address <input class=\"svelte-1ajrurb\"/></label> <label class=\"svelte-1ajrurb\">Fetch every (minutes) <input type=\"number\" min=\"5\" placeholder=\"60\" class=\"svelte-1ajrurb\"/></label>", 1), Pe = b("<form class=\"form svelte-1ajrurb\"><!> <label class=\"svelte-1ajrurb\">Colour <input placeholder=\"#hex for calendars without their own\" class=\"svelte-1ajrurb\"/></label> <div class=\"row svelte-1ajrurb\"><button class=\"atlas-btn primary\">Save</button> <button type=\"button\" class=\"atlas-btn\">Cancel</button> <button type=\"button\" class=\"atlas-btn danger svelte-1ajrurb\">Remove…</button></div></form>"), Fe = b("<section class=\"place svelte-1ajrurb\"><header class=\"svelte-1ajrurb\"><span> </span> <b class=\"pname svelte-1ajrurb\"> </b> <span class=\"where svelte-1ajrurb\"> </span> <!> <!></header> <!> <!></section>"), Ie = b("<button class=\"atlas-btn\">Sync now</button>"), Le = b("<p class=\"svelte-1ajrurb\">A calendar kept as a <code>.ics</code> file in the vault's <code>calendars/</code> folder: synced with the vault, readable by any calendar app.</p> <label class=\"svelte-1ajrurb\">Name <input placeholder=\"Personal\" class=\"svelte-1ajrurb\"/></label>", 1), Re = b("<label class=\"svelte-1ajrurb\">Server address <input placeholder=\"https://cloud.example.org/remote.php/dav/\" class=\"svelte-1ajrurb\"/></label> <label class=\"svelte-1ajrurb\">User name <input class=\"svelte-1ajrurb\"/></label> <label class=\"svelte-1ajrurb\">App password <input type=\"password\" autocomplete=\"new-password\" placeholder=\"made on the server, not your sign-in password\" class=\"svelte-1ajrurb\"/></label> <label class=\"svelte-1ajrurb\">Name (optional) <input placeholder=\"home\" class=\"svelte-1ajrurb\"/></label>", 1), ze = b("<p class=\"svelte-1ajrurb\">A public calendar by its address. Read-only.</p> <label class=\"svelte-1ajrurb\">Address <input placeholder=\"https://… .ics or webcal://…\" class=\"svelte-1ajrurb\"/></label> <label class=\"svelte-1ajrurb\">Name (optional) <input placeholder=\"holidays\" class=\"svelte-1ajrurb\"/></label>", 1), Be = b("<label class=\"svelte-1ajrurb\">Address <input type=\"email\" placeholder=\"you@example.org\" class=\"svelte-1ajrurb\"/></label>"), Ve = b("<form class=\"form svelte-1ajrurb\"><div class=\"kinds svelte-1ajrurb\" role=\"radiogroup\" aria-label=\"Kind of calendar\"><button type=\"button\" role=\"radio\"><b>In the vault</b><small class=\"svelte-1ajrurb\">an .ics file, no account</small></button> <button type=\"button\" role=\"radio\"><b>Google Calendar</b><small class=\"svelte-1ajrurb\">through Email's Gmail sign-in</small></button> <button type=\"button\" role=\"radio\"><b>Outlook / Microsoft 365</b><small class=\"svelte-1ajrurb\">through Email's Outlook sign-in</small></button> <button type=\"button\" role=\"radio\"><b>CalDAV server</b><small class=\"svelte-1ajrurb\">Nextcloud, RustiCal, iCloud, Fastmail…</small></button> <button type=\"button\" role=\"radio\"><b>Subscribe by address</b><small class=\"svelte-1ajrurb\">holidays, a seminar series</small></button></div> <!> <div class=\"row svelte-1ajrurb\"><button class=\"atlas-btn primary\"> </button></div></form>"), He = b("<p class=\"said svelte-1ajrurb\" role=\"status\"> </p>"), Ue = b("<div class=\"hub svelte-1ajrurb\"><!> <!> <div class=\"adds svelte-1ajrurb\"><button>+ Add a calendar</button> <!></div> <!> <!></div>"), We = {
 	hash: "svelte-1ajrurb",
-	code: ".hub.svelte-1ajrurb {display:flex;flex-direction:column;gap:10px;}table.svelte-1ajrurb {width:100%;border-collapse:collapse;}th.svelte-1ajrurb {text-align:left;font-weight:500;font-size:0.78em;color:var(--text-faint);padding:2px 6px;white-space:nowrap;}td.svelte-1ajrurb {padding:4px 6px;border-top:1px solid var(--border);vertical-align:middle;}tr.off.svelte-1ajrurb .name:where(.svelte-1ajrurb) span:where(.svelte-1ajrurb) {color:var(--text-faint);}.name.svelte-1ajrurb {display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0;color:var(--text);}.from.svelte-1ajrurb {color:var(--text-muted);font-size:0.88em;white-space:nowrap;}.err.svelte-1ajrurb {color:var(--red);}.sq.svelte-1ajrurb {all:unset;cursor:pointer;width:12px;height:12px;border-radius:4px;background:var(--c);flex:none;}.sq.svelte-1ajrurb:focus-visible, .pc.svelte-1ajrurb:focus-visible {outline:2px solid var(--accent);outline-offset:2px;}.pal.svelte-1ajrurb {display:flex;gap:4px;flex-basis:100%;}.pc.svelte-1ajrurb {all:unset;cursor:pointer;width:16px;height:16px;border-radius:50%;background:var(--c);}.pc[aria-checked=\"true\"].svelte-1ajrurb {box-shadow:0 0 0 2px var(--bg-elev, var(--bg)), 0 0 0 4px var(--c);}.adds.svelte-1ajrurb {display:flex;gap:8px;flex-wrap:wrap;}.form.svelte-1ajrurb {display:flex;flex-direction:column;gap:8px;padding:10px 12px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--bg-alt);}.form.svelte-1ajrurb p:where(.svelte-1ajrurb) {margin:0;color:var(--text-muted);font-size:0.92em;}.form.svelte-1ajrurb label:where(.svelte-1ajrurb) {display:flex;align-items:center;gap:8px;color:var(--text-muted);}.form.svelte-1ajrurb input:where(.svelte-1ajrurb) {flex:1;min-width:0;padding:4px 8px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--bg);color:var(--text);font:inherit;}.form.svelte-1ajrurb > .atlas-btn:where(.svelte-1ajrurb) {align-self:flex-start;}.kinds.svelte-1ajrurb {display:grid;grid-template-columns:repeat(auto-fit, minmax(150px, 1fr));gap:6px;}.kinds.svelte-1ajrurb button:where(.svelte-1ajrurb) {all:unset;cursor:pointer;display:flex;flex-direction:column;gap:2px;padding:8px 10px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--bg);}.kinds.svelte-1ajrurb button.on:where(.svelte-1ajrurb) {border-color:var(--accent);background:color-mix(in srgb, var(--accent) 10%, var(--bg));}.kinds.svelte-1ajrurb small:where(.svelte-1ajrurb) {color:var(--text-faint);}.said.svelte-1ajrurb {margin:0;color:var(--text-muted);}.none.svelte-1ajrurb {color:var(--text-faint);margin:4px 0;}"
+	code: ".hub.svelte-1ajrurb {display:flex;flex-direction:column;gap:10px;}.place.svelte-1ajrurb {border:1px solid var(--border);border-radius:var(--radius-sm, 6px);background:var(--bg);padding:8px 10px;display:flex;flex-direction:column;gap:6px;min-width:0;}header.svelte-1ajrurb {display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;min-width:0;}.kind.svelte-1ajrurb {font-size:0.72em;text-transform:uppercase;letter-spacing:.04em;color:var(--text-muted);border:1px solid var(--border);border-radius:999px;padding:0 7px;}.k-local.svelte-1ajrurb {color:var(--accent-strong, var(--accent));border-color:color-mix(in srgb, var(--accent) 40%, var(--border));}.pname.svelte-1ajrurb {color:var(--text);}.where.svelte-1ajrurb {color:var(--text-faint);font-size:0.86em;min-width:0;flex:1 1 8em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}.acts.svelte-1ajrurb {display:flex;gap:10px;margin-left:auto;}.link.svelte-1ajrurb {all:unset;cursor:pointer;color:var(--accent-strong, var(--accent));font-size:0.88em;}.link.svelte-1ajrurb:disabled {opacity:.5;cursor:default;}.link.svelte-1ajrurb:focus-visible {outline:2px solid var(--accent);outline-offset:2px;}.cals.svelte-1ajrurb {list-style:none;margin:0;padding:0;display:flex;flex-direction:column;}.cals.svelte-1ajrurb li:where(.svelte-1ajrurb) {display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:4px 0;border-top:1px solid var(--border);min-width:0;}.cals.svelte-1ajrurb li:where(.svelte-1ajrurb):first-child {border-top:0;}.cals.svelte-1ajrurb li.off:where(.svelte-1ajrurb) .cname:where(.svelte-1ajrurb) {color:var(--text-faint);}.cname.svelte-1ajrurb {flex:1 1 8em;min-width:0;color:var(--text);overflow-wrap:anywhere;}.cname.svelte-1ajrurb small:where(.svelte-1ajrurb) {color:var(--text-faint);}.opts.svelte-1ajrurb {display:flex;gap:6px;flex-wrap:wrap;}.opt.svelte-1ajrurb {display:inline-flex;align-items:center;gap:4px;font-size:0.86em;color:var(--text-muted);border:1px solid var(--border);border-radius:999px;padding:1px 8px 1px 4px;cursor:pointer;}.opt.on.svelte-1ajrurb {color:var(--text);border-color:color-mix(in srgb, var(--accent) 50%, var(--border));background:color-mix(in srgb, var(--accent) 10%, var(--bg));}.opt.svelte-1ajrurb input:where(.svelte-1ajrurb) {margin:0;}.err.svelte-1ajrurb {color:var(--red);font-size:0.88em;}.sq.svelte-1ajrurb {all:unset;cursor:pointer;width:12px;height:12px;border-radius:4px;background:var(--c);flex:none;}.sq.svelte-1ajrurb:focus-visible, .pc.svelte-1ajrurb:focus-visible {outline:2px solid var(--accent);outline-offset:2px;}.pal.svelte-1ajrurb {display:flex;gap:4px;flex-basis:100%;padding-left:26px;}.pc.svelte-1ajrurb {all:unset;cursor:pointer;width:16px;height:16px;border-radius:50%;background:var(--c);}.pc[aria-checked=\"true\"].svelte-1ajrurb {box-shadow:0 0 0 2px var(--bg-elev, var(--bg)), 0 0 0 4px var(--c);}.adds.svelte-1ajrurb, .row.svelte-1ajrurb {display:flex;gap:8px;flex-wrap:wrap;}.form.svelte-1ajrurb {display:flex;flex-direction:column;gap:8px;padding:10px 12px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--bg-alt);}.form.svelte-1ajrurb p:where(.svelte-1ajrurb) {margin:0;color:var(--text-muted);font-size:0.92em;}.form.svelte-1ajrurb label:where(.svelte-1ajrurb) {display:flex;align-items:center;gap:8px;color:var(--text-muted);flex-wrap:wrap;}.form.svelte-1ajrurb input:where(.svelte-1ajrurb) {flex:1;min-width:10em;padding:4px 8px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--bg);color:var(--text);font:inherit;}.kinds.svelte-1ajrurb {display:grid;grid-template-columns:repeat(auto-fit, minmax(150px, 1fr));gap:6px;}.kinds.svelte-1ajrurb button:where(.svelte-1ajrurb) {all:unset;cursor:pointer;display:flex;flex-direction:column;gap:2px;padding:8px 10px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--bg);}.kinds.svelte-1ajrurb button.on:where(.svelte-1ajrurb) {border-color:var(--accent);background:color-mix(in srgb, var(--accent) 10%, var(--bg));}.kinds.svelte-1ajrurb small:where(.svelte-1ajrurb) {color:var(--text-faint);}.danger.svelte-1ajrurb {color:var(--red);}.said.svelte-1ajrurb {margin:0;color:var(--text-muted);white-space:pre-line;}.none.svelte-1ajrurb {color:var(--text-faint);margin:4px 0;}.none.small.svelte-1ajrurb {font-size:0.88em;margin:0;}"
 };
-function Pe(e, t) {
-	c(t, !0), u(e, Ne);
-	let r = [
+function $(i, l) {
+	u(l, !0), _(i, We);
+	let d = [
 		"#3b82f6",
 		"#0ea5e9",
 		"#14b8a6",
@@ -202,440 +202,575 @@ function Pe(e, t) {
 		"#ec4899",
 		"#a855f7",
 		"#64748b"
-	], a = K(q([])), o = K(q([])), s = K(!0), f = K(""), p = K(q([])), S = K(q({})), C = K(""), T = K(q([])), O = K(null), M = K(""), P = K("google"), F = K(q({
+	], f = p(S([])), b = p(S([])), C = p(!0), T = p(""), E = p(S([])), O = p(S({})), k = p(""), A = p(S([])), j = p(null), M = p(!1), N = p("local"), F = p(S({
 		name: "",
 		address: "",
 		url: "",
-		user: ""
-	})), L = K(!1), V = K("");
-	function ee() {
-		let e = t.ctx.settings();
-		w(p, (e.hidden ?? []).slice(), !0), w(S, Object.fromEntries((e.colors ?? []).flatMap((e) => {
+		user: "",
+		password: ""
+	})), I = p(null), L = p(S({})), B = p(!1), W = p(""), K = p(0);
+	function ne() {
+		let e = l.ctx.settings();
+		q(E, (e.hidden ?? []).slice(), !0), q(O, Object.fromEntries((e.colors ?? []).flatMap((e) => {
 			let t = e.lastIndexOf(":");
 			return t > 0 ? [[e.slice(0, t).trim(), e.slice(t + 1).trim()]] : [];
-		})), !0), w(C, String(e.calendar ?? ""), !0), w(T, (e.deadline_calendars ?? []).slice(), !0);
+		})), !0), q(k, String(e.calendar ?? ""), !0), q(A, (e.deadline_calendars ?? []).slice(), !0), r(K);
 	}
-	async function H() {
-		w(s, !0);
+	async function re() {
+		q(C, !0);
 		try {
-			let e = await t.ctx.call("sources", {}, 30);
-			w(a, e.sources, !0), w(o, e.accounts ?? [], !0), w(f, "");
+			let e = await l.ctx.call("sources", {}, 30);
+			q(f, e.sources, !0), q(b, e.accounts ?? [], !0), q(T, "");
 		} catch (e) {
-			w(f, String(e?.message ?? e), !0);
+			q(T, String(e?.message ?? e), !0);
 		} finally {
-			w(s, !1);
+			q(C, !1);
 		}
 	}
-	h(() => {
-		ee(), H();
+	o(() => {
+		ne(), re();
 	});
-	let U = () => t.ctx.settings().accounts ?? [], te = (e) => String(U().find((t) => t.name === e)?.server ?? "caldav"), re = {
-		local: "in the vault",
+	let Y = () => (w(K), l.ctx.settings().accounts ?? []), X = () => (w(K), l.ctx.settings().subscriptions ?? []), ie = (e) => e.server === "local" ? "local" : e.server === "google" ? "google" : e.server === "exchange" ? "exchange" : "caldav", ae = {
+		local: "In the vault",
 		google: "Google",
 		exchange: "Outlook",
-		caldav: "CalDAV"
-	};
-	function ie(e) {
-		return e.kind === "ics" ? "subscription" : W(o).find((t) => t.name === e.account)?.local ? "in the vault" : `${re[te(e.account)] ?? "server"} · ${e.account}`;
+		caldav: "CalDAV",
+		subscribe: "Subscription"
+	}, oe = (e) => e.id.replace(/^sub:/, ""), Z = G(() => {
+		let e = [];
+		for (let t of Y()) {
+			let n = ie(t);
+			e.push({
+				key: `a:${t.name}`,
+				sub: !1,
+				card: t,
+				kind: n,
+				calendars: w(f).filter((e) => e.kind !== "ics" && e.account === t.name),
+				error: w(b).find((e) => e.name === t.name)?.error
+			});
+		}
+		e.sort((e, t) => Number(t.kind === "local") - Number(e.kind === "local"));
+		for (let t of X()) e.push({
+			key: `s:${t.name}`,
+			sub: !0,
+			card: t,
+			kind: "subscribe",
+			calendars: w(f).filter((e) => e.kind === "ics" && oe(e) === t.name)
+		});
+		let t = new Set(e.flatMap((e) => e.calendars.map((e) => e.id))), n = w(f).filter((e) => !t.has(e.id));
+		return n.length && e.push({
+			key: "other",
+			sub: !1,
+			card: { name: "Other" },
+			kind: "caldav",
+			calendars: n
+		}), e;
+	}), se = G(() => w(Z).flatMap((e) => e.calendars).filter((e) => e.writable));
+	function ce(e) {
+		if (e.kind === "local") return `.ics files in ${e.card.folder || "calendars"}/`;
+		if (e.kind === "subscribe") return String(e.card.url ?? "");
+		if (e.kind === "caldav") try {
+			return `${e.card.user ?? ""} · ${new URL(String(e.card.url)).host}`;
+		} catch {
+			return String(e.card.user ?? "");
+		}
+		return String(e.card.user ?? "");
 	}
-	let Y = _(() => [...W(a)].sort((e, t) => ae(e) - ae(t)));
-	function ae(e) {
-		return e.kind === "ics" ? 2 : +!W(o).find((t) => t.name === e.account)?.local;
-	}
-	let X = (e) => !W(p).includes(e.id) && !W(p).includes(e.name), oe = (e) => W(S)[e.id] ?? W(S)[e.name] ?? e.shown_color ?? e.color ?? A(e.id), se = (e) => W(C) === e.id || W(C) === e.name || !W(C) && e === W(Y).find((e) => e.writable), ce = (e) => W(T).includes(e.id) || W(T).includes(e.name);
-	function le(e) {
-		w(p, X(e) ? [...W(p), e.id] : W(p).filter((t) => t !== e.id && t !== e.name), !0), t.ctx.save({ hidden: W(p) });
-	}
-	function ue(e, n) {
-		let r = Object.fromEntries(Object.entries(W(S)).filter(([t]) => t !== e.name));
-		w(S, {
-			...r,
-			[e.id]: n
-		}, !0), w(O, null), t.ctx.save({ colors: Object.entries(W(S)).map(([e, t]) => `${e}: ${t}`) });
-	}
-	function de(e) {
-		w(C, e.id, !0), t.ctx.save({ calendar: e.id });
-	}
+	let le = (e) => !w(E).includes(e.id) && !w(E).includes(e.name), ue = (e) => w(O)[e.id] ?? w(O)[e.name] ?? e.shown_color ?? e.color ?? v(e.id), de = (e) => w(k) === e.id || w(k) === e.name || !w(k) && e === w(se)[0], Q = (e) => w(A).includes(e.id) || w(A).includes(e.name);
 	function fe(e) {
-		w(T, ce(e) ? W(T).filter((t) => t !== e.id && t !== e.name) : [...W(T), e.id], !0), t.ctx.save({ deadline_calendars: W(T) });
+		q(E, le(e) ? [...w(E), e.id] : w(E).filter((t) => t !== e.id && t !== e.name), !0), l.ctx.save({ hidden: w(E) });
 	}
-	function Z(e, t) {
+	function pe(e, t) {
+		let n = Object.fromEntries(Object.entries(w(O)).filter(([t]) => t !== e.name));
+		q(O, {
+			...n,
+			[e.id]: t
+		}, !0), q(j, null), l.ctx.save({ colors: Object.entries(w(O)).map(([e, t]) => `${e}: ${t}`) });
+	}
+	function me(e) {
+		q(k, e.id, !0), l.ctx.save({ calendar: e.id });
+	}
+	function he(e) {
+		q(A, Q(e) ? w(A).filter((t) => t !== e.id && t !== e.name) : [...w(A), e.id], !0), l.ctx.save({ deadline_calendars: w(A) });
+	}
+	function ge(e, t) {
 		let n = e.trim().replace(/@.*$/, "").replace(/[^A-Za-z0-9.@_ -]+/g, "-").replace(/^[-. ]+|[-. ]+$/g, "") || "calendar", r = n;
 		for (let e = 2; t.includes(r); e++) r = `${n}-${e}`;
 		return r;
 	}
-	function Q(e) {
-		w(M, W(M) === e ? "" : e, !0), w(F, {
+	async function $(e, t) {
+		q(B, !0), q(W, "");
+		try {
+			q(W, await e(), !0), t?.(), ne(), await re();
+		} catch (e) {
+			q(W, `Not done: ${e?.message ?? e}`);
+		} finally {
+			q(B, !1);
+		}
+	}
+	function Ge() {
+		q(M, !w(M)), q(I, null), q(F, {
 			name: "",
 			address: "",
 			url: "",
-			user: ""
-		}, !0), w(V, "");
+			user: "",
+			password: ""
+		}, !0), q(W, "");
 	}
-	async function $(e) {
-		w(L, !0), w(V, "");
-		try {
-			w(V, await e(), !0), w(M, ""), ee(), await H();
-		} catch (e) {
-			w(V, `Not done: ${e?.message ?? e}`);
-		} finally {
-			w(L, !1);
+	let Ke = () => $(async () => {
+		if (w(N) === "local") {
+			let e = w(F).name.trim();
+			if (!e) throw Error("give it a name");
+			let t = await x(l.ctx.settings(), l.ctx.save);
+			return `“${e}” made: ${(await l.ctx.call("new_calendar", {
+				account: t,
+				name: e
+			}, 60)).path}`;
 		}
-	}
-	let pe = () => $(async () => {
-		let e = W(F).name.trim();
-		if (!e) throw Error("give it a name");
-		let n = await ne(t.ctx.settings(), t.ctx.save);
-		return `“${e}” made: ${(await t.ctx.call("new_calendar", {
-			account: n,
-			name: e
-		}, 60)).path}`;
-	}), me = () => $(async () => {
-		let e = U();
-		if (W(P) === "caldav") {
-			if (!W(F).url.trim() || !W(F).user.trim()) throw Error("give the server's address and your user name");
-			let n = Z(W(F).name || new URL(W(F).url.trim()).hostname.split(".")[0], e.map((e) => String(e.name)));
-			return await t.ctx.save({ accounts: [...e, {
-				name: n,
+		if (w(N) === "subscribe") {
+			let e = w(F).url.trim();
+			if (!/^(https?|webcal):\/\//.test(e)) throw Error("an address starting with https:// or webcal://");
+			let t = ge(w(F).name || new URL(e.replace(/^webcal:/, "https:")).hostname.split(".")[0], X().map((e) => String(e.name)));
+			return await l.ctx.save({ subscriptions: [...X(), {
+				name: t,
+				url: e
+			}] }), l.ctx.call("refresh", { force: !0 }, 120).catch(() => {}), `Subscribed to “${t}”.`;
+		}
+		let e = Y();
+		if (w(N) === "caldav") {
+			if (!w(F).url.trim() || !w(F).user.trim()) throw Error("give the server's address and your user name");
+			let t = ge(w(F).name || new URL(w(F).url.trim()).hostname.split(".")[0], e.map((e) => String(e.name)));
+			return w(F).password && l.secrets && await l.secrets.set(`accounts.${t}.password`, w(F).password), await l.ctx.save({ accounts: [...e, {
+				name: t,
 				server: "caldav",
-				url: W(F).url.trim(),
-				user: W(F).user.trim()
-			}] }), `“${n}” added. Now give its app password in its card under Accounts below (made on the server, not your sign-in password).`;
+				url: w(F).url.trim(),
+				user: w(F).user.trim()
+			}] }), l.ctx.call("refresh", { force: !0 }, 300).catch(() => {}), w(F).password ? `“${t}” added.` : `“${t}” added. Give its app password in its card (Details).`;
 		}
-		if (!W(F).address.includes("@")) throw Error("give the account's address");
-		let n = Z(W(F).address, e.map((e) => String(e.name)));
-		return await t.ctx.save({ accounts: [...e, {
-			name: n,
-			server: W(P),
-			user: W(F).address.trim()
-		}] }), `“${n}” added: it signs in through the Email plugin's ${W(P) === "google" ? "Gmail" : "Outlook"} account of ${W(F).address.trim()}.`;
-	}), he = () => $(async () => {
-		let e = W(F).url.trim();
-		if (!/^(https?|webcal):\/\//.test(e)) throw Error("an address starting with https:// or webcal://");
-		let n = t.ctx.settings().subscriptions ?? [], r = Z(W(F).name || new URL(e.replace(/^webcal:/, "https:")).hostname.split(".")[0], n.map((e) => String(e.name)));
-		return await t.ctx.save({ subscriptions: [...n, {
-			name: r,
-			url: e
-		}] }), `Subscribed to “${r}”.`;
-	});
-	var ge = Me(), Pe = N(ge), Fe = (e) => {
-		var t = _e(), n = x(t);
-		k(() => D(n, `Calendars not read: ${W(f) ?? ""}`)), R(e, t);
-	}, Ie = (e) => {
+		if (!w(F).address.includes("@")) throw Error("give the account's address");
+		let t = ge(w(F).address, e.map((e) => String(e.name)));
+		return await l.ctx.save({ accounts: [...e, {
+			name: t,
+			server: w(N),
+			user: w(F).address.trim()
+		}] }), l.ctx.call("refresh", { force: !0 }, 300).catch(() => {}), `“${t}” added: it signs in through the Email plugin's ${w(N) === "google" ? "Gmail" : "Outlook"} account of ${w(F).address.trim()}.`;
+	}, () => q(M, !1));
+	function qe(e) {
+		w(I) === e.key ? q(I, null) : (q(I, e.key, !0), q(M, !1), q(W, ""), q(L, {
+			...e.card,
+			password: ""
+		}, !0));
+	}
+	let Je = (e) => $(async () => {
+		let { password: t, ...n } = w(L), r = Object.fromEntries(Object.entries(n).filter(([, e]) => e !== "" && e != null));
+		return e.sub ? await l.ctx.save({ subscriptions: X().map((t) => t.name === e.card.name ? r : t) }) : (t && l.secrets && await l.secrets.set(`accounts.${e.card.name}.password`, String(t)), await l.ctx.save({ accounts: Y().map((t) => t.name === e.card.name ? r : t) })), l.ctx.call("refresh", { force: !0 }, 300).catch(() => {}), `“${e.card.name}” saved.`;
+	}, () => q(I, null)), Ye = (e) => $(async () => {
+		if (e.sub) {
+			let t = await l.ctx.call("test_subscription", { record: e.card }, 60);
+			return `${e.card.name}: ${t.summary}`;
+		}
+		let t = w(I) === e.key ? { ...w(L) } : { ...e.card }, n = await l.ctx.call("test_account", { record: t }, 60);
+		if (!n.ok) throw Error(`${e.card.name}: ${n.text}`);
+		return `${e.card.name}: ${n.text}`;
+	}), Xe = () => $(async () => {
+		let e = await l.ctx.call("refresh", { force: !0 }, 300);
+		return e.errors.length ? e.errors.join("\n") : "Every account and subscription is up to date.";
+	}), Ze = (e) => $(async () => {
+		let t = e.kind === "local" ? "Its .ics files stay in the vault." : "Nothing on the server is touched.";
+		return confirm(`Remove “${e.card.name}” from Atlas? ${t}`) ? (e.sub ? await l.ctx.save({ subscriptions: X().filter((t) => t.name !== e.card.name) }) : await l.ctx.save({ accounts: Y().filter((t) => t.name !== e.card.name) }), `“${e.card.name}” removed.`) : "";
+	}, () => q(I, null));
+	var Qe = Ue(), $e = D(Qe), et = (e) => {
+		var t = _e(), n = U(t);
+		R(() => H(n, `Calendars not read: ${w(T) ?? ""}`)), V(e, t);
+	}, tt = (e) => {
 		var t = ve();
-		R(e, t);
-	}, Le = (e) => {
+		V(e, t);
+	}, nt = (e) => {
 		var t = ye();
-		R(e, t);
-	}, Re = (e) => {
-		var t = Te(), i = G(N(t));
-		b(i, 21, () => W(Y), (e) => e.id, (e, t) => {
-			var i = we();
-			let a;
-			var o = N(i), s = N(o);
-			n(s), m(o);
-			var c = G(o), u = N(c);
-			let f;
-			var p = G(u, 2), h = x(p, !0), _ = G(p), v = (e) => {
-				var n = be();
-				k(() => y(n, "title", W(t).error)), R(e, n);
-			};
-			g(_, (e) => {
-				W(t).error && e(v);
-			});
-			var S = G(_, 2), C = (e) => {
-				var n = Se();
-				b(n, 20, () => r, (e) => e, (e, n) => {
-					var r = xe();
-					let i;
-					k((e) => {
-						y(r, "aria-checked", e), y(r, "aria-label", n), i = d(r, "", i, { "--c": n });
-					}, [() => oe(W(t)) === n]), E("click", r, () => ue(W(t), n)), R(e, r);
-				}), m(n), k(() => y(n, "aria-label", `Colour of ${W(t).name ?? ""}`)), R(e, n);
-			};
-			g(S, (e) => {
-				W(O) === W(t).id && e(C);
-			}), m(c);
-			var T = G(c), A = N(T, !0), j = G(A), M = (e) => {
-				var t = z("· read-only");
-				R(e, t);
-			};
-			g(j, (e) => {
-				!W(t).writable && W(t).kind !== "ics" && e(M);
-			}), m(T);
-			var P = G(T), F = N(P), I = (e) => {
-				var r = Ce();
-				n(r), k((e) => {
-					l(r, e), y(r, "aria-label", `New events go to ${W(t).name ?? ""}`);
-				}, [() => se(W(t))]), E("change", r, () => de(W(t))), R(e, r);
-			};
-			g(F, (e) => {
-				W(t).writable && e(I);
-			}), m(P);
-			var L = G(P), V = N(L);
-			n(V), m(L), m(i), k((e, n, r, o, c) => {
-				a = B(i, 1, "svelte-1ajrurb", null, a, { off: e }), l(s, n), y(s, "aria-label", `Show ${W(t).name ?? ""} in the pane`), y(u, "aria-label", `Colour of ${W(t).name ?? ""}`), f = d(u, "", f, { "--c": r }), D(h, W(t).name), D(A, o), l(V, c), y(V, "aria-label", `${W(t).name ?? ""} holds deadlines`);
-			}, [
-				() => !X(W(t)),
-				() => X(W(t)),
-				() => oe(W(t)),
-				() => ie(W(t)),
-				() => ce(W(t))
-			]), E("change", s, () => le(W(t))), E("click", u, () => w(O, W(O) === W(t).id ? null : W(t).id, !0)), E("change", V, () => fe(W(t))), R(e, i);
-		}), m(i), m(t), R(e, t);
+		V(e, t);
 	};
-	g(Pe, (e) => {
-		W(f) ? e(Fe) : W(s) && !W(a).length ? e(Ie, 1) : W(Y).length ? e(Re, -1) : e(Le, 2);
+	e($e, (e) => {
+		w(T) ? e(et) : w(C) && !w(f).length && !w(Z).length ? e(tt, 1) : w(Z).length || e(nt, 2);
 	});
-	var ze = G(Pe, 2), Be = N(ze);
-	let Ve;
-	var He = G(Be, 2), Ue = G(He, 2);
-	m(ze);
-	var We = G(ze, 2), Ge = (e) => {
-		var t = Ee(), r = G(N(t), 2), a = G(N(r));
-		n(a), i(a, !0), m(r);
-		var o = G(r, 2);
-		m(t), k((e) => o.disabled = e, [() => W(L) || !W(F).name.trim()]), I("submit", t, (e) => {
-			e.preventDefault(), pe();
-		}), J(a, () => W(F).name, (e) => W(F).name = e), R(e, t);
-	}, Ke = (e) => {
-		var t = ke(), r = N(t), i = N(r);
-		let a;
-		var o = G(i, 2);
-		let s;
-		var c = G(o, 2);
-		let l;
-		m(r);
-		var u = G(r, 2), d = (e) => {
-			var t = De(), r = j(t), i = G(N(r));
-			n(i), m(r);
-			var a = G(r, 2), o = G(N(a));
-			n(o), m(a);
-			var s = G(a, 2), c = G(N(s));
-			n(c), m(s), J(i, () => W(F).url, (e) => W(F).url = e), J(o, () => W(F).user, (e) => W(F).user = e), J(c, () => W(F).name, (e) => W(F).name = e), R(e, t);
-		}, f = (e) => {
-			var t = Oe(), r = G(N(t));
-			n(r), m(t), J(r, () => W(F).address, (e) => W(F).address = e), R(e, t);
+	var rt = J($e, 2);
+	g(rt, 17, () => w(Z), (e) => e.key, (r, i) => {
+		var a = Fe(), o = D(a), l = D(o), u = U(l, !0), f = J(l, 2), p = U(f, !0), _ = J(f, 2), v = U(_, !0), b = J(_, 2), x = (e) => {
+			var t = be(), n = U(t);
+			R(() => {
+				s(t, "title", w(i).error), H(n, `! ${w(i).error ?? ""}`);
+			}), V(e, t);
 		};
-		g(u, (e) => {
-			W(P) === "caldav" ? e(d) : e(f, -1);
+		e(b, (e) => {
+			w(i).error && e(x);
 		});
-		var p = G(u, 2);
-		m(t), k(() => {
-			y(i, "aria-checked", W(P) === "google"), a = B(i, 1, "svelte-1ajrurb", null, a, { on: W(P) === "google" }), y(o, "aria-checked", W(P) === "exchange"), s = B(o, 1, "svelte-1ajrurb", null, s, { on: W(P) === "exchange" }), y(c, "aria-checked", W(P) === "caldav"), l = B(c, 1, "svelte-1ajrurb", null, l, { on: W(P) === "caldav" }), p.disabled = W(L);
-		}), I("submit", t, (e) => {
-			e.preventDefault(), me();
-		}), E("click", i, () => w(P, "google")), E("click", o, () => w(P, "exchange")), E("click", c, () => w(P, "caldav")), R(e, t);
-	}, qe = (e) => {
-		var t = Ae(), r = G(N(t), 2), i = G(N(r));
-		n(i), m(r);
-		var a = G(r, 2), o = G(N(a));
-		n(o), m(a);
-		var s = G(a, 2);
-		m(t), k((e) => s.disabled = e, [() => W(L) || !W(F).url.trim()]), I("submit", t, (e) => {
-			e.preventDefault(), he();
-		}), J(i, () => W(F).url, (e) => W(F).url = e), J(o, () => W(F).name, (e) => W(F).name = e), R(e, t);
-	};
-	g(We, (e) => {
-		W(M) === "local" ? e(Ge) : W(M) === "account" ? e(Ke, 1) : W(M) === "subscribe" && e(qe, 2);
+		var S = J(b, 2), C = (e) => {
+			var n = xe(), r = D(n), a = J(r, 2);
+			t(n), R(() => {
+				r.disabled = w(B), s(a, "aria-expanded", w(I) === w(i).key);
+			}), P("click", r, () => void Ye(w(i))), P("click", a, () => qe(w(i))), V(e, n);
+		};
+		e(S, (e) => {
+			w(i).key !== "other" && e(C);
+		}), t(o);
+		var T = J(o, 2), E = (n) => {
+			var r = Oe();
+			g(r, 21, () => w(i).calendars, (e) => e.id, (n, r) => {
+				var i = De();
+				let a;
+				var o = D(i);
+				h(o);
+				var l = J(o, 2);
+				let u;
+				var f = J(l, 2), p = D(f, !0), _ = J(p), v = (e) => {
+					var t = Se();
+					R(() => s(t, "title", w(r).error)), V(e, t);
+				};
+				e(_, (e) => {
+					w(r).error && e(v);
+				});
+				var y = J(_), b = (e) => {
+					var t = Ce();
+					V(e, t);
+				};
+				e(y, (e) => {
+					!w(r).writable && w(r).kind !== "ics" && e(b);
+				}), t(f);
+				var x = J(f, 2), S = D(x), C = (e) => {
+					var n = we();
+					let i;
+					var a = D(n);
+					h(a), ee(), t(n), R((e, t) => {
+						i = c(n, 1, "opt svelte-1ajrurb", null, i, { on: e }), m(a, t);
+					}, [() => de(w(r)), () => de(w(r))]), P("change", a, () => me(w(r))), V(e, n);
+				};
+				e(S, (e) => {
+					w(r).writable && e(C);
+				});
+				var T = J(S, 2);
+				let E;
+				var O = D(T);
+				h(O), ee(), t(T), t(x);
+				var k = J(x, 2), A = (e) => {
+					var n = Ee();
+					g(n, 20, () => d, (e) => e, (e, t) => {
+						var n = Te();
+						let i;
+						R((e) => {
+							s(n, "aria-checked", e), s(n, "aria-label", t), i = z(n, "", i, { "--c": t });
+						}, [() => ue(w(r)) === t]), P("click", n, () => pe(w(r), t)), V(e, n);
+					}), t(n), R(() => s(n, "aria-label", `Colour of ${w(r).name ?? ""}`)), V(e, n);
+				};
+				e(k, (e) => {
+					w(j) === w(r).id && e(A);
+				}), t(i), R((e, t, n, d, f) => {
+					a = c(i, 1, "svelte-1ajrurb", null, a, { off: e }), m(o, t), s(o, "aria-label", `Show ${w(r).name ?? ""} in the pane`), s(l, "aria-label", `Colour of ${w(r).name ?? ""}`), u = z(l, "", u, { "--c": n }), H(p, w(r).name), E = c(T, 1, "opt svelte-1ajrurb", null, E, { on: d }), m(O, f);
+				}, [
+					() => !le(w(r)),
+					() => le(w(r)),
+					() => ue(w(r)),
+					() => Q(w(r)),
+					() => Q(w(r))
+				]), P("change", o, () => fe(w(r))), P("click", l, () => q(j, w(j) === w(r).id ? null : w(r).id, !0)), P("change", O, () => he(w(r))), V(n, i);
+			}), t(r), V(n, r);
+		}, O = (e) => {
+			var t = ke(), n = U(t, !0);
+			R(() => H(n, w(i).error ? "Not reached yet." : w(i).kind === "local" ? "No calendar in it yet: add one with “Add a calendar”." : "No calendar read yet — Test it, or Sync now.")), V(e, t);
+		};
+		e(T, (e) => {
+			w(i).calendars.length ? e(E) : w(i).key !== "other" && e(O, 1);
+		});
+		var k = J(T, 2), A = (r) => {
+			var a = Pe(), o = D(a), s = (e) => {
+				var r = Ae(), i = y(r), a = J(D(i));
+				h(a), t(i);
+				var o = J(i, 2), s = J(D(o));
+				h(s), t(o);
+				var c = J(o, 2), l = J(D(c));
+				h(l), t(c), n(a, () => w(L).url, (e) => w(L).url = e), n(s, () => w(L).user, (e) => w(L).user = e), n(l, () => w(L).password, (e) => w(L).password = e), V(e, r);
+			}, c = (e) => {
+				var r = je(), a = y(r), o = J(D(a));
+				h(o), t(a);
+				var s = J(a, 2), c = U(s);
+				R(() => H(c, `Signed in through the Email plugin's ${w(i).kind === "google" ? "Gmail" : "Outlook"} account of this address.`)), n(o, () => w(L).user, (e) => w(L).user = e), V(e, r);
+			}, l = (e) => {
+				var r = Me(), i = J(D(r));
+				h(i), t(r), n(i, () => w(L).folder, (e) => w(L).folder = e), V(e, r);
+			}, u = (e) => {
+				var r = Ne(), i = y(r), a = J(D(i));
+				h(a), t(i);
+				var o = J(i, 2), s = J(D(o));
+				h(s), t(o), n(a, () => w(L).url, (e) => w(L).url = e), n(s, () => w(L).refresh, (e) => w(L).refresh = e), V(e, r);
+			};
+			e(o, (e) => {
+				w(i).kind === "caldav" ? e(s) : w(i).kind === "google" || w(i).kind === "exchange" ? e(c, 1) : w(i).kind === "local" ? e(l, 2) : e(u, -1);
+			});
+			var d = J(o, 2), f = J(D(d));
+			h(f), t(d);
+			var p = J(d, 2), m = D(p), g = J(m, 2), _ = J(g, 2);
+			t(p), t(a), R(() => {
+				m.disabled = w(B), _.disabled = w(B);
+			}), te("submit", a, (e) => {
+				e.preventDefault(), Je(w(i));
+			}), n(f, () => w(L).color, (e) => w(L).color = e), P("click", g, () => q(I, null)), P("click", _, () => void Ze(w(i))), V(r, a);
+		};
+		e(k, (e) => {
+			w(I) === w(i).key && e(A);
+		}), t(a), R((e, t) => {
+			s(a, "aria-label", w(i).card.name), c(l, 1, `kind k-${w(i).kind ?? ""}`, "svelte-1ajrurb"), H(u, ae[w(i).kind]), H(p, w(i).card.name), s(_, "title", e), H(v, t);
+		}, [() => ce(w(i)), () => ce(w(i))]), V(r, a);
 	});
-	var Je = G(We, 2), Ye = (e) => {
-		var t = je(), n = x(t, !0);
-		k(() => D(n, W(V))), R(e, t);
+	var it = J(rt, 2), at = D(it);
+	let ot;
+	var st = J(at, 2), ct = (e) => {
+		var t = Ie();
+		R(() => t.disabled = w(B)), P("click", t, () => void Xe()), V(e, t);
+	}, lt = G(() => w(Z).some((e) => !e.sub && e.kind !== "local") || X().length);
+	e(st, (e) => {
+		w(lt) && e(ct);
+	}), t(it);
+	var ut = J(it, 2), dt = (r) => {
+		var i = Ve(), a = D(i), o = D(a);
+		let l;
+		var u = J(o, 2);
+		let d;
+		var f = J(u, 2);
+		let p;
+		var m = J(f, 2);
+		let g;
+		var _ = J(m, 2);
+		let v;
+		t(a);
+		var b = J(a, 2), x = (e) => {
+			var r = Le(), i = J(y(r), 2), a = J(D(i));
+			h(a), t(i), n(a, () => w(F).name, (e) => w(F).name = e), V(e, r);
+		}, S = (e) => {
+			var r = Re(), i = y(r), a = J(D(i));
+			h(a), t(i);
+			var o = J(i, 2), s = J(D(o));
+			h(s), t(o);
+			var c = J(o, 2), l = J(D(c));
+			h(l), t(c);
+			var u = J(c, 2), d = J(D(u));
+			h(d), t(u), n(a, () => w(F).url, (e) => w(F).url = e), n(s, () => w(F).user, (e) => w(F).user = e), n(l, () => w(F).password, (e) => w(F).password = e), n(d, () => w(F).name, (e) => w(F).name = e), V(e, r);
+		}, C = (e) => {
+			var r = ze(), i = J(y(r), 2), a = J(D(i));
+			h(a), t(i);
+			var o = J(i, 2), s = J(D(o));
+			h(s), t(o), n(a, () => w(F).url, (e) => w(F).url = e), n(s, () => w(F).name, (e) => w(F).name = e), V(e, r);
+		}, T = (e) => {
+			var r = Be(), i = J(D(r));
+			h(i), t(r), n(i, () => w(F).address, (e) => w(F).address = e), V(e, r);
+		};
+		e(b, (e) => {
+			w(N) === "local" ? e(x) : w(N) === "caldav" ? e(S, 1) : w(N) === "subscribe" ? e(C, 2) : e(T, -1);
+		});
+		var E = J(b, 2), O = D(E), k = U(O, !0);
+		t(E), t(i), R(() => {
+			s(o, "aria-checked", w(N) === "local"), l = c(o, 1, "svelte-1ajrurb", null, l, { on: w(N) === "local" }), s(u, "aria-checked", w(N) === "google"), d = c(u, 1, "svelte-1ajrurb", null, d, { on: w(N) === "google" }), s(f, "aria-checked", w(N) === "exchange"), p = c(f, 1, "svelte-1ajrurb", null, p, { on: w(N) === "exchange" }), s(m, "aria-checked", w(N) === "caldav"), g = c(m, 1, "svelte-1ajrurb", null, g, { on: w(N) === "caldav" }), s(_, "aria-checked", w(N) === "subscribe"), v = c(_, 1, "svelte-1ajrurb", null, v, { on: w(N) === "subscribe" }), O.disabled = w(B), H(k, w(N) === "local" ? "Make it" : w(N) === "subscribe" ? "Subscribe" : "Connect");
+		}), te("submit", i, (e) => {
+			e.preventDefault(), Ke();
+		}), P("click", o, () => q(N, "local")), P("click", u, () => q(N, "google")), P("click", f, () => q(N, "exchange")), P("click", m, () => q(N, "caldav")), P("click", _, () => q(N, "subscribe")), V(r, i);
 	};
-	g(Je, (e) => {
-		W(V) && e(Ye);
-	}), m(ge), k(() => {
-		Ve = B(Be, 1, "atlas-btn", null, Ve, { primary: !W(Y).length }), y(Be, "aria-expanded", W(M) === "local"), y(He, "aria-expanded", W(M) === "account"), y(Ue, "aria-expanded", W(M) === "subscribe");
-	}), E("click", Be, () => Q("local")), E("click", He, () => Q("account")), E("click", Ue, () => Q("subscribe")), R(e, ge), v();
+	e(ut, (e) => {
+		w(M) && e(dt);
+	});
+	var ft = J(ut, 2), pt = (e) => {
+		var t = He(), n = U(t, !0);
+		R(() => H(n, w(W))), V(e, t);
+	};
+	e(ft, (e) => {
+		w(W) && e(pt);
+	}), t(Qe), R(() => {
+		ot = c(at, 1, "atlas-btn", null, ot, { primary: !w(Z).length }), s(at, "aria-expanded", w(M));
+	}), P("click", at, Ge), V(i, Qe), a();
 }
-H(["change", "click"]);
+C(["click", "change"]);
 // ui/src/lib/local-day.ts
-var Fe = (e = /* @__PURE__ */ new Date()) => `${e.getFullYear()}-${String(e.getMonth() + 1).padStart(2, "0")}-${String(e.getDate()).padStart(2, "0")}`;
+var Ge = (e = /* @__PURE__ */ new Date()) => `${e.getFullYear()}-${String(e.getMonth() + 1).padStart(2, "0")}-${String(e.getDate()).padStart(2, "0")}`;
 // plugins/stable/dav/ui/src/main.ts
-function Ie(t) {
-	let n = () => t.plugin.settings.accounts ?? [], r = () => n().some((e) => e.name && e.user && (e.url || e.server === "exchange")) || !!(t.plugin.settings.url && t.plugin.settings.user), i = (e = {}) => {
-		window.__atlasCalendarShow = e, t.openView(void 0, {
+function Ke(e) {
+	let t = () => e.plugin.settings.accounts ?? [], n = () => t().some((e) => e.name && e.user && (e.url || e.server === "exchange")) || !!(e.plugin.settings.url && e.plugin.settings.user), r = (t = {}) => {
+		window.__atlasCalendarShow = t, e.openView(void 0, {
 			title: "Calendar",
 			icon: "calendar"
 		}), setTimeout(() => {
-			window.dispatchEvent(new CustomEvent("atlas-calendar:show", { detail: e })), window.__atlasCalendarShow = void 0;
+			window.dispatchEvent(new CustomEvent("atlas-calendar:show", { detail: t })), window.__atlasCalendarShow = void 0;
 		}, 300);
 	};
-	t.registerCommand({
+	e.registerCommand({
 		id: "open",
 		title: "Calendar: open",
-		run: () => i()
-	}), t.registerCommand({
+		run: () => r()
+	}), e.registerCommand({
 		id: "today",
 		title: "Calendar: today",
-		run: () => i({
-			date: Fe(),
+		run: () => r({
+			date: Ge(),
 			view: "day"
 		})
-	}), t.registerCommand({
+	}), e.registerCommand({
 		id: "new",
 		title: "Calendar: new event",
-		run: () => typeof t.openDialog == "function" ? void t.openDialog(S, {
+		run: () => typeof e.openDialog == "function" ? void e.openDialog(I, {
 			title: "New event",
 			width: 640,
 			height: 560
-		}) : i({ create: !0 })
-	}), window.addEventListener("atlas-calendar:new", (e) => {
-		let { ack: n, ...r } = e.detail ?? {};
-		n && window.dispatchEvent(new CustomEvent("atlas-calendar:heard")), typeof t.openDialog == "function" ? t.openDialog(te(r), {
-			title: r.guests?.length ? "New meeting" : "New event",
+		}) : r({ create: !0 })
+	}), window.addEventListener("atlas-calendar:new", (t) => {
+		let { ack: n, ...i } = t.detail ?? {};
+		n && window.dispatchEvent(new CustomEvent("atlas-calendar:heard")), typeof e.openDialog == "function" ? e.openDialog(f(i), {
+			title: i.guests?.length ? "New meeting" : "New event",
 			width: 640,
 			height: 600
-		}) : i({ create: !0 });
-	}), t.registerCommand({
+		}) : r({ create: !0 });
+	}), e.registerCommand({
 		id: "quick",
 		title: "Calendar: quick add (in words)…",
-		run: () => i({ quick: !0 })
-	}), t.registerCommand({
+		run: () => r({ quick: !0 })
+	}), e.registerCommand({
 		id: "sync",
 		title: "Calendar: put important notes on the server",
 		run: async () => {
-			if (!r()) t.toast("Calendar", "Add a calendar account first.", "error"), t.plugin.openSettings();
+			if (!n()) e.toast("Calendar", "Add a calendar account first.", "error"), e.plugin.openSettings();
 			else {
-				t.toast("Calendar", "Looking for important notes…");
+				e.toast("Calendar", "Looking for important notes…");
 				try {
-					let e = await O(t, "sync", {}, 300), n = (e.events ?? []).filter((e) => e.outcome === "failed").map((e) => `${e.title}: ${e.why}`);
-					t.toast("Calendar", [e.summary, ...n.slice(0, 3)].join("\n"), n.length ? "error" : void 0);
-				} catch (e) {
-					t.toast("Calendar", e.message, "error");
+					let t = await L(e, "sync", {}, 300), n = (t.events ?? []).filter((e) => e.outcome === "failed").map((e) => `${e.title}: ${e.why}`);
+					e.toast("Calendar", [t.summary, ...n.slice(0, 3)].join("\n"), n.length ? "error" : void 0);
+				} catch (t) {
+					e.toast("Calendar", t.message, "error");
 				}
 			}
 		}
-	}), t.registerCommand({
+	}), e.registerCommand({
 		id: "calendars",
 		title: "Calendar: test the accounts",
 		run: async () => {
 			try {
-				await O(t, "refresh", { force: !0 }, 300);
-				let e = await O(t, "calendars");
-				if (!e.accounts.length) {
-					t.toast("Calendar", "No account yet.", "error"), t.plugin.openSettings();
+				await L(e, "refresh", { force: !0 }, 300);
+				let t = await L(e, "calendars");
+				if (!t.accounts.length) {
+					e.toast("Calendar", "No account yet.", "error"), e.plugin.openSettings();
 					return;
 				}
-				let n = e.accounts.map((t) => `${t.account}: ${t.status?.state === "ok" ? t.calendars.map((t) => `${t.name}${t.id === e.default ? " (new events)" : ""}${t.writable ? "" : " (read-only)"}`).join(", ") || "no calendar" : t.status?.text ?? "?"}`);
-				t.toast("Calendar", n.join("\n"), e.accounts.some((e) => e.status?.state === "error") ? "error" : void 0);
-			} catch (e) {
-				t.toast("Calendar", e.message, "error");
+				let n = t.accounts.map((e) => `${e.account}: ${e.status?.state === "ok" ? e.calendars.map((e) => `${e.name}${e.id === t.default ? " (new events)" : ""}${e.writable ? "" : " (read-only)"}`).join(", ") || "no calendar" : e.status?.text ?? "?"}`);
+				e.toast("Calendar", n.join("\n"), t.accounts.some((e) => e.status?.state === "error") ? "error" : void 0);
+			} catch (t) {
+				e.toast("Calendar", t.message, "error");
 			}
 		}
-	}), t.registerCommand({
+	}), e.registerCommand({
 		id: "test-account",
 		title: "Calendar: test an account",
-		run: async (e) => {
-			let n = e?.record;
-			if (!n) t.plugin.openSettings();
+		run: async (t) => {
+			let n = t?.record;
+			if (!n) e.plugin.openSettings();
 			else try {
-				let e = await O(t, "test_account", { record: n }, 60);
-				t.toast(String(n.name ?? "Account"), e.text, e.ok ? "success" : "error"), e.ok && O(t, "refresh", { force: !0 }, 300).catch(() => {});
-			} catch (e) {
-				t.toast("Calendar", e.message, "error");
+				let t = await L(e, "test_account", { record: n }, 60);
+				e.toast(String(n.name ?? "Account"), t.text, t.ok ? "success" : "error"), t.ok && L(e, "refresh", { force: !0 }, 300).catch(() => {});
+			} catch (t) {
+				e.toast("Calendar", t.message, "error");
 			}
 		}
-	}), t.registerCommand({
+	}), e.registerCommand({
 		id: "sync-now",
 		title: "Calendar: sync now",
 		run: async () => {
 			try {
-				let e = await O(t, "refresh", { force: !0 }, 300);
-				t.toast("Calendar", e.errors.length ? e.errors.join("\n") : "Every account and subscription is up to date.", e.errors.length ? "error" : "success");
-			} catch (e) {
-				t.toast("Calendar", e.message, "error");
+				let t = await L(e, "refresh", { force: !0 }, 300);
+				e.toast("Calendar", t.errors.length ? t.errors.join("\n") : "Every account and subscription is up to date.", t.errors.length ? "error" : "success");
+			} catch (t) {
+				e.toast("Calendar", t.message, "error");
 			}
 		}
-	}), t.registerCommand({
+	}), e.registerCommand({
 		id: "test-subscription",
 		title: "Calendar: test a subscription",
-		run: async (e) => {
-			let n = e?.record;
-			if (!n) t.plugin.openSettings();
+		run: async (t) => {
+			let n = t?.record;
+			if (!n) e.plugin.openSettings();
 			else try {
-				let e = await O(t, "test_subscription", { record: n }, 60);
-				t.toast("Subscription", e.summary, "success"), O(t, "refresh", { force: !0 }, 120).catch(() => {});
-			} catch (e) {
-				t.toast("Subscription", e.message, "error");
+				let t = await L(e, "test_subscription", { record: n }, 60);
+				e.toast("Subscription", t.summary, "success"), L(e, "refresh", { force: !0 }, 120).catch(() => {});
+			} catch (t) {
+				e.toast("Subscription", t.message, "error");
 			}
 		}
-	}), t.helper.on("added", (e) => {
-		let n = e;
-		t.toast(n.outcome === "updated" ? "Updated in your calendar" : "Added to your calendar", `${n.title} — ${n.start}`, "info", { run: () => i({
+	}), e.helper.on("added", (t) => {
+		let n = t;
+		e.toast(n.outcome === "updated" ? "Updated in your calendar" : "Added to your calendar", `${n.title} — ${n.start}`, "info", { run: () => r({
 			date: n.start.slice(0, 10),
 			view: "day"
 		}) });
 	});
-	let o = (e) => {
+	let i = (t) => {
 		let n = /* @__PURE__ */ new Date();
-		t.pick({
+		e.pick({
 			placeholder: "Link to which event? (type to filter)",
 			tag: "Link to event",
 			icon: "calendar",
 			items: async () => {
-				let e = await O(t, "range", {
-					from: f(T(n, -14)),
-					to: f(T(n, 60))
+				let t = await L(e, "range", {
+					from: d(N(n, -14)),
+					to: d(N(n, 60))
 				}, 60), r = (e) => Math.abs(new Date(e.start.length === 10 ? `${e.start}T12:00` : e.start).getTime() - n.getTime());
-				return e.events.filter((e) => e.calendar !== "notes").sort((e, t) => r(e) - r(t)).slice(0, 200).map((e) => ({
+				return t.events.filter((e) => e.calendar !== "notes").sort((e, t) => r(e) - r(t)).slice(0, 200).map((t) => ({
 					value: JSON.stringify({
-						uid: e.uid,
-						rid: e.rid,
-						start: e.start
+						uid: t.uid,
+						rid: t.rid,
+						start: t.start
 					}),
-					title: e.summary || "(no title)",
-					detail: `${a(e, M(t.plugin.settings.time_format))} · ${e.calendar_name}`
+					title: t.summary || "(no title)",
+					detail: `${l(t, E(e.plugin.settings.time_format))} · ${t.calendar_name}`
 				}));
 			},
 			onpick: async (n) => {
 				try {
-					let r = await O(t, "link_event", {
+					let r = await L(e, "link_event", {
 						...JSON.parse(n),
-						link: e
+						link: t
 					}, 60);
-					t.toast("Linked to the event", `${e.replace(/\.md$/, "")} → ${r.note.replace(/\.md$/, "").split("/").pop()}`, "success", {
+					e.toast("Linked to the event", `${t.replace(/\.md$/, "")} → ${r.note.replace(/\.md$/, "").split("/").pop()}`, "success", {
 						label: "Open",
-						run: () => t.open(r.note)
+						run: () => e.open(r.note)
 					});
-				} catch (e) {
-					t.toast("Not linked", e.message, "error");
+				} catch (t) {
+					e.toast("Not linked", t.message, "error");
 				}
 			}
 		});
-	}, s = () => {
-		let e = t.context().active;
-		return e?.path && /\.md$/i.test(e.path) ? e.path : null;
-	}, c = null, l = async () => {
-		if (c && Date.now() - c.at < 6e4) return c.events;
-		let e = /* @__PURE__ */ new Date(), n = await O(t, "range", {
-			from: f(T(e, -30)),
-			to: f(T(e, 60))
+	}, a = () => {
+		let t = e.context().active;
+		return t?.path && /\.md$/i.test(t.path) ? t.path : null;
+	}, o = null, s = async () => {
+		if (o && Date.now() - o.at < 6e4) return o.events;
+		let t = /* @__PURE__ */ new Date(), n = await L(e, "range", {
+			from: d(N(t, -30)),
+			to: d(N(t, 60))
 		}, 30);
-		return c = {
+		return o = {
 			at: Date.now(),
 			events: n.events.filter((e) => e.uid && !e.task && e.calendar !== "notes")
-		}, c.events;
-	}, u = /\[\[([^\]\n|#]{2,})$/;
-	t.editor.registerCompletion({
+		}, o.events;
+	}, c = /\[\[([^\]\n|#]{2,})$/;
+	e.editor.registerCompletion({
 		where: "note",
-		trigger: u,
-		async complete({ before: e }) {
-			if (!r()) return null;
-			let n = u.exec(e)?.[1].trim().toLowerCase() ?? "";
-			if (n.length < 2) return null;
-			let i = Date.now(), o = (e) => Math.abs(new Date(e.start.length === 10 ? `${e.start}T12:00` : e.start).getTime() - i);
-			return (await l().catch(() => [])).filter((e) => (e.summary ?? "").toLowerCase().includes(n)).sort((e, t) => o(e) - o(t)).slice(0, 5).map((e) => ({
-				label: e.summary,
+		trigger: c,
+		async complete({ before: t }) {
+			if (!n()) return null;
+			let r = c.exec(t)?.[1].trim().toLowerCase() ?? "";
+			if (r.length < 2) return null;
+			let i = Date.now(), a = (e) => Math.abs(new Date(e.start.length === 10 ? `${e.start}T12:00` : e.start).getTime() - i);
+			return (await s().catch(() => [])).filter((e) => (e.summary ?? "").toLowerCase().includes(r)).sort((e, t) => a(e) - a(t)).slice(0, 5).map((t) => ({
+				label: t.summary,
 				kind: "event",
-				detail: `event · ${a(e, M(t.plugin.settings.time_format))}`,
+				detail: `event · ${l(t, E(e.plugin.settings.time_format))}`,
 				apply(n, r, i) {
 					let a = n.state.sliceDoc(r, i);
-					O(t, "event_note", {
-						uid: e.uid,
-						rid: e.rid,
-						start: e.start
+					L(e, "event_note", {
+						uid: t.uid,
+						rid: t.rid,
+						start: t.start
 					}, 60).then((e) => {
 						if (n.state.sliceDoc(r, i) !== a) return;
 						let t = n.state.sliceDoc(i, i + 2) === "]]" ? "" : "]]", o = `[[${e.note.replace(/\.md$/, "").split("/").pop()}${t}`;
@@ -647,28 +782,28 @@ function Ie(t) {
 							},
 							selection: { anchor: r + o.length + (t ? 0 : 2) }
 						});
-					}, (e) => t.toast("No event note", e.message, "error"));
+					}, (t) => e.toast("No event note", t.message, "error"));
 				}
 			}));
 		}
-	}), t.registerCommand({
+	}), e.registerCommand({
 		id: "link",
 		title: "Calendar: link this note to an event…",
 		run: () => {
-			let e = s();
-			e ? o(e) : t.toast("Calendar", "Open the note to link first.", "error");
+			let t = a();
+			t ? i(t) : e.toast("Calendar", "Open the note to link first.", "error");
 		}
 	}), window.addEventListener("atlas-calendar:link", (e) => {
 		let { link: t, ack: n } = e.detail ?? {};
-		n && window.dispatchEvent(new CustomEvent("atlas-calendar:heard")), t && o(t);
-	}), (t.version ?? 0) >= 35 && t.shell.menu?.("task", (e) => {
+		n && window.dispatchEvent(new CustomEvent("atlas-calendar:heard")), t && i(t);
+	}), (e.version ?? 0) >= 35 && e.shell.menu?.("task", (e) => {
 		if (!e.path || !e.line || e.done || !e.selection) return [];
 		let t = e.selection.replace(/\s+\^[\w-]+\s*$/, "");
 		return [{
 			label: "Time-block…",
 			icon: "calendar",
 			hint: "Pick the slot on the calendar's hours",
-			run: () => i({
+			run: () => r({
 				view: "week",
 				place: {
 					path: e.path,
@@ -680,21 +815,21 @@ function Ie(t) {
 				}
 			})
 		}];
-	}), t.registerCommand({
+	}), e.registerCommand({
 		id: "time-block",
 		title: "Calendar: time-block the task at the caret…",
 		run: async () => {
-			let e = t.context().selection, n = e ? (await t.readText(e.path)).split("\n")[e.from_line - 1] ?? "" : "", r = /^\s*(?:[-*+]|\d+[.)])\s+\[ \]\s+(.*)$/.exec(n);
-			if (!e || !r) {
-				t.toast("Calendar", "Put the caret on an open task (- [ ] …) first.", "error");
+			let t = e.context().selection, n = t ? (await e.readText(t.path)).split("\n")[t.from_line - 1] ?? "" : "", i = /^\s*(?:[-*+]|\d+[.)])\s+\[ \]\s+(.*)$/.exec(n);
+			if (!t || !i) {
+				e.toast("Calendar", "Put the caret on an open task (- [ ] …) first.", "error");
 				return;
 			}
-			let a = r[1].replace(/\s+\^[\w-]+\s*$/, "").replace(/\s+(?:[⏫🔺🔼🔽⏬]|[📅⏳🛫➕✅]\s*\d{4}-\d{2}-\d{2}|🔁.*).*$/u, "").trim();
-			i({
+			let a = i[1].replace(/\s+\^[\w-]+\s*$/, "").replace(/\s+(?:[⏫🔺🔼🔽⏬]|[📅⏳🛫➕✅]\s*\d{4}-\d{2}-\d{2}|🔁.*).*$/u, "").trim();
+			r({
 				view: "week",
 				place: {
-					path: e.path,
-					line: e.from_line,
+					path: t.path,
+					line: t.from_line,
 					title: a,
 					date: "",
 					done: !1,
@@ -702,32 +837,32 @@ function Ie(t) {
 				}
 			});
 		}
-	}), t.registerBlock("calendar.event", (n, r) => {
-		let a = e(ge, {
-			target: n,
+	}), e.registerBlock("calendar.event", (t, n) => {
+		let i = T(ge, {
+			target: t,
 			props: {
-				atlas: t,
-				props: r.props,
-				onopen: (e) => i({
+				atlas: e,
+				props: n.props,
+				onopen: (e) => r({
 					date: e,
 					view: "day"
 				})
 			}
 		});
-		return () => U(a);
-	}, { title: "Calendar: the event of this note" }), t.registerBlock("dav.upcoming", (n, r) => {
-		let a = e(le, {
-			target: n,
+		return () => F(i);
+	}, { title: "Calendar: the event of this note" }), e.registerBlock("dav.upcoming", (t, n) => {
+		let i = T(se, {
+			target: t,
 			props: {
-				atlas: t,
-				options: r.options ?? {},
-				onopen: (e) => i({
+				atlas: e,
+				options: n.options ?? {},
+				onopen: (e) => r({
 					date: e,
 					view: "day"
 				})
 			}
 		});
-		return () => U(a);
+		return () => F(i);
 	}, {
 		title: "Calendar: upcoming",
 		options: [{
@@ -735,36 +870,39 @@ function Ie(t) {
 			label: "Days",
 			kind: "number"
 		}]
-	}), t.plugin.settings.url && t.plugin.settings.user && !n().length && (async () => {
-		let e = await O(t, "migrate", {}, 60);
-		e.values && (await t.plugin.saveSettings(e.values), t.toast("Calendar", `Your calendar account is now the card “${e.name}” (Settings → Calendar → Accounts); add more there.`, "success"));
-	})().catch((e) => t.toast("Calendar: account not moved", String(e.message ?? e), "error")), t.helper.on("settings:renamed", (e) => {
-		let { key: n, from: r, to: i } = e;
+	}), e.plugin.settings.url && e.plugin.settings.user && !t().length && (async () => {
+		let t = await L(e, "migrate", {}, 60);
+		t.values && (await e.plugin.saveSettings(t.values), e.toast("Calendar", `Your calendar account is now the card “${t.name}” (Settings → Calendar → Accounts); add more there.`, "success"));
+	})().catch((t) => e.toast("Calendar: account not moved", String(t.message ?? t), "error")), e.helper.on("settings:renamed", (t) => {
+		let { key: n, from: r, to: i } = t;
 		if (n !== "accounts") return;
-		let a = (e) => typeof e == "string" && e.startsWith(`${r}/`) ? `${i}/${e.slice(r.length + 1)}` : e, o = t.plugin.settings;
-		t.plugin.saveSettings({
+		let a = (e) => typeof e == "string" && e.startsWith(`${r}/`) ? `${i}/${e.slice(r.length + 1)}` : e, o = e.plugin.settings;
+		e.plugin.saveSettings({
 			calendar: a(o.calendar) || null,
 			hidden: (o.hidden ?? []).map(a),
 			colors: (o.colors ?? []).map(a)
-		}).catch((e) => t.toast("Calendar", `The renamed account's calendars kept their old ids: ${e.message}`, "error"));
+		}).catch((t) => e.toast("Calendar", `The renamed account's calendars kept their old ids: ${t.message}`, "error"));
 	});
-	let d = t.plugin.registerSettingsSection?.({
+	let u = e.plugin.registerSettingsSection?.({
 		id: "calendars",
 		title: "Your calendars",
-		hint: "Every calendar: shown or not, its colour, where new events go, which hold deadlines. Add one in the vault, connect an account, or subscribe.",
+		hint: "Where your calendars come from — the vault, each account, each subscription — with its calendars inside: shown or not, its colour, where new events go, which hold deadlines. Add any kind with “Add a calendar”.",
 		place: "before",
 		mount(t, n) {
-			let r = e(Pe, {
+			let r = T($, {
 				target: t,
-				props: { ctx: n }
+				props: {
+					ctx: n,
+					secrets: e.secrets
+				}
 			});
-			return () => U(r);
+			return () => F(r);
 		}
 	}), p = setTimeout(() => {
-		O(t, "watch", {}, 60).catch(() => {});
+		L(e, "watch", {}, 60).catch(() => {});
 	}, 5e3);
 	return () => {
-		clearTimeout(p), d?.();
+		clearTimeout(p), u?.();
 	};
 }
-export { Ie as register };
+export { Ke as register };

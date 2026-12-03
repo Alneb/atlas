@@ -221,6 +221,45 @@ export async function openReader(container: HTMLElement, path: string, eng: PdfE
     scheduleRedraw();
   }
 
+  /** A pinch or Ctrl+wheel in progress. Each of its many events (a touchpad sends dozens a second) only scales the pages
+   *  already drawn with one transform around the gesture's first point — no layout, no drawing; when the events stop
+   *  for GESTURE_REST ms the new scale is laid out and drawn once (`rescale`, which keeps that same point still).
+   *  Laying out every page at every event froze the app on a long document. */
+  let gesture: { f: number; ox: number; oy: number; timer: number } | null = null;
+  const GESTURE_REST = 160;
+  function gestureStep(f: number, ox: number, oy: number): void {
+    if (!gesture) {
+      gesture = { f: 1, ox, oy, timer: 0 };
+      // the point under the pointer, in the pages' own box: the transform grows from there
+      root.style.transformOrigin = `${container.scrollLeft + ox - root.offsetLeft}px ${container.scrollTop + oy - root.offsetTop}px`;
+      root.style.willChange = "transform";
+    }
+    // not rounded: a slow pinch's steps are smaller than a percent, and rounding undid each one
+    const next = Math.min(MAX_SCALE, Math.max(MIN_SCALE, scale * gesture.f * f));
+    gesture.f = next / scale;
+    root.style.transform = `scale(${gesture.f})`;
+    zoom = next;
+    emit("scale", { scale: next, zoom });
+    clearTimeout(gesture.timer);
+    gesture.timer = window.setTimeout(endGesture, GESTURE_REST);
+  }
+  /** A gesture's preview undone, its scale not applied (a preset zoom chosen meanwhile replaces it). */
+  function dropGesture(): void {
+    if (!gesture) return;
+    clearTimeout(gesture.timer);
+    gesture = null;
+    root.style.transform = root.style.willChange = "";
+  }
+  function endGesture(): void {
+    const g = gesture;
+    if (!g) return;
+    gesture = null;
+    clearTimeout(g.timer);
+    root.style.transform = "";
+    root.style.willChange = "";
+    if (!gone) rescale(scale * g.f, g.ox, g.oy);
+  }
+
   /** The index of the page at content height `y`. */
   function pageIndexAt(y: number): number {
     let lo = 0, hi = views.length - 1;
@@ -505,13 +544,16 @@ export async function openReader(container: HTMLElement, path: string, eng: PdfE
       if (current !== n) { current = n; emit("page", n); }
       update();
     },
-    setZoom(z) { columnZoom = null; zoom = z; rescale(scaleFor(z)); },
+    setZoom(z) { columnZoom = null; dropGesture(); zoom = z; rescale(scaleFor(z)); },
     zoomBy(f, origin) {
       columnZoom = null;
-      // not rounded: a slow pinch's steps are smaller than a percent, and rounding undid each one
-      zoom = Math.min(MAX_SCALE, Math.max(MIN_SCALE, scale * f));
       const r = container.getBoundingClientRect();
-      rescale(zoom, origin ? origin.x - r.left : undefined, origin ? origin.y - r.top : undefined);
+      if (!origin) { // a key or a button: one step, laid out at once
+        zoom = Math.min(MAX_SCALE, Math.max(MIN_SCALE, scale * f));
+        rescale(zoom);
+        return;
+      }
+      gestureStep(f, origin.x - r.left, origin.y - r.top);
     },
     async zoomToColumn(x, y) {
       const at = reader.pageAt(x, y);
@@ -680,7 +722,7 @@ export async function openReader(container: HTMLElement, path: string, eng: PdfE
     destroy() {
       gone = true;
       searching?.abort();
-      clearTimeout(redrawTimer); clearTimeout(detailTimer); cancelAnimationFrame(frame);
+      clearTimeout(redrawTimer); clearTimeout(detailTimer); cancelAnimationFrame(frame); clearTimeout(gesture?.timer);
       container.removeEventListener("scroll", onScroll);
       for (const v of views) letGo(v);
       root.replaceChildren();

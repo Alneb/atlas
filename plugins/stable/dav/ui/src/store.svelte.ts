@@ -2,7 +2,7 @@
 // the view and the day it is on, and every change — made on screen first (optimistic), written behind, with an Undo
 // in the toast and a roll-back with the reason when the server refuses (UI-STYLE §4).
 import { Steps } from "../../../../../ui/src/lib/pane-nav";
-import { addDays, addMonths, agendaRange, agendaStep, call, evEnd, evStart, hourCycle, hueColor, isSpan, localAccount, sameDay, startOfDay, startOfWeek, wall, weekStart, ymd, TASKS, type Account, type Answer, type Ev, type PluginApi, type Source, type Span, type TaskRow } from "./api";
+import { addDays, addMonths, agendaRange, agendaStep, call, evEnd, evStart, hourCycle, hueColor, isSpan, localAccount, sameDay, startOfDay, startOfWeek, wall, weekStart, ymd, DAYS, TASKS, type Account, type Answer, type Ev, type PluginApi, type Source, type Span, type TaskRow } from "./api";
 
 export type View = "day" | "week" | "workweek" | "month" | "agenda" | "year";
 export type Scope = "this" | "following" | "all";
@@ -44,6 +44,9 @@ export class Cal {
   now = $state(new Date());
   /** The Tasks & deadlines layer: the core's `from: deadlines` rows of the range, drawn as all-day items. */
   tasks = $state<Ev[]>([]);
+  /** The Daily notes layer: each shown day's note (day → path) and its timed lines as events. */
+  dayPaths = $state<Record<string, string>>({});
+  daySlots = $state<Ev[]>([]);
   /** A task being time-blocked: the next slot dragged on the hours becomes its event (`timeBlock`). */
   placing = $state<TaskRow | null>(null);
   /** The pane is phone-narrow: one column, so the week shows as a day and the month as the agenda. */
@@ -97,6 +100,7 @@ export class Cal {
     if (id === NOTES) return this.colors[NOTES] ?? this.colors.Notes ?? "var(--accent)";
     // the layer's own colour, readable like a calendar's (it was the muted text colour: tasks read as placeholders)
     if (id === TASKS) return this.colors[TASKS] ?? "#14b8a6";
+    if (id === DAYS) return this.colors[DAYS] ?? "#a78bfa";
     const s = this.sources.find((x) => x.id === id);
     return this.colors[id] ?? this.colors[s?.name ?? ""] ?? s?.shown_color ?? s?.color ?? hueColor(id);
   }
@@ -119,19 +123,42 @@ export class Cal {
     if (!quiet) this.loading = true;
     try {
       const ids = this.sources.filter((s) => !this.isHidden(s.id, s.name)).map((s) => s.id);
-      const [r, tasks] = await Promise.all([
+      const [r, tasks, days] = await Promise.all([
         call<{ events: Ev[] }>(this.atlas, "range", { from: ymd(from), to: ymd(to), sources: ids, notes: this.showNotes && !this.isHidden(NOTES, "Notes") }, 60),
         this.isHidden(TASKS, "Tasks") ? Promise.resolve([]) : this.deadlines(ymd(from), ymd(to)),
+        this.dayNotes(ymd(from), ymd(to)),
       ]);
       if (ask !== this.seq) return; // a newer range was asked meanwhile
       this.events = r.events;
       this.tasks = tasks;
+      this.dayPaths = Object.fromEntries(days.map((d) => [d.day, d.path]));
+      this.daySlots = this.isHidden(DAYS, "Daily notes") ? [] : days.flatMap((d) => d.slots.map((s) => ({
+        uid: `day:${d.path}:${s.line}`, summary: s.title, start: `${d.day}T${s.start}`, end: `${d.day}T${s.end > s.start ? s.end : s.start}`,
+        all_day: false, recurring: false, free: true, calendar: DAYS, calendar_name: "Daily note", writable: false, day: { path: d.path, line: s.line },
+      } satisfies Ev)));
       this.error = "";
     } catch (e) {
       if (ask === this.seq) this.error = (e as Error).message;
     } finally {
       if (ask === this.seq) this.loading = false;
     }
+  }
+
+  /** Days' notes need plugin API v41 (`atlas.dayNotes` / `atlas.dayNote`); an older Atlas shows neither the layer nor
+   *  the days' note buttons. */
+  get canDays(): boolean { return typeof (this.atlas as Partial<PluginApi>).dayNotes === "function"; }
+  /** The days of the range that have a note, with their timed lines; empty on an older Atlas or a failure. */
+  private async dayNotes(from: string, to: string) {
+    if (!this.canDays) return [];
+    try { return await this.atlas.dayNotes(from, to); } catch { return []; }
+  }
+  /** A day's note opened, made first from the vault's log template when it does not exist yet. */
+  async openDay(d: Date): Promise<void> {
+    try {
+      const r = await this.atlas.dayNote(ymd(d));
+      this.atlas.open(r.path);
+      if (r.created) { this.dayPaths = { ...this.dayPaths, [ymd(d)]: r.path }; }
+    } catch (e) { this.toast(`The day's note did not open: ${(e as Error).message}`, "error"); }
   }
 
   /** The core's deadlines between two days (open tasks with 📅 or ⏳, notes with `due:`) as all-day items; the deadline
@@ -189,7 +216,7 @@ export class Cal {
   }
 
   /** Every item of the range: the events, then the layer's tasks. */
-  shownEvents(): Ev[] { return this.tasks.length ? [...this.events, ...this.tasks] : this.events; }
+  shownEvents(): Ev[] { return this.tasks.length || this.daySlots.length ? [...this.events, ...this.tasks, ...this.daySlots] : this.events; }
 
   // ----- tasks into the calendar (DESIGN-calendar-tasks-nudges §2.3)
 

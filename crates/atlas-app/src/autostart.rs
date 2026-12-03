@@ -18,8 +18,20 @@ pub fn apply(on: bool) {
 
 #[cfg(all(unix, not(target_os = "macos")))]
 fn write(on: bool, exe: &Path) -> std::io::Result<()> {
-    let dir = std::env::var_os("XDG_CONFIG_HOME").map(PathBuf::from).or_else(|| std::env::var_os("HOME").map(|h| PathBuf::from(h).join(".config")));
+    let var = |k: &str| std::env::var_os(k).filter(|v| !v.is_empty()).map(PathBuf::from);
+    let home_config = || var("HOME").map(|h| h.join(".config"));
+    // in a Flatpak, XDG_CONFIG_HOME is the sandbox's own (~/.var/app/<id>/config), which the session never reads: the
+    // entry goes to the host's (Flatpak passes it as HOST_XDG_CONFIG_HOME) and starts the app through `flatpak run`
+    let flatpak = std::env::var("FLATPAK_ID").ok().filter(|id| !id.is_empty());
+    let dir = match flatpak {
+        Some(_) => var("HOST_XDG_CONFIG_HOME").or_else(home_config),
+        None => var("XDG_CONFIG_HOME").or_else(home_config),
+    };
     let Some(dir) = dir else { return Ok(()) };
+    if flatpak.is_some() {
+        // the entry earlier versions wrote inside the sandbox, never read
+        let _ = var("XDG_CONFIG_HOME").map(|d| std::fs::remove_file(d.join("autostart/atlas.desktop")));
+    }
     let file = dir.join("autostart").join("atlas.desktop");
     if !on {
         return match std::fs::remove_file(&file) {
@@ -28,7 +40,10 @@ fn write(on: bool, exe: &Path) -> std::io::Result<()> {
         };
     }
     std::fs::create_dir_all(file.parent().unwrap())?;
-    let text = desktop_entry(exe);
+    let text = match &flatpak {
+        Some(id) => desktop_entry_with(&format!("flatpak run --command=atlas-app {id}"), Some(id)),
+        None => desktop_entry(exe),
+    };
     if std::fs::read_to_string(&file).is_ok_and(|t| t == text) {
         return Ok(());
     }
@@ -39,8 +54,19 @@ fn write(on: bool, exe: &Path) -> std::io::Result<()> {
 #[cfg_attr(any(windows, target_os = "macos"), allow(dead_code))]
 fn desktop_entry(exe: &Path) -> String {
     let quoted = format!("\"{}\"", exe.display().to_string().replace('\\', "\\\\").replace('"', "\\\""));
+    desktop_entry_with(&quoted, None)
+}
+
+/// The entry for a command line already quoted; a Flatpak's names its app (its icon, and `X-Flatpak` so the session
+/// knows whose it is).
+#[cfg_attr(any(windows, target_os = "macos"), allow(dead_code))]
+fn desktop_entry_with(command: &str, flatpak: Option<&str>) -> String {
+    let (icon, mark) = match flatpak {
+        Some(id) => (id, format!("X-Flatpak={id}\n")),
+        None => ("atlas", String::new()),
+    };
     format!(
-        "[Desktop Entry]\nType=Application\nName=Atlas\nComment=Atlas in the tray: schedules and notifications from the start of the session\nExec={quoted} {BACKGROUND}\nIcon=atlas\nTerminal=false\nX-GNOME-Autostart-enabled=true\nX-KDE-autostart-after=panel\n"
+        "[Desktop Entry]\nType=Application\nName=Atlas\nComment=Atlas in the tray: schedules and notifications from the start of the session\nExec={command} {BACKGROUND}\nIcon={icon}\nTerminal=false\nX-GNOME-Autostart-enabled=true\nX-KDE-autostart-after=panel\n{mark}"
     )
 }
 
@@ -89,5 +115,8 @@ mod tests {
         let e = super::desktop_entry(std::path::Path::new("/opt/My Apps/atlas-app"));
         assert!(e.contains("Exec=\"/opt/My Apps/atlas-app\" --background\n"), "{e}");
         assert!(e.starts_with("[Desktop Entry]\nType=Application\n"));
+        let f = super::desktop_entry_with("flatpak run --command=atlas-app org.example.Atlas", Some("org.example.Atlas"));
+        assert!(f.contains("Exec=flatpak run --command=atlas-app org.example.Atlas --background\n"), "{f}");
+        assert!(f.contains("Icon=org.example.Atlas\n") && f.ends_with("X-Flatpak=org.example.Atlas\n"), "{f}");
     }
 }

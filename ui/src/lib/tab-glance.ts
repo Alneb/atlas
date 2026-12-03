@@ -6,7 +6,8 @@
 // the cards (names, no previews), never each tab passed over — a PDF or an editor drawn, or a sleeping tab woken, at
 // every step was what made the glance slow. Esc goes back. Each card: the tab's icon, its name (with the folder when
 // another tab has the same name), where it is, and for a terminal the title its program set or its last line —
-// several Claude tabs are otherwise all "Claude". A card can be clicked.
+// several Claude tabs are otherwise all "Claude". A card can be clicked. The cards wrap into rows that fit the window
+// (one column on a phone) instead of one strip scrolled sideways; the arrow keys move among them while Ctrl is held.
 import type { DockviewApi } from "dockview-core";
 import { tabs } from "./tabs.svelte";
 import { iconSvg } from "./icons";
@@ -46,7 +47,9 @@ export function glanceOrder(d: DockviewApi): string[] {
   return [...seen, ...here.filter((id) => !seen.includes(id))];
 }
 
-let state: { ids: string[]; at: number; el: HTMLElement | null; timer: ReturnType<typeof setTimeout>; rest?: ReturnType<typeof setTimeout>; show: () => void; pick: (i: number) => void } | null = null;
+let state: { ids: string[]; at: number; el: HTMLElement | null; timer: ReturnType<typeof setTimeout>; rest?: ReturnType<typeof setTimeout>; show: () => void; pick: (i: number) => void;
+  /** the dock's own title for a tab the tab list does not hold (a plugin's pane, a page): never its bare id */
+  titleOf: (id: string) => string } | null = null;
 
 /** Ctrl+Tab (+1) or Ctrl+Shift+Tab (-1) while the glance is open or to open it. */
 export function glance(d: DockviewApi, step: 1 | -1): void {
@@ -66,10 +69,19 @@ export function glance(d: DockviewApi, step: 1 | -1): void {
   if (ids.length < 2) return;
   const from = ids[0];
   glancing = true;
-  state = { ids, at: step === 1 ? 1 : ids.length - 1, el: null, timer: setTimeout(draw, DRAW_MS), show: showSoon, pick: (i) => { if (state) { state.at = i; finish(true); } } };
+  state = { ids, at: step === 1 ? 1 : ids.length - 1, el: null, timer: setTimeout(draw, DRAW_MS), show: showSoon, pick: (i) => { if (state) { state.at = i; finish(true); } },
+    titleOf: (id) => d.getPanel(id)?.title || id.replace(/^(plugin|page):/, "") };
   showSoon();
   const up = (e: KeyboardEvent) => { if (e.key === "Control") finish(true); };
   const esc = (e: KeyboardEvent) => {
+    const move = arrowStep(e.key);
+    if (move && state) {
+      e.preventDefault(); e.stopPropagation();
+      state.at = (state.at + move + state.ids.length) % state.ids.length;
+      state.show();
+      draw();
+      return;
+    }
     if (e.key !== "Escape") return;
     e.preventDefault(); e.stopPropagation();
     finish(false);
@@ -94,6 +106,16 @@ export function glance(d: DockviewApi, step: 1 | -1): void {
   window.addEventListener("blur", end);
 }
 
+/** How far an arrow key moves the choice: one card left or right, one row up or down (the cards in the first row). */
+function arrowStep(key: string): number {
+  if (key === "ArrowRight") return 1;
+  if (key === "ArrowLeft") return -1;
+  if (key !== "ArrowDown" && key !== "ArrowUp") return 0;
+  const cards = [...(state?.el?.querySelectorAll<HTMLElement>(".glance-card") ?? [])];
+  const perRow = Math.max(1, cards.filter((c) => c.offsetTop === cards[0]?.offsetTop).length);
+  return key === "ArrowDown" ? perRow : -perRow;
+}
+
 /** What tells one terminal (one shell, one Claude) from another: the title its program set, else its last line above
  *  the cursor's (the cursor's own is the prompt, the same in every shell). */
 function terminalLine(id: string): string | undefined {
@@ -112,6 +134,9 @@ function draw(): void {
     el.dataset.testid = "tab-glance";
     el.setAttribute("role", "listbox");
     el.setAttribute("aria-label", "Tabs of this split, most recent first");
+    const head = document.createElement("div");
+    head.className = "glance-head";
+    head.textContent = `${state.ids.length} tabs · most recent first · Tab or the arrows to move · Esc stays`;
     for (const id of state.ids) {
       const t = items.find((x) => x.id === id);
       const card = document.createElement("div");
@@ -120,7 +145,8 @@ function draw(): void {
       const title = document.createElement("div");
       title.className = "glance-title";
       if (t) title.innerHTML = iconSvg(t.icon, 13);
-      title.append(` ${t?.title ?? id}`);
+      else title.innerHTML = iconSvg("file", 13);
+      title.append(` ${t?.title ?? state.titleOf(id)}`);
       if (t?.hint) { const h = document.createElement("span"); h.className = "glance-hint"; h.textContent = ` ${t.hint}`; title.append(h); }
       const where = document.createElement("div");
       where.className = "glance-where";
@@ -133,10 +159,11 @@ function draw(): void {
       card.addEventListener("mousedown", (e) => { e.preventDefault(); state?.pick(i); });
       el.append(card);
     }
+    el.prepend(head);
     document.body.append(el);
     state.el = el;
   }
-  [...state.el.children].forEach((c, i) => {
+  [...state.el.querySelectorAll(".glance-card")].forEach((c, i) => {
     c.classList.toggle("chosen", i === state!.at);
     c.setAttribute("aria-selected", String(i === state!.at));
     if (i === state!.at) (c as HTMLElement).scrollIntoView({ block: "nearest", inline: "nearest" });

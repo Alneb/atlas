@@ -8,6 +8,19 @@ import type { PluginApi } from "../../../../../ui/src/lib/plugin-api";
 import { mountChat } from "../../../../../ui/src/lib/agent-chat/chat";
 import type { ChatSource, Control, Piece } from "../../../../../ui/src/lib/agent-chat/types";
 import { splitRef, withProfile } from "../../../../../ui/src/lib/agent-chat/profiles";
+import { parseAskForm } from "./ask-form";
+
+/** omp's `ask` tool carries its question as an HTML form (`arguments.html`); the shared chat renders a `questions`
+ *  array, so each ask block is given one parsed from its form (ask-form.ts). The html is kept for anything else. */
+function withAskQuestions(p: Piece): Piece {
+  for (const e of p.entries ?? []) for (const b of e.blocks ?? []) {
+    if (b.kind === "tool" && b.name === "ask" && b.input && typeof b.input.html === "string" && !Array.isArray(b.input.questions)) {
+      const questions = parseAskForm(b.input.html);
+      if (questions) b.input = { ...b.input, questions };
+    }
+  }
+  return p;
+}
 
 /** omp's own commands, offered after `/` (typed into its terminal). */
 const BUILT_IN: [string, string][] = [
@@ -44,7 +57,7 @@ export default async function view(host: HTMLElement, atlas: PluginApi): Promise
     commands: BUILT_IN.map(([name, hint]) => ({ name, hint })),
     read: async (from, tail, wait) => {
       if (!tab && !id) return { id: "", size: 0, length: 0, skipped: 0, restart: false, more: false, entries: [] };
-      return (await atlas.helper.call("transcript", { ...(tab ? { tab } : { id }), settings, from, tail, wait }, { timeout: 30 })) as Piece;
+      return withAskQuestions((await atlas.helper.call("transcript", { ...(tab ? { tab } : { id }), settings, from, tail, wait }, { timeout: 30 })) as Piece);
     },
     send: link && tab ? (text) => control("prompt", { text }) : undefined,
     controls: (p) => {

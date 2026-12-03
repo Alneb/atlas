@@ -21,6 +21,8 @@ export interface Ev {
   answer?: Answer | "NEEDS-ACTION";
   /** a row of the Tasks & deadlines layer drawn as an all-day item (not an event: no uid on a server) */
   task?: TaskRow;
+  /** a timed line of a day's note (`- 10:00–11:00 Seminar`), of the Daily notes layer: opens the note at its line */
+  day?: { path: string; line: number };
 }
 /** A deadline as the core's `from: deadlines` view gives it (a task with its line, or a note with `due:`). */
 export interface TaskRow { path: string; line: number | null; title: string; date: string; done: boolean | null; props: Record<string, string> }
@@ -34,6 +36,8 @@ export interface EventInfo {
 }
 /** The layer of the core's deadlines, kept like a calendar's visibility. */
 export const TASKS = "tasks";
+/** The layer of the days' notes (plugin API v41 `atlas.dayNotes`): their timed lines as events, a mark on each day. */
+export const DAYS = "days";
 export type Answer = "ACCEPTED" | "TENTATIVE" | "DECLINED";
 
 /** The online meeting's join link (Teams, Zoom, Meet, Webex, Jitsi), from where an invitation puts it: the location,

@@ -15,7 +15,8 @@
 
   let { only }: { only?: string } = $props();
 
-  const lists = $derived(accountLists(only));
+  // on a plugin's page, the account lists its own section draws (`hidden`) are left to it
+  const lists = $derived(accountLists(only).filter((l) => !only || !l.setting.hidden));
   // the records field of each list, with its secrets' names (asked once per plugin reload)
   let forms = $state<Record<string, RecordsField>>({});
   const keyOf = (l: AccountList) => `${l.plugin.id}/${l.setting.key}`;

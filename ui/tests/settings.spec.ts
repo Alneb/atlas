@@ -21,7 +21,7 @@ test("the overview maps areas to pages; a page has features to try and its optio
   await openSettings(page);
   await nav(page).getByRole("button", { name: "Overview" }).click();
   const cards = page.getByRole("region", { name: "Areas" }).locator(".card");
-  await expect(cards.filter({ hasText: "References & PDF" })).toBeVisible();
+  await expect(cards.filter({ hasText: "PDF reader" })).toBeVisible();
   await cards.filter({ hasText: "Terminal & agents" }).click();
   await expect(page.locator('article[data-page="terminal"]')).toBeVisible();
   // a feature with its shortcut, runnable from here
@@ -29,7 +29,7 @@ test("the overview maps areas to pages; a page has features to try and its optio
   await expect(feats.getByRole("button", { name: /AI agent terminal/ })).toContainText("Super");
   await expect(page.getByText("Where the terminal panel docks")).toBeVisible();
   // every page reachable from the sidebar draws without an error
-  for (const name of ["Appearance", "Writing", "Home & Today", "Code", "Files & search", "References & PDF", "Drawing", "Keyboard", "Plugins", "Automation", "Advanced"]) {
+  for (const name of ["Appearance", "Notifications", "Writing", "Home & Today", "Code", "Files & search", "PDF reader", "Drawing", "Keyboard", "Plugins", "Automation", "Advanced"]) {
     await nav(page).getByRole("button", { name: new RegExp(`^${name.replace(/[&]/g, "\\$&")}`) }).click();
     await expect(page.locator("main article h2")).toContainText(name);
   }

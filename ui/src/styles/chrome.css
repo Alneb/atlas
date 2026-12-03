@@ -96,19 +96,27 @@
 /* a link to no file yet: the editor's unresolved colour (markdown.css .is-unresolved) */
 .hover-preview .preview-body.preview-missing { color: var(--red); opacity: .85; word-break: normal; }
 
-/* lib/tab-glance.ts: Ctrl+Tab over the focused split's tabs, most recent first — a strip of names over the top; the pane
-   behind shows the chosen tab itself */
-.tab-glance { position: fixed; z-index: 96; left: 50%; top: 56px; transform: translateX(-50%); max-width: 92vw; display: flex; gap: 6px; padding: 8px;
-  overflow-x: auto; border-radius: 12px; background: var(--bg-elev); border: 1px solid var(--border-strong); box-shadow: var(--shadow-pop); }
-.tab-glance .glance-card { flex: none; max-width: 220px; min-width: 120px; border-radius: 8px; border: 2px solid transparent; background: var(--bg); padding: 6px 10px; }
-.tab-glance .glance-card.chosen { border-color: var(--accent); }
-.tab-glance .glance-title { font-size: calc(12.5px * var(--ui-scale, 1)); color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.tab-glance .glance-where { font-size: calc(11px * var(--ui-scale, 1)); color: var(--text-faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; direction: rtl; text-align: left; }
+/* lib/tab-glance.ts: Ctrl+Tab over the focused split's tabs, most recent first — cards in rows that fit the window (they
+   wrap, never a strip scrolled sideways; one column on a phone); the pane behind shows the chosen tab itself */
+.tab-glance { position: fixed; z-index: 96; left: 50%; top: 56px; transform: translateX(-50%); width: max-content; max-width: min(92vw, 1040px);
+  max-height: min(72vh, 680px); overflow-y: auto; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; padding: 10px 12px 12px;
+  border-radius: 14px; background: var(--bg-elev); border: 1px solid var(--border-strong); box-shadow: var(--shadow-pop); }
+.tab-glance .glance-head { flex: 1 0 100%; text-align: center; font-size: calc(11px * var(--ui-scale, 1)); color: var(--text-faint); padding-bottom: 2px; }
+.tab-glance .glance-card { flex: 0 1 auto; width: calc(210px * var(--ui-scale, 1)); min-width: 0; border-radius: 9px; border: 2px solid var(--border);
+  background: var(--bg); padding: 7px 10px 8px; cursor: pointer; }
+.tab-glance .glance-card:hover { border-color: var(--border-strong); }
+.tab-glance .glance-card.chosen { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, var(--bg)); }
+.tab-glance .glance-title { font-size: calc(12.5px * var(--ui-scale, 1)); font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tab-glance .glance-where { font-size: calc(11px * var(--ui-scale, 1)); color: var(--text-faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; direction: rtl; text-align: left; margin-top: 2px; }
 .tab-glance .glance-card.chosen .glance-title { color: var(--accent-strong); }
-.tab-glance .glance-card { cursor: pointer; }
 .tab-glance .glance-title svg { vertical-align: -2px; color: var(--text-muted); }
-.tab-glance .glance-hint { color: var(--text-faint); }
-.tab-glance .glance-screen { margin-top: 3px; font-family: var(--font-mono, monospace); font-size: calc(10.5px * var(--ui-scale, 1)); color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tab-glance .glance-card.chosen .glance-title svg { color: var(--accent-strong); }
+.tab-glance .glance-hint { color: var(--text-faint); font-weight: 400; }
+.tab-glance .glance-screen { margin-top: 4px; font-family: var(--font-mono, monospace); font-size: calc(10.5px * var(--ui-scale, 1)); color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 560px) {
+  .tab-glance { top: 12px; width: calc(100vw - 24px); }
+  .tab-glance .glance-card { width: 100%; }
+}
 
 /* lib/image-peek.ts: a picture shown large while Ctrl is held over it (click-through: being within it keeps it, lib/image-peek.ts) */
 .image-peek { position: fixed; inset: 0; margin: auto; z-index: 95; max-width: 86vw; max-height: 86vh; object-fit: contain; pointer-events: none;

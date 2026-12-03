@@ -37,6 +37,10 @@ subscriptions; invitations answered from the Email plugin; and tools for agents.
   local account's heading in the side panel adds another (`<folder>/<name>.ics`); a file dropped in the folder shows up
   within a minute. A write replaces the file atomically (a temporary file renamed over it) and keeps its own name
   (`X-WR-CALNAME`), colour (`X-APPLE-CALENDAR-COLOR`) and time zones. A read-only file is a read-only calendar.
+- **Day notes on the calendar** (Atlas with plugin API 41): a note button on every day (week, day, month) opens that
+  day's note — the one the capture box writes into — made from the vault's log template when missing; marked when the
+  day has one. The **Daily notes** layer (under "In the vault") draws the note's timed lines, `- 10:00–11:00 Seminar`,
+  among the day's events; a click opens the note at that line.
 - **Tasks on the calendar** (the Tasks & deadlines layer): open tasks with a `📅` (or `⏳`) date and notes with
   `due:` are drawn as event blocks in the layer's colour with a tick box in front. Their card and their right-click
   menu offer **Done** (ticked as Home ticks), **Time-block…** and **Delete the task**, which removes the task's line

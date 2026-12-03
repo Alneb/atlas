@@ -155,24 +155,93 @@ pub fn piece(file: &Path, from: u64) -> std::io::Result<Value> {
     Ok(out)
 }
 
-/// "working" for the person's own message (not a tool's answer, not Claude Code's bookkeeping), "idle" for the end of a
-/// turn; None for every other line.
+/// "working" for the person's own message (not a tool's answer, not Claude Code's bookkeeping) and for a reply of
+/// Claude's, "idle" for the end of a turn; None for every other line.
 fn turn_mark(v: &Value) -> Option<&'static str> {
     if v["type"] == "system" && v["subtype"] == "turn_duration" && v["isSidechain"] != true {
         return Some("idle");
     }
     let e = entry(v)?;
+    if e["role"] == "assistant" {
+        // Claude answering (a background task's notice starts no turn by itself): not an interrupted turn's placeholder
+        return (v["isSidechain"] != true && v_main(&v["message"])).then_some("working");
+    }
     if e["role"] != "user" {
         return None;
     }
     let said = e["blocks"][0]["text"].as_str().unwrap_or_default().trim_start();
     if said.starts_with("[Request interrupted") {
         Some("idle") // Escape: the turn is over
-    } else if said.starts_with("<command-name>") || said.starts_with("<local-command") || said.starts_with("<bash-") {
-        None // a slash command or a `!` command typed in the terminal: no turn of Claude's
+    } else if ["<command-name>", "<local-command", "<bash-", "<task-notification>"].iter().any(|p| said.starts_with(p)) {
+        // a slash command or a `!` command typed in the terminal: no turn of Claude's; the harness's notice: a turn only
+        // once Claude answers it (one left unanswered when the session ended kept the bar on)
+        None
     } else {
         Some("working")
     }
+}
+
+/// Whether a turn is going now (the view's working bar), from the newer of two witnesses: the transcript's last word on
+/// it (its tail, `turn_mark`) and the tab's hook file (`hook`: Claude Code's own event and when it was written; the
+/// plugin's `session_report` hooks). Both are needed: an Esc writes "[Request interrupted…" and fires no Stop hook; a
+/// session ended mid-turn writes no line that ends it, only its SessionEnd hook.
+pub fn turn_now(file: &Path, id: &str, hook: Option<(Value, std::time::SystemTime)>) -> Option<&'static str> {
+    let said = last_mark(file);
+    let heard = hook.filter(|(v, _)| v["session_id"] == id).and_then(|(v, at)| {
+        let ms = at.duration_since(std::time::UNIX_EPOCH).ok()?.as_millis() as i64;
+        Some((hook_turn(&v)?, ms))
+    });
+    match (said, heard) {
+        (Some((a, at)), Some((b, heard_at))) => Some(if at.is_some_and(|t| t >= heard_at) { a } else { b }),
+        (Some((a, _)), None) => Some(a),
+        (None, h) => h.map(|(b, _)| b),
+    }
+}
+
+/// The transcript's last turn mark in its final 256 KB, with its time (ms since 1970) when the line has one.
+fn last_mark(file: &Path) -> Option<(&'static str, Option<i64>)> {
+    let mut f = std::fs::File::open(file).ok()?;
+    let len = f.metadata().ok()?.len();
+    let start = len.saturating_sub(256 * 1024);
+    f.seek(SeekFrom::Start(start)).ok()?;
+    let mut buf = Vec::new();
+    f.read_to_end(&mut buf).ok()?;
+    let text = String::from_utf8_lossy(&buf);
+    // from the middle of a line: that piece is no line
+    let text = if start > 0 { text.split_once('\n').map_or("", |(_, rest)| rest) } else { &text };
+    text.lines().rev().filter_map(|l| serde_json::from_str::<Value>(l).ok()).find_map(|v| {
+        let m = turn_mark(&v)?;
+        Some((m, v["timestamp"].as_str().and_then(millis)))
+    })
+}
+
+/// What a hook's event says of the turn: a message taken or a tool about to run, going; the turn or the session over,
+/// or Claude Code waiting for the person (its idle notice), not; anything else (a permission asked) says nothing.
+pub fn hook_turn(v: &Value) -> Option<&'static str> {
+    match v["hook_event_name"].as_str()? {
+        "UserPromptSubmit" | "PreToolUse" => Some("working"),
+        "Stop" | "SessionEnd" => Some("idle"),
+        "Notification" => {
+            let idle = v["notification_type"] == "idle_prompt" || v["message"].as_str().is_some_and(|m| m.contains("waiting for your input"));
+            idle.then_some("idle")
+        }
+        _ => None,
+    }
+}
+
+/// `2026-12-02T07:07:07.123Z` (Claude Code's UTC times) → ms since 1970; None for any other shape.
+fn millis(t: &str) -> Option<i64> {
+    let n = |r: std::ops::Range<usize>| t.get(r)?.parse::<i64>().ok();
+    let (y, mo, d, h, mi, s) = (n(0..4)?, n(5..7)?, n(8..10)?, n(11..13)?, n(14..16)?, n(17..19)?);
+    let frac = t.get(19..).filter(|r| r.starts_with('.')).map(|r| r[1..].trim_end_matches('Z'));
+    let ms = frac.map_or(Some(0), |f| format!("{:0<3}", &f[..f.len().min(3)]).parse::<i64>().ok())?;
+    // days from 1970-01-01 (Howard Hinnant's days_from_civil)
+    let y = if mo <= 2 { y - 1 } else { y };
+    let era = y.div_euclid(400);
+    let yoe = y - era * 400;
+    let doy = (153 * (mo + if mo > 2 { -3 } else { 9 }) + 2) / 5 + d - 1;
+    let days = era * 146_097 + yoe * 365 + yoe / 4 - yoe / 100 + doy - 719_468;
+    Some(((days * 24 + h) * 60 + mi) * 60_000 + s * 1000 + ms)
 }
 
 /// A reply that counts for the context: not a synthetic one (an interrupted turn's placeholder has no real usage).
@@ -329,6 +398,40 @@ mod tests {
         assert_eq!(piece(&file, 0).unwrap()["turn"], "idle", "Escape ends it");
         write(&[json!({ "type": "system", "subtype": "turn_duration" }), user("<command-name>/model</command-name>")]);
         assert_eq!(piece(&file, 0).unwrap()["turn"], "idle", "a slash command is no turn");
+        let end = json!({ "type": "system", "subtype": "turn_duration" });
+        let notice = user("<task-notification>\n<task-id>b1</task-id>\n<status>stopped</status>\n</task-notification>");
+        write(&[end.clone(), notice.clone()]);
+        assert_eq!(piece(&file, 0).unwrap()["turn"], "idle", "a notice nobody answered is no turn");
+        let reply = json!({ "type": "assistant", "timestamp": "t", "uuid": "a", "message": { "role": "assistant", "model": "claude-opus-5-5", "content": [{ "type": "text", "text": "The task stopped." }] } });
+        write(&[end.clone(), notice, reply.clone()]);
+        assert_eq!(piece(&file, 0).unwrap()["turn"], "working", "Claude answering it is");
+        write(&[reply, end]);
+        assert_eq!(piece(&file, 0).unwrap()["turn"], "idle");
+    }
+
+    #[test]
+    fn the_newer_of_the_transcript_and_claude_codes_hooks_says_the_turn() {
+        assert_eq!(millis("1970-01-01T00:00:01.5Z"), Some(1500));
+        assert_eq!(millis("2026-12-02T07:07:07.123Z"), Some(1_796_195_227_123));
+        assert_eq!(millis("2000-03-01T00:00:00Z"), Some(951_868_800_000));
+        let t = tempfile::tempdir().unwrap();
+        let file = t.path().join("x.jsonl");
+        let at = |ms: u64| std::time::UNIX_EPOCH + std::time::Duration::from_millis(ms);
+        let hook = |e: &str, ms: u64| Some((json!({ "session_id": A, "hook_event_name": e }), at(ms)));
+        let user = json!({ "type": "user", "timestamp": "1970-01-01T00:00:10Z", "uuid": "u", "message": { "role": "user", "content": "Go" } });
+        std::fs::write(&file, format!("{user}\n")).unwrap();
+        assert_eq!(turn_now(&file, A, None), Some("working"));
+        assert_eq!(turn_now(&file, A, hook("SessionEnd", 20_000)), Some("idle"), "the session ended mid-turn");
+        assert_eq!(turn_now(&file, A, hook("Stop", 5_000)), Some("working"), "an older hook says nothing new");
+        assert_eq!(turn_now(&file, "other", hook("SessionEnd", 20_000)), Some("working"), "another conversation's hook");
+        let esc = json!({ "type": "user", "timestamp": "1970-01-01T00:00:30Z", "uuid": "e", "message": { "role": "user", "content": "[Request interrupted by user]" } });
+        std::fs::write(&file, format!("{user}\n{esc}\n")).unwrap();
+        assert_eq!(turn_now(&file, A, hook("PreToolUse", 20_000)), Some("idle"), "Esc fires no Stop hook");
+        let idle = Some((json!({ "session_id": A, "hook_event_name": "Notification", "notification_type": "idle_prompt" }), at(40_000)));
+        std::fs::write(&file, format!("{user}\n")).unwrap();
+        assert_eq!(turn_now(&file, A, idle), Some("idle"), "Claude Code waiting for the person");
+        let asked = Some((json!({ "session_id": A, "hook_event_name": "Notification", "notification_type": "permission_prompt" }), at(40_000)));
+        assert_eq!(turn_now(&file, A, asked), Some("working"), "a permission asked says nothing");
     }
 
     #[test]

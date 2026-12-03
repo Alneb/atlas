@@ -4,7 +4,7 @@
 title = "Claude"
 description = "Claude Code sessions in the terminal, their conversation rendered with its formulas (Super+Alt+K), and the plan's usage (5-hour session, week) in the status bar"
 icon = "claude"
-version = "0.11.4"
+version = "0.11.8"
 api = 16
 
 [[agent]]
@@ -17,8 +17,10 @@ new_session = ["--session-id", "{session}"]
 resume_session = ["--resume", "{session}"]
 session_file = "{account:~/.claude}/projects/*/{session}.jsonl"
 # Claude Code moves a conversation to a new id on /clear (and may on a resume): its SessionStart hook writes the id it
-# now has to the tab's report file, so the tab resumes that conversation after a restart (merged with the account's own hooks)
-session_report = ["--settings", '{"hooks":{"SessionStart":[{"hooks":[{"type":"command","command":"cat > \"$ATLAS_SESSION_REPORT\""}]}]}}']
+# now has to the tab's report file, so the tab resumes that conversation after a restart (merged with the account's own hooks).
+# The turn's own events go to `<tab>.turn` beside it — a message taken, a tool about to run, the turn over, the session
+# ended, Claude Code waiting for the person — the rendered view's working bar from Claude Code itself (helper: hook_turn)
+session_report = ["--settings", '{"hooks":{"SessionStart":[{"hooks":[{"type":"command","command":"cat > \"$ATLAS_SESSION_REPORT\""}]}],"UserPromptSubmit":[{"hooks":[{"type":"command","command":"cat > \"${ATLAS_SESSION_REPORT%.json}.turn\""}]}],"PreToolUse":[{"hooks":[{"type":"command","command":"cat > \"${ATLAS_SESSION_REPORT%.json}.turn\""}]}],"Stop":[{"hooks":[{"type":"command","command":"cat > \"${ATLAS_SESSION_REPORT%.json}.turn\""}]}],"SessionEnd":[{"hooks":[{"type":"command","command":"cat > \"${ATLAS_SESSION_REPORT%.json}.turn\""}]}],"Notification":[{"hooks":[{"type":"command","command":"cat > \"${ATLAS_SESSION_REPORT%.json}.turn\""}]}]}}']
 commit_marks = ["co-authored-by: claude", "noreply@anthropic.com"]
 send_selection = "@{path}#L{from}-{to} "
 # the settings below that become Claude Code's own options when set (a profile's or the plugin's)

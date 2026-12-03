@@ -4,6 +4,7 @@ use crate::app::{Capture, Phase, Popup, Theme, Vault, FLOAT_HEIGHT, FLOAT_WIDTH,
 use crate::complete::Names;
 use egui::{self, Event, Key, Modifiers, ViewportCommand, ViewportId};
 use std::path::PathBuf;
+use std::time::Duration;
 
 struct Harness {
     ctx: egui::Context,
@@ -198,9 +199,16 @@ fn super_is_the_vault_key() {
 #[test]
 fn closes_when_another_window_takes_the_focus() {
     let mut h = Harness::new(two_vaults(), "");
+    h.cap.focus_grace = Duration::ZERO;
     h.focused = Some(false);
     h.frame(vec![]);
     assert!(h.closed(), "it had the focus, then lost it");
+    // right after opening, a loss is the opening's own: the focus is asked back and the box stays
+    let mut early = Harness::new(two_vaults(), "");
+    early.focused = Some(false);
+    early.frame(vec![]);
+    assert!(!early.closed(), "lost in its first moments: kept");
+    assert!(early.commands.iter().any(|c| matches!(c, ViewportCommand::Focus)), "the focus asked back");
     let mut never = Harness::focused(two_vaults(), "", Some(false));
     never.frame(vec![]);
     assert!(!never.closed(), "a window that never had the focus stays (a new window may start unfocused)");
@@ -440,6 +448,7 @@ fn the_text_comes_back_after_the_box_closed_unsent_and_goes_once_saved() {
     };
     let mut h = reopen(vaults.clone());
     h.typed("call the lab");
+    h.cap.focus_grace = Duration::ZERO;
     h.focused = Some(false);
     h.frame(vec![]);
     assert!(h.closed(), "a notification took the focus");

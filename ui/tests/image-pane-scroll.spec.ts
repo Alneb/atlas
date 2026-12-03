@@ -37,3 +37,34 @@ test("a long picture opens at its width from the top; the wheel scrolls it and s
   expect((await box()).top).toBeLessThan(40);
   await request.post(`/api/fs/trash?path=${encodeURIComponent("pictures/long-shot.png")}`, { headers: H });
 });
+
+test("a sideways swipe on a picture with nothing to pan goes back; zoomed in, the same swipe pans it", async ({ page, request }) => {
+  expect((await request.put("/api/raw?path=pictures/swipe-shot.png", { headers: H, data: png(300, 200) })).ok()).toBe(true);
+  expect((await request.put("/api/file", { headers: H, data: { path: "notes/swipe-before.md", text: "# before\n" } })).ok()).toBe(true);
+  await page.goto("/");
+  await openFile(page, "swipe-before.md");
+  await openFile(page, "swipe-shot.png");
+  const frame = page.locator(".image-pane");
+  const img = frame.locator("img");
+  await expect.poll(() => img.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth)).toBe(300);
+  const swipe = (dx: number) => frame.evaluate((el, d) => {
+    const r = el.getBoundingClientRect();
+    for (let i = 0; i < 8; i++) el.dispatchEvent(new WheelEvent("wheel", { deltaX: d / 8, deltaY: 0, clientX: r.left + r.width / 2, clientY: r.top + r.height / 2, bubbles: true, cancelable: true }));
+  }, dx);
+  // zoomed in (a double-click: 100 % of a small picture is its fit; Ctrl+wheel past it): a swipe moves the picture
+  await frame.hover();
+  await page.keyboard.down("Control");
+  for (let i = 0; i < 12; i++) await page.mouse.wheel(0, -100);
+  await page.keyboard.up("Control");
+  const x0 = (await img.boundingBox())!.x;
+  await page.waitForTimeout(250); // a new gesture
+  await swipe(-300);
+  await expect.poll(async () => (await img.boundingBox())!.x).toBeGreaterThan(x0 + 20);
+  await expect(page.locator(".dv-tab.dv-active-tab")).toContainText("swipe-shot");
+  // back at fit: nothing to pan, the swipe is the app's Back
+  await frame.dblclick();
+  await page.waitForTimeout(250);
+  await swipe(-300);
+  await expect(page.locator(".dv-tab.dv-active-tab")).toContainText("swipe-before");
+  for (const p of ["pictures/swipe-shot.png", "notes/swipe-before.md"]) await request.post(`/api/fs/trash?path=${encodeURIComponent(p)}`, { headers: H });
+});

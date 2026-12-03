@@ -436,9 +436,11 @@ pub fn permissions(root: &Path, id: &str) -> Result<Permissions> {
 /// helpers' `atlas.html.clean` (untrusted HTML made safe for a frame: the mail reader's cleaner, for a feed's article).
 /// v40 `atlas.vaultRoot()` (the vault's folder on the machine running the core: a picture pasted into an agent's prompt
 /// is handed to the program by its path).
+/// v41 `atlas.dayNote(day)` / `atlas.dayNotes(from, to)` (a day's note made or found; the days with one and their timed
+/// lines: the Calendar's daily-note layer).
 /// The page's number must be the same (a test holds it). A manifest with a key this Atlas does not know and an `api`
 /// above it is refused with "update Atlas", not with the parser's error (`read_manifest`).
-pub const API_VERSION: u32 = 40;
+pub const API_VERSION: u32 = 41;
 
 /// `"1.2.3"` → `[1, 2, 3]` (missing parts are 0; anything after a non-digit part is ignored).
 fn version_parts(v: &str) -> [u64; 3] {

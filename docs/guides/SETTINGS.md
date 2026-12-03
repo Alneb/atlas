@@ -68,15 +68,16 @@ grouped by page, include matching **features** (with Try), and the box is focuse
 | page | options | features | panels | go further |
 |---|---|---|---|---|
 | Overview | — | palette, open file, capture, commands | cards per area: features with shortcuts, "N changed" | — |
-| Appearance | theme, colour scheme by day and by night (palette, palette_dark), contrast, shape, accent, text size, interface font, motion, e-ink screen and its full refresh, tabs, side panel, restore layout, tab preview, Ctrl+Tab, prose font/size/line height/width, code font/size, inline title, title heading renames the file | toggle theme, zoom, side panel, fullscreen, reset layout | live preview, CSS snippets | write a CSS snippet |
-| Writing | vim, format bar, math and link preview, task chips/suggestions/short forms, properties and their spec, completions, slash menu, folding, typewriter, **live editing between devices**, backlinks, LaTeX snippets, attachments, date names, strict line breaks, notes.* (capture, inbox, fleeting note template, templates folder, templates by name or folder, **default template**) | vim, New…, new note, cycle a line, properties panel / inline, kit, outline, graph | — | put a live view in a note (copies a ```` ```view ```` example) |
+| Appearance | theme, colour scheme by day and by night (palette, palette_dark), contrast, shape, accent, text size, interface font, motion, e-ink screen and its full refresh, tabs, side panel, restore layout, tab preview, Ctrl+Tab, prose font/size/line height/width, code font/size, inline title, the path bar | toggle theme, zoom, side panel, fullscreen, reset layout | live preview, CSS snippets | write a CSS snippet |
+| Notifications | notifications.* (system notifications, how long they stay, sources kept on this device) | — | — | — |
+| Writing | vim, the title heading renames the file, format bar, math and link preview, task chips/suggestions/short forms, properties and their spec, completions, slash menu, folding, typewriter, **live editing between devices**, backlinks, LaTeX snippets, attachments, date names, strict line breaks, notes.* (capture, inbox, fleeting note template, templates folder, templates by name or folder, **default template**) | vim, New…, new note, cycle a line, properties panel / inline, kit, outline, graph | — | put a live view in a note (copies a ```` ```view ```` example) |
 | Home & Today | home, focus, **daily log folder**, **daily log template**, activity.* | home, capture, edit FOCUS.md | — | reshape the home screen (opens Home.page) |
-| Code | autosave, tool bar, git gutter, line numbers, wrap, guides, minimap, breadcrumbs, lsp.* | problems, git, replace | — | — |
+| Code | autosave, tool bar, git gutter, line numbers, wrap, guides, minimap, lsp.* | problems, git, replace | — | — |
 | Files & search | ignore, index exclude, files.* | files, explorer, open file, search, history, open with, switch vault | open with | — |
 | Web | web.* (open links in **a tab**, a window or the browser; block ads — in web tabs too; filter lists) | open web page | sign-ins and site data (forget them) | — |
 | Sign-ins | — (the OpenID provider fields `plugins.oidc_*` are drawn by the panel) | — | one page for every way past a sign-in in front of a service, under "Which one do I need?": sessions kept from a sign-in gate (Authelia, Authentik…: hosts, since/until, the plugins using each, Forget, sign in ahead at an address); OpenID providers (renews, the plugins using each, Forget) and the vault's provider in plain words; keys that skip the gate (hosts and header only, the key in a password field, "key kept" after saving; hosts checked as the core does: `*.org` and `*` refused) | — |
 | Server | — (kept outside the vault: `~/.config/atlas/server.toml`) | — | this Atlas serving or not; sign-in (password / a sign-in gate / both), the gate's addresses and user header, plain HTTP, AI agents; the password; device tokens (made, shown once, revoked); signed-in browsers, sign out everywhere (docs/guides/SERVER.md) | — |
-| References & PDF | pdf.* (the references' own settings are the Catalog · Science plugin's) | References | — | — |
+| PDF reader | pdf.* (the references' own settings are the Catalog · Science plugin's) | References | — | — |
 | Drawing | draw.* (folder, Rnote commands, notepad, **a new drawing's pages**) | new drawing, export as SVG | — | — |
 | Terminal & agents | terminal.* | terminal, panel, Claude, send to Claude, move panel, new shell | — | — |
 | Keyboard | — | — | every command grouped (Atlas / plugins / workspace / server), filter, "only with a shortcut", rebind in place | turn a shell line into a command |
@@ -161,8 +162,8 @@ Settings had grown page by page: Plugins and automation shared one page while ev
 under a second "Plugins" heading, the OpenID sign-ins showed three times (Accounts, the same panel on that page, its
 three fields there), "Edit the file" stood loose at the nav's foot, and a plugin's row had a manifest icon beside its
 settings gear that looked like settings. Now: Accounts on top (every sign-in); General (Overview, Appearance,
-Keyboard); Working (Writing, Home & Today, Code, Files & search, Web, References & PDF, Drawing, Terminal & agents);
-Connections (AI agents, Vaults & sync, Sign-ins, Server); Plugins (the list, Automation, then each plugin's page, built-ins first); Advanced
+Notifications, Keyboard); Working (Writing, Home & Today, Code, Files & search, Web, PDF reader, Drawing, Terminal & agents,
+Automation); Connections (AI agents, Vaults & sync, Sign-ins, Server); Plugins (the list, then each plugin's page, built-ins first); Advanced
 (the settings file, rendering — on every host now, the rendering field only where it does something, by `x-hosts`).
 
 

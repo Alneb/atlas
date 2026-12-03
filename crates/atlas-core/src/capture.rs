@@ -387,12 +387,18 @@ pub fn attach_note(cfg: &Config, note: &str, today: chrono::NaiveDate) -> String
 /// Today's log, made from the log template when it is missing (the Home log card's one button: "create or edit the
 /// log"). Never rewrites one that is there; `create_new` so two doors making it at once never clobber each other.
 pub fn today_log(root: &Path, cfg: &Config, now: NaiveDateTime) -> Result<crate::api::TodayLog> {
-    let rel = day_log(cfg, now.date());
+    day_log_made(root, cfg, now.date(), now)
+}
+
+/// Any day's log, made from the log template when it is missing (a day clicked in the calendar), as `today_log`.
+pub fn day_log_made(root: &Path, cfg: &Config, day: chrono::NaiveDate, now: NaiveDateTime) -> Result<crate::api::TodayLog> {
+    let rel = day_log(cfg, day);
     let path = paths::safe_join(root, &rel)?;
     if path.exists() {
         return Ok(crate::api::TodayLog { path: rel, created: false });
     }
-    let text = crate::notes::daily_log_start(root, cfg, &now.format("%Y-%m-%d").to_string(), now);
+    // the template filled as on that day (its `{{date}}`, Templater's dates, the template rule's path), at this hour
+    let text = crate::notes::daily_log_start(root, cfg, &day.format("%Y-%m-%d").to_string(), day.and_time(now.time()));
     let created = vault_write::create(&path, text.as_bytes())? == vault_write::Created::New;
     Ok(crate::api::TodayLog { path: rel, created })
 }

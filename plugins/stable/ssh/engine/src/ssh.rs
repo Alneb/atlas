@@ -40,6 +40,8 @@ pub struct Settings {
     extra: Vec<String>,
     options: Vec<String>,
     persist: String,
+    /// the settings as they came, kept with an open session so a restarted helper can open it again
+    raw: Value,
 }
 
 impl Settings {
@@ -51,7 +53,12 @@ impl Settings {
             extra: s["extra"].as_array().map(|a| a.iter().filter_map(Value::as_str).map(str::trim).filter(|t| !t.is_empty()).map(str::to_string).collect()).unwrap_or_default(),
             options: text("options").map(|o| o.split_whitespace().map(str::to_string).collect()).unwrap_or_default(),
             persist: text("persist").unwrap_or_else(|| "yes".into()),
+            raw: s.clone(),
         }
+    }
+
+    pub fn raw(&self) -> &Value {
+        &self.raw
     }
 
     pub fn persist(&self) -> &str {

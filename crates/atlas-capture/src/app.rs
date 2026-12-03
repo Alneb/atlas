@@ -11,6 +11,9 @@ use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
+/// How long after the box first has the focus a loss of it is taken back rather than closing it (`frame`).
+const FOCUS_GRACE: Duration = Duration::from_millis(1500);
+
 /// The window's width, and its height with nothing open (measured: `empty_box_is_as_tall_as_the_window_opens`).
 pub const WIDTH: f32 = 620.0;
 pub const HEIGHT: f32 = 111.0;
@@ -79,7 +82,10 @@ pub struct Capture {
     /// set the caret here (in characters) on the next frame: after a completion is taken
     caret_to: Option<usize>,
     caret: usize,
-    had_focus: bool,
+    /// when the box first had the focus (a loss right after is the opening's, not the person going elsewhere)
+    focused_at: Option<Instant>,
+    /// how long after first getting the focus a loss is taken back instead of closing the box
+    pub focus_grace: Duration,
     first: bool,
     /// the window height last asked for (on Wayland the window's own size is not reported back)
     pub asked: f32,
@@ -116,7 +122,8 @@ impl Capture {
             theme,
             dark: None,
             caret_to: None,
-            had_focus: false,
+            focused_at: None,
+            focus_grace: FOCUS_GRACE,
             first: true,
             asked: HEIGHT,
             asks: 0,
@@ -401,11 +408,23 @@ impl Capture {
     pub fn frame(&mut self, ctx: &egui::Context) {
         self.theme(ctx);
         self.extras.tick(ctx);
-        // gone when another window takes the focus — once it had it (a new window may start unfocused)
+        // gone when another window takes the focus — once it had it (a new window may start unfocused). A loss in the
+        // first moments is the opening's own churn (on KDE the box was seen losing it within a second of opening from
+        // the global key, and closing before anyone saw it): the focus is asked back instead
         match ctx.input(|i| i.viewport().focused) {
-            Some(true) => self.had_focus = true,
-            Some(false) if self.had_focus => close(ctx, "another window took the focus"),
-            _ => {}
+            Some(true) => {
+                self.focused_at.get_or_insert_with(Instant::now);
+            }
+            Some(false) => match self.focused_at {
+                Some(at) if at.elapsed() < self.focus_grace => {
+                    eprintln!("atlas-capture: the focus went {} ms after opening; asked back", at.elapsed().as_millis());
+                    ctx.send_viewport_cmd(egui::ViewportCommand::Focus);
+                    ctx.request_repaint_after(Duration::from_millis(100));
+                }
+                Some(_) => close(ctx, "another window took the focus"),
+                None => {}
+            },
+            None => {}
         }
         if let Phase::Saved(_, at) = &*self.phase.lock().unwrap() {
             let left = Duration::from_millis(650).saturating_sub(at.elapsed()); // long enough to read where it went

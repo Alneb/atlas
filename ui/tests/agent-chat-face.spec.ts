@@ -5,9 +5,9 @@ import { readFileSync } from "node:fs";
 // Claude plugin's page side as it is, its helper a stand-in serving a conversation scripted by the test (a file in the
 // vault it reads at each call), the agent `sh -c cat`, so what the face's prompt sends comes back on the terminal.
 // Checked: the conversation drawn (bubbles, an "Explored" group, a failed step, the files changed, the plan), the
-// working bar and the mode as the transcript says them, a prompt sent while working waiting and going when the turn
-// ends, a prompt typed into the program, a conversation moved to another id redrawn from its start, and profiles in
-// the + menu.
+// working bar and the mode as the transcript says them, a prompt sent while working handed to the program at once (it
+// queues it itself), a prompt typed into the program, a question with options answered marked once the answer comes, a
+// conversation moved to another id redrawn from its start, and profiles in the + menu.
 const H = { "x-atlas": "1" };
 const DIR = ".atlas/plugins/claude"; // the test vault's agent manifest lives here: put back after
 const STATE = ".chat-state.json"; // what the stand-in helper serves
@@ -112,12 +112,13 @@ test("a Claude tab's rendered face draws the conversation, says the turn, and ty
     await page.screenshot({ path: test.info().outputPath(`agent-chat-${scheme}.png`) });
   }
 
-  // sent while it works: waits as a chip…
+  // sent while it works: handed to the program at once (Claude Code queues it itself and shows it on its screen), not
+  // held in the view as a chip — so it goes when Claude would queue it, not when the view decides
   const box = chat.locator(".ac-input-box");
   await box.fill("after this turn");
   await box.press("Enter");
-  await expect(chat.locator(".ac-queued")).toContainText("after this turn");
-  // …and goes when the transcript says the turn ended
+  await expect(box).toHaveValue("");
+  await expect(chat.locator(".ac-queued")).toHaveCount(0);
   await serve(request, { id: A, turn: "idle", mode: "plan", entries: [...FIRST, said("All done.")] });
   await expect(chat.locator(".ac-text").filter({ hasText: "All done." })).toBeVisible();
   await expect(chat.locator(".ac-status")).toBeHidden();
@@ -163,4 +164,52 @@ test("a picture pasted into Claude's rendered prompt goes to Claude Code as its 
   // Enter with no text: the picture waiting in the program's prompt is sent; the chip goes
   await box.press("Enter");
   await expect(chat.locator(".ac-given-pic")).toHaveCount(0);
+});
+
+test("a step right after a compaction is drawn in a new turn (no 'null', no error)", async ({ page, request }) => {
+  const errs: string[] = [];
+  page.on("pageerror", (e) => errs.push(e.message));
+  const summary = { role: "summary", time: T, id: "", blocks: [{ kind: "text", text: "Earlier: the scroll fix." }] };
+  await serve(request, { id: A, turn: "idle", entries: [user("Go on"), said("Sure."), summary,
+    tool("c1", "Read", { file_path: "src/list.ts" }), result("c1", "x"), tool("c2", "Bash", { command: "ls" }), result("c2", "a")] });
+  await claudeTab(page);
+  await page.locator(".term-faces").getByRole("tab", { name: "Rendered" }).click();
+  const chat = page.locator(".ac").last();
+  await expect(chat.locator(".ac-compact")).toBeVisible({ timeout: 15_000 });
+  await expect(chat.locator(".ac-group")).toContainText("Explored");
+  await expect(chat.locator(".ac-step").filter({ hasText: "ls" })).toBeVisible();
+  expect(await chat.innerText()).not.toMatch(/^null$/m); // the lost rail was appended as the text "null"
+  expect(errs).toEqual([]);
+});
+
+test("a question with options is drawn as cards and the chosen one is marked once the answer comes (omp's form answer: a value, keyed by the field)", async ({ page, request }) => {
+  const errs: string[] = [];
+  page.on("pageerror", (e) => errs.push(e.message));
+  const ask = tool("q1", "ask", { questions: [{ id: "route", header: "Route", question: "Which way?", multiSelect: false,
+    recommended: 0, options: [{ label: "Buy used, keep it", value: "used_keep" }, { label: "Returnable, then return", value: "returnable_open" }] }] });
+  // omp reports the field's value, not the shown label: matched to the option by its value
+  const answered = result("q1", 'User answers:\n{\n  "route": "returnable_open"\n}');
+  await serve(request, { id: A, turn: "idle", entries: [user("Help me decide"), ask, answered] });
+  await claudeTab(page);
+  await page.locator(".term-faces").getByRole("tab", { name: "Rendered" }).click();
+  const chat = page.locator(".ac").last();
+  await expect(chat.locator(".ac-q")).toContainText("Which way?", { timeout: 15_000 });
+  await expect(chat.locator(".ac-q-opt").filter({ hasText: "Buy used, keep it" })).toBeVisible();
+  // the one omp picked is marked, the other is not
+  await expect(chat.locator(".ac-q-opt.chosen")).toHaveText(/Returnable, then return/);
+  await expect(chat.locator(".ac-q-opt").filter({ hasText: "Buy used, keep it" })).not.toHaveClass(/chosen/);
+  expect(errs).toEqual([]);
+});
+
+test("a message the program holds for its turn (typed in its terminal while it works) is shown waiting, from its screen", async ({ page, request }) => {
+  await serve(request, { id: A, turn: "working", entries: [user("Read the runs")] });
+  await claudeTab(page);
+  // Claude Code's queue as it draws it: the message after "❯", its hint below (here echoed by the stand-in's `cat`)
+  await page.locator(".xterm").last().click();
+  await page.keyboard.type("❯ why are all runs on\n  ctrl+x ctrl+s to send now");
+  await page.locator(".term-faces").getByRole("tab", { name: "Rendered" }).click();
+  const chat = page.locator(".ac").last();
+  const held = chat.locator(".ac-queued").filter({ hasText: "Waiting in Claude" });
+  await expect(held.first()).toContainText("why are all runs on", { timeout: 15_000 });
+  await expect(held.first().getByRole("button", { name: "↑" })).toBeVisible();
 });

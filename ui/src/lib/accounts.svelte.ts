@@ -63,7 +63,8 @@ export async function testAccount(l: AccountList, record: Record<string, unknown
 /** The records field as the form knows it (with which secrets each card has). */
 export async function recordsField(l: AccountList): Promise<RecordsField> {
   const names = l.plugin.permissions.secrets ? await api.pluginSecretNames(l.plugin.id).catch(() => [] as string[]) : [];
-  return formFields([l.setting], names)[0] as RecordsField;
+  // a list the plugin's own page draws (`hidden`) is still edited here on Settings → Accounts
+  return formFields([{ ...l.setting, hidden: false }], names)[0] as RecordsField;
 }
 
 /** Every card as the form holds it, from the saved records. */

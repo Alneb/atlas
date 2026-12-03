@@ -29,7 +29,7 @@
   $effect(() => { loadSuggestions(p, (key, options) => { suggestions[key] = options; }); });
 
   // accounts are edited above the form, one card at a time (AccountsPage), so the form leaves them out
-  const hasAccounts = $derived(accountLists(p.id).length > 0);
+  const hasAccounts = $derived(accountLists(p.id).some((l) => !l.setting.hidden)); // hidden: its own section draws them
   const fields = $derived(formFields(p.fields.filter((f) => !(f.kind === "records" && f.account)), secrets, suggestions));
   const drawn = $derived(sections[p.id] ?? []);
   const icon = $derived(isIconName(p.icon ?? "") ? (p.icon as "plugin") : "plugin");

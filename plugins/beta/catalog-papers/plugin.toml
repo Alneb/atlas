@@ -8,7 +8,7 @@
 title = "Catalog · Science"
 description = "everything science: papers by DOI or arXiv id into References, with metadata, the open-access PDF (arXiv, OpenAlex, Unpaywall, Semantic Scholar, Europe PMC, CORE), refs.bib and the Zotero connector"
 icon = "book"
-version = "0.8.1"
+version = "0.8.2"
 phone = true # runs in the phone apps too: its helper is built into them
 api = 19
 provides = ["references"]                 # the role the core and the page ask for (not this id)
@@ -37,7 +37,7 @@ hint = "papers, books, theses, lecture notes — one folder each (<citekey>/: it
 
 [[setting]]
 key = "books_dir"
-label = "Folder of your books"
+label = "Reference books folder"
 kind = "text"
 default = "refs/books"
 hint = "books (type book: a long PDF, one with an ISBN, a book's DOI) are kept here the same way, beside the papers; refs.bib holds both"

@@ -6,7 +6,7 @@
 title = "omp"
 description = "omp (oh-my-pi) sessions in the terminal, their conversation rendered with live state, model and thinking controls and per-turn cost (Super+Alt+K), and omp's spend in the status bar"
 icon = "terminal"
-version = "0.1.0"
+version = "0.1.2"
 api = 16
 
 [[agent]]

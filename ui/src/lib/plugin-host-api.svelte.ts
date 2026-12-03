@@ -315,6 +315,8 @@ export function pluginApi(p: Plugin, at: PaneAt = {}): PluginApi {
       greetingItem: (it) => { const h = addGreetingChip(p.id, it); own(p.id, h.remove); return h; },
     },
     capture: (text) => api.capture(String(text)),
+    dayNote: (day) => api.dayLog(String(day)),
+    dayNotes: (from, to) => api.logDays(String(from), String(to)),
     // one exclusive write on the server: no probing GET, so no 404 in the console and no race with another writer
     createFile: async (path, text) => (await api.createFile(path, text)).written,
   };

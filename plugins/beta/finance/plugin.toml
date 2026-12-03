@@ -7,7 +7,7 @@
 title = "Finance"
 description = "your money as a plain-text ledger: accounts, funds, budgets and bank imports, checked against the bank's own balances"
 icon = "chart"
-version = "0.1.5"
+version = "0.1.6"
 api = 9
 needs = ">=0.3.0"          # the first core that reads `background` (older ones refuse the key)
 background = "server"  # bank sync and prices write the journal: one writer, on the always-on machine that holds the bank's consent
@@ -160,7 +160,7 @@ hint = "the account a captured payment comes from when its words name none"
 
 [[setting]]
 key = "bank_app_id"
-label = "Enable Banking application"
+label = "Enable Banking app ID"
 kind = "text"
 default = ""
 hint = "the application id from enablebanking.com's control panel (its private key goes in Finance → Sources); runs on the server, clients get the transactions through the mirror"
@@ -188,7 +188,7 @@ hint = "the units net worth can be shown in: currencies (the ECB's), and assets 
 
 [[setting]]
 key = "baseline_months"
-label = "Baseline"
+label = "Usual month from the last N months"
 kind = "number"
 default = 6
 hint = "how many months before this one a category's usual month is taken from: the median when it is spent most months, the mean when only in some (a yearly bill)"

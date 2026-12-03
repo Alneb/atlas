@@ -7,7 +7,7 @@
 title = "Calendar"
 description = "your calendars in a pane: month, week, day, agenda; local calendars kept as .ics files in the vault, several CalDAV, Google Calendar or Outlook / Microsoft 365 (Exchange) accounts and ICS subscriptions; meetings; invitations from Email; contacts"
 icon = "calendar"
-version = "1.17.0"
+version = "1.19.0"
 rail = true          # a button for the Calendar pane (view.js)
 provides = ["calendar"]  # the role other plugins call it by (Email: `@calendar/tools/import_invite`, contacts, agenda)
 api = 12             # Settings v2: account cards (status, Test, presets), hidden / advanced fields, a drawn section
@@ -28,6 +28,7 @@ label = "Accounts (connection details)"
 kind = "records"
 add = "Add account"
 hint = "How each connected calendar is reached: a CalDAV server and its app password, Google or Outlook through Email's sign-in, or a vault folder of .ics files (local). “Your calendars” above adds them; edit or test them here. Contacts come from the same accounts."
+hidden = true  # each account is a card of “Your calendars” (CalendarsSection.svelte): its details, app password, Test, Remove
 actions = [{ label = "Test", command = "test-account" }]
 list_actions = [{ label = "Sync now", command = "sync-now" }]
 account = { kind = "Calendar", summary = "{user} · {url}", status = "account_status", test = "test_account", presets = [
@@ -61,6 +62,7 @@ label = "Subscriptions (details)"
 kind = "records"
 add = "Subscribe to a calendar"
 hint = "public calendars by address (https:// or webcal://): holidays, a seminar series. Read-only; fetched again only when they changed"
+hidden = true  # each subscription is a card of “Your calendars” (CalendarsSection.svelte)
 actions = [{ label = "Test", command = "test-subscription" }]
 fields = [
   { key = "name", label = "Name", kind = "text", hint = "short: holidays, seminars (letters, digits, spaces, . @ - _)" },

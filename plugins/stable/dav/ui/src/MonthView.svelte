@@ -6,6 +6,7 @@
   import { laneBars, onDay } from "./layout";
   import { laneEvent } from "./api";
   import type { Cal } from "./store.svelte";
+  import DayNote from "./DayNote.svelte";
 
   let { cal, days, selected, onselect, onmenu, oncreate }: {
     cal: Cal; days: Date[]; selected: Ev | null;
@@ -27,7 +28,7 @@
     const used = Math.min(ROWS, Math.max(0, ...bars.map((b) => b.row + 1)));
     const shownBars = bars.filter((b) => b.row < ROWS - (bars.some((x) => x.row >= ROWS) ? 1 : 0));
     const cells = week.map((d, i) => {
-      const timed = onDay(cal.events, d).filter((e) => !laneEvent(e)).sort((a, b) => evStart(a).getTime() - evStart(b).getTime());
+      const timed = onDay(cal.shownEvents(), d).filter((e) => !laneEvent(e)).sort((a, b) => evStart(a).getTime() - evStart(b).getTime());
       const barsHere = bars.filter((b) => b.from <= i && b.to >= i);
       const hiddenBars = barsHere.filter((b) => !shownBars.includes(b)).length;
       const room = Math.max(0, ROWS - used - 1);
@@ -55,6 +56,7 @@
           <div class="cell" class:other={d.getMonth() !== month} class:today={sameDay(d, cal.now)} class:weekend={d.getDay() === 0 || d.getDay() === 6}
             style:grid-column={i + 1} role="button" tabindex="-1" aria-label="New event on {d.toLocaleDateString()}" onclick={(ev) => empty(ev, d)} onkeydown={() => {}}>
             <button class="num" onclick={() => cal.go(d, "day")} title="Open this day">{d.getDate() === 1 ? d.toLocaleDateString(undefined, { day: "numeric", month: "short" }) : d.getDate()}</button>
+            <DayNote {cal} {d} />
           </div>
         {/each}
         {#each L.bars as b (key(b.e) + b.from)}
@@ -83,6 +85,7 @@
   .wd { padding: 6px 8px; font-size: 0.75em; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-faint); }
   .weeks { display: grid; grid-template-rows: repeat(var(--rows), minmax(96px, 1fr)); min-height: 0; overflow-y: auto; }
   .week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); grid-template-rows: 26px repeat(4, 21px) 1fr; row-gap: 1px; border-bottom: 1px solid var(--border); position: relative; min-height: 0; }
+  .cell :global(.daynote) { float: right; }
   .cell { grid-row: 1 / -1; border-left: 1px solid var(--border); padding: 2px 4px; cursor: cell; min-width: 0; }
   .cell:first-child { border-left: 0; }
   .cell.weekend { background: color-mix(in srgb, var(--bg-alt) 70%, transparent); }

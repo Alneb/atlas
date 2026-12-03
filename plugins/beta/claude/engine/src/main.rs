@@ -242,6 +242,15 @@ fn transcript(p: &Value, home: &Path, root: &Path) -> Result<Value, String> {
     }
     let length = std::fs::metadata(&file).map(|m| m.len()).unwrap_or(length);
     let mut piece = claude::transcript::piece(&file, from).map_err(|e| format!("{}: {e}", file.display()))?;
+    // the working bar: the newer of the transcript's word and Claude Code's own hooks (plugin.toml `session_report`)
+    let hook = p["tab"].as_str().filter(|t| claude::transcript::is_id(t)).and_then(|tab| {
+        let f = root.join(".atlas/cache/agent-sessions").join(format!("{tab}.turn"));
+        let at = std::fs::metadata(&f).and_then(|m| m.modified()).ok()?;
+        Some((serde_json::from_str::<Value>(&std::fs::read_to_string(&f).ok()?).ok()?, at))
+    });
+    if let Some(t) = claude::transcript::turn_now(&file, &id, hook) {
+        piece["turn"] = json!(t);
+    }
     piece["id"] = json!(id);
     piece["length"] = json!(length);
     piece["skipped"] = json!(skipped);

@@ -5,7 +5,7 @@
 title = "Print"
 description = "print a file, or a note as its exported PDF, with CUPS (lp)"
 icon = "file"
-version = "0.6.0"
+version = "0.6.1"
 api = 20
 phone = true                       # the phone prints through its own dialog (atlas.systemPrint)
 
@@ -46,7 +46,7 @@ hint = "empty: the printer's own"
 
 [[setting]]
 key = "options"
-label = "More lp options"
+label = "Extra print options (lp -o)"
 kind = "text"
 hint = "added as they are, e.g. -o fit-to-page -o page-ranges=1-3"
 

@@ -163,6 +163,27 @@ test("a slow pinch (small Ctrl+wheel steps) zooms the page, a step at a time", a
   await expect.poll(scale).toBeGreaterThan(before * 1.05);
 });
 
+test("a fast pinch scales the drawn pages while it goes and lays them out once, when it rests (no freeze)", async ({ page }) => {
+  const pane = await openPdf(page);
+  const view = pane.locator(".viewer-container");
+  const viewer = pane.locator(".pdfViewer");
+  const box = (await view.boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + 100);
+  const scale = () => viewer.evaluate((e) => Number(getComputedStyle(e).getPropertyValue("--s")));
+  const before = await scale();
+  // a touchpad's burst of Ctrl+wheel events, sent with no pause: each only moves the preview
+  const during = await view.evaluate((el) => {
+    const r = el.getBoundingClientRect();
+    for (let i = 0; i < 60; i++) el.dispatchEvent(new WheelEvent("wheel", { deltaY: -4, ctrlKey: true, clientX: r.left + r.width / 2, clientY: r.top + 100, bubbles: true, cancelable: true }));
+    const v = el.querySelector<HTMLElement>(".pdfViewer")!;
+    return { transform: v.style.transform, s: Number(getComputedStyle(v).getPropertyValue("--s")) };
+  });
+  expect(during.transform).toMatch(/^scale\(/);
+  expect(during.s).toBe(before); // not laid out at each event
+  await expect.poll(scale).toBeGreaterThan(before * 1.5);
+  await expect.poll(() => viewer.evaluate((e) => e.style.transform)).toBe("");
+});
+
 test("a PDF just opened takes the keys: PageDown scrolls it with no click first", async ({ page }) => {
   const pane = await openPdf(page);
   const view = pane.locator(".viewer-container");

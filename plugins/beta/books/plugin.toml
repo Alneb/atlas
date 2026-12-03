@@ -4,7 +4,7 @@ title = "Books"
 description = "an EPUB library and reader: your font, size and margins; paged (always on e-ink) or scrolled; the table of contents; read from where you left on any device"
 phone = true # runs in the phone apps too (only plugins marked so start there)
 icon = "file-text"
-version = "0.23.0"
+version = "0.23.1"
 api = 20
 claims = ["*.epub"]                    # an .epub opens here on a click (API 7: the default editor; "Open with…" offers it too)
 
@@ -19,7 +19,7 @@ opens = ["*.epub", "*.mobi", "*.azw", "*.azw3", "*.prc", "*.fb2", "*.fb2.zip"]  
 
 [[setting]]
 key = "library_tab"
-label = "Library tab"
+label = "List e-books under"
 kind = "choice"
 choices = ["books", "references"]
 default = "books"
@@ -27,7 +27,7 @@ hint = "where the Libraries page lists the e-books: a Books tab of their own, or
 
 [[setting]]
 key = "folder"
-label = "Library folder"
+label = "E-book library folder"
 kind = "text"
 default = "books"
 hint = "a folder of the vault: every book in it (EPUB, PDF, MOBI, AZW3, FB2, TXT; subfolders too) is one"
@@ -77,7 +77,7 @@ default = true
 
 [[setting]]
 key = "flow"
-label = "Turning"
+label = "Pages or scrolling"
 kind = "choice"
 choices = ["paged", "scrolled"]
 default = "paged"

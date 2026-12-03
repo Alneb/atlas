@@ -247,8 +247,8 @@ export function register(atlas: PluginApi) {
 
   // Settings v2 (API 12): the calendars of every account with their visibility and colour, under the account cards
   const offSection = atlas.plugin.registerSettingsSection?.({
-    id: "calendars", title: "Your calendars", hint: "Every calendar: shown or not, its colour, where new events go, which hold deadlines. Add one in the vault, connect an account, or subscribe.", place: "before",
-    mount(host, ctx) { const v = mount(CalendarsSection, { target: host, props: { ctx } }); return () => unmount(v); },
+    id: "calendars", title: "Your calendars", hint: "Where your calendars come from — the vault, each account, each subscription — with its calendars inside: shown or not, its colour, where new events go, which hold deadlines. Add any kind with “Add a calendar”.", place: "before",
+    mount(host, ctx) { const v = mount(CalendarsSection, { target: host, props: { ctx, secrets: atlas.secrets } }); return () => unmount(v); },
   });
 
   // the engine keeps the cache fresh (CalDAV every few minutes, subscriptions when due) once Atlas is up

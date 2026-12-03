@@ -23,7 +23,8 @@ OpenSSH does all the connecting (your config, keys, agent, 2FA); the plugin's he
 - **Tools for agents** (through `atlas mcp`, as `ssh_*`): `hosts`, `open`, `run`, `read`, `send`, `close`,
   `sessions`, `terminal`. Long-lived shells keep `cd` and the environment between calls; everything an agent runs is
   visible to you, and a login it cannot answer comes to you as that status-bar offer. The manifest's `for_agents` text tells
-  agents to use these tools rather than ssh in their own shell.
+  agents to use these tools rather than ssh in their own shell. A session stays open until it is closed, through a
+  dropped connection or an Atlas restart: the next call opens it again and says it is a new shell.
 
 ## Settings
 

@@ -89,6 +89,10 @@ export interface ChatSource {
   /** The keys that make the program take the clipboard's picture itself, as a paste in its own terminal does (Claude
    *  Code's Ctrl+V, `"\x16"`: its "[Image #1]"). None: a pasted picture is saved and its path typed in the prompt. */
   imageKeys?: string;
+  /** The agent's own terminal keeps a message typed while a turn runs (Claude Code's queue, shown on its screen): then a
+   *  prompt sent mid-turn is handed straight to the terminal, not held by the view, so it is queued when the agent
+   *  would queue it and shows there at once. Without it (and without `send`) a mid-turn prompt waits in the view. */
+  queues?: boolean;
   /** Sends a prompt through the agent itself rather than by typing into its terminal; `busy`: the agent is in a turn
    *  (the agent queues it its own way). Answers false when it cannot (no bridge running): the view then types it. */
   send?(text: string, busy: boolean): Promise<boolean>;

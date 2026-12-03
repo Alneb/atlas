@@ -227,6 +227,8 @@ export const api = {
   activity: (day?: string) => request<import("./gen/DayActivity").DayActivity>("GET", "/api/activity", { query: { day } }),
   /** Today's log, made from the log template when it is not there yet. */
   todayLog: () => request<{ path: string; created: boolean }>("POST", "/api/log/today"),
+  dayLog: (day: string) => request<{ path: string; created: boolean }>("POST", "/api/log/day", { body: { day } }),
+  logDays: (from: string, to: string) => request<import("./plugin-api").DayNote[]>("GET", "/api/log/days", { query: { from, to } }),
   /** `vault`: capture into another known vault than this window's (the quick-capture window). */
   /** A capture just made, taken back while still as written (the Captured notice's Undo). */
   captureUndo: (r: CaptureResult) => request<void>("POST", "/api/capture/undo", { body: { path: r.path, line: r.line, source: r.source } }),

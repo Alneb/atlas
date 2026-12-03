@@ -9,7 +9,7 @@ import { keyText } from "./keys";
 import type { BuiltinId } from "./builtin-plugins";
 
 export type PageId =
-  | "overview" | "appearance" | "writing" | "today" | "code" | "files" | "web" | "server" | "papers" | "drawing"
+  | "overview" | "appearance" | "notifications" | "writing" | "today" | "code" | "files" | "web" | "server" | "papers" | "drawing"
   | "terminal" | "desktop" | "keyboard" | "plugins" | "automation" | "agents" | "advanced" | "latex" | "vaults" | "signins" | "libraries" | "formatbar";
 
 /** Custom panels drawn by the Settings UI beside the generated fields. */
@@ -71,21 +71,25 @@ export const PAGES: PageDef[] = [
     id: "appearance", title: "Appearance", group: "general", icon: "sun", blurb: keyText("Colours, fonts, sizes, how tabs are shown and where the side panel sits; e-ink screens (a Boox) get pure black on white. A split shows two tabs side by side; a tab outside it shows alone and a click on the pair brings both back. Super+F puts one tab over the whole window. Changes apply as you make them."),
     fields: ["ui.theme", "ui.palette", "ui.palette_dark", "editor.dark_pictures", "ui.contrast", "ui.shape", "ui.accent", "ui.font_size", "ui.ui_font", "ui.motion", "ui.notices", "ui.eink", "ui.eink_refresh", "ui.tabs", "ui.one_tab", "ui.new_tabs_first", "ui.side_panel", "ui.restore_layout", "ui.tab_preview", "ui.tab_switcher", "ui.sleep_after_min", "ui.awake_tabs",
       "editor.prose_font", "editor.prose_font_size", "editor.prose_line_height", "editor.prose_width",
-      "editor.code_font", "editor.code_font_size", "editor.inline_title", "editor.heading_renames"],
+      "editor.code_font", "editor.code_font_size", "editor.inline_title", "editor.breadcrumbs"],
     features: ["ui.theme", "ui.zoomIn", "ui.zoomOut", "ui.zoomReset", "ui.zoomAllIn", "ui.zoomAllOut", "ui.zoomAllReset", "ui.sidePanel", "ui.sidePanel.move", "ui.fullscreen", "ui.resetLayout"], panels: ["device", "preview", "apps", "snippets"],
     next: [{ label: "Write a CSS snippet", why: "Restyle anything — a file in .atlas/snippets/ applies live on save.", run: "settings.newSnippet" }],
+  },
+  {
+    id: "notifications", title: "Notifications", group: "general", icon: "bell", blurb: "The system's own notifications (the desktop's, the phone's): whether Atlas sends them, how long they stay, and which sources stay on this device only. Everything also lands in the bell's inbox in the sidebar's footer.",
+    fields: ["notifications.*"], features: [],
   },
   {
     id: "writing", title: "Writing", group: "working", icon: "edit", blurb: "Notes in markdown: vim, links, citations, math, the / menu, properties, capture and templates. A plain note starts from the default template, which the New… list leaves out; a template's `template_title:` names it there and is never copied into its notes. A note open on two devices is edited together, live, and each device shows what the others have open (the lower bar's device chips; the phone's Files): one click opens it there. In a note Ctrl+B is bold, Ctrl+I italic, Ctrl+K a link, Ctrl+Q turns a line into a list item or a to-do.",
     fields: ["vim", "editor.vim_keys", "editor.vim_clipboard", "editor.format_bar", "editor.math_preview", "editor.link_preview", "editor.task_chips", "editor.task_suggest", "editor.task_short_forms", "editor.properties", "editor.properties_spec", "editor.link_completion", "editor.citation_completion", "editor.slash_menu", "editor.block_handles", "editor.paste_html", "editor.fold_headings", "editor.typewriter", "editor.live", "ui.share_place",
       "editor.backlinks",
-      "editor.attachment_folder", "editor.date_names", "editor.date_format", "editor.strict_line_breaks", "notes.*", "player.*"],
+      "editor.heading_renames", "editor.attachment_folder", "editor.date_names", "editor.date_format", "editor.strict_line_breaks", "notes.*", "player.*"],
     features: ["ui.vim", "ui.new", "ui.note.new", "note.cycle", "note.insert-template", "ui.properties", "ui.properties.inline", "ui.kit.install", "ui.outline", "ui.graph"], panels: ["formatbar", "templates"],
     next: [{ label: "Put a live view in a note", why: "A ```view block (calendar, list, table) over the note's own tasks or a folder.", run: "settings.viewHelp" }],
   },
   {
     id: "today", title: "Home & Today", group: "working", icon: "today", blurb: keyText("The first screen, the daily log, your focus file and the activity feed. Capture (Super+C) adds a line to today's log, a note in notes/log that starts with its date as properties, or from the daily log template; the Weather plugin adds the day's weather to it. Captures (the command, or a `captures` block in any note) lists every capture by day to triage: make it a task, file it into a note, dismiss it."),
-    fields: ["home", "focus", "log_dir", "log_folders", "log_template", "activity.*", "notifications.*"],
+    fields: ["home", "focus", "log_dir", "log_folders", "log_template", "activity.*"],
     features: ["ui.today", "ui.deadlines", "ui.capture", "ui.captures", "ui.note-triage", "ui.focusFile"],
     next: [
       { label: "Add the deadlines box", why: "Overdue, today and this week's tasks, notes with due: and deadline calendars' events, on Home — a home made before the box was in the template lacks it.", run: "ui.home.addDeadlines" },
@@ -94,7 +98,7 @@ export const PAGES: PageDef[] = [
   },
   {
     id: "code", title: "Code", group: "working", icon: "file-code", blurb: "The code editor and language servers (completion, errors, go to definition). VS Code's keys work in a code file: Ctrl+G go to line, Ctrl+Shift+K delete line, Ctrl+Shift+L select all occurrences, Ctrl+D next occurrence, Ctrl+/ comment, Alt+↑/↓ move the line, F2 rename, F12 definition.",
-    fields: ["editor.autosave_code", "editor.code_bar", "editor.git_gutter", "editor.line_numbers", "editor.wrap_code", "editor.indent_guides", "editor.minimap", "editor.breadcrumbs", "lsp.*"],
+    fields: ["editor.autosave_code", "editor.code_bar", "editor.git_gutter", "editor.line_numbers", "editor.wrap_code", "editor.indent_guides", "editor.minimap", "lsp.*"],
     features: ["ui.problems", "ui.symbols", "ui.python.env", "ui.git", "ui.git.blame", "ui.replace"],
   },
   {
@@ -123,7 +127,7 @@ export const PAGES: PageDef[] = [
     fields: [], features: [], panels: ["server"], only: ["browser"],
   },
   {
-    id: "papers", title: "References & PDF", group: "working", icon: "library", blurb: "The PDF reader / annotator. Your references — papers, books, theses, lecture notes: their folder, refs.bib, the Zotero connector, PDF sources — are the Catalog · Science plugin's: Settings → Plugins → Catalog · Science.",
+    id: "papers", title: "PDF reader", group: "working", icon: "library", blurb: "The PDF reader / annotator. Your references — papers, books, theses, lecture notes: their folder, refs.bib, the Zotero connector, PDF sources — are the Catalog · Science plugin's: Settings → Plugins → Catalog · Science.",
     fields: ["pdf.*"], features: ["ui.library"],
   },
   {
@@ -152,7 +156,7 @@ export const PAGES: PageDef[] = [
     ],
   },
   {
-    id: "automation", title: "Automation", group: "plugins", icon: "clock", blurb: "Your workspace commands and their schedules, and the tools Atlas drafted from how you work.",
+    id: "automation", title: "Automation", group: "working", icon: "clock", blurb: "Your workspace commands and their schedules, and the tools Atlas drafted from how you work.",
     fields: ["automation.*"], features: ["ui.commands"], panels: ["drafts", "scripts"],
     next: [{ label: "Turn a shell line into a command", why: "A command gets a palette entry, a shortcut and an optional schedule.", run: "ui.commands" }],
   },
