@@ -2,6 +2,7 @@
 // with `DELETE /api/me/item/<id>/bookmark…`, so Audiobookshelf's own apps show the same ones), one added at the time
 // you are at with a note, a click to go there, and — on your click only — the bookmark written into the book's note as
 // a time link (`[[Book#t=1:02:03]] note`, the app's one form: `atlas.player.timeLink`), which the player seeks by.
+// @ts-check
 import { clock } from "./abs.js";
 import { bookmarksOf, withBookmark } from "./shelf.js";
 import { el } from "./cards.js";
@@ -9,10 +10,11 @@ import { el } from "./cards.js";
 /** The book's note, by the catalog's one rule (its `note` tool): found by its Audiobookshelf id wherever it is, made now
  *  since a bookmark written into it makes the book yours; remembered on this device so the player gets it with the book
  *  from then on (its time links seek it). Null when the catalog is off. */
+/** @param {any} atlas @param {string} item @param {string} [title] */
 export async function bookNote(atlas, item, title) {
   const known = keptNotes()[item];
   if (known && (await atlas.exists(known).catch(() => false))) return known;
-  const r = await atlas.post?.("/api/plugins/@catalog/tools/note", { kind: "book", ids: { audiobookshelf: item }, fields: title ? { title } : {}, why: "wrote" }).catch(() => null);
+  const r = /** @type {any} */ (await atlas.post?.("/api/plugins/@catalog/tools/note", { kind: "book", ids: { audiobookshelf: item }, fields: title ? { title } : {}, why: "wrote" }).catch(() => null));
   if (!r?.path) return null;
   const all = keptNotes();
   all[item] = r.path;
@@ -23,7 +25,8 @@ const NOTES_KEY = "atlas-abs-notes";
 /** Item id → the book's note, as found on this device. */
 export function keptNotes() { try { return JSON.parse(localStorage.getItem(NOTES_KEY) ?? "{}") ?? {}; } catch { return {}; } }
 
-/** The tab, drawn into `box`. `ctx`: { atlas, a, item, title(), at() → seconds now, go(t) → seek or start there }. */
+/** The tab, drawn into `box`. `ctx`: { atlas, a, item, title(), at() → seconds now, go(t) → seek or start there }.
+ *  @param {any} box @param {any} ctx */
 export function bookmarks(box, ctx) {
   const { atlas, a, item } = ctx;
   const P = atlas.player;
@@ -33,15 +36,16 @@ export function bookmarks(box, ctx) {
   add.append(note, addBtn);
   const list = el("ol", "abs-marks"), status = el("div", "abs-empty");
   box.append(add, list, status);
+  /** @type {any[]} */
   let marks = [];
 
   async function load() {
     try { marks = bookmarksOf(await a.me(), item); draw(); }
-    catch (e) { status.textContent = `Bookmarks not loaded: ${e.message ?? e}`; }
+    catch (e) { status.textContent = `Bookmarks not loaded: ${e instanceof Error ? e.message : e}`; }
   }
   function draw() {
     status.textContent = marks.length ? "" : "No bookmarks yet.";
-    list.replaceChildren(...marks.map((m) => {
+    list.replaceChildren(...marks.map((/** @type {any} */ m) => {
       const li = el("li"), go = el("button", "abs-mark-go");
       go.append(el("span", "abs-mark-at", clock(m.time)), el("span", "abs-mark-title", m.title));
       go.title = "Go there";
@@ -53,7 +57,7 @@ export function bookmarks(box, ctx) {
       into.onclick = () => void intoNote(m);
       del.onclick = async () => {
         try { await a.removeBookmark(item, m.time); marks = marks.filter((x) => x !== m); draw(); }
-        catch (e) { atlas.toast?.("Bookmark not removed", String(e?.message ?? e), "error"); }
+        catch (e) { atlas.toast?.("Bookmark not removed", e instanceof Error ? e.message : String(e), "error"); }
       };
       li.append(go, into, del);
       return li;
@@ -66,11 +70,12 @@ export function bookmarks(box, ctx) {
       marks = [...marks.filter((m) => m.time !== t), { time: t, title, createdAt: Date.now() }].sort((p, q) => p.time - q.time);
       note.value = "";
       draw();
-    } catch (e) { atlas.toast?.("Bookmark not added", String(e?.message ?? e), "error"); }
+    } catch (e) { atlas.toast?.("Bookmark not added", e instanceof Error ? e.message : String(e), "error"); }
   };
-  note.onkeydown = (e) => { if (e.key === "Enter") addBtn.click(); };
+  note.onkeydown = (/** @type {any} */ e) => { if (e.key === "Enter") addBtn.click(); };
 
   /** The bookmark as a line of the book's note, under its Bookmarks heading; without the catalog, the link is copied. */
+  /** @param {any} m */
   async function intoNote(m) {
     const path = await bookNote(atlas, item, ctx.title());
     const link = P.timeLink ? P.timeLink(m.time, path ?? undefined) : clock(m.time);
@@ -84,7 +89,7 @@ export function bookmarks(box, ctx) {
       const next = withBookmark(await atlas.readText(path).catch(() => ""), line);
       if (next !== null) await atlas.writeText(path, next);
       atlas.toast?.(next === null ? "Already in the note" : "Bookmark written", path);
-    } catch (e) { atlas.toast?.("Bookmark not written", String(e?.message ?? e), "error"); }
+    } catch (e) { atlas.toast?.("Bookmark not written", e instanceof Error ? e.message : String(e), "error"); }
   }
 
   void load();

@@ -1,14 +1,17 @@
 // The pane's pieces drawn the same everywhere (home.js, view.js): an element maker, a card (a book, a podcast, an
 // episode, a group of them), a row of cards, and the pane's one style sheet. Colours are the app's theme variables only,
 // so the light and the dark theme both hold.
+// @ts-check
 import { clock, openidSignIn } from "./abs.js";
 
+/** @param {string} tag @param {string} [cls] @param {string} [text] @returns {any} */
 export const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
 
 /** The line under a card's title. */
 /** What a pane shows when the server could not be read: never the raw error. Not set up (no address or token, a
  *  sign-in refused) → what is missing and a button to the plugin's settings; anything else → that the server did not
- *  answer, the reason small, and Try again. `retry` reloads. */
+ *  answer, the reason small, and Try again. `retry` reloads.
+ *  @param {any} status @param {any} atlas @param {any} e @param {() => void} retry */
 export function notLoaded(status, atlas, e, retry) {
   const why = String(e?.message ?? e ?? "");
   const setup = /no secret|not set|no server|server_url|sign in|signin|401|403|unauthori[sz]ed/i.test(why);
@@ -23,7 +26,7 @@ export function notLoaded(status, atlas, e, retry) {
     go.onclick = async () => {
       go.disabled = true;
       try { await openidSignIn(atlas); retry(); }
-      catch (err) { go.disabled = false; box.querySelector(".abs-dim").textContent = `The sign-in did not finish: ${err?.message ?? err}`; }
+      catch (err) { go.disabled = false; const dim = box.querySelector(".abs-dim"); if (dim) dim.textContent = `The sign-in did not finish: ${err instanceof Error ? err.message : err}`; }
     };
     row.append(go);
   }
@@ -34,6 +37,7 @@ export function notLoaded(status, atlas, e, retry) {
   status.replaceChildren(box);
 }
 
+/** @param {any} c */
 export function subOf(c) {
   if (c.kind === "episode") return [c.sub, c.duration && clock(c.duration, true)].filter(Boolean).join(" · ");
   if (c.kind === "show") return [c.author, c.episodes ? `${c.episodes} episodes` : ""].filter(Boolean).join(" · ");
@@ -42,6 +46,7 @@ export function subOf(c) {
 }
 
 /** One card: its cover (asked of `cover(id)` when drawn), title, line, and how far you are. `open(card)` on a click. */
+/** @param {any} c @param {(id: string) => Promise<string | null>} cover @param {(card: any) => void} open */
 export function cardEl(c, cover, open) {
   const b = el("button", `abs-card abs-card-${c.kind}`);
   b.type = "button";
@@ -67,10 +72,11 @@ export function cardEl(c, cover, open) {
 }
 
 /** A titled row of cards, scrolled sideways. */
+/** @param {string} label @param {any[]} cards @param {(id: string) => Promise<string | null>} cover @param {(card: any) => void} open */
 export function rowEl(label, cards, cover, open) {
   const sec = el("section", "abs-row");
   const list = el("div", "abs-row-cards");
-  list.append(...cards.map((c) => cardEl(c, cover, open)));
+  list.append(...cards.map((/** @type {any} */ c) => cardEl(c, cover, open)));
   sec.append(el("h3", "abs-row-title", label), list);
   return sec;
 }
