@@ -14,7 +14,7 @@ function answerReaders(atlas) {
   const ask = (/** @type {Event} */ ev) => { const d = /** @type {CustomEvent} */ (ev).detail; if (d && abs(atlas).on) d.plugin = atlas.plugin.id; };
   const play = (/** @type {Event} */ ev) => {
     const d = /** @type {CustomEvent} */ (ev).detail, a = abs(atlas);
-    if (d?.item && a.on) d.started = playBook(atlas, a, { item: String(d.item), episode: undefined, cover: undefined, from: Number.isFinite(d.from) ? d.from : undefined });
+    if (d?.item && a.on) d.started = playBook(atlas, a, { item: String(d.item), from: Number.isFinite(d.from) ? d.from : undefined });
   };
   window.addEventListener("atlas-audiobook:ask", ask);
   window.addEventListener("atlas-audiobook:play", play);

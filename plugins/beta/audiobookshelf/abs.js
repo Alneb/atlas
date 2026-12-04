@@ -1,14 +1,19 @@
 // Audiobookshelf's API as the library and the player need it (checked against its docs: /api/libraries, the items of a
 // library, /api/me's mediaProgress, a play session's tracks and chapters, its sync and close). Every call through the
 // core's fetch with the token as a secret header; the audio through `atlas.media`, the token added by the core.
-/** Covers by item id, for the page's life: a promise of an address the page can show, or null. */
+// @ts-check
+/** @typedef {import("../../../ui/src/lib/plugin-api").PluginApi} Atlas */
+/** Covers by item id, for the page's life: a promise of an address the page can show, or null.
+ *  @type {Map<string, Promise<string | null>>} */
 const covers = new Map();
 
+/** @param {any} atlas */
 export function abs(atlas) {
   const S = atlas.plugin.settings ?? {};
   const base = String(S.server || "").trim().replace(/\/+$/, "");
   const auth = { Authorization: { secret: "token", prefix: "Bearer " } };
-  /** One request; its JSON answer (`json` false: an answer that is only "OK"). */
+  /** One request; its JSON answer (`json` false: an answer that is only "OK").
+   *  @param {string} path @param {Record<string, any>} [init] @param {boolean} [json] @returns {Promise<any>} */
   async function call(path, init = {}, json = true) {
     if (!base) throw new Error("no Audiobookshelf address yet (Settings → Plugins → Audiobookshelf)");
     const r = await atlas.fetch(base + path, { ...init, headers: { ...auth, accept: "application/json", ...(init.headers ?? {}) } });
@@ -17,8 +22,11 @@ export function abs(atlas) {
     return json ? r.json() : r.text();
   }
   /** Every item of a library, a page at a time to its total (one capped page left a big library's tail out). */
+  /** @param {string} lib */
   async function itemsOf(lib) {
-    const PAGE = 500, out = [];
+    const PAGE = 500;
+    /** @type {any[]} */
+    const out = [];
     for (let page = 0, more = true; more; page++) {
       const r = await call(`/api/libraries/${encodeURIComponent(lib)}/items?limit=${PAGE}&page=${page}`);
       const items = r.results ?? [];
@@ -27,19 +35,23 @@ export function abs(atlas) {
     }
     return out;
   }
+  /** @type {Promise<any[]> | null} */
   let libs = null;
   return {
     on: !!base,
     /** Every audiobook of the server's book libraries, with where you are in it. */
     async books() {
-      const libs = ((await call("/api/libraries")).libraries ?? []).filter((l) => (l.mediaType ?? "book") === "book");
+      const libs = ((await call("/api/libraries")).libraries ?? []).filter((/** @type {any} */ l) => (l.mediaType ?? "book") === "book");
       const me = await call("/api/me").catch(() => ({}));
-      const progress = new Map((me.mediaProgress ?? []).map((p) => [p.libraryItemId, p]));
+      /** @type {Map<string, any>} */
+      const progress = new Map((me.mediaProgress ?? []).map((/** @type {any} */ p) => [p.libraryItemId, p]));
+      /** @type {any[]} */
       const out = [];
       // the collections and playlists an item is in: groups of the library beside its series
+      /** @type {Map<string, string[]>} */
       const inGroups = new Map();
-      const into = (id, name) => { if (!inGroups.has(id)) inGroups.set(id, []); inGroups.get(id).push(name); };
-      await Promise.all(libs.map(async (l) => {
+      const into = (/** @type {string} */ id, /** @type {string} */ name) => { if (!inGroups.has(id)) inGroups.set(id, []); inGroups.get(id)?.push(name); };
+      await Promise.all(libs.map(async (/** @type {any} */ l) => {
         const lib = encodeURIComponent(l.id);
         const [cols, lists] = await Promise.all([call(`/api/libraries/${lib}/collections`).catch(() => ({})), call(`/api/libraries/${lib}/playlists`).catch(() => ({}))]);
         for (const c of cols.results ?? []) for (const b of c.books ?? []) into(b.id, `Collection · ${c.name}`);
@@ -56,10 +68,12 @@ export function abs(atlas) {
     },
     /** Every podcast of the server's podcast libraries, with when you last listened to one of its episodes. */
     async shows() {
-      const libs = ((await call("/api/libraries")).libraries ?? []).filter((l) => l.mediaType === "podcast");
+      const libs = ((await call("/api/libraries")).libraries ?? []).filter((/** @type {any} */ l) => l.mediaType === "podcast");
       const me = await call("/api/me").catch(() => ({}));
+      /** @type {Map<string, number>} */
       const last = new Map(); // item → the newest lastUpdate of its episodes
       for (const p of me.mediaProgress ?? []) if (p.episodeId) last.set(p.libraryItemId, Math.max(last.get(p.libraryItemId) ?? 0, Number(p.lastUpdate) || 0));
+      /** @type {any[]} */
       const out = [];
       for (const l of libs) {
         for (const it of await itemsOf(l.id)) {
@@ -76,21 +90,22 @@ export function abs(atlas) {
     /** Your listening: the total, per day, per item, the recent sessions (`/api/me/listening-stats`). */
     stats: () => call("/api/me/listening-stats"),
     /** A library's home shelves as the server makes them for the user: Continue listening, Recently added, series… */
-    personalized: (lib) => call(`/api/libraries/${encodeURIComponent(lib)}/personalized?limit=12`),
-    collections: (lib) => call(`/api/libraries/${encodeURIComponent(lib)}/collections`),
-    playlists: (lib) => call(`/api/libraries/${encodeURIComponent(lib)}/playlists`),
+    personalized: (/** @type {string} */ lib) => call(`/api/libraries/${encodeURIComponent(lib)}/personalized?limit=12`),
+    collections: (/** @type {string} */ lib) => call(`/api/libraries/${encodeURIComponent(lib)}/collections`),
+    playlists: (/** @type {string} */ lib) => call(`/api/libraries/${encodeURIComponent(lib)}/playlists`),
     /** The server's own search of a library: books, podcasts, series, authors. */
-    search: (lib, q) => call(`/api/libraries/${encodeURIComponent(lib)}/search?q=${encodeURIComponent(q)}&limit=12`),
+    search: (/** @type {string} */ lib, /** @type {string} */ q) => call(`/api/libraries/${encodeURIComponent(lib)}/search?q=${encodeURIComponent(q)}&limit=12`),
     /** An author and their books. */
-    author: (id) => call(`/api/authors/${encodeURIComponent(id)}?include=items`),
+    author: (/** @type {string} */ id) => call(`/api/authors/${encodeURIComponent(id)}?include=items`),
     /** A bookmark at `time` (seconds) with its note, on the server (`POST /api/me/item/<id>/bookmark`). */
-    addBookmark: (item, time, title) => call(`/api/me/item/${encodeURIComponent(item)}/bookmark`, { method: "POST", body: { time: Math.floor(time), title } }),
+    addBookmark: (/** @type {string} */ item, /** @type {number} */ time, /** @type {string} */ title) => call(`/api/me/item/${encodeURIComponent(item)}/bookmark`, { method: "POST", body: { time: Math.floor(time), title } }),
     /** A bookmark removed: the server knows it by its time. */
-    removeBookmark: (item, time) => call(`/api/me/item/${encodeURIComponent(item)}/bookmark/${encodeURIComponent(String(time))}`, { method: "DELETE" }, false),
+    removeBookmark: (/** @type {string} */ item, /** @type {number} */ time) => call(`/api/me/item/${encodeURIComponent(item)}/bookmark/${encodeURIComponent(String(time))}`, { method: "DELETE" }, false),
     /** One item, expanded: its media's tracks, chapters and `ebookFile` (the ebook it carries, for read-along). */
-    item: (id) => call(`/api/items/${encodeURIComponent(id)}?expanded=1`),
+    item: (/** @type {string} */ id) => call(`/api/items/${encodeURIComponent(id)}?expanded=1`),
     /** The item's ebook, kept with the local copies of remote files (`.atlas/remote/<plugin>/ebooks/<id>/<name>`, which
      *  the readers open): its vault path. Fetched again only when it is not kept yet. */
+    /** @param {string} id @param {string} [name] */
     async ebook(id, name) {
       const safe = String(name || "ebook").replace(/[\\/]/g, "_");
       const kept = `.atlas/remote/${atlas.plugin.id}/ebooks/${id}/${safe}`;
@@ -102,6 +117,7 @@ export function abs(atlas) {
     },
     /** A file of the server (a track's `contentUrl`) streamed by the core into the plugin's cache at `saveTo` (`kept/…`),
      *  to be played offline (`atlas.media({ file })`). The core's limits hold: 300 s and 512 MB a file. */
+    /** @param {string} contentUrl @param {string} saveTo */
     async download(contentUrl, saveTo) {
       const r = await atlas.fetch(base + contentUrl, { headers: auth, saveTo, timeout: 300 });
       if (r.signin) throw new Error(`sign in to ${new URL(base).host} first (Atlas offered it)`);
@@ -109,31 +125,36 @@ export function abs(atlas) {
       return saveTo;
     },
     /** The ebook's place on the server (`{ ebookLocation, ebookProgress }`), what Audiobookshelf's own reader resumes from. */
-    ebookPlace: (id, place) => call(`/api/me/progress/${encodeURIComponent(id)}`, { method: "PATCH", body: place }, false),
-    /** The book's cover, kept in the plugin's cache: an address the page can show (null when it has none). */
+    ebookPlace: (/** @type {string} */ id, /** @type {any} */ place) => call(`/api/me/progress/${encodeURIComponent(id)}`, { method: "PATCH", body: place }, false),
+    /** The book's cover, kept in the plugin's cache: an address the page can show (null when it has none). @param {string} id */
     cover(id) {
       if (!base) return Promise.resolve(null);
       // asked once per page (a shelf shows the same book on several rows); a cover already kept is not fetched again
-      if (!covers.has(id)) covers.set(id, (async () => {
-        const kept = `.atlas/cache/plugins/${atlas.plugin.id}/covers/${id}`;
-        if (await atlas.exists?.(kept).catch(() => false)) return atlas.fileUrl(kept);
-        const r = await atlas.fetch(`${base}/api/items/${encodeURIComponent(id)}/cover`, { headers: auth, saveTo: `covers/${id}` });
-        return r.ok && r.saved ? atlas.fileUrl(r.saved) : null;
-      })().catch(() => null));
-      return covers.get(id);
+      let got = covers.get(id);
+      if (!got) {
+        got = (async () => {
+          const kept = `.atlas/cache/plugins/${atlas.plugin.id}/covers/${id}`;
+          if (await atlas.exists?.(kept).catch(() => false)) return atlas.fileUrl(kept);
+          const r = await atlas.fetch(`${base}/api/items/${encodeURIComponent(id)}/cover`, { headers: auth, saveTo: `covers/${id}` });
+          return r.ok && r.saved ? atlas.fileUrl(r.saved) : null;
+        })().catch(() => null);
+        covers.set(id, got);
+      }
+      return got;
     },
     /** A play session: its id, tracks (contentUrl, startOffset, duration), chapters, where you were; a podcast's
      *  `episode` played as itself (`/play/<episode>`). */
-    play: (id, episode) => call(`/api/items/${encodeURIComponent(id)}/play${episode ? `/${encodeURIComponent(episode)}` : ""}`, { method: "POST", body: playBody(deviceId()) }),
+    play: (/** @type {string} */ id, /** @type {string} */ episode) => call(`/api/items/${encodeURIComponent(id)}/play${episode ? `/${encodeURIComponent(episode)}` : ""}`, { method: "POST", body: playBody(deviceId()) }),
     /** This device's id, for a session the helper opens again (the player's reports, helper.ts `progressWith`). */
     device: () => deviceId(),
-    /** A track's address for `<audio src>` (the token added by the core). */
+    /** A track's address for `<audio src>` (the token added by the core). @param {{ contentUrl: string }} track */
     src: (track) => atlas.media(base + track.contentUrl, { headers: auth }),
   };
 }
 
 /** What a play session is opened with (here and by the helper, which opens one again when the server ended it): the
  *  device (its listening stats are per device) and the audio played as the files are — the app's player takes them all. */
+/** @param {string} device */
 export function playBody(device) {
   return {
     deviceInfo: { clientName: "Atlas", deviceId: device }, mediaPlayer: "html5", forceDirectPlay: true, forceTranscode: false,
@@ -152,6 +173,7 @@ function deviceId() {
 }
 
 /** `5h 03m`, `42m`, `0:05` for a time in seconds. */
+/** @param {number} s @param {boolean} [long] */
 export function clock(s, long = false) {
   s = Math.max(0, Math.floor(s));
   const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60;
@@ -166,9 +188,10 @@ export function clock(s, long = false) {
 // the verifier answers the user, whose token is kept as the plugin's `token` secret.
 
 // (no URL / URLSearchParams: this module is the helper's too, and QuickJS has neither)
-const query = (o) => Object.entries(o).map(([k, v]) => `${encodeURIComponent(k)}=${encodeURIComponent(v)}`).join("&");
-/** An address's query as {name: value} (the first of each). */
+const query = (/** @type {Record<string, any>} */ o) => Object.entries(o).map(([k, v]) => `${encodeURIComponent(k)}=${encodeURIComponent(v)}`).join("&");
+/** An address's query as {name: value} (the first of each). @param {string} url */
 const params = (url) => {
+  /** @type {Record<string, string>} */
   const out = {};
   for (const part of (url.split("#")[0].split("?")[1] ?? "").split("&")) {
     const i = part.indexOf("="), k = decodeURIComponent((i < 0 ? part : part.slice(0, i)).replace(/\+/g, " "));
@@ -178,11 +201,13 @@ const params = (url) => {
 };
 
 /** The address that starts the sign-in on server `base`. */
+/** @param {string} base @param {{ challenge: string; state: string; redirect: string }} opts */
 export function openidUrl(base, { challenge, state, redirect }) {
   return `${base}/auth/openid?${query({ code_challenge: challenge, code_challenge_method: "S256", redirect_uri: redirect, client_id: "Atlas", response_type: "code", state })}`;
 }
 
 /** The address that trades the code the redirect carried for the user (null when it carries none, or another state). */
+/** @param {string} base @param {string} returned @param {{ state: string; verifier: string }} opts */
 export function callbackUrl(base, returned, { state, verifier }) {
   const q = params(String(returned ?? ""));
   if (!q.code || q.state !== state) return null;
@@ -191,6 +216,7 @@ export function callbackUrl(base, returned, { state, verifier }) {
 
 /** The user's token in the callback's answer: the long-lived `token` (older servers, and the API's own), else the
  *  newer access token. */
+/** @param {any} answer */
 export function tokenOf(answer) {
   const u = answer?.user ?? {};
   return u.token || u.accessToken || answer?.accessToken || null;
@@ -198,13 +224,14 @@ export function tokenOf(answer) {
 
 /** 43–128 characters of [A-Za-z0-9-._~] (RFC 7636), and its S256 challenge. */
 async function pkce() {
-  const b64 = (bytes) => btoa(String.fromCharCode(...bytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  const b64 = (/** @type {Uint8Array} */ bytes) => btoa(String.fromCharCode(...bytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
   const verifier = b64(crypto.getRandomValues(new Uint8Array(48)));
   const challenge = b64(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier))));
   return { verifier, challenge, state: b64(crypto.getRandomValues(new Uint8Array(16))) };
 }
 
 /** The sign-in: the server's page (and the provider's behind it) in the app's sign-in window, the token kept. */
+/** @param {any} atlas */
 export async function openidSignIn(atlas) {
   const S = atlas.plugin.settings ?? {};
   const base = String(S.server || "").trim().replace(/\/+$/, "");

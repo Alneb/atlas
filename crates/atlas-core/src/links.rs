@@ -1048,7 +1048,9 @@ mod tests {
         let started = rebuild(r, &cfg, None);
         assert!(started.parsed["a.md"].tags.contains(&"from-disk".to_string()), "unchanged: taken from disk, not read");
         assert_eq!(started.parsed["b.md"].links.len(), 2, "changed: read again");
-        // a damaged file is ignored
+        // a damaged file is ignored (settle first: the rebuild above saves on a background thread, and that save must
+        // not land on top of the damaged bytes we are about to write)
+        disk::settle();
         std::fs::write(r.join(disk::FILE), b"ATNI\x01").unwrap();
         assert!(disk::load(r).is_empty());
     }
