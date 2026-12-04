@@ -3,16 +3,25 @@
 //   catalog.item         the top of a catalogued note: cover, key fields, shelf chips, rating, the services holding it
 //   catalog.collections  every collection as a tile, and a box to capture into them (preview first, then add)
 // Rows come from Atlas's Bases engine (atlas.query over the collection's .base), so the files stay Obsidian's.
+// @ts-check
+/** @typedef {import("../../../ui/src/lib/plugin-api").PluginApi} Atlas */
+/** A Bases cell (loosely typed: it comes from the query engine's own types). @typedef {any} Cell */
 
+/** @param {string} tag @param {string} [cls] @param {string} [text] */
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
-const linkText = (s) => String(s ?? "").replace(/^\[\[|\]\]$/g, "").split("|").pop();
+/** @param {unknown} s @returns {string} */
+const linkText = (s) => String(s ?? "").replace(/^\[\[|\]\]$/g, "").split("|").pop() ?? "";
+/** @param {unknown} s */
 const human = (s) => { const t = linkText(s).replace(/[-_]+/g, " ").trim(); return t ? t[0].toUpperCase() + t.slice(1) : ""; };
+/** @param {unknown} s */
 const isUrl = (s) => /^https?:\/\//i.test(String(s ?? ""));
 // A block is an app inside the note: a press on its cards, rows or headers is its own, not the editor's (which would
 // put the caret there and show the block's source).
+/** @template {HTMLElement} T @param {T} root @returns {T} */
 const own = (root) => { root.addEventListener("mousedown", (e) => e.stopPropagation()); return root; };
 
 // What a cell says, as text (lists joined, links by their name).
+/** @param {Cell | null | undefined} c @returns {string} */
 function cellText(c) {
   if (!c) return "";
   switch (c.t) {
@@ -26,6 +35,7 @@ function cellText(c) {
 }
 
 // An <img> address for a cover: a vault file through the core's thumbnails, an address as it is.
+/** @param {Atlas} atlas @param {Cell | null | undefined} c */
 async function coverUrl(atlas, c) {
   if (!c) return null;
   if (c.t === "link" && c.path) return atlas.thumbUrl(c.path, 360);
@@ -36,6 +46,7 @@ async function coverUrl(atlas, c) {
 }
 
 // The services a note's properties point at: any address is a button (shape-based), and known IDs become addresses.
+/** @type {Record<string, (v: string, p: any) => string>} */
 const ID_LINKS = {
   imdb: (v) => `https://www.imdb.com/title/${v}/`,
   letterboxd: (v) => `https://letterboxd.com/film/${v}/`,
@@ -48,10 +59,15 @@ const ID_LINKS = {
   anilist: (v, p) => `https://anilist.co/${p.type === "anime" ? "anime" : "manga"}/${v}`,
   openlibrary: (v) => `https://openlibrary.org/works/${v}`,
 };
+/** @type {Record<string, string>} */
 const NAMES = { linkwarden: "Linkwarden", jellyfin: "Jellyfin", wikipedia: "Wikipedia", wikidata: "Wikidata", source: "Source", pdf: "PDF", imdb: "IMDb", tmdb: "TMDB", letterboxd: "Letterboxd", doi: "DOI", arxiv: "arXiv", youtube: "YouTube", musicbrainz: "MusicBrainz", discogs: "Discogs", anilist: "AniList", openlibrary: "Open Library", openalex: "OpenAlex" };
+/** @param {Record<string, any>} props */
 function services(props) {
+  /** @type {{ label: string; url: string }[]} */
   const out = [];
+  /** @type {Set<string>} */
   const seen = new Set();
+  /** @param {string} label @param {string} url */
   const add = (label, url) => { if (!seen.has(url)) { seen.add(url); out.push({ label, url }); } };
   for (const [k, v] of Object.entries(props)) {
     const vals = Array.isArray(v) ? v : [v];
@@ -66,13 +82,18 @@ function services(props) {
 }
 
 // The kinds the catalog knows (their library look), asked once per page and again when a kind file changes.
+/** @type {Promise<any[]> | null} */
 let kindsAsk = null;
+/** @param {Atlas} atlas */
 function kinds(atlas) {
-  kindsAsk ??= atlas.helper.call("kinds").then((r) => (r?.kinds ?? []).map((k) => k.kind)).catch((e) => { kindsAsk = null; throw e; });
+  kindsAsk ??= /** @type {Promise<any>} */ (atlas.helper.call("kinds")).then((r) => (r?.kinds ?? []).map((/** @type {any} */ k) => k.kind)).catch((e) => { kindsAsk = null; throw e; });
   return kindsAsk;
 }
+/** @param {any} k */
 const titleOf = (k) => k.library?.title ?? String(k.folder).replace(/\/+$/, "").split("/").pop();
+/** @param {any} k */
 const indexOf = (k) => `${String(k.folder).replace(/\/+$/, "")}/${titleOf(k)}.md`;
+/** @param {any[]} list @param {string} type */
 const kindFor = (list, type) => list.find((k) => (k.type ?? k.name) === type);
 
 let styled = false;
@@ -136,7 +157,9 @@ const COVER_KEYS = ["cover", "poster", "image", "thumbnail", "artwork"];
 const EMBEDDED = /!\[\[([^\]|#]+?\.(?:png|jpe?g|gif|webp|avif|bmp))(?:[|#][^\]]*)?\]\]|!\[[^\]]*\]\((\S+?\.(?:png|jpe?g|gif|webp|avif|bmp)(?:\?\S*)?)\)/i;
 // A note's cover when its kind's property is empty: another of the usual properties, else the first picture shown in
 // it
+/** @param {Atlas} atlas @param {string} path @returns {Promise<Cell | null>} */
 async function noteCover(atlas, path) {
+  /** @type {Record<string, any>} */
   const props = await atlas.noteProps(path).catch(() => ({}));
   for (const k of COVER_KEYS) {
     const v = Array.isArray(props[k]) ? props[k][0] : props[k];
@@ -153,6 +176,7 @@ async function noteCover(atlas, path) {
 
 // A cover: the picture when it loads, else a tile tinted by the title with its initial (no empty frame for the many
 // items without a picture, or one that does not load). `path`: the note, asked when `cell` holds nothing.
+/** @param {Atlas} atlas @param {Cell | null | undefined} cell @param {string} title @param {string} [path] */
 function coverBox(atlas, cell, title, path) {
   const t = String(title ?? "").trim();
   const box = el("div", "cat-cover cat-initial", t[0]?.toUpperCase() ?? "·");
@@ -163,7 +187,7 @@ function coverBox(atlas, cell, title, path) {
   const empty = !cell || !cellText(cell).trim() || cellText(cell).trim() === "null";
   void (empty && path ? noteCover(atlas, path) : Promise.resolve(cell)).then((c) => coverUrl(atlas, c)).then((src) => {
     if (!src) return;
-    const img = el("img", "cat-cover");
+    const img = /** @type {HTMLImageElement} */ (el("img", "cat-cover"));
     img.alt = t;
     // not lazy: it stays out of the page until it loads, and a lazy picture out of the page never loads (the covers
     // stayed initials); the address is a thumbnail already fetched anyway
@@ -178,7 +202,9 @@ function coverBox(atlas, cell, title, path) {
 // it reads the same files Obsidian does and needs no helper. The block's options say which property is the shelf
 // (`group`, in the order of `shelves`), the cover and the key fields; a card dragged onto a shelf at the side, or
 // the shelf chosen in its card, is written to the note as a link.
+/** @param {Atlas} atlas */
 function libraryBlock(atlas) {
+  /** @param {HTMLElement} host @param {any} block */
   return (host, block) => {
     const o = block.options ?? {};
     const base = String(o.base ?? "").trim();
@@ -189,32 +215,44 @@ function libraryBlock(atlas) {
 
 /** The library page (this plugin's view.js, built from ui/: the one every library of the vault is drawn with) over
  *  `source` in `host`, loaded when first drawn; returns the cleanup. */
+/** @param {HTMLElement} host @param {any} source @param {Atlas} atlas */
 function libraryPage(host, source, atlas) {
-  let off = null, gone = false;
+  /** @type {null | (() => void)} */
+  let off = null;
+  let gone = false;
   import("./view.js").then((m) => { if (!gone) off = m.mountLibrary(host, source, atlas); }, (e) => { style(); host.replaceChildren(el("p", "cat-err", `The library page did not load: ${e?.message ?? e}`)); });
   return () => { gone = true; off?.(); };
 }
 
+/** @param {Atlas} atlas @param {string} base @param {string} note @param {any} o */
 function baseSource(atlas, base, note, o) {
   const group = o.group ? String(o.group) : null;
+  /** @type {string[]} */
   const shelves = (Array.isArray(o.shelves) ? o.shelves : []).map(String);
+  /** @type {string[]} */
   const keys = (Array.isArray(o.key) ? o.key : []).map(String);
   const cover = o.cover ? String(o.cover) : null;
-  const name = base.split("/").pop().replace(/\.base$/, "");
+  const name = (base.split("/").pop() ?? "").replace(/\.base$/, "");
+  /** @type {any} */
   let view = null; // the base's first view, from the last load
-  const at = (key) => view.columns.findIndex((c) => c.key === key || c.id === key || c.id === `note.${key}`);
+  /** @param {string} key */
+  const at = (key) => view.columns.findIndex((/** @type {any} */ c) => c.key === key || c.id === key || c.id === `note.${key}`);
+  /** @param {any} row @param {string} [key] */
   const cell = (row, key) => { const i = key ? at(key) : -1; return i >= 0 ? cellText(row.cells[i]) : ""; };
+  /** @type {Map<string, any>} */
   const rows = new Map(); // a note's path → its row
+  /** @param {string} shelf */
   const raw = (shelf) => shelves.find((sh) => human(sh) === shelf) ?? shelf;
-  const move = (path, shelf) => atlas.writeProperty(path, group, `[[${raw(shelf)}]]`);
+  /** @param {string} path @param {string} shelf */
+  const move = (path, shelf) => atlas.writeProperty(path, group ?? "", `[[${raw(shelf)}]]`);
   return {
     id: `catalog.base.${slug(base)}`, title: name, icon: "library", noun: "items",
     async load() {
       view = (await atlas.query(await atlas.readText(base), note)).views[0];
       rows.clear();
-      return view.rows.map((row) => {
+      return view.rows.map((/** @type {any} */ row) => {
         rows.set(row.path, row);
-        const title = cellText(row.cells[0]) || row.path.split("/").pop().replace(/\.md$/, "");
+        const title = cellText(row.cells[0]) || (row.path.split("/").pop() ?? "").replace(/\.md$/, "");
         const shelf = group ? linkText(row.group ?? cell(row, group)) : "";
         const c = cover ? row.cells[at(cover)] : null;
         const set = c && cellText(c).trim() && cellText(c).trim() !== "null";
@@ -238,9 +276,9 @@ function baseSource(atlas, base, note, o) {
     // reading its cell from the base's row (set by load()); numbers right-aligned.
     layouts: o.layout === "table" ? ["table", "covers", "list"] : ["covers", "list", "table"],
     columns: [
-      { key: "title", label: "Title", value: (i) => i.title },
+      { key: "title", label: "Title", value: (/** @type {any} */ i) => i.title },
       ...keys.map((k) => ({
-        key: k, label: human(k), value: (i) => cell(rows.get(i.id), k), sort: k,
+        key: k, label: human(k), value: (/** @type {any} */ i) => cell(rows.get(i.id), k), sort: k,
         width: k === "year" ? 64 : k === "rating" ? 80 : 160,
         align: (k === "year" || k === "rating" ? "right" : "left"),
       })),
@@ -248,29 +286,33 @@ function baseSource(atlas, base, note, o) {
     sorts: [{ id: "title", label: "title" }, ...keys.map((k) => ({ id: k, label: human(k), desc: k === "year" || k === "rating" }))],
     search: `Search ${name.toLowerCase()}…`,
     empty: "Nothing here yet: capture something of this kind and it lands here.",
+    /** @param {any} item */
     detail(item) {
       const row = rows.get(item.id);
       const now = group ? linkText(cell(row, group)) : "";
       return {
         title: item.title,
         lines: item.sub ? [{ text: item.sub }] : [],
-        fields: view.columns.map((c, i) => [c, cellText(row.cells[i])]).slice(1).filter(([c, v]) => v && ![cover, group].includes(c.key) && !keys.slice(0, 2).includes(c.key)).map(([c, v]) => [c.label, v]),
+        fields: view.columns.map((/** @type {any} */ c, /** @type {number} */ i) => [c, cellText(row.cells[i])]).slice(1).filter((/** @type {[any, string]} */ [c, v]) => v && ![cover, group].includes(c.key) && !keys.slice(0, 2).includes(c.key)).map((/** @type {[any, string]} */ [c, v]) => [c.label, v]),
         actions: [{ label: "Open note", icon: "edit", primary: true, run: () => atlas.open(item.id) }],
         choice: group && shelves.length ? { label: "Shelf", options: shelves.map((sh) => ({ label: human(sh), on: sh === now, run: () => move(item.id, human(sh)) })) } : undefined,
       };
     },
-    regroup: group ? async (items, shelf) => { for (const i of items) await move(i.id, shelf); } : undefined,
+    regroup: group ? async (/** @type {any[]} */ items, /** @type {string} */ shelf) => { for (const i of items) await move(i.id, shelf); } : undefined,
     // the collection's folder changed (a capture, an edit, another program)
+    /** @param {() => void} reload */
     watch: (reload) => {
       const folder = base.split("/").slice(0, -1).join("/");
       return atlas.onFilesChanged((paths) => { if (!paths.length || paths.some((p) => p === base || p.startsWith(`${folder}/`))) reload(); });
     },
-    open: (item) => atlas.open(item.id),
+    open: (/** @type {any} */ item) => atlas.open(item.id),
   };
 }
 
 // ---- catalog.item -------------------------------------------------------------------------------------------------
+/** @param {Atlas} atlas */
 function itemBlock(atlas) {
+  /** @param {HTMLElement} host @param {any} block */
   return (host, block) => {
     style();
     let gone = false;
@@ -311,7 +353,7 @@ function itemBlock(atlas) {
       }
       main.append(stars);
 
-      const keys = (lib.key?.length ? lib.key : ["author", "authors", "director", "artists", "journal", "site", "published"]).filter((k) => k !== "year" && k !== "rating" && props[k] !== undefined && props[k] !== null && props[k] !== "");
+      const keys = (lib.key?.length ? lib.key : ["author", "authors", "director", "artists", "journal", "site", "published"]).filter((/** @type {string} */ k) => k !== "year" && k !== "rating" && props[k] !== undefined && props[k] !== null && props[k] !== "");
       if (keys.length) {
         const dl = el("dl");
         for (const k of keys) dl.append(el("dt", "", human(k)), el("dd", "", (Array.isArray(props[k]) ? props[k] : [props[k]]).map(linkText).join(", ")));
@@ -320,19 +362,19 @@ function itemBlock(atlas) {
       const svc = services(props);
       if (svc.length) {
         const line = el("div", "cat-line");
-        for (const s of svc) { const a = el("a", "cat-btn", s.label); a.href = s.url; a.target = "_blank"; a.rel = "noopener"; line.append(a); }
+        for (const s of svc) { const a = /** @type {HTMLAnchorElement} */ (el("a", "cat-btn", s.label)); a.href = s.url; a.target = "_blank"; a.rel = "noopener"; line.append(a); }
         main.append(line);
       }
       const actions = el("div", "cat-line");
-      const refresh = el("button", "cat-btn", "Refresh");
+      const refresh = /** @type {HTMLButtonElement} */ (el("button", "cat-btn", "Refresh"));
       refresh.title = "Ask the sources again; only the catalog's own properties change, never your text";
       refresh.onclick = async () => {
         refresh.disabled = true;
         refresh.textContent = "Refreshing…";
         try {
-          const r = await atlas.helper.call("refresh", { path: block.note }, { timeout: 120 });
+          const r = /** @type {any} */ (await atlas.helper.call("refresh", { path: block.note }, { timeout: 120 }));
           atlas.toast("Refreshed", r?.result?.outcome ? `${title}: ${r.result.outcome}` : title, "success");
-        } catch (e) { atlas.toast("Not refreshed", String(e?.message ?? e), "error"); }
+        } catch (e) { atlas.toast("Not refreshed", e instanceof Error ? e.message : String(e), "error"); }
         if (!gone) void draw();
       };
       actions.append(refresh);
@@ -350,19 +392,21 @@ function itemBlock(atlas) {
 /** The look-up-and-add form: what is pasted or typed recognised, its card (cover, collection, the sources asked),
  *  several matches offered as chips, then Add (or Open, when it is already in). The collections block and the Add
  *  dialog (add.js) are this one form. `ondone(path)`: the note added, or the one already there. */
+/** @param {Atlas} atlas @param {{ ondone: (path: string) => void; text?: string }} opts */
 export function addBox(atlas, { ondone, text = "" }) {
   style();
   const box = el("div", "cat-add");
-  const capture = el("form", "cat-capture");
-  const input = el("input");
+  const capture = /** @type {HTMLFormElement} */ (el("form", "cat-capture"));
+  const input = /** @type {HTMLInputElement} */ (el("input"));
   input.placeholder = "Paste a link, a DOI, an arXiv id, an ISBN… to file it in its collection";
-  const go = el("button", "cat-btn", "Look up");
+  const go = /** @type {HTMLButtonElement} */ (el("button", "cat-btn", "Look up"));
   go.type = "submit";
   capture.append(input, go);
   const preview = el("div");
   box.append(capture, preview);
 
   // words several things match: the card lists them, and the one picked is looked up and added by its IDs
+  /** @param {string} text @param {any} p */
   const choices = (text, p) => {
     const list = el("div", "cat-line");
     list.append(el("small", "cat-empty", p.searched ? "Several things match — which one?" : "Or is it:"));
@@ -377,12 +421,14 @@ export function addBox(atlas, { ondone, text = "" }) {
 
   // the card says what would be filed (title, who, when, where, whether a PDF comes), Add (or Enter) files it; while
   // it works the card says so and Escape still closes; the sources' log is folded away
+  /** @type {HTMLButtonElement | null} */
   let adding = null; // the card's Add while one is shown, for Enter
+  /** @param {string} text @param {any} [pick] */
   const look = async (text, pick = {}) => {
     adding = null;
     preview.replaceChildren(el("p", "cat-empty cat-busy", "Recognising and asking the sources…"));
     try {
-      const r = await atlas.helper.call("preview", { text, ...pick }, { timeout: 120 });
+      const r = /** @type {any} */ (await atlas.helper.call("preview", { text, ...pick }, { timeout: 120 }));
       const p = r.result ?? r;
       const f = p.merged?.fields ?? {};
       const card = el("div", "cat-preview");
@@ -396,7 +442,7 @@ export function addBox(atlas, { ondone, text = "" }) {
       const facts = [p.path];
       if (p.label === "Paper" && !p.exists) facts.push(f.pdf ? "an open-access PDF will be downloaded" : "no open-access PDF found");
       info.append(el("div", "cat-empty cat-path", facts.join(" · ")));
-      const add = el("button", "cat-btn cat-go", p.exists ? "Open" : "Add");
+      const add = /** @type {HTMLButtonElement} */ (el("button", "cat-btn cat-go", p.exists ? "Open" : "Add"));
       add.title = p.exists ? "Open its note (Enter)" : "File it and open its note (Enter)";
       add.onclick = async () => {
         if (p.exists) return ondone(p.path);
@@ -406,23 +452,23 @@ export function addBox(atlas, { ondone, text = "" }) {
         const busy = el("span", "cat-empty cat-busy", p.label === "Paper" ? "writing the note, fetching the PDF…" : "writing the note…");
         actions.append(busy);
         try {
-          const done = await atlas.helper.call("add", { text, kind: p.candidate?.kind, ids: p.searched ? p.candidate?.ids : undefined }, { timeout: 120 });
+          const done = /** @type {any} */ (await atlas.helper.call("add", { text, kind: p.candidate?.kind, ids: p.searched ? p.candidate?.ids : undefined }, { timeout: 120 }));
           preview.replaceChildren();
           input.value = "";
           adding = null;
           ondone(done.result?.path ?? p.path);
-        } catch (err) { atlas.toast("Not added", String(err?.message ?? err), "error"); add.disabled = false; add.textContent = "Add"; busy.remove(); }
+        } catch (err) { atlas.toast("Not added", err instanceof Error ? err.message : String(err), "error"); add.disabled = false; add.textContent = "Add"; busy.remove(); }
       };
       const actions = el("div", "cat-line");
       actions.append(add);
       info.append(actions);
       if (p.others?.length) info.append(choices(text, p));
-      const log = (r.steps ?? []).filter((s) => s.stage !== "load");
+      const log = (r.steps ?? []).filter((/** @type {any} */ s) => s.stage !== "load");
       if (log.length) {
         const more = el("details", "steps");
         more.append(el("summary", "", `How it was found (${log.length})`));
         const ul = el("ul");
-        log.forEach((s) => ul.append(el("li", s.problem ? "cat-err" : "", s.explanation ?? String(s))));
+        log.forEach((/** @type {any} */ s) => ul.append(el("li", s.problem ? "cat-err" : "", s.explanation ?? String(s))));
         more.append(ul);
         info.append(more);
       }
@@ -430,11 +476,11 @@ export function addBox(atlas, { ondone, text = "" }) {
       preview.replaceChildren(card);
       adding = add;
       add.focus();
-    } catch (err) { preview.replaceChildren(el("p", "cat-err", String(err?.message ?? err))); }
+    } catch (err) { preview.replaceChildren(el("p", "cat-err", err instanceof Error ? err.message : String(err))); }
   };
   // Enter outside the field adds what the card shows (in the field it looks up what was typed)
   box.addEventListener("keydown", (e) => {
-    if (e.key === "Enter" && e.target !== input && e.target?.tagName !== "BUTTON" && adding && !adding.disabled) { e.preventDefault(); adding.click(); }
+    if (e.key === "Enter" && e.target !== input && /** @type {HTMLElement} */ (e.target)?.tagName !== "BUTTON" && adding && !adding.disabled) { e.preventDefault(); adding.click(); }
   });
 
   capture.onsubmit = (e) => {
@@ -444,11 +490,13 @@ export function addBox(atlas, { ondone, text = "" }) {
   };
 
   if (text) { input.value = text; void look(text); }
-  box.input = input;
+  /** @type {any} */ (box).input = input;
   return box;
 }
 
+/** @param {Atlas} atlas */
 function collectionsBlock(atlas) {
+  /** @param {HTMLElement} host @param {any} block */
   return (host, block) => {
     style();
     let gone = false;
@@ -459,8 +507,9 @@ function collectionsBlock(atlas) {
     host.replaceChildren(root);
 
     const tilesDraw = async () => {
+      /** @type {any[]} */
       let list;
-      try { list = await kinds(atlas); } catch (e) { tiles.replaceChildren(el("p", "cat-err", `The catalog is not running: ${e?.message ?? e}`)); return; }
+      try { list = await kinds(atlas); } catch (e) { tiles.replaceChildren(el("p", "cat-err", `The catalog is not running: ${e instanceof Error ? e.message : e}`)); return; }
       const made = [];
       for (const k of list) {
         const folder = String(k.folder).replace(/\/+$/, "");
@@ -490,16 +539,19 @@ function collectionsBlock(atlas) {
 // drawn by the library page, the one References is (view.js `mountLibrary`; docs/refactor/REFACTOR-libraries.md).
 // Nothing about a kind is written here: its tab, cover, key fields and shelves come from its kind file.
 
-/** A kind's property under the vault's own name (`rename: { cover: poster }`). */
+/** A kind's property under the vault's own name (`rename: { cover: poster }`). @param {any} k @param {string} p */
 const vaultName = (k, p) => k.rename?.[p] ?? p;
-/** Every property a kind's library shows, by the vault's names: title, cover, key fields, shelves, its properties. */
-const propsOf = (k) => [...new Set(["title", k.library?.cover, ...(k.library?.key ?? []), k.library?.group, ...(k.properties ?? [])].filter(Boolean).map((p) => vaultName(k, p)))];
+/** Every property a kind's library shows, by the vault's names: title, cover, key fields, shelves, its properties. @param {any} k */
+const propsOf = (k) => [...new Set(["title", k.library?.cover, ...(k.library?.key ?? []), k.library?.group, ...(k.properties ?? [])].filter(Boolean).map((/** @type {string} */ p) => vaultName(k, p)))];
+/** @param {any} k */
 const typeOf = (k) => String(k.type ?? k.name).toLowerCase();
+/** @param {any} k */
 const kindTitle = (k) => k.library?.title ?? k.label ?? human(k.name);
 
 // Which library a kind is a tab of: its kind file's `library.in` ("Music"), else where the catalog's own kinds go (a
 // vault's kind files were copied before `in` existed), else a library of its own. Libraries stay separate, each with
 // its tabs; papers are a tab of References.
+/** @type {Record<string, string>} */
 const IN = {
   movie: "Films & Series", show: "Films & Series", series: "Films & Series",
   album: "Music", artist: "Music", song: "Music",
@@ -508,27 +560,37 @@ const IN = {
   video: "Videos", article: "Web pages", webpage: "Web pages", clip: "Web pages",
   paper: "References",
 };
+/** @param {any} k */
 const libraryOf = (k) => k.library?.in ?? IN[k.name] ?? kindTitle(k);
 /** A kind References writes itself (papers: refs.bib, their folders): never a catalog library's. A kind a vault puts in
- *  References (`library.in: References`, its books with its papers) is the catalog's, its tab merged into References'. */
+ *  References (`library.in: References`, its books with its papers) is the catalog's, its tab merged into References'. @param {any} k */
 const isPaper = (k) => !k.library?.in && IN[k.name] === "References";
+/** @param {string} t */
 const slug = (t) => t.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 /** The properties whose values are an item's filters beside its shelf (names, as the side's tags). */
 const FACETS = ["genres", "topics", "tags"];
 /** What a row's badges and sorts read beside a kind's own properties (absent ones are blank). */
 const EXTRA = ["year", "rating", "liked"];
-const names = (c) => (c?.t === "list" ? c.items ?? [] : c ? [c] : []).map((x) => linkText(cellText(x)).replace(/^#/, "").trim()).filter((x) => x && x !== "null");
+/** @param {any} c */
+const names = (c) => (c?.t === "list" ? c.items ?? [] : c ? [c] : []).map((/** @type {any} */ x) => linkText(cellText(x)).replace(/^#/, "").trim()).filter((/** @type {string} */ x) => x && x !== "null");
 
 /** The library of the catalog's kinds whose `libraryOf` is `title`; every kind when `title` is null (the Library
  *  app block). Each kind with notes is a tab; genres, topics and tags are the filters beside the shelves. */
+/** @param {Atlas} atlas @param {string | null} [title] */
 function librarySource(atlas, title = null) {
+  /** @type {any} */
   let data = null; // { at, kinds: [{ k, rows }] }, from the last load
+  /** @type {Map<string, any>} */
   const found = new Map(); // a note's path → { k, row }
+  /** @param {any} row @param {string} prop */
   const value = (row, prop) => { const i = data.at(prop); return i >= 0 ? row.cells[i] : null; };
-  const titleOfRow = (row) => cellText(value(row, "title")) || row.path.split("/").pop().replace(/\.md$/, "");
+  /** @param {any} row */
+  const titleOfRow = (row) => cellText(value(row, "title")) || (row.path.split("/").pop() ?? "").replace(/\.md$/, "");
   // References' kinds (papers) are written by References only (refs.bib, their folders): never in a catalog library
+  /** @param {any} k */
   const mine = (k) => !isPaper(k) && (title === null || libraryOf(k) === title);
   // the kind's cover property, else the usual ones or the note's first picture (noteCover)
+  /** @param {any} k @param {any} row */
   const coverOf = (k, row) => async () => {
     const cell = k.library?.cover ? value(row, vaultName(k, k.library.cover)) : null;
     const set = cell && cellText(cell).trim() && cellText(cell).trim() !== "null";
@@ -545,15 +607,18 @@ function librarySource(atlas, title = null) {
       const props = [...new Set(["type", ...FACETS, ...EXTRA, ...list.flatMap(propsOf)])];
       const yaml = `filters:\n  and:\n    - file.hasProperty("type")\nviews:\n  - type: table\n    name: all\n    order:\n${["file.name", "file.ctime", ...props].map((p) => `      - ${JSON.stringify(p)}`).join("\n")}\n`;
       const view = (await atlas.query(yaml)).views[0];
-      const at = (key) => view.columns.findIndex((c) => c.key === key || c.id === key || c.id === `note.${key}`);
+      /** @param {string} key */
+      const at = (key) => view.columns.findIndex((/** @type {any} */ c) => c.key === key || c.id === key || c.id === `note.${key}`);
+      /** @type {Map<string, any[]>} */
       const byType = new Map();
       for (const row of view.rows) {
         const t = linkText(cellText(row.cells[at("type")])).toLowerCase();
         if (!byType.has(t)) byType.set(t, []);
-        byType.get(t).push(row);
+        byType.get(t)?.push(row);
       }
-      data = { at, kinds: list.map((k) => ({ k, rows: byType.get(typeOf(k)) ?? [] })) };
+      data = { at, kinds: list.map((/** @type {any} */ k) => ({ k, rows: byType.get(typeOf(k)) ?? [] })) };
       found.clear();
+      /** @type {any[]} */
       const items = [];
       for (const { k, rows } of data.kinds) {
         const g = k.library?.group;
@@ -567,7 +632,7 @@ function librarySource(atlas, title = null) {
             id: row.path, note: row.path, title: titleOfRow(row),
             // as References shows PDF / notes: what is known of it at a glance
             flags: [...(rating > 0 ? [{ label: `★ ${rating}` }] : []), ...(liked ? [{ label: "♥", tone: "red" }] : [])],
-            sub: (k.library?.key ?? []).map((p) => cellText(value(row, vaultName(k, p)))).filter(Boolean).join(" · "),
+            sub: (k.library?.key ?? []).map((/** @type {string} */ p) => cellText(value(row, vaultName(k, p)))).filter(Boolean).join(" · "),
             cover: coverOf(k, row), tab: k.name, groups: shelf ? [human(shelf)] : [], tags,
             text: [row.path, ...tags, ...propsOf(k).map((p) => cellText(value(row, p)))].join(" "),
             sort: { title: titleOfRow(row), added: cellText(value(row, "file.ctime")), year: Number(cellText(value(row, vaultName(k, "year")))) || 0, rating: rating || 0 },
@@ -577,50 +642,53 @@ function librarySource(atlas, title = null) {
       return items;
     },
     // its kinds with notes, the biggest first (an empty kind is no filter; adding by a link finds its kind itself)
-    tabs: () => (data?.kinds ?? []).filter((x) => x.rows.length).sort((a, b) => b.rows.length - a.rows.length || kindTitle(a.k).localeCompare(kindTitle(b.k))).map((x) => ({ id: x.k.name, title: kindTitle(x.k) })),
+    tabs: () => (data?.kinds ?? []).filter((/** @type {any} */ x) => x.rows.length).sort((/** @type {any} */ a, /** @type {any} */ b) => b.rows.length - a.rows.length || kindTitle(a.k).localeCompare(kindTitle(b.k))).map((/** @type {any} */ x) => ({ id: x.k.name, title: kindTitle(x.k) })),
     groupsTitle: "Shelves",
     // a card dragged onto a shelf: written to its kind's shelf property, as a link (a kind with no shelves is left)
+    /** @param {any[]} items @param {string} shelf */
     async regroup(items, shelf) {
       for (const i of items) {
         const { k } = found.get(i.id) ?? {};
         const g = k?.library?.group;
-        if (g) await atlas.writeProperty(i.id, vaultName(k, g), `[[${(k.library.shelves ?? []).find((sh) => human(sh) === shelf) ?? shelf}]]`);
+        if (g) await atlas.writeProperty(i.id, vaultName(k, g), `[[${(k.library.shelves ?? []).find((/** @type {any} */ sh) => human(sh) === shelf) ?? shelf}]]`);
       }
     },
     layouts: ["covers", "list"],
     sorts: [{ id: "added", label: "date added", desc: true }, { id: "title", label: "title" }, { id: "year", label: "year", desc: true }, { id: "rating", label: "rating", desc: true }],
     search: `Search ${title ? title.toLowerCase() : "the library"}…`,
     empty: `Nothing here yet: add a link above, or capture one — the catalog files it in its kind's folder.`,
+    /** @param {any} item */
     async detail(item) {
       const { k, row } = found.get(item.id);
       // the services it is in, from all its properties (the note's own, not only the shown ones)
+      /** @type {Record<string, any>} */
       const props = await atlas.noteProps(item.id).catch(() => ({}));
       const cover = vaultName(k, k.library?.cover ?? "");
       const g = k.library?.group;
       const now = g ? linkText(props[vaultName(k, g)]) : "";
       // what it is about: the note's text after its blocks (the kind's `body`, a film's description)
       const about = await atlas.readText(item.id).then(plainAbout, () => "");
-      const name = item.id.split("/").pop().replace(/\.md$/, "");
+      const name = (item.id.split("/").pop() ?? "").replace(/\.md$/, "");
       // the fields Edit offers: the kind's own, as the note names them
       // (single values only: a list of links — genres, cast — is edited in the note, where its links stay links)
-      const editable = ["title", ...propsOf(k).filter((p) => p !== "title" && p !== cover)].filter((p) => !Array.isArray(props[p]) && !/^\[\[/.test(String(props[p] ?? "")));
+      const editable = ["title", ...propsOf(k).filter((/** @type {string} */ p) => p !== "title" && p !== cover)].filter((/** @type {string} */ p) => !Array.isArray(props[p]) && !/^\[\[/.test(String(props[p] ?? "")));
       // the services it is in; a picture's address (its poster) is no place to go, the named services first
       const links = services(props).filter((l) => !/\.(jpe?g|png|webp|gif|avif)(\?|$)/i.test(l.url)).sort((a, b) => Number(a.label.includes(".")) - Number(b.label.includes(".")));
       return {
         kind: kindTitle(k), title: item.title,
-        lines: (k.library?.key ?? []).map((p) => cellText(value(row, vaultName(k, p)))).filter(Boolean).length ? [{ text: item.sub ?? "" }] : [],
+        lines: (k.library?.key ?? []).map((/** @type {string} */ p) => cellText(value(row, vaultName(k, p)))).filter(Boolean).length ? [{ text: item.sub ?? "" }] : [],
         // the kind's own fields first, then whatever else the note says (authors, ISBN, edition, subjects…): every
         // property with a value, but the title, the picture, the line under the title, the shelf and what is shown
         // elsewhere (tags, links to services, the note's own bookkeeping)
         fields: (() => {
-          const key = (k.library?.key ?? []).map((x) => vaultName(k, x));
+          const key = (k.library?.key ?? []).map((/** @type {string} */ x) => vaultName(k, x));
           const skip = new Set(["title", cover, ...key, g && vaultName(k, g), "tags", "aliases", "cssclasses", "cover", "image", "poster", "kind", "type", "created", "updated", "modified"].filter(Boolean));
-          const own = propsOf(k).filter((p) => !skip.has(p));
+          const own = propsOf(k).filter((/** @type {string} */ p) => !skip.has(p));
           // a service's id (IMDb's tt0002023, Wikidata's Q42, Open Library's OL7353617M) is what its link below is
           // made of, not something to read: left out by its shape whatever the property is called
-          const idLike = (v) => /^[a-z]{0,3}\d{4,}[a-z]?$/i.test(v.trim());
+          const idLike = (/** @type {string} */ v) => /^[a-z]{0,3}\d{4,}[a-z]?$/i.test(v.trim());
           const rest = Object.keys(props).filter((p) => !skip.has(p) && !own.includes(p) && !/^https?:/i.test(fieldText(props[p])) && !/(^|_)(url|id|ids)$/i.test(p) && !idLike(fieldText(props[p])));
-          return [...own.map((p) => [human(p), cellText(value(row, p)) || fieldText(props[p])]), ...rest.map((p) => [human(p), fieldText(props[p])])].filter(([, v]) => v && v.length < 400);
+          return [...own.map((/** @type {string} */ p) => [human(p), cellText(value(row, p)) || fieldText(props[p])]), ...rest.map((/** @type {string} */ p) => [human(p), fieldText(props[p])])].filter((e) => e[1] && e[1].length < 400);
         })(),
         actions: [
           { label: "Open note", icon: "edit", primary: true, run: () => atlas.open(item.id) },
@@ -628,63 +696,67 @@ function librarySource(atlas, title = null) {
           { label: "Copy link", icon: "copy", title: `[[${name}]]: to link it from a note`, run: () => navigator.clipboard.writeText(`[[${name}]]`).then(() => atlas.toast("Copied", `[[${name}]]`)) },
           { label: "Update", icon: "refresh", title: "Fetch its details again from the services it is in (your own text is kept)", run: () => atlas.helper.call("refresh", { path: item.id }, { timeout: 120 }) },
           // as References' Edit: its fields in place, each written to the note's property
-          { label: "Edit", edit: { fields: editable.map((p) => ({ key: p, label: human(p), value: fieldText(props[p]), half: editable.length > 3 })), save: async (v) => { for (const p of editable) if (v[p] !== fieldText(props[p])) await atlas.writeProperty(item.id, p, v[p]); } } },
+          { label: "Edit", edit: { fields: editable.map((/** @type {string} */ p) => ({ key: p, label: human(p), value: fieldText(props[p]), half: editable.length > 3 })), save: async (/** @type {Record<string, any>} */ v) => { for (const p of editable) if (v[p] !== fieldText(props[p])) await atlas.writeProperty(item.id, p, v[p]); } } },
           ...(atlas.trash ? [{ label: "Delete…", danger: true, confirm: { title: `Move ${item.title} to the Trash?`, hint: "Its note goes to .atlas/trash/, where it can be taken back.", button: "Delete" }, run: () => atlas.trash(item.id) }] : []),
         ],
         links: links.slice(1), // the first is the button above
         // its shelf, changed in place (the kind's `group` property, as a link like the catalog writes it)
         choice: g && (k.library?.shelves ?? []).length
-          ? { label: "Shelf", options: k.library.shelves.map((sh) => ({ label: human(sh), on: sh === now, run: () => atlas.writeProperty(item.id, vaultName(k, g), `[[${sh}]]`) })) }
+          ? { label: "Shelf", options: k.library.shelves.map((/** @type {string} */ sh) => ({ label: human(sh), on: sh === now, run: () => atlas.writeProperty(item.id, vaultName(k, g), `[[${sh}]]`) })) }
           : undefined,
         body: about ? { title: "About", text: about.length > 1200 ? `${about.slice(0, 1200)}…` : about } : undefined,
       };
     },
     add: {
       placeholder: `Add ${first === "Library" ? "a" : `to ${first.toLowerCase()}:`} link, ISBN or title`, busy: "Adding…",
+      /** @param {string} text */
       async run(text) {
         const path = await addChoosing(atlas, text);
         if (path) atlas.toast("Added", path, "success");
         return path;
       },
     },
+    /** @param {() => void} reload */
     watch: (reload) => atlas.onFilesChanged((paths) => {
       if (!paths.length || paths.some((p) => p.startsWith(".atlas/kinds/"))) kindsAsk = null;
       if (!paths.length || paths.some((p) => p.endsWith(".md") || p.startsWith(".atlas/kinds/"))) reload();
     }),
-    open: (item) => atlas.open(item.id),
+    open: (/** @type {any} */ item) => atlas.open(item.id),
   };
 }
 
-/** A property's value as one line to edit (a list joined by commas, a link by its words). */
+/** A property's value as one line to edit (a list joined by commas, a link by its words). @param {any} v */
 const fieldText = (v) => (Array.isArray(v) ? v.map((x) => linkText(String(x))).join(", ") : v == null ? "" : linkText(String(v)));
 
 /** Adds what `text` names. Words several things match are offered to choose from first (the collections box's
  *  choice, as a picker), then the one picked is added by its IDs. The added note's path; null: nothing chosen. */
+/** @param {Atlas} atlas @param {string} text @returns {Promise<string | null>} */
 async function addChoosing(atlas, text) {
-  const r = await atlas.helper.call("preview", { text }, { timeout: 120 });
+  const r = /** @type {any} */ (await atlas.helper.call("preview", { text }, { timeout: 120 }));
   const p = r.result ?? r;
+  /** @type {any} */
   let pick = {};
   if (p.searched && (p.others ?? []).length) {
     const all = [p.candidate, ...p.others];
-    const at = await new Promise((done) => atlas.pick({
+    const at = await /** @type {Promise<any>} */ (new Promise((done) => atlas.pick({
       placeholder: `Several things match “${text}” — which one?`, tag: "Catalog", icon: "library",
-      items: all.map((c, i) => ({ value: String(i), title: c.label ?? human(c.kind), detail: `${human(c.kind)} · ${Object.entries(c.ids ?? {}).map(([k, v]) => `${k} ${v}`).join(", ")}` })),
+      items: all.map((/** @type {any} */ c, /** @type {number} */ i) => ({ value: String(i), title: c.label ?? human(c.kind), detail: `${human(c.kind)} · ${Object.entries(c.ids ?? {}).map(([k, v]) => `${k} ${v}`).join(", ")}` })),
       onpick: (v) => done(v == null ? null : all[Number(v)]),
       oncancel: () => done(null),
-    }));
+    })));
     if (!at) return null;
     pick = { kind: at.kind, ids: at.ids };
   }
-  const done = await atlas.helper.call("add", { text, ...pick }, { timeout: 120 });
+  const done = /** @type {any} */ (await atlas.helper.call("add", { text, ...pick }, { timeout: 120 }));
   if (!done.result?.path) throw new Error("nothing was recognised in it");
   return done.result.path;
 }
 
 /** What a note is about, as plain text: its text without frontmatter, blocks, embeds and headings, links by their
- *  words (a film's description, an album's own lines). */
+ *  words (a film's description, an album's own lines). @param {string} text */
 function plainAbout(text) {
   return text.replace(/^---[\s\S]*?\n---\n?/, "").replace(/```[\s\S]*?```/g, "").replace(/!\[\[[^\]]*\]\]/g, "").replace(/!\[[^\]]*\]\([^)]*\)/g, "")
-    .split("\n").filter((l) => !/^\s*(#|>|\||%%)/.test(l)).join("\n")
+    .split("\n").filter((/** @type {string} */ l) => !/^\s*(#|>|\||%%)/.test(l)).join("\n")
     .replace(/\[\[([^\]|]*\|)?([^\]]*)\]\]/g, "$2").replace(/\[([^\]]*)\]\([^)]*\)/g, "$1").replace(/\n{3,}/g, "\n\n").trim();
 }
 
@@ -692,10 +764,13 @@ function plainAbout(text) {
  *  or Music tab; the first one of a kind is added with the catalog's Add command, and its library appears then.
  *  Registered as the kinds are known, again when a kind file changes, and (settled) when notes change. References'
  *  kinds (papers) are left to References. */
+/** @param {Atlas} atlas */
 function registerLibraries(atlas) {
-  let gone = [], shown = "", timer = 0;
+  /** @type {(() => void)[]} */
+  let gone = [];
+  let shown = "", timer = 0;
   const make = () => kinds(atlas).then(async (list) => {
-    const titles = [...new Set(list.filter((k) => !isPaper(k)).map(libraryOf))];
+    const titles = /** @type {string[]} */ ([...new Set(list.filter((/** @type {any} */ k) => !isPaper(k)).map(libraryOf))]);
     const sources = titles.map((t) => ({ t, src: librarySource(atlas, t) }));
     const held = await Promise.all(sources.map(({ src }) => src.load().then((items) => items.length > 0, () => false)));
     const keep = sources.filter((_, i) => held[i]);
@@ -703,7 +778,7 @@ function registerLibraries(atlas) {
     if (key === shown) return; // the same libraries: nothing redrawn
     shown = key;
     gone.forEach((f) => f());
-    gone = keep.map(({ t, src }) => atlas.registerLibrary({ ...src, icon: list.find((k) => libraryOf(k) === t)?.library?.icon ?? "library" }));
+    gone = keep.map(({ t, src }) => atlas.registerLibrary(/** @type {any} */ ({ ...src, icon: list.find((/** @type {any} */ k) => libraryOf(k) === t)?.library?.icon ?? "library" })));
   }, () => {});
   void make();
   atlas.onFilesChanged((paths) => {
@@ -712,12 +787,15 @@ function registerLibraries(atlas) {
   });
 }
 
+/** @param {Atlas} atlas */
 function appBlock(atlas) {
+  /** @param {HTMLElement} host */
   return (host) => {
     return libraryPage(own(host), librarySource(atlas), atlas);
   };
 }
 
+/** @param {Atlas} atlas */
 export function register(atlas) {
   atlas.registerBlock("catalog.library", libraryBlock(atlas), {
     title: "Catalog: a collection",
@@ -737,15 +815,15 @@ export function register(atlas) {
   // from anywhere: a link, DOI, arXiv id or ISBN into its library (what Clip's "Clip a web page…" did, for every kind)
   atlas.registerCommand({
     id: "add", title: "Add to the catalog…",
-    run: () => (atlas.version ?? 0) >= 23 ? atlas.openDialog(undefined, { title: "Add to the catalog", width: 640, height: 460, view: "add.js" }) : atlas.pick({
+    run: () => void ((atlas.version ?? 0) >= 23 ? atlas.openDialog(undefined, { title: "Add to the catalog", width: 640, height: 460, view: "add.js" }) : atlas.pick({
       placeholder: "A link, DOI, arXiv id, ISBN or title…", tag: "Catalog", icon: "library", items: [], typed: (t) => `Add ${t}`,
       onpick: async (text) => {
         if (!text?.trim()) return;
         try {
           const path = await addChoosing(atlas, text.trim());
           if (path) { atlas.open(path); atlas.toast("Added", path, "success"); }
-        } catch (err) { atlas.toast("Not added", String(err?.message ?? err), "error"); }
+        } catch (err) { atlas.toast("Not added", err instanceof Error ? err.message : String(err), "error"); }
       },
-    }),
+    })),
   });
 }
