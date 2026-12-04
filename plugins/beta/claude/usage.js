@@ -1,9 +1,13 @@
 // The usage report in a dialog (atlas.openDialog with view "usage.js", from "Claude: show usage" or the status bar's
 // cell): each account Atlas finds, the one in use first, its limits as bars — red past the warning setting — with when
 // each window resets. Look again reads the helper anew.
+// @ts-check
+/** @typedef {import("../../../ui/src/lib/plugin-api").PluginApi} Atlas */
 import { resetText } from "./main.js";
 
+/** @param {HTMLElement} host @param {Atlas} atlas */
 export default function mount(host, atlas) {
+  /** @param {string} tag @param {Record<string, any>} [props] @param {(Node|string)[]} [kids] @returns {any} */
   const el = (tag, props = {}, kids = []) => {
     const e = Object.assign(document.createElement(tag), props);
     e.append(...kids);
@@ -36,6 +40,7 @@ export default function mount(host, atlas) {
   host.append(style, said, list, el("div", { className: "cu-go" }, [again, close]));
 
   let gone = false;
+  /** @param {any} a @param {number} warn */
   const account = (a, warn) => {
     const head = el("h3", {}, [a.name, ...(a.current ? [el("small", { textContent: "in use" })] : [])]);
     const rows = a.error ? [el("p", { className: "err", textContent: a.error })]
@@ -56,10 +61,10 @@ export default function mount(host, atlas) {
   async function look() {
     again.disabled = true;
     try {
-      const { accounts } = await atlas.helper.call("usage", {}, { timeout: 30 });
+      const { accounts } = /** @type {any} */ (await atlas.helper.call("usage", {}, { timeout: 30 }));
       if (gone) return;
       const warn = Number(atlas.plugin.settings.warn ?? 80);
-      const shown = [...accounts].sort((x, y) => Number(!!y.current) - Number(!!x.current));
+      const shown = [...accounts].sort((/** @type {any} */ x, /** @type {any} */ y) => Number(!!y.current) - Number(!!x.current));
       said.textContent = shown.length ? `A bar turns red at ${warn} % (the warning setting).` : "No Claude account found on this computer.";
       list.replaceChildren(...shown.map((a) => account(a, warn)));
     } catch (e) {

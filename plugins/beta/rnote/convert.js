@@ -1,10 +1,14 @@
 // A folder's Rnote files converted to drawings in a dialog (atlas.openDialog with view "convert.js", the folder as
 // `atlas.arg`): a bar while it runs, then one line per file — made, made before, or why it failed — each drawing
 // opened by a click.
+// @ts-check
+/** @typedef {import("../../../ui/src/lib/plugin-api").PluginApi} Atlas */
 import { convertFolder } from "./main.js";
 
+/** @param {HTMLElement} host @param {Atlas} atlas */
 export default function mount(host, atlas) {
   const dir = String(atlas.arg ?? "");
+  /** @param {string} tag @param {Record<string, any>} [props] @param {(Node|string)[]} [kids] @returns {any} */
   const el = (tag, props = {}, kids = []) => {
     const e = Object.assign(document.createElement(tag), props);
     e.append(...kids);
@@ -34,7 +38,7 @@ export default function mount(host, atlas) {
   host.append(style, said, bar, list, el("div", { className: "rnc-go" }, [close]));
 
   let gone = false;
-  convertFolder(atlas, dir, ({ path, n, of, out, error }) => {
+  convertFolder(atlas, dir, (/** @type {any} */ { path, n, of, out, error }) => {
     if (gone) return;
     bar.max = of;
     bar.value = n;
@@ -43,7 +47,7 @@ export default function mount(host, atlas) {
     const li = el("li", { className: error ? "err" : "open", title: error ? "" : out.path }, [el("span", { textContent: path.slice(dir ? dir.length + 1 : 0) }), el("span", { className: "what", textContent: what })]);
     if (!error) li.addEventListener("click", () => atlas.open(out.path));
     list.append(li);
-  }).then((r) => {
+  }).then((/** @type {any} */ r) => {
     if (gone) return;
     bar.remove();
     said.textContent = r.of ? `${r.said[0].toUpperCase()}${r.said.slice(1)}.` : `No Rnote files in ${dir || "the vault"}.`;

@@ -2,16 +2,18 @@
 // name or `date:`, its `weather:` (written by the Weather plugin after the day's first capture) and its lines — and from the folder's
 // other logs, for the days before and after — and, live (never written into the note), the day's calendar events (the DAV
 // plugin's `events`, through a view: none when it is off) and its tasks due and done (the core's tasks).
+// @ts-check
+/** @param {string} tag @param {string} [cls] @param {string} [text] @returns {any} */
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
 const DAY = /(\d{4}-\d{2}-\d{2})(?=\.md$)/;
 
 // the weather as the Weather plugin noted it: its sky's symbol first ("⛅ 12 °C, partly cloudy · Oslo")
-const skyOf = (w) => { const m = /^(\p{Extended_Pictographic}\uFE0F?)\s*/u.exec(w); return m ? [m[1], w.slice(m[0].length)] : [null, w]; };
+const skyOf = (/** @type {string} */ w) => { const m = /^(\p{Extended_Pictographic}\uFE0F?)\s*/u.exec(w); return m ? [m[1], w.slice(m[0].length)] : [null, w]; };
 
 // the day's entries: its timed lines (`- 09:05 …`, captured), and under the log's heading every item, written by hand
 // or not — the heading's names are the core's (capture.rs)
 const LOG_HEADING = /^##\s+(log|registro|bit[aá]cora)\s*$/i;
-const entries = (text) => {
+const entries = (/** @type {string} */ text) => {
   let inLog = false, n = 0;
   for (const l of text.split("\n")) {
     if (/^#{1,6}\s/.test(l)) inLog = LOG_HEADING.test(l);
@@ -20,7 +22,7 @@ const entries = (text) => {
   return n;
 };
 
-const countText = (n) => (n ? `${n} ${n === 1 ? "entry" : "entries"}` : "nothing captured yet");
+const countText = (/** @type {number} */ n) => (n ? `${n} ${n === 1 ? "entry" : "entries"}` : "nothing captured yet");
 
 const CSS = `
 .daily-head .daily-template { flex-basis: 100%; margin: 0; font-size: .78em; color: var(--text-faint); }
@@ -43,25 +45,30 @@ const CSS = `
 `;
 // per note, across remounts (the editor rebuilds a block it scrolled away or revealed): the last whole drawing,
 // shown at once while the next one fills; and the calendar's answer per day, asked again after two minutes at most
+/** @type {Map<string, string>} */
 const drawnHtml = new Map();
+/** @type {Map<string, { at: number; rows: any[] }>} */
 const eventsOf = new Map();
 const EVENTS_TTL = 120_000;
 let styled = false;
 const style = () => { if (styled) return; styled = true; const s = document.createElement("style"); s.textContent = CSS; document.head.append(s); };
 
+/** @param {any} atlas @param {() => string} lang */
 export function registerDaily(atlas, lang) {
-  atlas.registerBlock("daily.header", (host, block) => {
+  atlas.registerBlock("daily.header", (/** @type {HTMLElement} */ host, /** @type {any} */ block) => {
     style();
-    let gone = false, drawn = 0, daysOf = null, later = 0;
-    if (drawnHtml.has(block.note) && !host.querySelector(".daily-head")) host.innerHTML = drawnHtml.get(block.note);
+    let gone = false, drawn = 0, later = 0;
+    /** @type {Promise<string[]> | null} */
+    let daysOf = null;
+    if (drawnHtml.has(block.note) && !host.querySelector(".daily-head")) host.innerHTML = drawnHtml.get(block.note) ?? "";
     // the log folder's dated notes, across its year / month folders (`log_folders`): asked again only when another file
     // there changes, not on every save of this one
     const here = block.note.includes("/") ? block.note.slice(0, block.note.lastIndexOf("/")) : "";
     const folder = here.replace(/(^|\/)\d{4}(\/[^/]+)*$/, "");
     const days = () => (daysOf ??= atlas.query(`filters:\n  and:\n    - file.inFolder(${JSON.stringify(folder)})\nviews:\n  - type: table\n    name: days\n    order: [file.name]\n`)
-      .then((r) => (r?.views?.[0]?.rows ?? []).map((row) => row.path).filter((p) => DAY.test(p) && !p.includes("sync-conflict"))
+      .then((/** @type {any} */ r) => (r?.views?.[0]?.rows ?? []).map((/** @type {any} */ row) => row.path).filter((/** @type {string} */ p) => DAY.test(p) && !p.includes("sync-conflict"))
         // by the day, not the path: month folders by name (`2026/noviembre`) sort before `2026/octubre`
-        .sort((a, b) => DAY.exec(a)[1].localeCompare(DAY.exec(b)[1]) || a.localeCompare(b)))
+        .sort((/** @type {string} */ a, /** @type {string} */ b) => (DAY.exec(a)?.[1] ?? "").localeCompare(DAY.exec(b)?.[1] ?? "") || a.localeCompare(b)))
       .catch(() => { daysOf = null; return []; }));
     // a save of the log redraws it without the facts and the arrows blinking
     const draw = async () => {
@@ -77,7 +84,7 @@ export function registerDaily(atlas, lang) {
       if (!iso) { host.replaceChildren(el("p", "", "daily.header: this note has no date (a `date:` property or a YYYY-MM-DD name).")); return; }
       const d = new Date(`${iso}T12:00:00`);
       const box = el("div", "daily-head");
-      box.addEventListener("mousedown", (e) => e.stopPropagation()); // its buttons are its own, not the editor's
+      box.addEventListener("mousedown", (/** @type {Event} */ e) => e.stopPropagation()); // its buttons are its own, not the editor's
       // the note's heading already says the day in full (and reads in Obsidian): here only the weekday, as a label
       box.append(el("span", "day", new Intl.DateTimeFormat(lang(), { weekday: "long" }).format(d)));
       const sub = el("div", "sub");
@@ -95,9 +102,9 @@ export function registerDaily(atlas, lang) {
       const [all] = await Promise.all([days(), template ? null : dayFacts(facts, iso)]);
       if (gone || mine !== drawn) return;
       const at = all.indexOf(block.note);
-      const step = (label, path) => { const b = el("button", "", label); b.disabled = !path; if (path) { b.title = DAY.exec(path)[1]; b.onclick = () => atlas.open(path); } return b; };
+      const step = (/** @type {string} */ label, /** @type {string|null} */ path) => { const b = el("button", "", label); b.disabled = !path; if (path) { b.title = DAY.exec(path)?.[1] ?? ""; b.onclick = () => atlas.open(path); } return b; };
       nav.append(step("←", at > 0 ? all[at - 1] : null), step("→", at >= 0 && at < all.length - 1 ? all[at + 1] : null));
-      const shown = host.querySelector(".daily-head");
+      const shown = /** @type {any} */ (host.querySelector(".daily-head"));
       if (!first && !(shown?.live && shown.outerHTML === box.outerHTML)) host.replaceChildren(box);
       (host.querySelector(".daily-head") ?? box).live = true;
       drawnHtml.set(block.note, box.outerHTML);
@@ -112,11 +119,11 @@ export function registerDaily(atlas, lang) {
       later = setTimeout(() => void draw(), 5000);
     };
     /** A line of the facts: a label, then items each opening where it came from. */
-    const fact = (facts, label, items) => {
+    const fact = (/** @type {any} */ facts, /** @type {string} */ label, /** @type {any[]} */ items) => {
       if (!items.length) return;
       const row = el("div", "row"), v = el("span", "v");
       row.append(el("span", "k", label), v);
-      items.forEach((it, i) => {
+      items.forEach((/** @type {any} */ it, /** @type {number} */ i) => {
         if (i) v.append(" · ");
         const a = el("a", "", it.text);
         if (it.path) a.onclick = () => atlas.open(it.path, it.line);
@@ -125,20 +132,20 @@ export function registerDaily(atlas, lang) {
       facts.append(row);
     };
     /** The day's events (any calendar plugin's `events` tool, through a view) and its tasks due and done. */
-    const dayFacts = async (facts, iso) => {
-      const rows = async (src) => (await atlas.view(src, block.note).catch(() => null))?.rows ?? [];
+    const dayFacts = async (/** @type {any} */ facts, /** @type {string} */ iso) => {
+      const rows = async (/** @type {string} */ src) => (await atlas.view(src, block.note).catch(() => null))?.rows ?? [];
       const [events, due, done] = await Promise.all([
         calendar(iso, async () => (await atlas.view(`type: list\nfrom: plugin:dav/events\nargs: {from: "${iso}", to: "${iso}"}`, block.note).catch(() => null))?.rows ?? null),
         rows(`type: task-list\nfrom: tasks\ndue: ${iso}\nstarted: false`),
         rows(`type: task-list\nfrom: tasks\nshow: all\ncompleted: ${iso}`),
       ]);
-      const time = (d) => (/T(\d{2}:\d{2})/.exec(String(d ?? ""))?.[1] ?? "");
-      fact(facts, "Calendar", events.map((r) => ({ text: `${time(r.props?.start) ? `${time(r.props.start)} ` : ""}${r.title ?? ""}`, path: r.path })));
-      fact(facts, "Due", due.filter((r) => !r.done).map((r) => ({ text: r.title ?? "", path: r.path, line: r.line })));
-      fact(facts, "Done", done.map((r) => ({ text: r.title ?? "", path: r.path, line: r.line })));
+      const time = (/** @type {any} */ d) => (/T(\d{2}:\d{2})/.exec(String(d ?? ""))?.[1] ?? "");
+      fact(facts, "Calendar", events.map((/** @type {any} */ r) => ({ text: `${time(r.props?.start) ? `${time(r.props.start)} ` : ""}${r.title ?? ""}`, path: r.path })));
+      fact(facts, "Due", due.filter((/** @type {any} */ r) => !r.done).map((/** @type {any} */ r) => ({ text: r.title ?? "", path: r.path, line: r.line })));
+      fact(facts, "Done", done.map((/** @type {any} */ r) => ({ text: r.title ?? "", path: r.path, line: r.line })));
     };
     /** The day's events, from the cache while fresh; a failed asking (the calendar unreachable) keeps the last answer. */
-    const calendar = async (iso, ask) => {
+    const calendar = async (/** @type {string} */ iso, /** @type {() => Promise<any[] | null>} */ ask) => {
       const had = eventsOf.get(iso);
       if (had && Date.now() - had.at < EVENTS_TTL) return had.rows;
       const rows = await ask();
@@ -146,7 +153,7 @@ export function registerDaily(atlas, lang) {
       return rows ?? had?.rows ?? [];
     };
     void draw();
-    const off = atlas.onFilesChanged((paths) => {
+    const off = atlas.onFilesChanged((/** @type {string[]} */ paths) => {
       // a day made or gone; no paths: the connection came back, anything may have changed
       const day = !paths.length || paths.some((p) => p !== block.note && DAY.test(p) && (!folder || p.startsWith(`${folder}/`)));
       if (day) daysOf = null;

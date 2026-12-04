@@ -39,7 +39,7 @@ export function register(atlas) {
   atlas.registerCommand({ id: "library", title: "Manga: library", run: () => { atlas.openNative?.("manga:library") || atlas.openLibrary("comics"); } });
   // Suwayomi's own library update, started from here: it runs on the server, new chapters show as unread counts
   atlas.registerCommand({ id: "update", title: "Manga: look for new chapters on Suwayomi", run: async () => {
-    const suw = suwayomi(atlas, atlas.plugin.settings?.suwayomi);
+    const suw = suwayomi(atlas, String(atlas.plugin.settings?.suwayomi ?? ""));
     if (!suw.on) return atlas.toast("Manga", "No Suwayomi server set: Settings → Plugins → Manga.", "error");
     try { await suw.updateLibrary(); atlas.toast("Manga", "Suwayomi is looking for new chapters in your library; the Comics page shows them as they come."); }
     catch (e) { atlas.toast("Manga", e instanceof Error ? e.message : String(e), "error"); }
@@ -62,7 +62,7 @@ export function register(atlas) {
   atlas.registerLibrary?.({
     id: "comics", title: "Comics", icon: "file", noun: "series",
     async load() {
-      const S = atlas.plugin.settings ?? {}, suw = suwayomi(atlas, S.suwayomi);
+      const S = atlas.plugin.settings ?? {}, suw = suwayomi(atlas, String(S.suwayomi ?? ""));
       const mine = /** @type {Series[]} */ (await seriesIn(atlas, String(S.folder || "manga").replace(/^\/+|\/+$/g, "")));
       const theirs = /** @type {Series[]} */ (suw.on ? await suw.library().catch(() => []) : []);
       const there = suw.offline ? "Suwayomi (offline: as last seen)" : "Suwayomi";

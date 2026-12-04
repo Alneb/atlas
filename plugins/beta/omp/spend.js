@@ -1,8 +1,12 @@
 // The spend report in a dialog (atlas.openDialog with view "spend.js", from the status bar's omp cell): the last 14
 // days as bars (today last, a day past the daily budget in red), the totals, and the models that cost most over 31 days.
+// @ts-check
+/** @typedef {import("../../../ui/src/lib/plugin-api").PluginApi} Atlas */
 import { byDay, today, usd } from "./main.js";
 
+/** @param {HTMLElement} host @param {Atlas} atlas */
 export default function mount(host, atlas) {
+  /** @param {string} tag @param {Record<string, any>} [props] @param {(Node|string)[]} [kids] @returns {any} */
   const el = (tag, props = {}, kids = []) => {
     const e = Object.assign(document.createElement(tag), props);
     e.append(...kids);
@@ -43,16 +47,17 @@ export default function mount(host, atlas) {
   async function look() {
     again.disabled = true;
     try {
-      const r = await atlas.helper.call("spend", { days: 31 }, { timeout: 30 });
+      const r = /** @type {any} */ (await atlas.helper.call("spend", { days: 31 }, { timeout: 30 }));
       if (gone) return;
       const days = byDay(r.hours);
       const budget = Number(atlas.plugin.settings.budget ?? 0);
+      /** @type {{ d: Date; usd: number }[]} */
       const last = [];
       for (let i = 13; i >= 0; i--) { const d = new Date(Date.now() - i * 86_400_000); last.push({ d, usd: days.get(today(d)) ?? 0 }); }
       const top = Math.max(budget, ...last.map((x) => x.usd), 1e-9);
       const week = last.slice(7).reduce((s, x) => s + x.usd, 0);
-      const month = [...days.values()].reduce((s, c) => s + c, 0);
-      const stat = (label, v) => el("div", {}, [el("small", { textContent: label }), el("b", { textContent: usd(v) })]);
+      const month = [...days.values()].reduce((/** @type {number} */ s, /** @type {number} */ c) => s + c, 0);
+      const stat = (/** @type {string} */ label, /** @type {number} */ v) => el("div", {}, [el("small", { textContent: label }), el("b", { textContent: usd(v) })]);
       sum.replaceChildren(stat("Today", last[13].usd), stat("Last 7 days", week), stat("Last 31 days", month), ...(budget > 0 ? [stat("Daily budget", budget)] : []));
       bars.ariaLabel = `What omp spent each of the last 14 days, up to ${usd(top)}`;
       bars.replaceChildren(...last.map((x, i) => el("span", {
@@ -61,7 +66,7 @@ export default function mount(host, atlas) {
         style: `height: ${Math.round((x.usd / top) * 100)}%`,
       })));
       labels.replaceChildren(...last.map((x) => el("span", { textContent: String(x.d.getDate()) })));
-      models.replaceChildren(...(r.models ?? []).map(([m, c]) => el("div", { className: "os-model" }, [el("code", { textContent: m, title: m }), el("span", { textContent: usd(c) })])));
+      models.replaceChildren(...(r.models ?? []).map((/** @type {[string, number]} */ [m, c]) => el("div", { className: "os-model" }, [el("code", { textContent: m, title: m }), el("span", { textContent: usd(c) })])));
       said.className = "hint";
       said.textContent = month > 0 ? "From the cost omp writes with every request, sub-agents and side requests included." : "omp has written no cost in the last 31 days.";
     } catch (e) {

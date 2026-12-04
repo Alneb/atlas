@@ -1,32 +1,36 @@
 // Today's greeting chips — the week, the moon, what is due — and the `home.areas` block (the vault's areas at a glance)
 // beside the older `home.map` (its topics as a tree). Registered by main.js.
+// @ts-check
+/** @param {string} tag @param {string} [cls] @param {string} [text] @returns {any} */
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
 
 const WORDS = {
-  en: { week: "Week", day: "day", due: (n) => `${n} due today`, over: (n) => `${n} overdue`, free: "nothing due today",
+  en: { week: "Week", day: "day", due: (/** @type {number} */ n) => `${n} due today`, over: (/** @type {number} */ n) => `${n} overdue`, free: "nothing due today",
     moon: ["new moon", "waxing crescent", "first quarter", "waxing gibbous", "full moon", "waning gibbous", "last quarter", "waning crescent"],
-    notes: (n) => `${n} note${n === 1 ? "" : "s"}`, none: (by) => `No notes name a ${by} yet: give notes a \`${by}:\` property (links to the notes they belong to).` },
-  es: { week: "Semana", day: "día", due: (n) => `${n} para hoy`, over: (n) => `${n} atrasada${n === 1 ? "" : "s"}`, free: "nada para hoy",
+    notes: (/** @type {number} */ n) => `${n} note${n === 1 ? "" : "s"}`, none: (/** @type {string} */ by) => `No notes name a ${by} yet: give notes a \`${by}:\` property (links to the notes they belong to).` },
+  es: { week: "Semana", day: "día", due: (/** @type {number} */ n) => `${n} para hoy`, over: (/** @type {number} */ n) => `${n} atrasada${n === 1 ? "" : "s"}`, free: "nada para hoy",
     moon: ["luna nueva", "creciente", "cuarto creciente", "gibosa creciente", "luna llena", "gibosa menguante", "cuarto menguante", "menguante"],
-    notes: (n) => `${n} nota${n === 1 ? "" : "s"}`, none: (by) => `Ninguna nota tiene \`${by}:\` todavía.` },
+    notes: (/** @type {number} */ n) => `${n} nota${n === 1 ? "" : "s"}`, none: (/** @type {string} */ by) => `Ninguna nota tiene \`${by}:\` todavía.` },
 };
-const AREA_WORDS = { en: { ago: (t) => `${t} ago`, now: "just now", none: "No notes yet." }, es: { ago: (t) => `hace ${t}`, now: "ahora", none: "Aún no hay notas." } };
+const AREA_WORDS = { en: { ago: (/** @type {string} */ t) => `${t} ago`, now: "just now", none: "No notes yet." }, es: { ago: (/** @type {string} */ t) => `hace ${t}`, now: "ahora", none: "Aún no hay notas." } };
 const MOONS = ["🌑", "🌒", "🌓", "🌔", "🌕", "🌖", "🌗", "🌘"];
 
 /** ISO week and day of the year. */
+/** @param {Date} d */
 function weekOf(d) {
   const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
   const day = (t.getUTCDay() + 6) % 7;
   t.setUTCDate(t.getUTCDate() - day + 3);
   const first = new Date(Date.UTC(t.getUTCFullYear(), 0, 4));
-  const week = 1 + Math.round(((t - first) / 864e5 - 3 + ((first.getUTCDay() + 6) % 7)) / 7);
+  const week = 1 + Math.round(((t.getTime() - first.getTime()) / 864e5 - 3 + ((first.getUTCDay() + 6) % 7)) / 7);
   const yday = Math.round((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - Date.UTC(d.getFullYear(), 0, 0)) / 864e5);
   return { week, yday };
 }
 
 /** The moon's phase (0–7) and how lit it is, from a known new moon and the synodic month. */
+/** @param {Date} d */
 function moonOf(d) {
-  const synodic = 29.530588853, age = (((d - Date.UTC(2000, 0, 6, 18, 14)) / 864e5) % synodic + synodic) % synodic;
+  const synodic = 29.530588853, age = (((d.getTime() - Date.UTC(2000, 0, 6, 18, 14)) / 864e5) % synodic + synodic) % synodic;
   return { phase: Math.round((age / synodic) * 8) % 8, lit: Math.round((1 - Math.cos((2 * Math.PI * age) / synodic)) * 50) };
 }
 
@@ -62,19 +66,29 @@ const style = () => { if (styled) return; styled = true; const s = document.crea
 
 /** The vault's tree from one property: a node per note named there, under the deepest node it names itself (the most
  *  particular: `topics: [[Physics]], [[Condensed Matter]]` hangs under Condensed Matter, in whatever order). */
+/** @param {any[]} rows @param {number} [min] */
 export function topicTree(rows, min = 2) {
-  const named = new Map(), parentsOf = new Map(), pathOf = new Map();
+  /** @type {Map<string, number>} */
+  const named = new Map();
+  /** @type {Map<string, string[]>} */
+  const parentsOf = new Map();
+  /** @type {Map<string, string>} */
+  const pathOf = new Map();
   for (const r of rows) {
     pathOf.set(r.name, r.path);
     for (const t of r.topics) named.set(t, (named.get(t) ?? 0) + 1);
     parentsOf.set(r.name, r.topics);
   }
-  const nodes = [...named].filter(([, n]) => n >= min).map(([name, n]) => ({ name, n, path: pathOf.get(name) ?? null, kids: [] }));
+  const nodes = [...named].filter(([, n]) => n >= min).map(([name, n]) => ({ name, n, path: pathOf.get(name) ?? null, /** @type {any[]} */ kids: [] }));
   const byName = new Map(nodes.map((x) => [x.name, x]));
-  const roots = [], depth = new Map();
-  const ups = (name) => (parentsOf.get(name) ?? []).filter((p) => p !== name && byName.has(p));
+  /** @type {any[]} */
+  const roots = [];
+  /** @type {Map<string, number>} */
+  const depth = new Map();
+  const ups = (/** @type {string} */ name) => (parentsOf.get(name) ?? []).filter((p) => p !== name && byName.has(p));
+  /** @type {(name: string, seen?: Set<string>) => number} */
   const depthOf = (name, seen = new Set()) => {
-    if (depth.has(name)) return depth.get(name);
+    if (depth.has(name)) return depth.get(name) ?? 0;
     if (seen.has(name)) return 0; // a loop of topics: cut here
     seen.add(name);
     const d = Math.max(0, ...ups(name).map((p) => depthOf(p, seen) + 1));
@@ -85,23 +99,26 @@ export function topicTree(rows, min = 2) {
   // a loop of topics (A names B, B names A): the first met of it becomes a root, so nothing hangs in the air
   for (const x of nodes) {
     const seen = new Set();
-    for (let at = x.name; parent.get(at); at = parent.get(at)) {
+    for (let at = x.name; parent.get(at); at = /** @type {string} */ (parent.get(at))) {
       if (seen.has(at)) { parent.delete(at); break; }
       seen.add(at);
     }
   }
-  for (const x of nodes) (parent.get(x.name) ? byName.get(parent.get(x.name)).kids : roots).push(x);
-  const total = (x) => x.n + x.kids.reduce((s, k) => s + total(k), 0);
-  const sort = (xs) => { xs.sort((a, b) => total(b) - total(a) || a.name.localeCompare(b.name)); xs.forEach((k) => sort(k.kids)); return xs; };
+  for (const x of nodes) (parent.get(x.name) ? byName.get(/** @type {string} */ (parent.get(x.name)))?.kids ?? roots : roots).push(x);
+  /** @type {(x: any) => number} */
+  const total = (x) => x.n + x.kids.reduce((/** @type {number} */ s, /** @type {any} */ k) => s + total(k), 0);
+  /** @type {(xs: any[]) => any[]} */
+  const sort = (xs) => { xs.sort((a, b) => total(b) - total(a) || a.name.localeCompare(b.name)); xs.forEach((/** @type {any} */ k) => sort(k.kids)); return xs; };
   return sort(roots);
 }
 
+/** @param {any} atlas @param {() => string} language */
 export function registerHome(atlas, language) {
   const lang = () => (language().startsWith("es") ? "es" : "en"); // its words exist in English and Spanish
   const W = () => WORDS[lang()];
 
   if (atlas.shell.greetingItem) {
-    const icon = (name, older) => (atlas.version >= 21 ? name : older); // app icons in chips since API 21
+    const icon = (/** @type {string} */ name, /** @type {string} */ older) => (atlas.version >= 21 ? name : older); // app icons in chips since API 21
     const now = new Date(), { week, yday } = weekOf(now), moon = moonOf(now);
     atlas.shell.greetingItem({ id: "week", icon: icon("calendar", "📅"), text: `${W().week} ${week} · ${W().day} ${yday}`, order: 30 });
     atlas.shell.greetingItem({ id: "moon", icon: MOONS[moon.phase], text: W().moon[moon.phase], title: `${moon.lit} %`, order: 31 });
@@ -111,10 +128,10 @@ export function registerHome(atlas, language) {
     const count = async () => {
       const rows = (await atlas.view("type: task-list\nfrom: deadlines").catch(() => null))?.rows;
       if (!rows) {
-        const tasks = async (when) => ((await atlas.view(`type: task-list\nfrom: tasks\ndue: ${when}`)).rows ?? []).filter((r) => !r.done).length;
+        const tasks = async (/** @type {string} */ when) => ((await atlas.view(`type: task-list\nfrom: tasks\ndue: ${when}`)).rows ?? []).filter((/** @type {any} */ r) => !r.done).length;
         return Promise.all([tasks("today"), tasks("overdue")]);
       }
-      const n = (g) => rows.filter((r) => r.props?.group === g && !r.done).length;
+      const n = (/** @type {string} */ g) => rows.filter((/** @type {any} */ r) => r.props?.group === g && !r.done).length;
       return [n("Today"), n("Overdue")];
     };
     void count().then(([today, over]) => {
@@ -122,7 +139,7 @@ export function registerHome(atlas, language) {
     }, () => due.remove());
   }
 
-  atlas.registerBlock("home.map", (host, block) => {
+  atlas.registerBlock("home.map", (/** @type {HTMLElement} */ host, /** @type {any} */ block) => {
     style();
     const by = String(block.options?.by ?? atlas.plugin.settings.by ?? "topics").trim() || "topics";
     const min = Number(block.options?.min ?? 2) || 2;
@@ -130,17 +147,17 @@ export function registerHome(atlas, language) {
     host.append(box);
     let gone = false;
     const yaml = `filters:\n  and:\n    - file.ext == "md"\n    - '!${by}.isEmpty()'\nviews:\n  - type: table\n    name: map\n    order: [file.name, ${by}]\n`;
-    void atlas.query(yaml).then((res) => {
+    void atlas.query(yaml).then((/** @type {any} */ res) => {
       if (gone) return;
-      const rows = (res.views?.[0]?.rows ?? []).map((r) => ({
+      const rows = (res.views?.[0]?.rows ?? []).map((/** @type {any} */ r) => ({
         name: r.cells[0]?.text ?? r.path.replace(/^.*\//, "").replace(/\.md$/, ""), path: r.path,
-        topics: (r.cells[1]?.items ?? [r.cells[1]]).map((c) => c?.text ?? c?.value).filter(Boolean).map(String),
+        topics: (r.cells[1]?.items ?? [r.cells[1]]).map((/** @type {any} */ c) => c?.text ?? c?.value).filter(Boolean).map(String),
       }));
       const tree = topicTree(rows, min);
       if (!tree.length) { box.append(el("p", "empty", W().none(by))); return; }
-      const most = Math.max(...tree.map((x) => x.n));
+      const most = Math.max(...tree.map((/** @type {any} */ x) => x.n));
       // two levels open; a deeper one folds under its parent (a click on "▸ 3" opens it)
-      const draw = (x, level, into) => {
+      const draw = (/** @type {any} */ x, /** @type {number} */ level, /** @type {any} */ into) => {
         const row = el("button", `row lv${Math.min(level, 2)}${x.path ? "" : " ghost"}`);
         row.style.paddingLeft = `${8 + level * 18}px`;
         row.title = x.path ? `${x.name} — ${W().notes(x.n)}` : `${x.name} (${W().notes(x.n)}; no note of its own)`;
@@ -155,12 +172,12 @@ export function registerHome(atlas, language) {
         const under = el("div");
         into.append(under);
         for (const k of x.kids) draw(k, level + 1, under);
-        const set = (open) => { under.hidden = !open; fold.textContent = ` ${open ? "▾" : "▸"} ${x.kids.length}`; };
+        const set = (/** @type {boolean} */ open) => { under.hidden = !open; fold.textContent = ` ${open ? "▾" : "▸"} ${x.kids.length}`; };
         set(level < 1);
-        fold.onclick = (e) => { e.stopPropagation(); set(under.hidden); };
+        fold.onclick = (/** @type {Event} */ e) => { e.stopPropagation(); set(under.hidden); };
       };
       for (const x of tree) draw(x, 0, box);
-    }, (e) => { if (!gone) box.append(el("p", "empty", String(e?.message ?? e))); });
+    }, (/** @type {any} */ e) => { if (!gone) box.append(el("p", "empty", String(e?.message ?? e))); });
     return () => { gone = true; };
   }, { title: "Map of the vault", options: [
     { key: "by", label: "The property notes hang from", kind: "text", hint: "default: the plugin's setting (topics)" },
@@ -169,7 +186,7 @@ export function registerHome(atlas, language) {
 
   // The vault's areas: each top folder a tile — how many notes, when it was last touched, a bar of how busy it was this month,
   // and its latest notes — busiest first. Mail, templates and Atlas's own folders are left out.
-  atlas.registerBlock("home.areas", (host, block) => {
+  atlas.registerBlock("home.areas", (/** @type {HTMLElement} */ host, /** @type {any} */ block) => {
     style();
     const max = Number(block.options?.areas ?? 6) || 6, per = Number(block.options?.notes ?? 3) || 3;
     const skip = new Set(String(block.options?.skip ?? "").split(",").map((x) => x.trim()).filter(Boolean));
@@ -177,9 +194,10 @@ export function registerHome(atlas, language) {
     host.append(box);
     let gone = false;
     const yaml = `filters:\n  and:\n    - file.ext == "md"\nviews:\n  - type: table\n    name: areas\n    order: [file.name, file.folder, file.mtime, type]\n    sort:\n      - property: file.mtime\n        direction: DESC\n`;
-    void atlas.query(yaml).then((res) => {
+    void atlas.query(yaml).then((/** @type {any} */ res) => {
       if (gone) return;
       const A = AREA_WORDS[lang()], now = Date.now(), month = 30 * 864e5;
+      /** @type {Map<string, any>} */
       const areas = new Map();
       for (const r of res.views?.[0]?.rows ?? []) {
         const folder = String(r.cells[1]?.text ?? r.cells[1]?.value ?? r.path.replace(/\/?[^/]*$/, ""));
@@ -196,8 +214,8 @@ export function registerHome(atlas, language) {
       }
       const list = [...areas.values()].sort((x, y) => y.recent - x.recent || y.last - x.last).slice(0, max);
       if (!list.length) { box.append(el("p", "empty", A.none)); return; }
-      const busiest = Math.max(1, ...list.map((a) => a.recent));
-      const ago = (t) => { const m = Math.round((now - t) / 6e4); if (m < 2) return A.now; if (m < 60) return A.ago(`${m} min`); const h = Math.round(m / 60); if (h < 48) return A.ago(`${h} h`); return A.ago(`${Math.round(h / 24)} d`); };
+      const busiest = Math.max(1, ...list.map((/** @type {any} */ a) => a.recent));
+      const ago = (/** @type {number} */ t) => { const m = Math.round((now - t) / 6e4); if (m < 2) return A.now; if (m < 60) return A.ago(`${m} min`); const h = Math.round(m / 60); if (h < 48) return A.ago(`${h} h`); return A.ago(`${Math.round(h / 24)} d`); };
       for (const a of list) {
         const tile = el("div", "area");
         const head = el("button", "head"); head.title = `${a.name}: ${W().notes(a.n)}, ${a.recent} this month`;
@@ -208,7 +226,7 @@ export function registerHome(atlas, language) {
         for (const x of a.notes) { const b = el("button", "note", x.name); b.title = x.path; b.onclick = () => atlas.open(x.path); tile.append(b); }
         box.append(tile);
       }
-    }, (e) => { if (!gone) box.append(el("p", "empty", String(e?.message ?? e))); });
+    }, (/** @type {any} */ e) => { if (!gone) box.append(el("p", "empty", String(e?.message ?? e))); });
     return () => { gone = true; };
   }, { title: "Areas of the vault", options: [
     { key: "areas", label: "How many areas", kind: "number" },
