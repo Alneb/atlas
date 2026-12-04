@@ -73,7 +73,7 @@ export function register(atlas) {
         const list = el("ul", "list-style: none; margin: 0; padding: 4px 0");
         for (const d of docs) {
           const li = el("li", "display: flex; gap: 10px; padding: 2px 0");
-          const a = el("a", "color: var(--text); flex: 1", d.title ?? `document ${d.id}`);
+          const a = /** @type {HTMLAnchorElement} */ (el("a", "color: var(--text); flex: 1", d.title ?? `document ${d.id}`));
           a.href = p.details(d.id);
           a.target = "_blank";
           li.append(a, el("span", "color: var(--text-faint); font-variant-numeric: tabular-nums", String(d.created ?? d.created_date ?? "").slice(0, 10)));

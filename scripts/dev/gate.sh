@@ -59,7 +59,7 @@ for s in "${stages[@]}"; do
     clippy) run clippy "lints as errors"               cargo clippy --workspace --all-targets -- -D warnings ;;
     py)     run py     "Python tests: vault scripts and plugin helpers" bash scripts/dev/py-tests.sh ;;
     ui)     run ui     "Svelte + TypeScript types, pure-logic unit tests, @ts-check'd plugin JS, and each plugin's ui/ with its build current" sh -c "npm --prefix ui run check && npm --prefix ui run check:plugins && npm --prefix ui run unit && node scripts/dev/plugin-ui.mjs --check" ;;
-    build)  run build  "production UI bundle, every chunk parsed" sh -c "npm --prefix ui run build && node scripts/dev/check-bundle.mjs" ;;
+    build)  run build  "production UI bundle, every chunk parsed" sh -c "npm --prefix ui run build && node scripts/dev/build-bundled-libs.mjs && node scripts/dev/check-bundle.mjs" ;;
     e2e)    run e2e    "Playwright in parallel shards, each on its own throwaway workspace (needs the build stage)" node scripts/dev/e2e-shards.mjs ;;
     # its temporary files (the vault's copy, Chromium's) in target/: /tmp is often a small tmpfs, and Chromium died
     # (SIGTRAP, "Target crashed") on whichever note it reached when that filled up
