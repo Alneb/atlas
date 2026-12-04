@@ -1,9 +1,13 @@
 // The sources in a dialog (atlas.openDialog with view "sources.js", from "Notifications: mute a source…"): each source
 // with what is unread and how long it is muted, changed in place — one form instead of two lists in a row. A source's
 // name opens its note.
+// @ts-check
+/** @typedef {import("../../../ui/src/lib/plugin-api").PluginApi} Atlas */
 import { MUTE_CHOICES, muteSource, mutedOf, sourceName, sourceNotes } from "./main.js";
 
+/** @param {HTMLElement} host @param {Atlas} atlas */
 export default function mount(host, atlas) {
+  /** @param {string} tag @param {Record<string, any>} [props] @param {(Node|string)[]} [kids] @returns {any} */
   const el = (tag, props = {}, kids = []) => {
     const e = Object.assign(document.createElement(tag), props);
     e.append(...kids);
@@ -31,6 +35,7 @@ export default function mount(host, atlas) {
   host.append(style, said, list, el("div", { className: "nts-go" }, [close]));
 
   let gone = false;
+  /** @param {string} path @param {any} props */
   const row = (path, props) => {
     const name = sourceName(atlas, path);
     const open = el("button", { className: "name", textContent: name, title: path });

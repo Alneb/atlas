@@ -3,7 +3,8 @@
 // of publishers: what does not fit stays the name as it is ("70967", an ISBN) — the library shows it so, and a
 // book's note (the catalog's) names it properly once it is read. Pure, tested apart (ui/tests/books-names.spec.ts).
 
-/** `{ title, author?, series?, year? }` of a file name without its extension. */
+// @ts-check
+/** `{ title, author?, series?, year? }` of a file name without its extension. @param {string} name */
 export function bookOfName(name) {
   // "_" for a ":" a file name cannot hold ("Title_ Subtitle", "Title _ subtitle"), else a space; stray punctuation first
   let s = name.replace(/\s?_(?=\s)/g, ":").replace(/_/g, " ").replace(/^[\s)\]}.,;:-]+/, "").replace(/\s+/g, " ").trim();
@@ -22,7 +23,7 @@ export function bookOfName(name) {
   if (!author && parts.length >= 2 && looksLikeNames(parts[0])) {
     author = parts[0].trim();
     const rest = parts.slice(1);
-    if (!year && /^\d{4}$/.test(rest[0]?.trim() ?? "") && rest.length > 1) year = rest.shift().trim(); // "Author - 2004 - Title"
+    if (!year && /^\d{4}$/.test(rest[0]?.trim() ?? "") && rest.length > 1) year = (rest.shift() ?? "").trim(); // "Author - 2004 - Title"
     s = rest.join(" - ");
   }
   // a publisher glued on by a hyphen at the end: "…Physics-Oxford University Press"
@@ -34,6 +35,7 @@ export function bookOfName(name) {
 }
 
 /** "Giuseppe Mussardo", "Bruus and Flensberg", "A. Altland, B. Simons": a few capitalised words, no digits. */
+/** @param {string} s */
 function looksLikeNames(s) {
   const words = s.trim().split(/[\s,]+/).filter((w) => !/^(and|&|et|al\.?|von|van|de|der|di|du|la|le)$/i.test(w));
   return words.length >= 1 && words.length <= 8 && !/\d/.test(s) && words.every((w) => /^\p{Lu}/u.test(w));

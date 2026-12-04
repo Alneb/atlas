@@ -15,27 +15,30 @@
 // Kept by the core as `text-ink` marks in the book's note (pdf_marks.rs `Body::TextInk`): `page` the chapter (the
 // spine's order, from 1), `k`, `strokes: [{ pen, width, color?, opacity?, samples }]` — samples encoded by the core's
 // codec (atlas.samples on the web, Core.samplesEncode on the phone).
-(function (g) {
-/** The top left corner of a stroke's points ({x, y}, any px): where its anchor character is looked for. */
+// @ts-check
+/** @typedef {{ x: number; y: number; pressure?: number; t?: number }} Pt */
+(function (/** @type {any} */ g) {
+/** The top left corner of a stroke's points ({x, y}, any px): where its anchor character is looked for. @param {Pt[]} pts */
 function topLeft(pts) {
   let x = Infinity, y = Infinity;
   for (const p of pts) { if (p.x < x) x = p.x; if (p.y < y) y = p.y; }
   return { x, y };
 }
 /** Points in px (`{x, y, pressure?, t?}`) → samples in em from the anchor (`at`: the character's top left in the same
- *  px, `em`: the text's size in px), as the core keeps them. */
+ *  px, `em`: the text's size in px), as the core keeps them. @param {Pt[]} pts @param {{x:number;y:number}} at @param {number} em */
 function pin(pts, at, em) {
   const e = em > 0 ? em : 16;
   return pts.map((p) => ({ x: (p.x - at.x) / e, y: (p.y - at.y) / e, pressure: p.pressure ?? 0.5, tilt_x: 0, tilt_y: 0, t: Math.max(0, Math.round(p.t ?? 0)) }));
 }
-/** Samples in em → points in px, from where the anchor character is now (`at`) at the text's em now. */
+/** Samples in em → points in px, from where the anchor character is now (`at`) at the text's em now.
+ *  @param {{x:number;y:number;pressure?:number}[]} samples @param {{x:number;y:number}} at @param {number} em */
 function place(samples, at, em) {
   return samples.map((s) => ({ x: at.x + s.x * em, y: at.y + s.y * em, pressure: s.pressure }));
 }
 /** An SVG path through the points: straight segments through the midpoints, curved at each point (a smooth line from
- *  a pen's samples, without a library). One point: a dot. */
+ *  a pen's samples, without a library). One point: a dot. @param {{x:number;y:number}[]} pts */
 function pathOf(pts) {
-  const f = (v) => Math.round(v * 100) / 100;
+  const f = (/** @type {number} */ v) => Math.round(v * 100) / 100;
   if (!pts.length) return "";
   if (pts.length === 1) return `M${f(pts[0].x)} ${f(pts[0].y)}h0.01`;
   let d = `M${f(pts[0].x)} ${f(pts[0].y)}`;
@@ -47,6 +50,7 @@ function pathOf(pts) {
   return `${d}L${f(last.x)} ${f(last.y)}`;
 }
 /** Whether a placed stroke (points in px, `width` px) passes within `reach` px of any point of an eraser's path. */
+/** @param {{x:number;y:number}[]} pts @param {number} width @param {{x:number;y:number}[]} path @param {number} reach */
 function near(pts, width, path, reach) {
   const r = reach + width / 2;
   for (const p of pts) for (const q of path) if (Math.hypot(p.x - q.x, p.y - q.y) < r) return true;
@@ -61,17 +65,21 @@ function newId() {
 }
 /** A `text-ink` mark: one stroke (`samples` already encoded, `width` in em) pinned to character `k` of `chapter`
  *  (from 1). `color` null: the text's colour (black ink stays readable on a dark page). */
+/** @param {{ id?: string; chapter: number; k: number; samples: any; width: number; color?: string|null; opacity?: number; pen?: string; device?: string; created?: any }} m */
 function markOf({ id, chapter, k, samples, width, color = null, opacity = 1, pen = "pen", device = "desktop", created }) {
+  /** @type {Record<string, any>} */
   const stroke = { pen, width: Math.round(width * 1000) / 1000, samples };
   if (color) stroke.color = color;
   if (opacity < 0.999) stroke.opacity = opacity;
+  /** @type {Record<string, any>} */
   const m = { id: id ?? newId(), kind: "text-ink", page: chapter, version: 0, device, k, strokes: [stroke] };
   if (created) m.created = created;
   return m;
 }
-/** The `text-ink` marks of a chapter (from 1) among a file's marks (other kinds and chapters left out). */
+/** The `text-ink` marks of a chapter (from 1) among a file's marks (other kinds and chapters left out).
+ *  @param {any[]} marks @param {number} chapter */
 function strokesOf(marks, chapter) {
-  return (marks ?? []).filter((m) => m && m.kind === "text-ink" && m.page === chapter && Array.isArray(m.strokes));
+  return (marks ?? []).filter((/** @type {any} */ m) => m && m.kind === "text-ink" && m.page === chapter && Array.isArray(m.strokes));
 }
 g.atlasBookInk = { pin, place, topLeft, pathOf, near, markOf, strokesOf, newId };
 })(globalThis);

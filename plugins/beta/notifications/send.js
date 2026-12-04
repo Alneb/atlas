@@ -1,8 +1,12 @@
 // "Send to my phone" in a dialog (atlas.openDialog with view "send.js", the active note's name as `atlas.arg`): a title
 // (that name, or "Atlas"), the text in a box of its own lines, then whether it went and through what.
+// @ts-check
+/** @typedef {import("../../../ui/src/lib/plugin-api").PluginApi} Atlas */
 import { sendToPhone } from "./main.js";
 
+/** @param {HTMLElement} host @param {Atlas} atlas */
 export default function mount(host, atlas) {
+  /** @param {string} tag @param {Record<string, any>} [props] @param {(Node|string)[]} [kids] @returns {any} */
   const el = (tag, props = {}, kids = []) => {
     const e = Object.assign(document.createElement(tag), props);
     e.append(...kids);

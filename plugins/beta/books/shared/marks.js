@@ -14,15 +14,18 @@
 // it: a phrase that occurs twice is marked where it was chosen, and only in its own chapter. Notes written before the
 // anchor (no comment) are marked at the first occurrence, in every chapter, as they always were. Only quotes under
 // the note's `## Highlights` heading are highlights (a quote or a callout elsewhere in the note is the owner's own).
-(function (g) {
-const squash = (t) => t.replace(/\s+/g, " ").trim();
+// @ts-check
+(function (/** @type {any} */ g) {
+const squash = (/** @type {string} */ t) => t.replace(/\s+/g, " ").trim();
 /** A chapter's text with whitespace collapsed (as `squash` does), and for each of its characters the text node and
- *  offset it came from — what passages are found in and wrapped back onto. */
+ *  offset it came from — what passages are found in and wrapped back onto. @param {Document} doc */
 function textMap(doc) {
   const walker = doc.createTreeWalker(doc.body, 4 /* text */);
+  /** @type {Text[]} */
   const nodes = [];
-  for (let n = walker.nextNode(); n; n = walker.nextNode()) nodes.push(n);
+  for (let n = walker.nextNode(); n; n = walker.nextNode()) nodes.push(/** @type {Text} */ (n));
   let text = "", space = true;
+  /** @type {[number, number][]} */
   const at = [];
   nodes.forEach((n, ni) => {
     for (let i = 0; i < n.data.length; i++) {
@@ -39,8 +42,10 @@ function textMap(doc) {
  *  each stretch (null where nothing was wrapped). Wrapped from the last to the first: splitting a text node keeps its
  *  start in place, so the offsets of the stretches before stay true (front to back, a second highlight in the same
  *  paragraph pointed past its shortened node and threw). Overlapping stretches: the later one is left out. */
+/** @param {Document} doc @param {any} map @param {any[]} stretches @param {string} cls */
 function wrap(doc, map, stretches, cls) {
-  const order = stretches.map((s, i) => ({ ...s, i })).sort((a, b) => b.k - a.k);
+  const order = stretches.map((/** @type {any} */ s, /** @type {number} */ i) => ({ ...s, i })).sort((/** @type {any} */ a, /** @type {any} */ b) => b.k - a.k);
+  /** @type {(HTMLElement | null)[]} */
   const first = stretches.map(() => null);
   let limit = Infinity;
   for (const { k, len, i, p } of order) {
@@ -64,7 +69,9 @@ function wrap(doc, map, stretches, cls) {
 /** Where in `text` each passage is → [{ k, len, p }] (`p`: its index in `passages`, plus `base`). A passage is a
  *  string (written before anchors: its first occurrence) or `{ text, chapter, k }`: left out when its chapter is not
  *  `chapter` (both known), else the occurrence nearest its `k`. */
+/** @param {string} text @param {any[]} passages @param {number|null} [chapter] @param {number} [base] */
 function pick(text, passages, chapter, base = 0) {
+  /** @type {{ k: number; len: number; p: number }[]} */
   const out = [];
   for (const [pi, p] of passages.entries()) {
     const q = typeof p === "string" ? p : p?.text;
@@ -82,17 +89,19 @@ function pick(text, passages, chapter, base = 0) {
 /** Marks each passage in `doc` (`<mark class="atlas-hl" data-p=…>`), also across elements; whitespace counts as one
  *  space. `chapter` (1-based): this chapter's number, so anchored passages of other chapters are left alone (`pick`);
  *  `base`: the first passage's index in the reader's whole list (a new highlight marked after the others). */
+/** @param {Document} doc @param {any[]} passages @param {number|null} chapter @param {number} [base] */
 function markPassages(doc, passages, chapter, base = 0) {
   const map = textMap(doc);
   return wrap(doc, map, pick(map.text, passages, chapter, base), "atlas-hl").filter(Boolean).length;
 }
-/** The marks of highlight `p` taken off the page (it was removed from the note). */
+/** The marks of highlight `p` taken off the page (it was removed from the note). @param {Document} doc @param {any} p */
 function unmark(doc, p) {
   for (const m of doc.querySelectorAll(`mark.atlas-hl[data-p="${p}"]`)) m.replaceWith(...m.childNodes);
   doc.body.normalize();
 }
 /** The index in `textMap(doc).text` of the character at (`node`, `offset`) — a selection's start → a highlight's `k`;
  *  -1 when the node is not in the chapter's text. */
+/** @param {Document} doc @param {any} node @param {number} offset */
 function offsetOf(doc, node, offset) {
   if (node.nodeType !== 3) { const w = doc.createTreeWalker(node.childNodes[offset] || node, 4); const t = w.nextNode(); if (!t) return -1; node = t; offset = 0; }
   const m = textMap(doc), ni = m.nodes.indexOf(node);
@@ -102,14 +111,18 @@ function offsetOf(doc, node, offset) {
 }
 /** The character of the chapter's text under (x, y) (the frame's client px) → its index `k` in `textMap(doc).text`, or
  *  -1 (no text there). Where a reflowed book's ink is pinned (shared/ink.js). */
+/** @param {any} doc @param {number} x @param {number} y */
 function charAt(doc, x, y) {
-  let node = null, offset = 0;
+  /** @type {any} */
+  let node = null;
+  let offset = 0;
   if (doc.caretPositionFromPoint) { const c = doc.caretPositionFromPoint(x, y); if (c) { node = c.offsetNode; offset = c.offset; } }
   else { const r = doc.caretRangeFromPoint?.(x, y); if (r) { node = r.startContainer; offset = r.startOffset; } }
   return node ? offsetOf(doc, node, offset) : -1;
 }
 /** Where character `k` of `map` (textMap) is now: `{ x, y, h }`, its box's top left and height in client px; null
  *  when `k` is not in the text. A collapsed space has no box of its own: the next character's, else the text node's. */
+/** @param {Document} doc @param {any} map @param {number} k */
 function charBox(doc, map, k) {
   if (!(k >= 0 && k < map.at.length)) return null;
   for (let i = k; i < Math.min(map.at.length, k + 4); i++) {
@@ -127,18 +140,24 @@ function charBox(doc, map, k) {
 const HEADING = /^## Highlights\s*$/;
 const ANCHOR = /\s*<!--\s*atlas-hl\s+k=(\d+)\s*-->\s*$/;
 /** One highlight as Markdown: the passage quoted, then where it is (`— <chapter>`), with its anchor when known. */
+/** @param {string} text @param {string} where @param {number} [k] */
 function highlightBlock(text, where, k) {
   return `\n> ${squash(text)}\n> — ${where}${k != null && k >= 0 ? ` <!-- atlas-hl k=${k} -->` : ""}\n`;
 }
 /** The highlights a note keeps: each `>` block under `## Highlights` (to the next heading of level 1 or 2), its
  *  `— where` line read for the chapter and the anchor → [{ text, chapter?, k?, where? }]. Callouts (`> [!…]`) are
  *  not highlights. */
+/** @param {string} md */
 function highlightsIn(md) {
+  /** @type {Record<string, any>[]} */
   const out = [];
-  let under = false, cur = [], callout = false;
-  const end = (where) => {
+  let under = false, callout = false;
+  /** @type {string[]} */
+  let cur = [];
+  const end = (/** @type {string|null} */ where) => {
     const text = squash(cur.join(" "));
     if (text && !callout) {
+      /** @type {Record<string, any>} */
       const h = { text };
       if (where != null) {
         const a = ANCHOR.exec(where), w = where.replace(ANCHOR, "").trim(), c = /\bchapter (\d+)\s*$/.exec(w);
@@ -162,13 +181,16 @@ function highlightsIn(md) {
 }
 /** `md` without highlight `h` ({ text, k? }): the first block under `## Highlights` quoting that passage (and
  *  anchored at `k`, when both say), its `— where` line and the blank line before it. Unchanged when not found. */
+/** @param {string} md @param {{ text: string; k?: number }} h */
 function removeHighlight(md, h) {
   const lines = md.split("\n"), want = squash(h.text);
   let under = false;
   for (let i = 0; i < lines.length; i++) {
     if (/^#{1,2}\s/.test(lines[i])) { under = HEADING.test(lines[i]); continue; }
     if (!under || !/^>/.test(lines[i]) || (i > 0 && /^>/.test(lines[i - 1]))) continue; // a block's first line
-    let e = i, text = [];
+    /** @type {string[]} */
+    let text = [];
+    let e = i;
     while (e < lines.length && /^>/.test(lines[e]) && !/^>\s?—\s/.test(lines[e])) text.push(lines[e++].replace(/^>\s?/, ""));
     const where = e < lines.length && /^>\s?—\s/.test(lines[e]) ? lines[e] : null;
     if (squash(text.join(" ")) !== want) continue;
@@ -181,6 +203,7 @@ function removeHighlight(md, h) {
 }
 /** `md` with `block` put at the end of its Highlights section (before the next heading of level 1 or 2), the heading
  *  added at the end when the note has none. */
+/** @param {string} md @param {string} block */
 function addHighlight(md, block) {
   const lines = md.replace(/\n*$/, "").split("\n");
   const h = lines.findIndex((l) => HEADING.test(l));
@@ -199,9 +222,12 @@ function addHighlight(md, block) {
   return `${before}\n${block}${after ? `\n${after}\n` : ""}`;
 }
 /** Every place `query` occurs in `text` (any case, whitespace as one space) → [{ k, len, snippet: [before, hit, after] }]. */
+/** @param {string} text @param {string} query @param {number} [max] */
 function occurrences(text, query, max = 200) {
   // lower case with each character in its place (`İ` → `i̇` would shift every later hit's mark)
-  const q = squash(query).toLowerCase(), out = [];
+  const q = squash(query).toLowerCase();
+  /** @type {{ k: number; len: number; snippet: [string, string, string] }[]} */
+  const out = [];
   let low = text.toLowerCase();
   if (low.length !== text.length) low = Array.from(text, (c) => { const l = c.toLowerCase(); return l.length === c.length ? l : c; }).join("");
   if (!q) return out;
@@ -212,6 +238,7 @@ function occurrences(text, query, max = 200) {
   return out;
 }
 /** Marks the `nth` occurrence of `query` in `doc` as the search's find (`mark.atlas-found`) → that mark, or null. */
+/** @param {Document} doc @param {string} query @param {number} nth */
 function markFound(doc, query, nth) {
   for (const m of doc.querySelectorAll("mark.atlas-found")) m.replaceWith(...m.childNodes);
   doc.body.normalize();
