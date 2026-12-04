@@ -2,7 +2,12 @@
 // the terminal) and the plan's limits in the status bar — "Codex 12 %", the 5-hour window — read from what Codex itself
 // writes in its newest session (the helper's `limits`), so nothing is asked of OpenAI's servers.
 
-/** When a limit's window ends, in words ("resets in 12 min", "resets at 14:30", "resets Mon 3 Nov"); "" if unknown. */
+// @ts-check
+/** @typedef {{ kind?: string; label: string; percent: number; resets_at?: number; weekly?: boolean }} CxLimit */
+/** @typedef {{ limits?: CxLimit[]; plan?: string; credits?: { has?: boolean; unlimited?: boolean; balance?: number }; error?: string; as_of?: number }} Limits */
+
+/** When a limit's window ends, in words ("resets in 12 min", "resets at 14:30", "resets Mon 3 Nov"); "" if unknown.
+ *  @param {number} [ms] */
 function resetText(ms) {
   if (!ms) return "";
   const d = new Date(ms), mins = Math.round((ms - Date.now()) / 60_000);
@@ -11,11 +16,14 @@ function resetText(ms) {
   if (mins < 24 * 60) return `resets at ${d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`;
   return `resets ${d.toLocaleDateString([], { weekday: "short", day: "numeric", month: "short" })}`;
 }
+/** @param {number} ms */
 const ago = (ms) => { const m = Math.round((Date.now() - ms) / 60_000); return m < 1 ? "just now" : m < 60 ? `${m} min ago` : m < 1440 ? `${Math.round(m / 60)} h ago` : `${Math.round(m / 1440)} days ago`; };
 
+/** @param {import("../../../ui/src/lib/plugin-api").PluginApi} atlas */
 export function register(atlas) {
   const settings = () => atlas.plugin.settings;
   // the rendered conversation: the tabs' other face (API 39); outside a Codex tab, in a tab of its own
+  /** @param {string} [session] */
   const rendered = (session) => atlas.openView(session ? JSON.stringify({ tab: session }) : "conversation", { title: "Codex, rendered", icon: "terminal" });
   if ((atlas.version ?? 0) >= 39 && typeof atlas.terminal?.face === "function") {
     atlas.terminal.face({ id: "rendered", title: "Rendered", icon: "file-text", view: "view.js", first: atlas.plugin.settings.open_on === "rendered" });
@@ -23,8 +31,8 @@ export function register(atlas) {
   atlas.registerCommand({
     id: "conversation", title: "Codex: rendered conversation ⇄ terminal",
     run: () => {
-      const pane = document.activeElement?.closest?.(".term-pane[data-agent]");
-      const other = pane?.querySelector?.(".term-faces button[role=tab]:not(.on)");
+      const pane = /** @type {HTMLElement | null | undefined} */ (document.activeElement?.closest?.(".term-pane[data-agent]"));
+      const other = /** @type {HTMLElement | null | undefined} */ (pane?.querySelector?.(".term-faces button[role=tab]:not(.on)"));
       if (other) { other.click(); return; }
       rendered(pane?.dataset.agentSession);
     },
@@ -49,16 +57,19 @@ export function register(atlas) {
   // the limits: one cell (the fullest 5-hour window of any home), its tooltip each home's windows with when they
   // reset, a notice once per window past `warn`
   const cell = atlas.shell.statusItem({ id: "limits", text: "", title: "Codex limits", run: () => void look(true) });
+  /** @type {Set<string>} */
   const told = new Set();
   let looking = false;
+  /** @param {boolean} [asked] */
   async function look(asked) {
     if (looking) return;
     looking = true;
     try {
-      const all = await Promise.all(homes().map(async (h) => ({ ...h, r: await atlas.helper.call("limits", { settings: h.settings }, { timeout: 20 }).catch((e) => ({ error: e.message ?? String(e) })) })));
+      const all = await Promise.all(homes().map(async (h) => ({ ...h, r: /** @type {Limits} */ (await atlas.helper.call("limits", { settings: h.settings }, { timeout: 20 }).catch((e) => ({ error: e.message ?? String(e) }))) })));
       const many = all.length > 1;
       const warn = Number(settings().warn ?? 80);
       const lines = [`Codex — the plan's limits`];
+      /** @type {{ name: string; l: CxLimit } | null} */
       let top = null;
       for (const { name, r } of all) {
         const limits = r?.limits ?? [];
@@ -85,7 +96,7 @@ export function register(atlas) {
       cell.set(`${top.l.percent >= warn ? "⚠ " : ""}Codex ${Math.round(top.l.percent)} %${many && top.name ? ` · ${top.name}` : ""}`, lines.join("\n"));
       if (asked) atlas.toast("Codex limits", lines.slice(1, -2).join("\n"));
     } catch (e) {
-      cell.set("Codex ?", `Limits not read: ${e.message ?? e}`);
+      cell.set("Codex ?", `Limits not read: ${e instanceof Error ? e.message : e}`);
     } finally { looking = false; }
   }
   const every = Math.max(0, Number(settings().every ?? 2));

@@ -3,18 +3,23 @@
 // by the helper from the cost omp writes with every request, so nothing is asked of any provider. A click opens the
 // spend report (spend.js: the last two weeks as bars, the models that cost most).
 
-/** USD as a person reads it: $0.0042, $0.042, $4.20. */
+// @ts-check
+/** @typedef {{ hours?: [number, number][]; models?: [string, number][] }} Spend */
+
+/** USD as a person reads it: $0.0042, $0.042, $4.20. @param {number} n */
 export function usd(n) {
   return n >= 1 ? `$${n.toFixed(2)}` : n >= 0.01 ? `$${n.toFixed(3)}` : `$${n.toFixed(4)}`;
 }
 
-/** Today's key (local), as byDay writes it: "YYYY-MM-DD". */
+/** Today's key (local), as byDay writes it: "YYYY-MM-DD". @param {Date} [at] */
 export function today(at = new Date()) {
   return `${at.getFullYear()}-${String(at.getMonth() + 1).padStart(2, "0")}-${String(at.getDate()).padStart(2, "0")}`;
 }
 
-/** The helper's hours ([[hour since 1970, USD]]) summed into local days: Map "YYYY-MM-DD" → USD. */
+/** The helper's hours ([[hour since 1970, USD]]) summed into local days: Map "YYYY-MM-DD" → USD.
+ *  @param {[number, number][]} [hours] */
 export function byDay(hours) {
+  /** @type {Map<string, number>} */
   const days = new Map();
   for (const [h, c] of hours ?? []) {
     const key = today(new Date(h * 3_600_000));
@@ -23,9 +28,11 @@ export function byDay(hours) {
   return days;
 }
 
+/** @param {import("../../../ui/src/lib/plugin-api").PluginApi} atlas */
 export function register(atlas) {
   const settings = () => atlas.plugin.settings;
   // the rendered conversation: the tabs' other face (API 39); outside an omp tab, in a tab of its own
+  /** @param {string} [session] */
   const rendered = (session) => atlas.openView(session ? JSON.stringify({ tab: session }) : "conversation", { title: "omp, rendered", icon: "terminal" });
   if ((atlas.version ?? 0) >= 39 && typeof atlas.terminal?.face === "function") {
     atlas.terminal.face({ id: "rendered", title: "Rendered", icon: "file-text", view: "view.js", first: settings().open_on === "rendered" });
@@ -33,8 +40,8 @@ export function register(atlas) {
   atlas.registerCommand({
     id: "conversation", title: "omp: rendered conversation ⇄ terminal",
     run: () => {
-      const pane = document.activeElement?.closest?.(".term-pane[data-agent]");
-      const other = pane?.querySelector?.(".term-faces button[role=tab]:not(.on)");
+      const pane = /** @type {HTMLElement | null | undefined} */ (document.activeElement?.closest?.(".term-pane[data-agent]"));
+      const other = /** @type {HTMLElement | null | undefined} */ (pane?.querySelector?.(".term-faces button[role=tab]:not(.on)"));
       if (other) { other.click(); return; }
       rendered(pane?.dataset.agentSession);
     },
@@ -44,11 +51,12 @@ export function register(atlas) {
   const cell = atlas.shell.statusItem({ id: "spend", text: "", title: "omp spend", run: () => void look(true) });
   const STORE = "atlas.omp.budget-told";
   let looking = false;
+  /** @param {boolean} [asked] */
   async function look(asked) {
     if (looking) return;
     looking = true;
     try {
-      const r = await atlas.helper.call("spend", { days: 31 }, { timeout: 30 });
+      const r = /** @type {Spend} */ (await atlas.helper.call("spend", { days: 31 }, { timeout: 30 }));
       const days = byDay(r.hours);
       const now = days.get(today()) ?? 0;
       let week = 0;
@@ -73,7 +81,7 @@ export function register(atlas) {
       if (asked && (atlas.version ?? 0) >= 23) void atlas.openDialog(undefined, { title: "omp spend", width: 560, height: 520, view: "spend.js" });
       else if (asked) atlas.toast("omp spend", lines.slice(0, -2).join("\n"));
     } catch (e) {
-      cell.set("omp ?", `Spend not read: ${e.message ?? e}`);
+      cell.set("omp ?", `Spend not read: ${e instanceof Error ? e.message : e}`);
     } finally { looking = false; }
   }
   const every = Math.max(0, Number(settings().every ?? 2));

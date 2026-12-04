@@ -2,7 +2,12 @@
 // as (the helper's `in_use`, engine/src/lib.rs) — and its limits on hover; a click looks again and shows the report
 // (usage.js, a dialog: each account's limits as bars).
 
-/** When a limit's window ends, in words ("resets in 12 min", "resets at 14:30", "resets Mon 3 Nov"); "" if unknown. */
+// @ts-check
+/** @typedef {{ kind: string; label: string; percent: number; resets_at?: string; weekly?: boolean }} Limit */
+/** @typedef {{ name: string; folder: string; limits: Limit[]; current?: boolean; credits?: boolean; stale?: number; error?: string }} Account */
+
+/** When a limit's window ends, in words ("resets in 12 min", "resets at 14:30", "resets Mon 3 Nov"); "" if unknown.
+ *  @param {string} [iso] */
 export function resetText(iso) {
   if (!iso) return "";
   const d = new Date(iso), mins = Math.round((d.getTime() - Date.now()) / 60_000);
@@ -12,13 +17,16 @@ export function resetText(iso) {
   return `resets ${d.toLocaleDateString([], { weekday: "short", day: "numeric", month: "short" })}`;
 }
 
+/** @param {import("../../../ui/src/lib/plugin-api").PluginApi} atlas */
 export function register(atlas) {
   const cell = atlas.shell.statusItem({ id: "usage", text: "Claude …", title: "Claude usage", run: () => void look(true) });
   // A limit is announced once per window, also across restarts. The key leaves out resets_at: the endpoint moves it
   // by a fraction of a second on every look, so a key holding it was new each time (a notice every 2 min).
   const STORE = "atlas.claude.warned";
-  const warned = (() => { try { return JSON.parse(localStorage.getItem(STORE) ?? "{}") ?? {}; } catch { return {}; } })(); // "folder:kind" → the window's end (ms), 0 unknown
+  /** @type {Record<string, number>} "folder:kind" → the window's end (ms), 0 unknown */
+  const warned = (() => { try { return JSON.parse(localStorage.getItem(STORE) ?? "{}") ?? {}; } catch { return {}; } })();
   const save = () => { try { localStorage.setItem(STORE, JSON.stringify(warned)); } catch { /* storage off: once per run */ } };
+  /** @param {Account} a @param {Limit} l @param {number} warn */
   function announce(a, l, warn) {
     const key = `${a.folder}:${l.kind}`;
     if (l.percent < warn) { if (key in warned) { delete warned[key]; save(); } return; } // below again (a new window): re-armed
@@ -29,11 +37,12 @@ export function register(atlas) {
   }
   const when = resetText;
   let looking = false;
+  /** @param {boolean} [asked] */
   async function look(asked) {
     if (looking) return;
     looking = true;
     try {
-      const { accounts } = await atlas.helper.call("usage", {}, { timeout: 30 });
+      const { accounts } = /** @type {{ accounts: Account[] }} */ (await atlas.helper.call("usage", {}, { timeout: 30 }));
       const warn = Number(atlas.plugin.settings.warn ?? 80);
       const sessions = accounts.flatMap((a) => a.limits.filter((l) => !l.weekly).map((l) => ({ a, l })));
       sessions.sort((x, y) => y.l.percent - x.l.percent);
@@ -54,7 +63,7 @@ export function register(atlas) {
       if (asked && (atlas.version ?? 0) >= 23) void atlas.openDialog(undefined, { title: "Claude usage", width: 520, height: Math.min(640, 170 + accounts.reduce((h, a) => h + 64 + 46 * Math.max(1, a.limits.length), 0)), view: "usage.js" });
       else if (asked) atlas.toast("Claude usage", lines.join("\n"));
     } catch (e) {
-      cell.set("Claude ?", `Usage not read: ${e.message ?? e}`);
+      cell.set("Claude ?", `Usage not read: ${e instanceof Error ? e.message : e}`);
     } finally { looking = false; }
   }
   atlas.registerCommand({ id: "show", title: "Claude: show usage", run: () => void look(true) });
@@ -63,6 +72,7 @@ export function register(atlas) {
   // two. Outside a Claude tab the key opens the conversation Claude wrote to last, in a tab of its own (read-only).
   // On an older app, the API 36 button opens that tab's conversation beside it.
   const faces = (atlas.version ?? 0) >= 39 && typeof atlas.terminal?.face === "function";
+  /** @param {string} [session] */
   const rendered = (session) => atlas.openView(session ? JSON.stringify({ tab: session }) : "conversation", { title: "Claude, rendered", icon: "claude" });
   if (faces) atlas.terminal.face({ id: "rendered", title: "Rendered", icon: "file-text", view: "view.js", first: atlas.plugin.settings.open_on === "rendered" });
   else if ((atlas.version ?? 0) >= 36 && atlas.terminal?.button) {
@@ -73,8 +83,8 @@ export function register(atlas) {
     run: () => {
       const at = document.activeElement;
       // in a Claude tab: the other face (its switch's button not on)
-      const pane = at?.closest?.(".term-pane[data-agent]");
-      const other = pane?.querySelector?.(".term-faces button[role=tab]:not(.on)");
+      const pane = /** @type {HTMLElement | null | undefined} */ (at?.closest?.(".term-pane[data-agent]"));
+      const other = /** @type {HTMLElement | null | undefined} */ (pane?.querySelector?.(".term-faces button[role=tab]:not(.on)"));
       if (other) { other.click(); return; }
       rendered(pane?.dataset.agentSession);
     },
