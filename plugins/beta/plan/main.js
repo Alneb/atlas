@@ -1,7 +1,8 @@
 // Settings → Plan: why you are (or are not) nudged — the day's budget as measured from the ledger, each open task's
 // next nudge or what holds it back, and the ledger's last lines. Read from the helper's `explain` (nothing written).
 
-/** One line of text in an element. */
+// @ts-check
+/** One line of text in an element. @param {string} tag @param {string} [text] @param {string} [cls] */
 function el(tag, text, cls) {
   const e = document.createElement(tag);
   if (text !== undefined) e.textContent = text;
@@ -24,6 +25,7 @@ const STYLE = `
 `;
 
 /** "2026-11-16T14:00:00+01:00" → "Mon 14:00" (the device's own reading of the offset is not needed: it is local). */
+/** @param {string} [at] */
 function short(at) {
   const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}:\d{2})/.exec(at || "");
   if (!m) return "—";
@@ -31,11 +33,12 @@ function short(at) {
   return `${["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"][day]} ${m[4]}`;
 }
 
-/** A ledger line as read: `[[notes/Thesis#^t1|Write]]` → "Write", `[[notes/Thesis]]` → "Thesis". */
+/** A ledger line as read: `[[notes/Thesis#^t1|Write]]` → "Write", `[[notes/Thesis]]` → "Thesis". @param {string} line */
 function readable(line) {
-  return line.replace(/^- /, "").replace(/\[\[([^\]|]*)(?:\|([^\]]*))?\]\]/g, (_, target, label) => label || target.split("#")[0].split("/").pop());
+  return line.replace(/^- /, "").replace(/\[\[([^\]|]*)(?:\|([^\]]*))?\]\]/g, (_, target, label) => label || target.split("#")[0].split("/").pop() || "");
 }
 
+/** @param {HTMLElement} host @param {any} r the helper's `explain` response (a rich read-only shape) */
 function draw(host, r) {
   host.replaceChildren();
   const root = el("div", undefined, "plan-why");
@@ -63,7 +66,7 @@ function draw(host, r) {
   // the quiet hours measured from the devices' use (§3.3a): proposed here, used only with "Quiet hours measured" on
   const q = r.quiet;
   if (q) {
-    const hh = (m) => `${String(Math.floor(m / 60)).padStart(2, "0")}:00`;
+    const hh = (/** @type {number} */ m) => `${String(Math.floor(m / 60)).padStart(2, "0")}:00`;
     const range = q.from !== null ? `${hh(q.from)}–${hh(q.to)}` : null;
     root.append(el("div", !q.measured
       ? `Quiet hours are measured once your devices' use is known for 14 days (${q.days} so far).`
@@ -88,12 +91,12 @@ function draw(host, r) {
   if (!decisions.length) next.append(el("li", "No open task may nudge now.", "muted"));
   root.append(next);
   // when each kind of task gets done (the habit of the hour): its busiest hours, once it moves nudges
-  const habits = (r.habits || []).filter((h) => h.done > 0);
+  const habits = (r.habits || []).filter((/** @type {any} */ h) => h.done > 0);
   if (habits.length) {
     root.append(el("h4", "When you get things done"));
     const list = el("ul", undefined, "next");
     for (const h of habits.slice(0, 8)) {
-      const top = h.hours.map((n, i) => [n, i]).filter(([n]) => n > 0).sort((a, b) => b[0] - a[0]).slice(0, 3).map(([, i]) => `${String(i).padStart(2, "0")}:00`);
+      const top = (/** @type {number[]} */ (h.hours)).map((n, i) => [n, i]).filter(([n]) => n > 0).sort((a, b) => b[0] - a[0]).slice(0, 3).map(([, i]) => `${String(i).padStart(2, "0")}:00`);
       const what = el("span", undefined, "what");
       what.append(el("span", h.group), el("span", h.done >= r.habitMin ? `most often ${top.join(", ")}` : `${h.done} of ${r.habitMin} done times before it moves nudges`, "why"));
       const li = el("li");
@@ -110,6 +113,7 @@ function draw(host, r) {
   host.append(root);
 }
 
+/** @param {import("../../../ui/src/lib/plugin-api").PluginApi} atlas */
 export function register(atlas) {
   // a task row's right-click (Home, Deadlines, a task block): no nudge about it until tomorrow
   // the "task" place is API 35's: an older Atlas refuses an unknown place, so it is asked only where it exists
@@ -117,9 +121,9 @@ export function register(atlas) {
     if (!t.path || !t.line || t.done) return [];
     return [{ label: "No nudge until tomorrow", icon: "bell", hint: "Plan leaves this task alone until tomorrow morning", run: async () => {
       try {
-        const r = await atlas.helper.call("snoozeTask", { path: t.path, line: t.line });
+        const r = /** @type {{ until?: string }} */ (await atlas.helper.call("snoozeTask", { path: t.path, line: t.line }));
         atlas.toast("Plan", r?.until ? `No nudge about it before ${String(r.until).replace("T", " ")}` : "That task is no longer open", r?.until ? "success" : "info");
-      } catch (e) { atlas.toast("Plan", `Not snoozed: ${e?.message ?? e}`, "error"); }
+      } catch (e) { atlas.toast("Plan", `Not snoozed: ${e instanceof Error ? e.message : e}`, "error"); }
     } }];
   });
   atlas.plugin.registerSettingsSection?.({
@@ -127,7 +131,7 @@ export function register(atlas) {
     hint: "The budget as measured, each task's next nudge or what holds it back, and the ledger's last lines.",
     mount(host, ctx) {
       host.textContent = "Reading the plan…";
-      ctx.call("explain", {}, 30).then((r) => draw(host, r), (e) => { host.textContent = `The plan could not be read: ${e?.message ?? e}`; });
+      ctx.call("explain", {}, 30).then((r) => draw(host, r), (e) => { host.textContent = `The plan could not be read: ${e instanceof Error ? e.message : e}`; });
       return () => host.replaceChildren();
     },
   });

@@ -1,15 +1,20 @@
 // Books — the web side's entry: the Libraries page's E-books and a command opening it; the reader is view.js. The
 // vault's books and those in folders of a server (the `remote` setting). An .epub opens in the pane by "Open with…" (plugin.toml `opens`).
+// @ts-check
 import { BOOK, booksIn, remoteFolders, bookFacts } from "./view.js";
 import { bookOfName } from "./shared/name.js";
 
-/** A book's folders under the library's top folder: `Books/Condensed Matter/x.pdf` → ["Books", "Condensed Matter"]. */
+/** A book file (booksIn returns these; typed loosely as it comes from a built bundle).
+ *  @typedef {{ path: string; name: string }} Book */
+
+/** A book's folders under the library's top folder: `Books/Condensed Matter/x.pdf` → ["Books", "Condensed Matter"].
+ *  @param {string} path @param {string} top */
 const folders = (path, top) => {
   const rel = path.replace(/^\/+/, "").slice(top.replace(/^\/+|\/+$/g, "").length).replace(/^\/+/, "");
   return rel.split("/").slice(0, -1).filter(Boolean);
 };
 
-/** "42%" or "0.42" → 0.42; anything else → undefined. */
+/** "42%" or "0.42" → 0.42; anything else → undefined. @param {unknown} v */
 const share = (v) => {
   const m = /^\s*([\d.]+)\s*(%?)\s*$/.exec(String(v ?? ""));
   if (!m) return undefined;
@@ -18,14 +23,15 @@ const share = (v) => {
 };
 
 /** Where each vault book is, from the books' notes in one query (`progress`, `last_read`, as both readers write them):
- *  `book.epub`'s note is `book.md` beside it, so the map is by the path without its extension. */
+ *  `book.epub`'s note is `book.md` beside it, so the map is by the path without its extension.
+ *  @param {import("../../../ui/src/lib/plugin-api").PluginApi} atlas */
 async function readingOfAll(atlas) {
   if (!atlas.query) return new Map();
   const keys = ["progress", "last_read"];
   const yaml = `filters:\n  and:\n    - file.hasProperty("book")\nviews:\n  - type: table\n    name: all\n    order:\n${["file.name", ...keys].map((k) => `      - ${JSON.stringify(k)}`).join("\n")}\n`;
   const view = (await atlas.query(yaml).catch(() => null))?.views?.[0];
   if (!view) return new Map();
-  const at = (key) => view.columns.findIndex((c) => c.key === key || c.id === key || c.id === `note.${key}`);
+  const at = (/** @type {string} */ key) => view.columns.findIndex((c) => c.key === key || c.id === key || c.id === `note.${key}`);
   const [pi, li] = keys.map(at);
   return new Map(view.rows.map((r) => {
     const last = Date.parse(String(r.edit?.[li] ?? ""));
@@ -33,9 +39,11 @@ async function readingOfAll(atlas) {
   }));
 }
 
+/** @param {import("../../../ui/src/lib/plugin-api").PluginApi} atlas */
 export function register(atlas) {
   // the library is the Libraries page's E-books tab, the one place books are listed; the pane is the reader
   atlas.registerCommand({ id: "library", title: "Books: library", run: () => atlas.openLibrary("books") });
+  /** @type {string[]} */
   const covers = [];
   atlas.registerLibrary?.({
     // "E-books": the files read here, a tab of the one Books library beside the catalog's book notes (subject "books"),
@@ -45,7 +53,7 @@ export function register(atlas) {
       for (const u of covers.splice(0)) URL.revokeObjectURL(u);
       const S = atlas.plugin.settings ?? {};
       const top = String(S.folder || "books").replace(/^\/+|\/+$/g, "");
-      const mine = (await booksIn(atlas, top, [], BOOK)).map((b) => ({ ...b, dirs: folders(b.path, top) }));
+      const mine = /** @type {Book[]} */ (await booksIn(atlas, top, [], BOOK)).map((/** @type {Book} */ b) => ({ ...b, dirs: folders(b.path, top) }));
       // a server's books are not listed: its shelf is its own tab (`homes`), a book there joins once it is yours
       const reading = await readingOfAll(atlas);
       return mine.map((b) => {
@@ -72,11 +80,11 @@ export function register(atlas) {
     // a server's shelf is its own tab (the explorer on that folder, its thumbnails): a book there joins this library
     // when it becomes yours (its note, the catalog's one-note rule)
     get homes() {
-      return remoteFolders(atlas.plugin.settings ?? {}).map((r) => ({ from: r.place, label: r.place, run: () => atlas.files.explore({ source: r.source, place: r.place, path: r.folder }) }));
+      return remoteFolders(atlas.plugin.settings ?? {}).map((/** @type {{ place: string; source: string; folder: string }} */ r) => ({ from: r.place, label: r.place, run: () => atlas.files.explore({ source: r.source, place: r.place, path: r.folder }) }));
     },
     groupsTitle: "Folders", layouts: ["covers", "list"], sorts: [{ id: "title", label: "title" }, { id: "recent", label: "last read", desc: true }, { id: "author", label: "author" }, { id: "year", label: "year", desc: true }],
     search: "Search the books…", empty: "No books yet: EPUB, PDF or DjVu files in the books folder, or a folder of your server in the plugin's settings.",
-    detail: (item) => {
+    detail: (/** @type {any} */ item) => { // item carries the plugin's own `named`/`book` (set in load), opaque to LibraryItem
       const n = item.named ?? {}, b = item.book;
       return {
         kind: ["Book", n.year].filter(Boolean).join(" · "), title: item.title,
@@ -89,18 +97,19 @@ export function register(atlas) {
         ],
       };
     },
-    open: (item) => read(item),
+    open: (/** @type {any} */ item) => read(item),
   });
   /** A vault book opens in the reader (a PDF in the app's viewer; a server's opens from the explorer, its own tab).
    *  On the phone the app's own reader takes it (the pen, e-ink paging); the library stays the page's. */
+  /** @param {any} item carries the plugin's own `book` */
   async function read(item) {
     const b = item.book;
     try {
       const path = b.path;
       if (atlas.openNative?.(path)) return;
       if (/\.epub$/i.test(path)) atlas.openView(path, { title: item.title, icon: "file-text" });
-      else if (/\.djvu$/i.test(path)) atlas.open((await atlas.helper.call("as_pdf", { path }, { timeout: 1800 })).path); // made once into a PDF (helper/helper.ts)
+      else if (/\.djvu$/i.test(path)) atlas.open(/** @type {{ path: string }} */ (await atlas.helper.call("as_pdf", { path }, { timeout: 1800 })).path); // made once into a PDF (helper/helper.ts)
       else atlas.open(path); // a PDF: the app's own viewer
-    } catch (e) { atlas.toast("Books", `${item.title}: ${e.message ?? e}`, "error"); }
+    } catch (e) { atlas.toast("Books", `${item.title}: ${e instanceof Error ? e.message : e}`, "error"); }
   }
 }

@@ -2,17 +2,23 @@
 // opened in Atlas's image viewer, its file kept with the local copies of remote files), the command to search them by
 // what is in them (Immich's smart search), Send to Immich for a vault picture, and the block `immich.recent`. The
 // client is client.js; the logic without a page is im.js (im.test.mjs); the agent's tool is the helper's.
+// @ts-check
 import { groupOrderOf, sendable, subOf, withAlbums } from "./im.js";
 import { canSend, el, immich, openAsset, sendFile } from "./client.js";
 
+/** An Immich asset (the client returns these; typed loosely as it comes from a built bundle).
+ *  @typedef {{ id: string; file: string; albums?: string[]; month?: string; people: string[]; video?: boolean; favorite?: boolean; place?: string; description?: string; camera?: string; taken?: string }} Asset */
+
+/** @param {import("../../../ui/src/lib/plugin-api").PluginApi} atlas */
 export function register(atlas) {
+  /** @param {any} im @param {Asset} r */
   const itemOf = (im, r) => ({
     id: r.id, title: r.file, sub: subOf(r),
     cover: () => im.thumb(r.id).catch(() => null),
     groups: [...(r.albums ?? []), ...(r.month ? [r.month] : [])], tags: [...r.people, ...(r.video ? ["video"] : []), ...(r.favorite ? ["favourite"] : [])],
     flags: r.video ? [{ label: "video" }] : [],
     text: [r.file, r.place, r.people.join(" "), r.description, r.camera].join(" "),
-    sort: { taken: r.taken, file: r.file }, row: r,
+    sort: { taken: r.taken ?? "", file: r.file }, row: r,
   });
 
   atlas.registerCommand({ id: "library", title: "Immich: photos", run: () => atlas.openLibrary?.("immich") });
@@ -22,14 +28,18 @@ export function register(atlas) {
     run: async () => {
       const im = immich(atlas);
       if (!im.on) return atlas.toast?.("Immich", "Set the Immich address and API key in Settings → Plugins → Immich.");
+      /** @type {Map<string, Asset>} */
       const found = new Map();
+      /** @param {string} [q] @returns {Promise<{ value: string; title: string; detail: string }[]>} */
       const choices = async (q) => {
-        const rows = String(q ?? "").trim().length < 3 ? [] : await im.smart(q).catch((e) => { atlas.toast?.("Immich", String(e?.message ?? e), "error"); return []; });
+        /** @type {Asset[]} */
+        const rows = String(q ?? "").trim().length < 3 ? [] : await im.smart(q).catch((/** @type {unknown} */ e) => { atlas.toast?.("Immich", e instanceof Error ? e.message : String(e), "error"); return []; });
         for (const r of rows) found.set(r.id, r);
         return rows.map((r) => ({ value: r.id, title: r.file, detail: subOf(r) }));
       };
-      const open = (id) => { const r = found.get(id); if (r) void openAsset(atlas, r); };
-      if (Number(atlas.version ?? 0) >= 35) return atlas.pick({ placeholder: "Search Immich: a dog on the beach, the whiteboard…", tag: "Immich", items: [], search: choices, onpick: open });
+      /** @param {string} [id] */
+      const open = (id) => { const r = id && found.get(id); if (r) void openAsset(atlas, r); };
+      if (Number(atlas.version ?? 0) >= 35) { atlas.pick({ placeholder: "Search Immich: a dog on the beach, the whiteboard…", tag: "Immich", items: [], search: choices, onpick: open }); return; }
       const q = await atlas.input?.("Search Immich", { hint: "what is in the picture: a dog on the beach, the whiteboard…" });
       if (!q) return;
       const items = await choices(q);
@@ -38,7 +48,7 @@ export function register(atlas) {
     },
   });
   // a vault picture or video sent to Immich: in the file and tab menus, and for the open file
-  const row = (path) => (canSend(atlas) && sendable(path) ? [{ label: "Send to Immich", icon: "image", run: () => sendFile(atlas, path) }] : []);
+  const row = (/** @type {string | undefined} */ path) => (canSend(atlas) && sendable(path) ? [{ label: "Send to Immich", icon: "image", run: () => sendFile(atlas, path) }] : []);
   atlas.shell?.menu?.("file", (t) => (t.dir ? [] : row(t.path)));
   atlas.shell?.menu?.("tab", (t) => row(t.path));
   atlas.registerCommand({ id: "send", title: "Immich: send the open picture", run: () => {
@@ -49,6 +59,7 @@ export function register(atlas) {
 
   // the side: the albums, then the months newest first. Known only after a load, so one array filled in place: the host
   // copies the source's fields when it first shows it, and a copied array is still this one.
+  /** @type {string[]} */
   const order = [];
   atlas.registerLibrary?.({
     id: "immich", title: "Photos", icon: "image", noun: "photos",
@@ -65,7 +76,7 @@ export function register(atlas) {
     sorts: [{ id: "taken", label: "taken", desc: true }, { id: "file", label: "file name" }],
     search: "Search the photos (file, place, people)…",
     empty: "No photos yet: your Immich address and API key in Settings → Plugins → Immich.",
-    detail: (item) => ({
+    detail: (/** @type {any} */ item) => ({ // item carries the plugin's own `row` (set in itemOf), opaque to LibraryItem
       kind: item.row.video ? "Video" : "Photo", title: item.title,
       lines: [{ text: item.sub ?? "" }, ...(item.row.description ? [{ text: item.row.description }] : []), ...(item.row.camera ? [{ text: item.row.camera, muted: true }] : [])],
       actions: [
@@ -73,7 +84,7 @@ export function register(atlas) {
         { label: "In Immich", run: () => atlas.openLink?.(immich(atlas).web(item.row.id), { outside: true }) },
       ],
     }),
-    open: (item) => openAsset(atlas, item.row),
+    open: (/** @type {any} */ item) => openAsset(atlas, item.row),
   });
 
   // the latest photos as a strip of thumbnails: ```view / type: immich.recent / count: 8
@@ -100,7 +111,7 @@ export function register(atlas) {
         }
         host.replaceChildren(items.length ? strip : el("p", "color: var(--text-faint)", "No photos."));
       } catch (e) {
-        if (!gone) host.replaceChildren(el("p", "color: var(--red)", String(e.message ?? e)));
+        if (!gone) host.replaceChildren(el("p", "color: var(--red)", e instanceof Error ? e.message : String(e)));
       }
     })();
     return () => { gone = true; };

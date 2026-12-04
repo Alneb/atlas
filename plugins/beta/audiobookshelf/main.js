@@ -1,5 +1,6 @@
 // Audiobookshelf's page side — the Libraries page's Audiobooks and Podcasts (the user's Audiobookshelf) and a command
 // opening it; a book opens in the player (view.js), a podcast on its episodes (podcast.js). The catalog side is the helper (helper/). docs/design/DESIGN-audiobooks.md.
+// @ts-check
 import { abs, clock, openidSignIn } from "./abs.js";
 import { playBook } from "./play.js";
 
@@ -8,11 +9,12 @@ import { playBook } from "./play.js";
  *  id, which the app's player names in its state) set while it is dispatched; `atlas-audiobook:play` `{ item, from? }`
  *  gets `started`, the promise of the playing (play.js, the pane's own path); `atlas-audiobook:ready` tells readers
  *  opened before this plugin to ask again. */
+/** @param {import("../../../ui/src/lib/plugin-api").PluginApi} atlas */
 function answerReaders(atlas) {
-  const ask = (ev) => { const d = ev.detail; if (d && abs(atlas).on) d.plugin = atlas.plugin.id; };
-  const play = (ev) => {
-    const d = ev.detail, a = abs(atlas);
-    if (d?.item && a.on) d.started = playBook(atlas, a, { item: String(d.item), from: Number.isFinite(d.from) ? d.from : undefined });
+  const ask = (/** @type {Event} */ ev) => { const d = /** @type {CustomEvent} */ (ev).detail; if (d && abs(atlas).on) d.plugin = atlas.plugin.id; };
+  const play = (/** @type {Event} */ ev) => {
+    const d = /** @type {CustomEvent} */ (ev).detail, a = abs(atlas);
+    if (d?.item && a.on) d.started = playBook(atlas, a, { item: String(d.item), episode: undefined, cover: undefined, from: Number.isFinite(d.from) ? d.from : undefined });
   };
   window.addEventListener("atlas-audiobook:ask", ask);
   window.addEventListener("atlas-audiobook:play", play);
@@ -20,7 +22,9 @@ function answerReaders(atlas) {
   return () => { window.removeEventListener("atlas-audiobook:ask", ask); window.removeEventListener("atlas-audiobook:play", play); };
 }
 
+/** @param {import("../../../ui/src/lib/plugin-api").PluginApi} atlas */
 export function register(atlas) {
+  /** @param {string} id @param {string} [title] */
   const listen = (id, title) => atlas.openView(id, { title, icon: "headphones" });
   // the library is the Libraries page's Audiobooks; the pane is the player
   atlas.registerCommand({ id: "library", title: "Audiobooks: library", run: () => atlas.openLibrary("audiobooks") });
@@ -32,7 +36,7 @@ export function register(atlas) {
     id: "signin", title: "Audiobookshelf: sign in (OpenID, Authelia…)",
     run: async () => {
       try { await openidSignIn(atlas); atlas.toast?.("Signed in to Audiobookshelf", "Its token is kept with the plugin's secrets."); }
-      catch (e) { atlas.toast?.("Not signed in to Audiobookshelf", String(e?.message ?? e), "error"); }
+      catch (e) { atlas.toast?.("Not signed in to Audiobookshelf", e instanceof Error ? e.message : String(e), "error"); }
     },
   });
   atlas.registerLibrary?.({
@@ -65,19 +69,20 @@ export function register(atlas) {
     setup: {
       label: "Sign in to Audiobookshelf",
       run: async () => {
-        if (!abs(atlas).on && atlas.openSettings) return atlas.openSettings();
+        if (!abs(atlas).on && atlas.plugin.openSettings) return atlas.plugin.openSettings();
         try { await openidSignIn(atlas); atlas.toast?.("Signed in to Audiobookshelf", "Its token is kept with the plugin's secrets."); }
-        catch (e) { atlas.toast?.("Not signed in to Audiobookshelf", String(e?.message ?? e), "error"); }
+        catch (e) { atlas.toast?.("Not signed in to Audiobookshelf", e instanceof Error ? e.message : String(e), "error"); }
       },
     },
     search: "Search the audiobooks…", empty: "No audiobooks: your Audiobookshelf's address in Settings → Plugins → Audiobookshelf, then the command “Audiobookshelf: sign in” (or an API token there).",
-    detail: (item) => ({
+    detail: (/** @type {any} */ item) => ({ // item carries the plugin's own `book` (set in load), opaque to LibraryItem
       kind: "Audiobook", title: item.title, lines: [{ text: item.sub ?? "" }, ...(item.book.series ? [{ text: item.book.series, muted: true }] : [])],
       actions: [{ label: item.book.progress && !item.book.progress.isFinished ? "Go on listening" : "Listen", icon: "headphones", primary: true, run: () => listen(item.id, item.title) }],
     }),
-    open: (item) => listen(item.id, item.title),
+    open: (/** @type {any} */ item) => listen(item.id, item.title),
   });
   // the server's podcasts beside its audiobooks: a podcast opens on its episodes (podcast.js)
+  /** @param {string} id @param {string} [title] */
   const episodes = (id, title) => atlas.openView(`show:${id}`, { title, icon: "headphones" });
   atlas.registerLibrary?.({
     id: "podcasts", title: "Podcasts", icon: "headphones", noun: "podcasts",

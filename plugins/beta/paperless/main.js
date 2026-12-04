@@ -3,9 +3,11 @@
 // (the catalog's `paperwork` kind: the note links the document, the document stays in Paperless), `@paperless:12` in a
 // note, and the block `paperless.search`. The client is client.js; the logic without a page is pl.js (pl.test.mjs);
 // the agent's tools are the helper's (helper/helper.ts).
+// @ts-check
 import { sendable, subOf } from "./pl.js";
 import { canSend, el, noteOf, openDoc, paperless, sendFile } from "./client.js";
 
+/** @param {import("../../../ui/src/lib/plugin-api").PluginApi} atlas */
 export function register(atlas) {
   // a document named in a note: `@paperless:12` shows its title and its date
   atlas.registerEntities({
@@ -14,12 +16,12 @@ export function register(atlas) {
       try { const r = await paperless(atlas).one(id); return { title: r.title, subtitle: subOf(r) }; }
       catch { return null; }
     },
-    list: async () => (await paperless(atlas).call("/api/documents/?page_size=50&ordering=-added")).results?.map((d) => ({ id: String(d.id), title: d.title ?? `document ${d.id}` })) ?? [],
+    list: async () => (await paperless(atlas).call("/api/documents/?page_size=50&ordering=-added")).results?.map((/** @type {{ id: number; title?: string }} */ d) => ({ id: String(d.id), title: d.title ?? `document ${d.id}` })) ?? [],
   });
 
   atlas.registerCommand({ id: "library", title: "Paperless: documents", run: () => atlas.openLibrary?.("paperless") });
   // a scan, a PDF, a picture of the vault sent to Paperless: in the file and tab menus, and for the open file
-  const row = (path) => (canSend(atlas) && sendable(path) ? [{ label: "Send to Paperless", icon: "file-text", run: () => sendFile(atlas, path) }] : []);
+  const row = (/** @type {string | undefined} */ path) => (canSend(atlas) && sendable(path) ? [{ label: "Send to Paperless", icon: "file-text", run: () => sendFile(atlas, path) }] : []);
   atlas.shell?.menu?.("file", (t) => (t.dir ? [] : row(t.path)));
   atlas.shell?.menu?.("tab", (t) => row(t.path));
   atlas.registerCommand({ id: "send", title: "Paperless: send the open file", run: () => {
@@ -45,7 +47,7 @@ export function register(atlas) {
     sorts: [{ id: "date", label: "date", desc: true }, { id: "added", label: "added", desc: true }, { id: "title", label: "title" }],
     search: "Search the documents…",
     empty: "No documents yet: your Paperless address and API token in Settings → Plugins → Paperless.",
-    detail: (item) => ({
+    detail: (/** @type {any} */ item) => ({ // item carries the plugin's own `row` (set in load), opaque to LibraryItem
       kind: item.row.type || "Document", title: item.title,
       lines: [{ text: item.sub ?? "" }, ...(item.row.asn != null ? [{ text: `Archive number ${item.row.asn}`, muted: true }] : []), ...(item.row.pages ? [{ text: `${item.row.pages} pages`, muted: true }] : [])],
       actions: [
@@ -54,7 +56,7 @@ export function register(atlas) {
         { label: "In Paperless", run: () => atlas.openLink?.(paperless(atlas).details(item.row.id), { outside: true }) },
       ],
     }),
-    open: (item) => openDoc(atlas, item.row),
+    open: (/** @type {any} */ item) => openDoc(atlas, item.row),
   });
 
   // a block of the documents a search finds: ```view / type: paperless.search / query: invoice 2026
@@ -79,7 +81,7 @@ export function register(atlas) {
         }
         host.replaceChildren(docs.length ? list : el("p", "color: var(--text-faint)", `No document matches “${query}”.`));
       } catch (e) {
-        if (!gone) host.replaceChildren(el("p", "color: var(--red)", String(e.message ?? e)));
+        if (!gone) host.replaceChildren(el("p", "color: var(--red)", e instanceof Error ? e.message : String(e)));
       }
     })();
     return () => { gone = true; };

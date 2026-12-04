@@ -3,16 +3,19 @@
 // `atlas.media`), its note opened beside it for the notes while watching; the sign-in by Quick Connect; and the block
 // `jellyfin.watched`. The reports of where you are go to the helper (`[media] progress`). The client is client.js; the
 // logic without a page is jf.js (jf.test.mjs).
+// @ts-check
 import { clientHeader } from "./jf.js";
 import { chooseEpisode, el, jellyfin, noteOf, watch, yours } from "./client.js";
 import { SERVER } from "./view.js";
 
 /** Jellyfin's Quick Connect: a code shown here, approved in Jellyfin (its app or web: the user menu → Quick Connect),
  *  answered with a token kept as the plugin's secret — no password typed into Atlas. */
+/** @param {import("../../../ui/src/lib/plugin-api").PluginApi} atlas */
 async function signIn(atlas) {
   const j = jellyfin(atlas);
   if (!j.on) throw new Error("set the Jellyfin address first (Settings → Plugins → Jellyfin)");
   const headers = { Authorization: clientHeader(String(atlas.plugin.settings?.device ?? "atlas"), atlas.plugin.version ?? "0"), accept: "application/json" };
+  /** @param {string} path @param {import("../../../ui/src/lib/plugin-api").PluginFetchInit} [init] @returns {Promise<any>} */
   const ask = async (path, init = {}) => {
     const r = await atlas.fetch(j.base + path, { ...init, headers: { ...headers, ...(init.headers ?? {}) } });
     if (!r.ok) throw new Error(r.status === 401 || r.status === 403 ? "Quick Connect is off on this server (Dashboard → General → Quick Connect), or paste an API key in Settings" : `Jellyfin answered ${r.status}`);
@@ -32,6 +35,7 @@ async function signIn(atlas) {
   throw new Error("the code was not approved in 5 minutes");
 }
 
+/** @param {import("../../../ui/src/lib/plugin-api").PluginApi} atlas */
 export function register(atlas) {
   // the server's own tab: every film and series on it, yours or not (the library lists only what you watched)
   const server = () => atlas.openView(SERVER, { title: "Jellyfin", icon: "film" });
@@ -41,7 +45,7 @@ export function register(atlas) {
     id: "signin", title: "Jellyfin: sign in",
     run: async () => {
       try { if (await signIn(atlas)) atlas.toast?.("Signed in to Jellyfin", "Its token is kept with the plugin's secrets."); }
-      catch (e) { atlas.toast?.("Not signed in to Jellyfin", String(e?.message ?? e), "error"); }
+      catch (e) { atlas.toast?.("Not signed in to Jellyfin", e instanceof Error ? e.message : String(e), "error"); }
     },
   });
   atlas.registerLibrary?.({
@@ -66,7 +70,7 @@ export function register(atlas) {
     sorts: [{ id: "recent", label: "last watched", desc: true }, { id: "title", label: "title" }, { id: "year", label: "year", desc: true }],
     search: "Search the films and series…",
     empty: "Nothing watched yet: your Jellyfin's address in Settings → Plugins → Jellyfin, then the command “Jellyfin: sign in”.",
-    detail: (item) => ({
+    detail: (/** @type {any} */ item) => ({ // item carries the plugin's own `row` (set in load), opaque to LibraryItem
       kind: item.row.type === "Series" ? "Series" : "Film", title: item.title,
       lines: [{ text: item.sub ?? "" }, ...(item.row.overview ? [{ text: item.row.overview, muted: true }] : [])],
       actions: [
@@ -75,7 +79,7 @@ export function register(atlas) {
         { label: "Its note", run: async () => { const p = await noteOf(atlas, item.row, jellyfin(atlas).base, "asked"); if (p) atlas.open(p); } },
       ],
     }),
-    open: (item) => watch(atlas, item.row),
+    open: (/** @type {any} */ item) => watch(atlas, item.row),
   });
 
   atlas.registerBlock("jellyfin.watched", (host, block) => {
@@ -96,7 +100,7 @@ export function register(atlas) {
         }
         host.replaceChildren(items.length ? list : el("p", "color: var(--text-faint)", "Nothing watched yet."));
       } catch (e) {
-        if (!gone) host.replaceChildren(el("p", "color: var(--red)", String(e.message ?? e)));
+        if (!gone) host.replaceChildren(el("p", "color: var(--red)", e instanceof Error ? e.message : String(e)));
       }
     })();
     return () => { gone = true; };
