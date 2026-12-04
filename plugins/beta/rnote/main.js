@@ -3,6 +3,7 @@
 // (SVG, e.g. slides). Written beside the `.rnote` (`name.excalidraw`, never over another file), which stays as the
 // input it is. Opening an .rnote (this plugin's view claims the type) opens the drawing instead.
 // The conversion is pure (`convert`, exported for the tests); the page supplies the PNG encoder.
+// @ts-check
 
 /** Excalidraw draws a freedraw line `strokeWidth × 4.25` wide at mid pressure; Rnote's `stroke_width` is the full
  *  width at full pressure, so a line keeps its look at `width × FREEDRAW_SCALE`. */
@@ -10,36 +11,44 @@ const FREEDRAW_SCALE = 0.6 / 4.25;
 /** Points closer than this to the line through their neighbours are dropped (a pen samples ~200/s). */
 const SIMPLIFY_PX = 0.25;
 
+/** @param {number} v */
 const r2 = (v) => Math.round(v * 100) / 100;
+/** @param {unknown} v @param {number} [d] */
 const num = (v, d = 0) => (typeof v === "number" && Number.isFinite(v) ? v : d);
-/** The one `{ kind: body }` entry Rnote's serde enums are written as. */
+/** The one `{ kind: body }` entry Rnote's serde enums are written as.
+ *  @param {any} o @returns {[string, any] | undefined} */
 const only = (o) => (o && typeof o === "object" ? Object.entries(o)[0] : undefined);
 
-/** `#rrggbb` and an Excalidraw opacity (1–100) from Rnote's `{r, g, b, a}` in 0–1. */
+/** `#rrggbb` and an Excalidraw opacity (1–100) from Rnote's `{r, g, b, a}` in 0–1. @param {any} c */
 function color(c) {
+  /** @param {string} k */
   const ch = (k) => Math.round(Math.min(1, Math.max(0, num(c?.[k]))) * 255).toString(16).padStart(2, "0");
   const a = Math.min(1, Math.max(0, num(c?.a, 1)));
   return [`#${ch("r")}${ch("g")}${ch("b")}`, Math.max(1, Math.round(a * 100))];
 }
 
-/** Rnote's affine transform: nine numbers, column by column (x' = a·x + c·y + tx). */
+/** Rnote's affine transform: nine numbers, column by column (x' = a·x + c·y + tx). @param {any} t */
 function affine(t) {
   const m = t?.affine ?? [];
+  /** @param {number} k */
   const g = (k) => num(m[k], k === 0 || k === 4 ? 1 : 0);
   const [a, b, c, d, tx, ty] = [g(0), g(1), g(3), g(4), g(6), g(7)];
   return {
+    /** @param {number} x @param {number} y */
     apply: (x, y) => [a * x + c * y + tx, b * x + d * y + ty],
     sx: Math.hypot(a, b), sy: Math.hypot(c, d), angle: r2(Math.atan2(b, a)),
   };
 }
 
 /** Ramer–Douglas–Peucker over (x, y); a point where the pressure turns is part of the shape too. */
+/** @param {number[][]} p @param {number} eps */
 function simplify(p, eps) {
   if (p.length < 3) return p;
   const keep = p.map((_, i) => i === 0 || i === p.length - 1);
+  /** @type {[number, number][]} */
   const stack = [[0, p.length - 1]];
   while (stack.length) {
-    const [s, e] = stack.pop();
+    const [s, e] = /** @type {[number, number]} */ (stack.pop());
     const [ax, ay, ap] = p[s], [bx, by, bp] = p[e];
     const len = Math.hypot(bx - ax, by - ay);
     let far = 0, at = 0;
@@ -54,6 +63,7 @@ function simplify(p, eps) {
   return p.filter((_, i) => keep[i]);
 }
 
+/** @param {number} i @param {string} type @param {number} x @param {number} y @param {number} w @param {number} h @param {any} style */
 function base(i, type, x, y, w, h, style) {
   const [strokeColor, opacity] = color(style?.stroke_color);
   const seed = Number((BigInt(i) * 2654435761n) % 2147483647n);
@@ -66,7 +76,9 @@ function base(i, type, x, y, w, h, style) {
 }
 
 const b64 = {
+  /** @param {string} s */
   decode: (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0)),
+  /** @param {Uint8Array} bytes */
   encode(bytes) {
     let s = "";
     for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
@@ -74,23 +86,29 @@ const b64 = {
   },
 };
 
+/** @param {Uint8Array} bytes */
 async function text(bytes) {
   if (bytes[0] !== 0x1f || bytes[1] !== 0x8b) return new TextDecoder().decode(bytes);
   try {
-    return await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"))).text();
+    return await new Response(new Blob([/** @type {BlobPart} */ (bytes)]).stream().pipeThrough(new DecompressionStream("gzip"))).text();
   } catch { throw new Error("not a gzipped Rnote file"); }
 }
 
-/** The Excalidraw scene for an `.rnote` file's bytes (gzipped or not). `encodePng(width, height, rgba)` → PNG bytes. */
+/** The Excalidraw scene for an `.rnote` file's bytes (gzipped or not). `encodePng(width, height, rgba)` → PNG bytes.
+ *  @param {Uint8Array} bytes @param {{ encodePng: (w: number, h: number, rgba: Uint8Array) => Promise<Uint8Array> }} opts */
 export async function convert(bytes, { encodePng }) {
   let root;
   try { root = JSON.parse(await text(bytes)); } catch (e) { throw new Error(e instanceof Error && e.message.startsWith("not a") ? e.message : "an Rnote file is JSON inside"); }
   const snap = root?.data?.engine_snapshot;
   const strokes = snap?.stroke_components;
   if (!Array.isArray(strokes)) throw new Error("no strokes: not an Rnote document");
-  const elements = [], files = {};
+  /** @type {any[]} */
+  const elements = [];
+  /** @type {Record<string, any>} */
+  const files = {};
   let skipped = 0;
 
+  /** @param {number} i @param {any} rect @param {string} mimeType @param {Uint8Array} data */
   const image = (i, rect, mimeType, data) => {
     const half = rect?.cuboid?.half_extents ?? [];
     const t = affine(rect?.transform);
@@ -101,9 +119,12 @@ export async function convert(bytes, { encodePng }) {
     elements.push({ ...base(i, "image", cx - w / 2, cy - h / 2, w, h, null), angle: t.angle, fileId: id, status: "saved", scale: [1, 1] });
   };
 
+  /** @type {Record<string, (i: number, body: any) => void | Promise<void>>} */
   const kinds = {
     brushstroke(i, b) {
+      /** @type {number[][]} */
       const pts = [];
+      /** @param {any} p */
       const push = (p) => { if (typeof p?.pos?.[0] === "number" && typeof p?.pos?.[1] === "number") pts.push([p.pos[0], p.pos[1], num(p.pressure, 0.5)]); };
       push(b.path?.start);
       // lineto is all Rnote's smooth brush writes; the curved ones end at their end point (sampled enough by the pen)
@@ -124,6 +145,7 @@ export async function convert(bytes, { encodePng }) {
     shapestroke(i, s) {
       const style = only(s.style)?.[1];
       const [kind, g] = only(s.shape) ?? [];
+      /** @type {any} */
       let e;
       if (kind === "line") {
         const [x0, y0] = [num(g.start?.[0]), num(g.start?.[1])], [x1, y1] = [num(g.end?.[0]), num(g.end?.[1])];
@@ -189,7 +211,8 @@ export async function convert(bytes, { encodePng }) {
 
 /** Writes the drawing for `rnote` beside it, never over another file (`name (2).excalidraw`); one made from this very
  *  file before is reused instead. `create(path, text)` → false when the file exists (nothing written), `read(path)` →
- *  its text. Only existing files are read, so a missing one is never asked for. → `{ path, made }` */
+ *  its text. Only existing files are read, so a missing one is never asked for. → `{ path, made }`
+ *  @param {string} rnote @param {string} text @param {{ create: (path: string, text: string) => Promise<boolean>; read: (path: string) => Promise<string> }} io */
 export async function writeBeside(rnote, text, { create, read }) {
   const stem = rnote.replace(/\.rnote$/i, "");
   for (let n = 1; ; n++) {
@@ -199,14 +222,17 @@ export async function writeBeside(rnote, text, { create, read }) {
   }
 }
 
-/** PNG bytes through a canvas: the page's own encoder, no library. */
+/** PNG bytes through a canvas: the page's own encoder, no library.
+ *  @param {number} w @param {number} h @param {Uint8Array} rgba */
 async function canvasPng(w, h, rgba) {
   const c = new OffscreenCanvas(w, h);
-  c.getContext("2d").putImageData(new ImageData(new Uint8ClampedArray(rgba), w, h), 0, 0);
+  const ctx = /** @type {OffscreenCanvasRenderingContext2D} */ (c.getContext("2d"));
+  ctx.putImageData(new ImageData(new Uint8ClampedArray(rgba), w, h), 0, 0);
   return new Uint8Array(await (await c.convertToBlob({ type: "image/png" })).arrayBuffer());
 }
 
-/** Converts `path` into the drawing beside it, or finds the one made from it before: `{ path, made, skipped }`. */
+/** Converts `path` into the drawing beside it, or finds the one made from it before: `{ path, made, skipped }`.
+ *  @param {import("../../../ui/src/lib/plugin-api").PluginApi} atlas @param {string} path */
 async function convertBeside(atlas, path) {
   const bytes = new Uint8Array(await (await fetch(await atlas.fileUrl(path))).arrayBuffer());
   const scene = await convert(bytes, { encodePng: canvasPng });
@@ -214,7 +240,8 @@ async function convertBeside(atlas, path) {
   return { ...out, skipped: scene.atlas.skipped };
 }
 
-/** Converts and opens the drawing (one made from it before is reused); the .rnote is never written. True once opened. */
+/** Converts and opens the drawing (one made from it before is reused); the .rnote is never written. True once opened.
+ *  @param {import("../../../ui/src/lib/plugin-api").PluginApi} atlas @param {string} path */
 export async function openAsDrawing(atlas, path) {
   try {
     const out = await convertBeside(atlas, path);
@@ -230,9 +257,14 @@ export async function openAsDrawing(atlas, path) {
 
 /** Every `.rnote` under `dir` (its folders too), each converted beside itself, nothing opened; the .rnote files stay.
  *  `report({ path, n, of, out?, error? })` after each file (`n` of `of`; `out` = `{ path, made }`). Without `report`
- *  (an app without dialogs) what was made, found made before, and failed is said once at the end in a toast. */
+ *  (an app without dialogs) what was made, found made before, and failed is said once at the end in a toast.
+ *  @param {import("../../../ui/src/lib/plugin-api").PluginApi} atlas @param {string} dir
+ *  @param {(p: { path: string; n: number; of: number; out?: unknown; error?: string }) => void} [report] */
 export async function convertFolder(atlas, dir, report) {
-  const todo = [], walk = async (d) => {
+  /** @type {string[]} */
+  const todo = [];
+  /** @param {string} d */
+  const walk = async (d) => {
     for (const e of await atlas.list(d)) {
       if (e.dir) await walk(e.path);
       else if (/\.rnote$/i.test(e.path)) todo.push(e.path);
@@ -241,6 +273,7 @@ export async function convertFolder(atlas, dir, report) {
   await walk(dir);
   if (!todo.length && !report) return atlas.toast("Rnote", `No Rnote files in ${dir || "the vault"}.`);
   let made = 0, again = 0;
+  /** @type {string[]} */
   const failed = [];
   for (const [i, p] of todo.entries()) {
     try {
@@ -258,16 +291,18 @@ export async function convertFolder(atlas, dir, report) {
   return { of: todo.length, made, again, failed: failed.length, said };
 }
 
+/** @param {import("../../../ui/src/lib/plugin-api").PluginApi} atlas */
 export function register(atlas) {
+  /** @param {unknown} p @returns {p is string} */
   const isRnote = (p) => typeof p === "string" && /\.rnote$/i.test(p);
   // the palette: the open file (a click on an .rnote goes through the view, which claims the type)
   atlas.registerCommand({ id: "convert", title: "Open the Rnote file as a drawing", run: (arg) => {
     const path = typeof arg === "string" ? arg : atlas.context().active?.path;
-    if (!isRnote(path)) return atlas.toast("Rnote", "Open or pick an .rnote file first.");
-    return openAsDrawing(atlas, path);
+    if (!isRnote(path)) { atlas.toast("Rnote", "Open or pick an .rnote file first."); return; }
+    void openAsDrawing(atlas, path);
   } });
-  atlas.shell.menu("file", (t) => (isRnote(t.path) && !t.dir ? [{ label: "Open as a drawing (Excalidraw)", icon: "edit", run: () => openAsDrawing(atlas, t.path) }]
-    : t.dir ? [{ label: "Convert the Rnote files here to drawings", icon: "edit", run: () => (atlas.version ?? 0) >= 23
-      ? atlas.openDialog(t.path, { title: `Rnote files in ${t.path || "the vault"}`, width: 560, height: 440, view: "convert.js" })
-      : convertFolder(atlas, t.path) }] : []));
+  atlas.shell.menu("file", (t) => { const p = t.path; return isRnote(p) && !t.dir ? [{ label: "Open as a drawing (Excalidraw)", icon: "edit", run: () => void openAsDrawing(atlas, p) }]
+    : t.dir ? [{ label: "Convert the Rnote files here to drawings", icon: "edit", run: () => void ((atlas.version ?? 0) >= 23
+      ? atlas.openDialog(p ?? "", { title: `Rnote files in ${p || "the vault"}`, width: 560, height: 440, view: "convert.js" })
+      : convertFolder(atlas, p ?? "")) }] : []; });
 }

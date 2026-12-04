@@ -8,8 +8,10 @@
 //   ```
 // In a page or a note:  ```view / type: ttrpg.initiative   — the characters, by their `initiative`
 // Commands (palette, bindable): "TTRPG: roll…", "TTRPG: new session note".
+// @ts-check
 
-/** "2d6+3", "d20", "4d8-1" → { total, text } ; null when it is not a dice expression. */
+/** "2d6+3", "d20", "4d8-1" → { total, text } ; null when it is not a dice expression.
+ *  @param {string} expr @param {() => number} [random] */
 export function roll(expr, random = Math.random) {
   const m = /^\s*(\d*)d(\d+)\s*([+-]\s*\d+)?\s*$/i.exec(expr);
   if (!m) return null;
@@ -20,13 +22,17 @@ export function roll(expr, random = Math.random) {
   return { total, text: `${expr.trim()} → ${dice.join(" + ")}${bonus ? ` ${bonus > 0 ? "+" : "−"} ${Math.abs(bonus)}` : ""} = ${total}` };
 }
 
-/** `key: value` lines → an object (the tiny format the fences use, so a note stays readable as text). */
-const pairs = (source) => Object.fromEntries(source.split("\n").map((l) => l.match(/^\s*([^:]+):\s*(.*)$/)).filter(Boolean).map((m) => [m[1].trim().toLowerCase(), m[2].trim()]));
+/** `key: value` lines → an object (the tiny format the fences use, so a note stays readable as text).
+ *  @param {string} source @returns {Record<string, string>} */
+const pairs = (source) => Object.fromEntries(/** @type {RegExpMatchArray[]} */ (source.split("\n").map((l) => l.match(/^\s*([^:]+):\s*(.*)$/)).filter(Boolean)).map((m) => [m[1].trim().toLowerCase(), m[2].trim()]));
+/** @param {string} tag @param {string} [style] @param {string} [text] */
 const el = (tag, style, text) => { const e = document.createElement(tag); if (style) e.style.cssText = style; if (text !== undefined) e.textContent = text; return e; };
 
+/** @param {import("../../../ui/src/lib/plugin-api").PluginApi} atlas */
 export function register(atlas) {
   const settings = atlas.plugin.settings;
-  const last = atlas.shell.statusItem({ id: "last", text: "🎲", title: "The last roll (click: roll the default die)", run: () => say(settings.die) });
+  const last = atlas.shell.statusItem({ id: "last", text: "🎲", title: "The last roll (click: roll the default die)", run: () => void say(String(settings.die)) });
+  /** @param {string} expr */
   function say(expr) {
     const r = roll(expr);
     if (!r) return atlas.toast("TTRPG", `“${expr}” is not dice — write 2d6+3, d20, 4d8-1`, "error");
@@ -69,7 +75,7 @@ export function register(atlas) {
     const draw = async () => {
       // Bases YAML over all notes: the one column asked for comes back per row (`edit`: its raw text)
       const res = await atlas.query("filters: 'type == \"character\"'\nviews:\n  - type: table\n    order: [initiative]\n");
-      const rows = (res.views?.[0]?.rows ?? []).map((r) => ({ path: r.path, name: r.path.split("/").pop().replace(/\.md$/, ""), init: Number(r.edit?.[0] ?? 0) || 0 })).sort((a, b) => b.init - a.init);
+      const rows = (res.views?.[0]?.rows ?? []).map((r) => ({ path: r.path, name: (r.path.split("/").pop() ?? "").replace(/\.md$/, ""), init: Number(r.edit?.[0] ?? 0) || 0 })).sort((a, b) => b.init - a.init);
       host.replaceChildren(...(rows.length ? rows.map((r) => {
         const line = el("button", "display: flex; gap: 10px; width: 100%; padding: 3px 0; text-align: left; color: var(--text); cursor: pointer");
         line.append(el("b", "width: 2.5em; color: var(--accent); font-variant-numeric: tabular-nums", String(r.init)), el("span", "", r.name));
@@ -81,8 +87,8 @@ export function register(atlas) {
     return atlas.onFilesChanged(() => void draw());
   }, { title: "Initiative" });
 
-  atlas.registerCommand({ id: "roll", title: "TTRPG: roll…", run: () => atlas.pick({
-    placeholder: `Dice to roll (2d6+3) — Enter alone rolls ${settings.die}`, tag: "Roll", items: [{ value: settings.die, title: `Roll ${settings.die}` }],
+  atlas.registerCommand({ id: "roll", title: "TTRPG: roll…", run: () => void atlas.pick({
+    placeholder: `Dice to roll (2d6+3) — Enter alone rolls ${settings.die}`, tag: "Roll", items: [{ value: String(settings.die), title: `Roll ${settings.die}` }],
     typed: (t) => `Roll ${t}`, onpick: (v) => void say(v),
   }) });
 
@@ -95,5 +101,5 @@ export function register(atlas) {
   } });
 
   // the editor's right-click menu: roll what is selected, when it is dice
-  atlas.shell.menu("editor", (t) => (roll(t.selection ?? "") ? [{ label: `Roll ${t.selection.trim()}`, icon: "refresh", run: () => void say(t.selection) }] : []));
+  atlas.shell.menu("editor", (t) => { const sel = (t.selection ?? "").trim(); return roll(sel) ? [{ label: `Roll ${sel}`, icon: "refresh", run: () => void say(sel) }] : []; });
 }

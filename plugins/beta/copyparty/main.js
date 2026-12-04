@@ -4,23 +4,36 @@
 // explorer opens in the editor or a viewer), a PUT writes one back, POST `?move=` / `?delete` / act=mkdir change them.
 // A folder is deleted only when empty: copyparty's own delete takes everything inside, and nothing goes to a trash.
 // Thumbnails (the explorer's Thumbnails view) are the server's own, `?th=j`.
+// @ts-check
+/** @typedef {{ name: string; url: string; [k: string]: unknown }} Server */
+/** @param {import("../../../ui/src/lib/plugin-api").PluginApi} atlas */
 export function register(atlas) {
-  const servers = () => (Array.isArray(atlas.plugin.settings.servers) ? atlas.plugin.settings.servers : []).filter((s) => s?.name && s?.url);
+  const servers = () => /** @type {Server[]} */ ((Array.isArray(atlas.plugin.settings.servers) ? atlas.plugin.settings.servers : []).filter((/** @type {any} */ s) => s?.name && s?.url));
+  /** @param {string} name */
   const server = (name) => {
     const s = servers().find((x) => x.name === name);
     if (!s) throw new Error(`no copyparty server “${name}” (Settings → copyparty)`);
     return { ...s, url: s.url.trim().replace(/\/+$/, "") };
   };
+  /** @param {string} vpath */
   const enc = (vpath) => vpath.split("/").map(encodeURIComponent).join("/");
+  /** @param {string} p */
   const abs = (p) => (p.startsWith("/") ? p : `/${p}`);
+  /** @param {string} name @param {string} vpath @param {string} [query] */
   const url = (name, vpath, query = "") => `${server(name).url}${enc(abs(vpath))}${query}`;
   // copyparty names a move's target from its own root: the configured address may be a folder of it (…/hdd1/Physics)
+  /** @param {string} name */
   const rootPath = (name) => { try { return decodeURIComponent(new URL(server(name).url).pathname).replace(/\/+$/, ""); } catch { return ""; } };
+  /** @param {string} name */
   const secret = (name) => `servers.${name}.password`;
+  /** @param {string} p */
   const parentOf = (p) => p.replace(/\/+$/, "").replace(/\/[^/]*$/, "") || "/";
-  const baseName = (p) => p.replace(/\/+$/, "").split("/").pop();
+  /** @param {string} p @returns {string} */
+  const baseName = (p) => p.replace(/\/+$/, "").split("/").pop() ?? "";
+  /** @param {string} t */
   const plain = (t) => t.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim().slice(0, 200);
 
+  /** @param {string} name @param {string} vpath @param {string} [query] @param {Record<string, any>} [init] */
   async function call(name, vpath, query = "", init = {}) {
     const pw = (await atlas.secrets.has(secret(name))) ? { pw: { secret: secret(name) } } : {};
     const r = await atlas.fetch(url(name, vpath, query), { timeout: 120, ...init, headers: { ...pw, ...init.headers } });
@@ -30,14 +43,20 @@ export function register(atlas) {
     if (!r.ok) throw new Error(`${name}: ${r.status} ${plain(await r.text())}`);
     return r;
   }
+  /** @param {string} href */
   const nameOf = (href) => { const h = href.split("?")[0].replace(/\/+$/, ""), last = h.slice(h.lastIndexOf("/") + 1); try { return decodeURIComponent(last); } catch { return last; } };
+  /** @typedef {{ name?: string; href?: string; sz?: number; ts?: number }} CpEntry */
+  /** @param {string} name @param {string} vpath */
   async function ls(name, vpath) {
     const r = await call(name, abs(vpath).replace(/\/*$/, "/"), "?ls&dots", { headers: { accept: "application/json" } });
+    /** @type {{ dirs?: CpEntry[]; files?: CpEntry[] }} */
     let j;
-    try { j = await r.json(); } catch { throw new Error(`${name}: ${vpath} did not answer with a folder listing (a sign-in page in front of it, or a volume that serves HTML?)`); }
+    try { j = /** @type {{ dirs?: CpEntry[]; files?: CpEntry[] }} */ (await r.json()); } catch { throw new Error(`${name}: ${vpath} did not answer with a folder listing (a sign-in page in front of it, or a volume that serves HTML?)`); }
+    /** @param {CpEntry} e @param {"dir" | "file"} kind */
     const entry = (e, kind) => ({ name: e.name ?? nameOf(e.href ?? ""), kind, size: kind === "file" ? e.sz : undefined, modified: e.ts });
     return [...(j.dirs ?? []).map((e) => entry(e, "dir")), ...(j.files ?? []).map((e) => entry(e, "file"))].filter((e) => e.name && e.name !== "." && e.name !== "..");
   }
+  /** @param {string} name @param {string} path */
   const stat = async (name, path) => (await ls(name, parentOf(path))).find((e) => e.name === baseName(path)) ?? null;
 
   // folders seen before show at once from a cache kept between runs, the server's answer refreshing it behind;
@@ -54,11 +73,14 @@ export function register(atlas) {
       try { localStorage.setItem(LISTS, JSON.stringify(lists)); } catch { /* full: kept for this run */ }
     }, 2000);
   };
+  /** @param {string} name @param {string} vpath */
   const listKey = (name, vpath) => `${name}\n${abs(vpath).replace(/\/*$/, "/")}`;
+  /** @param {string} name @param {...string} paths */
   const forget = (name, ...paths) => { for (const p of paths) delete lists[listKey(name, p)]; keepLists(); };
   // a folder's first look in this run: the kept listing, marked stale (the explorer asks again at once); every later
   // look — the explorer's own refresh, F5 — the server's
   const asked = new Set();
+  /** @param {string} name @param {string} vpath */
   async function cachedLs(name, vpath) {
     const key = listKey(name, vpath), hit = lists[key];
     if (hit && !asked.has(key)) { asked.add(key); return { entries: hit.entries, stale: true }; }
@@ -74,13 +96,16 @@ export function register(atlas) {
   const thumbs = (() => { try { return JSON.parse(localStorage.getItem(THUMBS) ?? "{}"); } catch { return {}; } })();
   let thumbTimer = 0;
   // the oldest forgotten past the cap (their files stay in the cache; one is fetched again when shown)
+  /** @param {Record<string, { at: number }>} kept @param {number} max */
   const trim = (kept, max) => { const keys = Object.keys(kept); if (keys.length > max) for (const k of keys.sort((a, b) => kept[a].at - kept[b].at).slice(0, keys.length - max)) delete kept[k]; };
   const keepThumbs = () => { clearTimeout(thumbTimer); thumbTimer = setTimeout(() => { trim(thumbs, MAX_THUMBS); try { localStorage.setItem(THUMBS, JSON.stringify(thumbs)); } catch { /* kept for this run */ } }, 2000); };
 
   // each local copy → the file it came from, as last seen there (its date and size): a save over a newer version is asked first
   const KEY = "atlas.copyparty.copies";
   const copies = (() => { try { return JSON.parse(localStorage.getItem(KEY) ?? "{}"); } catch { return {}; } })();
+  /** @param {string} local @param {{ server: string; path: string; ts?: number; sz?: number }} seen */
   const remember = (local, seen) => { copies[local] = seen; try { localStorage.setItem(KEY, JSON.stringify(copies)); } catch { /* kept for this run */ } };
+  /** @param {string} name @param {string} path @param {string} local @param {boolean} [replace] */
   const put = (name, path, local, replace) => call(name, path, replace ? "?replace" : "", { method: "PUT", bodyFile: local, timeout: 300 });
 
   if (!atlas.files) return; // an Atlas older than the shared explorer: nothing to add to
@@ -99,20 +124,21 @@ export function register(atlas) {
     },
     list: async (name, path) => {
       const at = path || "/";
-      try { return { path: at, ...(await cachedLs(name, at)) }; } catch (e) { if (e.waiting) return { waiting: e.message }; throw e; }
+      try { return { path: at, ...(await cachedLs(name, at)) }; } catch (e) { const err = /** @type {any} */ (e); if (err.waiting) return { waiting: err.message }; throw e; }
     },
     local: async (name, path) => {
       const e = await stat(name, path);
       if (!e) throw new Error(`${path} is not on ${name} (any more)`);
       const r = await call(name, path, "", { saveTo: `${name}/${path.replace(/^\/+/, "")}`, saveIn: "remote", timeout: 300 });
-      remember(r.saved, { server: name, path, ts: e.modified, sz: e.size });
-      return r.saved;
+      const saved = /** @type {string} */ (r.saved);
+      remember(saved, { server: name, path, ts: e.modified, sz: e.size });
+      return saved;
     },
     save: async (local, force) => {
       const seen = copies[local];
       if (!seen) throw new Error(`${local} is not a copy of a copyparty file: open it again from the explorer`);
       let now;
-      try { now = await stat(seen.server, seen.path); } catch (e) { if (e.waiting) return { waiting: e.message }; throw e; }
+      try { now = await stat(seen.server, seen.path); } catch (e) { const err = /** @type {any} */ (e); if (err.waiting) return { waiting: err.message }; throw e; }
       if (now && !force && (now.modified !== seen.ts || now.size !== seen.sz)) return { changed: `${seen.path} changed on ${seen.server} since it was opened here` };
       await put(seen.server, seen.path, local, true);
       forget(seen.server, parentOf(seen.path));
@@ -135,7 +161,7 @@ export function register(atlas) {
       return saved;
     },
     mkdir: async (name, path) => {
-      const b = `----atlas${Math.random().toString(36).slice(2)}`, field = (k, v) => `--${b}\r\nContent-Disposition: form-data; name="${k}"\r\n\r\n${v}\r\n`;
+      const b = `----atlas${Math.random().toString(36).slice(2)}`, field = (/** @type {string} */ k, /** @type {string} */ v) => `--${b}\r\nContent-Disposition: form-data; name="${k}"\r\n\r\n${v}\r\n`;
       await call(name, parentOf(path).replace(/\/*$/, "/"), "", { method: "POST", headers: { "content-type": `multipart/form-data; boundary=${b}` }, body: `${field("act", "mkdir")}${field("name", baseName(path))}--${b}--\r\n` });
       forget(name, parentOf(path));
     },
