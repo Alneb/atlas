@@ -18,6 +18,10 @@ same in both.
 The Mermaid library is most of this plugin (a few MB, in `ui-lib/`). It is loaded the first time a note shows a
 diagram, never at start.
 
+`ui-lib/` is **not committed** (it is git-ignored): it is a build of the Mermaid library from the app's
+`node_modules`, so it is produced at build time (`scripts/dev/build-bundled-libs.mjs`, run by every packaging job)
+rather than kept in the repository. The gate builds and type-checks it without requiring it to be committed.
+
 ## Built from
 
 `ui/src/main.ts` → `main.js` and `ui-lib/` with `node scripts/dev/plugin-ui.mjs plugins/beta/mermaid` (the app's own

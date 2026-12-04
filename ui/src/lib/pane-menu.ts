@@ -4,6 +4,7 @@
 // `pdf.*`), the plugin's settings, the pane's file, then the pane itself (full screen, close). The ways to go anywhere
 // stay at the end. lib/app-menu.ts asks for these; a part with its own menu (the editor, tabs, files…) never gets here.
 import type { MenuItem } from "./menu";
+import { capitalize, escapeRegExp } from "./text";
 import { allCommands, keysOf } from "./keymap.svelte";
 import { panelAt } from "./dock-panels";
 import { ACTION_PREFIX } from "./plugin-commands";
@@ -22,13 +23,13 @@ function ownCommands(spec: PaneSpec): MenuItem[] {
   const plugin = spec.kind === "plugin" ? plugins.list.find((p) => p.id === spec.id) : undefined;
   const prefix = plugin ? `${ACTION_PREFIX}${plugin.id}.` : KIND_COMMANDS[spec.kind];
   if (!prefix) return [];
-  const named = plugin ? new RegExp(`^${plugin.title.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\s*[:·—-]\\s*`, "i") : /^[^:]{1,24}:\s*/;
+  const named = plugin ? new RegExp(`^${escapeRegExp(plugin.title)}\\s*[:·—-]\\s*`, "i") : /^[^:]{1,24}:\s*/;
   const seen = new Set<string>();
   return allCommands()
     .filter((c) => c.id.startsWith(prefix))
     .flatMap((c) => {
       const bare = c.title.replace(named, "");
-      const label = bare.charAt(0).toUpperCase() + bare.slice(1);
+      const label = capitalize(bare);
       // two names for one thing ("Calendar: new event", "New event") said once; its bare "Open" is this very pane
       if (seen.has(label) || (plugin && /^open$/i.test(bare.trim()))) return [];
       seen.add(label);

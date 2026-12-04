@@ -15,6 +15,8 @@
     "build": "vite build",
     "preview": "vite preview",
     "check": "svelte-check --tsconfig ./tsconfig.json && tsc -p tsconfig.node.json --noEmit",
+    "check:plugins": "tsc -p ../plugins/tsconfig.check.json",
+    "unit": "node --experimental-strip-types --import ./unit/resolve-ts.mjs --test unit/*.test.ts",
     "test": "playwright test",
     "ux": "playwright test -c ux.config.ts",
     "audit:md": "playwright test -c audit/render.config.ts",

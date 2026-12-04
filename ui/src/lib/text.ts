@@ -9,6 +9,9 @@ export const errReason = (e: unknown): string => errText(e).replace(/^\w+ \S+: \
 /** `s` matched literally inside a RegExp. */
 export const escapeRegExp = (s: string): string => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
+/** `s` with its first character upper-cased, the rest left as it is ("my report" → "My report"). */
+export const capitalize = (s: string): string => (s ? s[0].toUpperCase() + s.slice(1) : s);
+
 /** `s` in lower case with every character where it was: one whose lower case is longer (`İ` → `i̇`) is kept as it is,
  *  so an index found in the result marks the same text in `s` (a highlight, a fuzzy match). */
 export function lowerInPlace(s: string): string {

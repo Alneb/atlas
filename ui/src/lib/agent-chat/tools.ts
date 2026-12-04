@@ -105,7 +105,8 @@ export function changesOf(i: Input | undefined): { path: string; added: number; 
     return [{ path: path(i), added: each.reduce((n, d) => n + d.added, 0), removed: each.reduce((n, d) => n + d.removed, 0) }];
   }
   if (i.old_string !== undefined) return [{ path: path(i), ...diff(str(i.old_string), str(i.new_string)) }];
-  if (typeof i.content === "string" && path(i)) return [{ path: path(i), added: diff("", i.content).added, removed: 0 }];
+  // a written file's line count: its trailing newline does not add an empty last line (a file "a\nb\n" is two lines)
+  if (typeof i.content === "string" && path(i)) return [{ path: path(i), added: diff("", i.content.replace(/\n$/, "")).added, removed: 0 }];
   return [];
 }
 

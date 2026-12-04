@@ -22,6 +22,19 @@ const { rolldown } = await import(pathToFileURL(need.resolve("rolldown")).href);
 const sdk = join(repo, "crates/atlas-core/sdk/js");
 
 const log = (msg) => console.log(`[plugin-ui] ${msg}`);
+
+// Which of a plugin's built `files` are git-ignored: a bundle a plugin keeps out of the repo and builds at build time
+// instead (mermaid's ui-lib, ~4 MB of library chunks). Such a file is verified to build (in a tmp dir) but is not
+// required to be committed, so --check never calls it stale. `git check-ignore` exits 1 when nothing is ignored.
+function gitIgnored(plugin, files) {
+  if (!files.length) return new Set();
+  const read = (s) => new Set(String(s).split("\n").filter(Boolean).map((p) => relative(plugin, p)));
+  try {
+    return read(execFileSync("git", ["check-ignore", "--stdin"], { cwd: repo, input: files.map((f) => join(plugin, f)).join("\n"), encoding: "utf8" }));
+  } catch (e) {
+    return read(e.stdout ?? "");
+  }
+}
 const args = process.argv.slice(2);
 const check = args.includes("--check");
 let plugins = args.filter((a) => !a.startsWith("--")).map((p) => resolve(p));
@@ -166,11 +179,12 @@ for (const plugin of plugins) {
   }
   // The committed bundle must be what the sources build to: a stale view.js is a change nobody can see.
   await built(plugin, (tmp, files) => {
-    const stale = files.filter((f) => !existsSync(join(plugin, f)) || readFileSync(join(plugin, f), "utf8") !== readFileSync(join(tmp, f), "utf8"));
+    const ignored = gitIgnored(plugin, files); // built at build time, not committed: verified to build, not stale-checked
+    const stale = files.filter((f) => !ignored.has(f) && (!existsSync(join(plugin, f)) || readFileSync(join(plugin, f), "utf8") !== readFileSync(join(tmp, f), "utf8")));
     if (stale.length) {
       failed++;
       log(`${name}: FAIL stale build (${stale.join(", ")}): run node scripts/dev/plugin-ui.mjs ${name}`);
-    } else log(`${name}: ok (${files.length} files current)`);
+    } else log(`${name}: ok (${files.length} files current${ignored.size ? `, ${ignored.size} built at build time` : ""})`);
   });
 }
 log(failed ? `failed: ${failed}` : `all ${plugins.length} current`);

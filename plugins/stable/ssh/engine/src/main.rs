@@ -119,19 +119,28 @@ fn tab_opened(p: &Value) -> Answer {
 fn status(p: &Value) -> Answer {
     let s = Settings::of(p);
     *lock(&LATEST) = s.clone();
-    let out: Vec<Value> = s
-        .hosts()
-        .into_iter()
-        .map(|h| {
-            let since = s.master_since(&h.name);
-            let mut v = json!(h);
-            v["up"] = json!(since.is_some());
-            v["since"] = json!(since);
-            v["persist"] = json!(s.persist());
-            v["sessions"] = json!(sessions::on_host(&h.name));
-            v
-        })
-        .collect();
+    // Each host's up-state is an `ssh -O check` (up to 10 s when a master is wedged or a socket is stale). Done in a
+    // row, a handful of hosts blew past the call's own timeout and the side panel showed "no answer in 60s"; run them
+    // at once instead, so the whole status costs about one check however many hosts there are. The order is kept.
+    let s = &s; // shared by reference with the per-host threads (each owns its own host)
+    let out: Vec<Value> = std::thread::scope(|scope| {
+        let handles: Vec<_> = s
+            .hosts()
+            .into_iter()
+            .map(|h| {
+                scope.spawn(move || {
+                    let since = s.master_since(&h.name);
+                    let mut v = json!(h);
+                    v["up"] = json!(since.is_some());
+                    v["since"] = json!(since);
+                    v["persist"] = json!(s.persist());
+                    v["sessions"] = json!(sessions::on_host(&h.name));
+                    v
+                })
+            })
+            .collect();
+        handles.into_iter().map(|h| h.join().unwrap_or(Value::Null)).filter(|v| !v.is_null()).collect()
+    });
     Ok(Value::Array(out))
 }
 

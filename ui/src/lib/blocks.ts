@@ -5,7 +5,7 @@
 //   - every pane kind (library, git, pdf, editor, terminal…), through one adapter
 //   - plugin blocks (`atlas.registerBlock`)
 //   - anything else is a row view (list, table, calendar: lib/views.ts) fed by the core's /api/view
-import { errText } from "./text";
+import { capitalize, errText } from "./text";
 import { hydrateFences } from "./fences";
 import "./pdf-marks-fence"; // the core's own fence: a PDF's marks in its note
 import "./table-views-fence"; // the core's own fence: a table's saved views in its note
@@ -177,7 +177,7 @@ function paneBlock(kind: PaneKind, specOf = (ctx: BlockCtx): PaneSpec | string =
   const sample = { kind } as PaneSpec; // only for the generic title and icon of the kind
   return {
     type: paneBlockType(kind),
-    title: kind[0].toUpperCase() + kind.slice(1),
+    title: capitalize(kind),
     icon: kind === "plugin" || kind === "editor" ? "file-text" : paneIcon(sample),
     height: EMBED_HEIGHT,
     file: PANE_FILES[kind],

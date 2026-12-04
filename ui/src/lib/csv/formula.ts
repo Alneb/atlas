@@ -5,11 +5,15 @@
 // `#REF!`, `#NAME?`, `#VALUE!`, `#CYCLE!`). Pure: no I/O, no Svelte.
 
 export type Value = number | string | boolean | FormulaError | null;
+export type ErrorCode = "#DIV/0!" | "#REF!" | "#NAME?" | "#VALUE!" | "#CYCLE!" | "#ERROR!";
+// a plain field, not a constructor parameter property: that is TS-only runtime syntax node's --strip-types cannot run,
+// which would keep the formula engine out of the ui/unit test harness (DEVELOPING.md)
 export class FormulaError {
-  constructor(readonly code: "#DIV/0!" | "#REF!" | "#NAME?" | "#VALUE!" | "#CYCLE!" | "#ERROR!") {}
+  readonly code: ErrorCode;
+  constructor(code: ErrorCode) { this.code = code; }
   toString() { return this.code; }
 }
-const err = (code: FormulaError["code"]) => new FormulaError(code);
+const err = (code: ErrorCode) => new FormulaError(code);
 // a Fortran exponent (`1.5D3`) is a number too, as the table reads it (parse.ts `toNum`)
 const NUM = /^\s*[-+]?(\d+\.?\d*|\.\d+)([ed][-+]?\d+)?\s*$/i;
 const toNumber = (t: string) => Number(t.trim().replace(/d/i, "e"));

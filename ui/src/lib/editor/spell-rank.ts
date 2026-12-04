@@ -2,6 +2,7 @@
 // a weighted edit distance — a neighbouring key or a missing accent costs little, a stray letter more — plus how
 // common the word is (the language's frequencies, the vault's own uses). The Spelling plugin's suggestions: nspell's,
 // the fixes it misses — two letters swapped (teh → the), any common word one slip away — ranked so. Pure: tests/prose.spec.ts.
+import { capitalize } from "../text";
 
 /** What each kind of slip costs (after AOSP's scoring_params table; swapped letters cheaper, as on a physical
  *  keyboard): a letter missing is likelier than one too many; next keys are common; a missing accent nearly free. */
@@ -81,7 +82,7 @@ export function rankSuggestions(typed: string, cands: Iterable<string>, zipf: (w
     scored.set(k, editCost(low, k) + LANG_WEIGHT * (1 - Math.min(common, 8) / 8));
   }
   const cap = /^\p{Lu}/u.test(typed) && !/\p{Lu}/u.test(typed.slice(1));
-  return [...scored].sort((a, b) => a[1] - b[1]).slice(0, max).map(([w]) => (cap ? w[0].toUpperCase() + w.slice(1) : w));
+  return [...scored].sort((a, b) => a[1] - b[1]).slice(0, max).map(([w]) => (cap ? capitalize(w) : w));
 }
 
 /** Every spelling of `word` with two neighbouring letters swapped. */

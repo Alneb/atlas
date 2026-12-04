@@ -3117,7 +3117,7 @@ function Pr(e) {
 	}
 	return e.old_string === void 0 ? typeof e.content == "string" && $(e) ? [{
 		path: $(e),
-		added: t("", e.content).added,
+		added: t("", e.content.replace(/\n$/, "")).added,
 		removed: 0
 	}] : [] : [{
 		path: $(e),

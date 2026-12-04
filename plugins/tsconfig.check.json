@@ -1,0 +1,15 @@
+{
+  "//": "Compiler checks for hand-written plugin JavaScript, the way Rust is checked. tsc runs over the plugin files, but checks only those that opt in with a `// @ts-check` line at the top (checkJs is off by default). An opted-in file is checked against the real PluginApi types in ui/src (which already compile cleanly): type its register(atlas) with `/** @param {import(\"../../../ui/src/lib/plugin-api\").PluginApi} atlas */`. No emit, no build step — plugins still load as plain JS. Convert file by file; a file is enforced once it carries `// @ts-check` and passes. Run: npx --prefix ui tsc -p plugins/tsconfig.check.json",
+  "extends": "../ui/tsconfig.json",
+  "compilerOptions": {
+    "allowJs": true,
+    "checkJs": false,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "composite": false,
+    "types": []
+  },
+  "//types": "vite/client is resolved from ui/node_modules (this config lives in plugins/, so `types` cannot name it); its client.d.ts is included directly for the ambient `*?url` modules and import.meta.glob that ui/src uses",
+  "include": ["**/main.js", "**/home.js", "**/client.js", "../ui/node_modules/vite/client.d.ts"],
+  "exclude": ["**/node_modules/**", "**/ui-lib/**", "**/ui/**", "**/view.js", "**/helper.js"]
+}

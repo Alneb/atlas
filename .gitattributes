@@ -1,0 +1,17 @@
+# How GitHub (Linguist) counts this repository's languages.
+#
+# Atlas is a Rust core with a TypeScript + Svelte user interface. The files marked
+# below are not its source: they are either produced by a generator or vendored
+# third-party libraries bundled into the tree. Excluding them from the language
+# statistics makes the bar reflect what is actually written here.
+
+# --- Generated: produced by a generator, never edited by hand (see AGENTS.md) ---
+# TypeScript generated from the Rust types.
+ui/src/lib/gen/**        linguist-generated
+# Each plugin's pane and helper bundles, built from its TypeScript UI by scripts/dev/plugin-ui.mjs.
+plugins/**/view.js       linguist-generated
+plugins/**/helper.js     linguist-generated
+
+# --- Vendored: third-party libraries bundled into plugins, not Atlas's code ---
+# mermaid's diagram bundles, and any other library a plugin ships under ui-lib/.
+plugins/**/ui-lib/**     linguist-vendored

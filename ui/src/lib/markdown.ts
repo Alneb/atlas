@@ -1,6 +1,6 @@
 // Reading-view markdown: markdown-it + KaTeX + Obsidian flavour (wikilinks, embeds, ==mark==,
 // callouts, task lists, #tags). Also feeds the live-preview editor's rendered blocks (blockHtml).
-import { escapeHtml } from "./text";
+import { capitalize, escapeHtml } from "./text";
 import MarkdownIt from "markdown-it";
 import type { StateInline, StateBlock, StateCore } from "markdown-it";
 import { mathToString } from "./math";
@@ -195,11 +195,10 @@ function blockIds(state: StateCore): void {
     if (!fig || !n) continue;
     const caption = figureCaption(fig[1]);
     const tok = new state.Token("html_block", "", 0);
-    tok.content = `<p class="figure-caption" id="fig-${escAttr(fig[3])}"><b>Figure ${n}.</b>${caption ? ` ${escAttr(caption)}` : ""}</p>\n`;
+    tok.content = `<p class="figure-caption" id="fig-${esc(fig[3])}"><b>Figure ${n}.</b>${caption ? ` ${esc(caption)}` : ""}</p>\n`;
     t.splice(i + 2, 0, tok); // after the paragraph's close
   }
 }
-const escAttr = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
 const CALLOUT_RE = /^\[!([A-Za-z-]+)\]([+-]?)[ \t]*(.*)$/;
 function callouts(state: StateCore): void {
@@ -212,7 +211,7 @@ function callouts(state: StateCore): void {
     const m = CALLOUT_RE.exec(firstLine);
     if (!m) continue;
     const kind = m[1].toLowerCase();
-    const title = m[3] || kind.charAt(0).toUpperCase() + kind.slice(1);
+    const title = m[3] || capitalize(kind);
     toks[i].attrJoin("class", `callout callout-${kind}`);
     toks[i].meta = { callout: kind, title, fold: m[2] }; // "-": folded, "+": open but foldable, "": plain (Obsidian)
     // drop the marker line from the paragraph; if it was the only line, the paragraph goes too

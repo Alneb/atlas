@@ -173,6 +173,7 @@
 # ---- the page's Settings (PAGES in ui/src/lib/settings-pages.ts), opened by the app's ⋮ → Vault settings ----
 "overview" = "page"
 "appearance" = "page"
+"notifications" = { page = true, note = "the same web Settings page on the phone; delivery there is native (the notifications plugin = Notices), this page sets whether Atlas sends them, how long they stay and which sources stay on one device" }
 "writing" = "page"
 "today" = "page"
 "code" = "page"

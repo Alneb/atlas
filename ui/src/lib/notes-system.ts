@@ -1,6 +1,6 @@
 // The note system's commands (docs/guides/NOTES-SYSTEM.md): a new note from a template, and installing the
 // starter kit — files copied into the vault, only the ones that are not there, after the user says so.
-import { errText } from "./text";
+import { capitalize, errText } from "./text";
 import type { Action } from "./actions";
 import { api } from "./api";
 import { context } from "./context.svelte";
@@ -36,7 +36,7 @@ export async function templateChoices(): Promise<{ dir: string; list: TemplateIn
 export const templateLabel = (t: { name: string; title?: string }): string => {
   if (t.title) return t.title;
   const s = t.name.replace(/^\d+[_-]/, "").replace(/[-_]+/g, " ").trim();
-  return s.charAt(0).toUpperCase() + s.slice(1);
+  return capitalize(s);
 };
 
 /** Name the new note (from `template`, or blank), then create it where it belongs. */

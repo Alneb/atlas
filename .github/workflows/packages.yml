@@ -56,7 +56,7 @@ jobs:
           cache: npm
           cache-dependency-path: ui/package-lock.json
       - name: The UI
-        run: npm --prefix ui ci --no-audit --no-fund && npm --prefix ui run build
+        run: npm --prefix ui ci --no-audit --no-fund && npm --prefix ui run build && node scripts/dev/build-bundled-libs.mjs
       # the CLI and the capture box: in the deb and rpm beside the app (tauri.conf.json `files`: their `atlas` is the
       # small launcher that runs atlas-app as the command line, crates/atlas-launcher), and loose (the standalone CLI,
       # for servers: no GTK or WebKit). Built in one
@@ -105,7 +105,7 @@ jobs:
           cache: npm
           cache-dependency-path: ui/package-lock.json
       - name: The UI
-        run: npm --prefix ui ci --no-audit --no-fund && npm --prefix ui run build
+        run: npm --prefix ui ci --no-audit --no-fund && npm --prefix ui run build && node scripts/dev/build-bundled-libs.mjs
       # the CLI and the capture box go in the package beside the app (Tauri's externalBin wants each named with the
       # target triple; installed without it). The CLI is the launcher (crates/atlas-launcher), installed as `atlas`: it
       # runs atlas-app as the command line, so the package carries one copy of the core. Given only here: in tauri.conf.json every build of the app would need them.
@@ -227,6 +227,11 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 24
+          cache: npm
+          cache-dependency-path: ui/package-lock.json
+      # mermaid's ui-lib is git-ignored and built here, so its archive carries the library
+      - name: Bundled plugin libraries
+        run: npm --prefix ui ci --no-audit --no-fund && node scripts/dev/build-bundled-libs.mjs
       - uses: actions/download-artifact@v8
         with:
           pattern: engines-*
@@ -264,6 +269,7 @@ jobs:
         run: |
           npm --prefix ui ci --no-audit --no-fund
           npm --prefix ui run build
+          node scripts/dev/build-bundled-libs.mjs
       # the NDK, build-tools and a platform (checked against Google's sums), and PDFium for the PDF reader (pinned)
       - name: The toolchain
         run: |

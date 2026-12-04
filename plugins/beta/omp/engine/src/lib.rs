@@ -308,11 +308,15 @@ fn blocks_empty(e: &Value) -> bool {
     e["blocks"].as_array().is_none_or(|b| b.is_empty())
 }
 
+/// One session file's spend: its byte length when last read (so a look reads only what was added, and a file that
+/// shrank — rewritten by a compaction — is read again), and USD by (hour since 1970, model) over its requests.
+type FileSpend = (u64, HashMap<(u64, String), f64>);
+
 /// What omp spent, read from every session written in the last `days` days, kept per file so a look reads only what
 /// was added since the last (a file that shrank — rewritten by a compaction — is read again).
 #[derive(Default)]
 pub struct Spend {
-    files: HashMap<PathBuf, (u64, HashMap<(u64, String), f64>)>,
+    files: HashMap<PathBuf, FileSpend>,
 }
 
 impl Spend {

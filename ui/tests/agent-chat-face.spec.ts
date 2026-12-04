@@ -171,13 +171,15 @@ test("a step right after a compaction is drawn in a new turn (no 'null', no erro
   page.on("pageerror", (e) => errs.push(e.message));
   const summary = { role: "summary", time: T, id: "", blocks: [{ kind: "text", text: "Earlier: the scroll fix." }] };
   await serve(request, { id: A, turn: "idle", entries: [user("Go on"), said("Sure."), summary,
-    tool("c1", "Read", { file_path: "src/list.ts" }), result("c1", "x"), tool("c2", "Bash", { command: "ls" }), result("c2", "a")] });
+    tool("c1", "Read", { file_path: "src/list.ts" }), result("c1", "x"), tool("c2", "Bash", { command: "make build" }), result("c2", "a")] });
   await claudeTab(page);
   await page.locator(".term-faces").getByRole("tab", { name: "Rendered" }).click();
   const chat = page.locator(".ac").last();
   await expect(chat.locator(".ac-compact")).toBeVisible({ timeout: 15_000 });
   await expect(chat.locator(".ac-group")).toContainText("Explored");
-  await expect(chat.locator(".ac-step").filter({ hasText: "ls" })).toBeVisible();
+  // a command that does not fold into the Explored group (unlike `ls`): its own step, on the rail of the new turn —
+  // the path where a step after a compaction was lost and its rail appended as the text "null"
+  await expect(chat.locator(".ac-step").filter({ hasText: "make build" })).toBeVisible();
   expect(await chat.innerText()).not.toMatch(/^null$/m); // the lost rail was appended as the text "null"
   expect(errs).toEqual([]);
 });
