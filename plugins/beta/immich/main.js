@@ -33,7 +33,7 @@ export function register(atlas) {
       /** @param {string} [q] @returns {Promise<{ value: string; title: string; detail: string }[]>} */
       const choices = async (q) => {
         /** @type {Asset[]} */
-        const rows = String(q ?? "").trim().length < 3 ? [] : await im.smart(q).catch((/** @type {unknown} */ e) => { atlas.toast?.("Immich", e instanceof Error ? e.message : String(e), "error"); return []; });
+        const rows = String(q ?? "").trim().length < 3 ? [] : await im.smart(String(q ?? "")).catch((/** @type {unknown} */ e) => { atlas.toast?.("Immich", e instanceof Error ? e.message : String(e), "error"); return []; });
         for (const r of rows) found.set(r.id, r);
         return rows.map((r) => ({ value: r.id, title: r.file, detail: subOf(r) }));
       };
@@ -100,10 +100,10 @@ export function register(atlas) {
           const src = await im.thumb(a.id);
           if (gone) return;
           if (!src) continue;
-          const img = el("img", "height: 110px; border-radius: var(--radius-sm); object-fit: cover; flex: none");
+          const img = /** @type {HTMLImageElement} */ (el("img", "height: 110px; border-radius: var(--radius-sm); object-fit: cover; flex: none"));
           img.alt = a.originalFileName ?? "";
           img.src = src;
-          const link = el("a");
+          const link = /** @type {HTMLAnchorElement} */ (el("a"));
           link.href = im.web(a.id);
           link.target = "_blank";
           link.append(img);
