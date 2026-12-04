@@ -3,17 +3,19 @@
 // Written from Jellyfin 10.9–10.10's API (/Users/Me, /Users/<id>/Items, /Shows/NextUp, /Videos/<id>/stream,
 // /Sessions/Playing…).
 
+// @ts-check
 /** Jellyfin counts time in ticks of 100 ns. */
 export const TICKS = 10_000_000;
-export const seconds = (ticks) => Math.max(0, Number(ticks) || 0) / TICKS;
-export const ticks = (s) => Math.round(Math.max(0, Number(s) || 0) * TICKS);
+export const seconds = (/** @type {any} */ ticks) => Math.max(0, Number(ticks) || 0) / TICKS;
+export const ticks = (/** @type {any} */ s) => Math.round(Math.max(0, Number(s) || 0) * TICKS);
 
-/** The `Authorization` Jellyfin asks of a client signing in (no token yet): who is asking, from which device. */
+/** The `Authorization` Jellyfin asks of a client signing in (no token yet): who is asking, from which device.
+ *  @param {string} device @param {string} version */
 export function clientHeader(device, version) {
   return `MediaBrowser Client="Atlas", Device="Atlas", DeviceId="${String(device).replace(/"/g, "")}", Version="${version}"`;
 }
 
-/** An item of /Users/<id>/Items (a film, a series, an episode) → the library's row. */
+/** An item of /Users/<id>/Items (a film, a series, an episode) → the library's row. @param {any} it */
 export function rowOf(it) {
   const u = it.UserData ?? {};
   const length = seconds(it.RunTimeTicks);
@@ -30,30 +32,33 @@ export function rowOf(it) {
   };
 }
 
+/** @param {any} it */
 const seasonEpisode = (it) => (it.ParentIndexNumber != null && it.IndexNumber != null ? `S${String(it.ParentIndexNumber).padStart(2, "0")}E${String(it.IndexNumber).padStart(2, "0")} ` : "");
 
-/** ProviderIds ({ Tmdb, Imdb, Tvdb }) → the catalog's ids ({ tmdb, imdb, tvdb }), the empty ones left out. */
+/** ProviderIds ({ Tmdb, Imdb, Tvdb }) → the catalog's ids ({ tmdb, imdb, tvdb }), the empty ones left out. @param {any} p */
 export function providerIds(p) {
+  /** @type {Record<string, string>} */
   const out = {};
   for (const [k, v] of Object.entries(p ?? {})) if (v) out[k.toLowerCase()] = String(v);
   return out;
 }
 
-/** The address mpv plays: the file as it is on the server (no transcoding: mpv plays every codec). */
+/** The address mpv plays: the file as it is on the server (no transcoding: mpv plays every codec). @param {string} id */
 export const streamPath = (id) => `/Videos/${encodeURIComponent(id)}/stream?static=true&mediaSourceId=${encodeURIComponent(id)}`;
 
 /** The external subtitle files of an item (its first media source's): the paths to ask Jellyfin for, in its order.
- *  The ones inside the file need nothing: mpv reads them from the stream. */
+ *  The ones inside the file need nothing: mpv reads them from the stream. @param {any} item */
 export function subtitlePaths(item) {
   const src = item?.MediaSources?.[0];
   if (!src) return [];
-  const ext = (codec) => ({ subrip: "srt", webvtt: "vtt", ass: "ass", ssa: "ssa" })[String(codec ?? "").toLowerCase()] ?? String(codec ?? "srt").toLowerCase();
+  const ext = (/** @type {any} */ codec) => (/** @type {Record<string, string>} */ ({ subrip: "srt", webvtt: "vtt", ass: "ass", ssa: "ssa" }))[String(codec ?? "").toLowerCase()] ?? String(codec ?? "srt").toLowerCase();
   return (src.MediaStreams ?? [])
-    .filter((m) => m.Type === "Subtitle" && m.IsExternal && m.Index != null)
-    .map((m) => `/Videos/${encodeURIComponent(item.Id)}/${encodeURIComponent(src.Id ?? item.Id)}/Subtitles/${m.Index}/Stream.${ext(m.Codec)}`);
+    .filter((/** @type {any} */ m) => m.Type === "Subtitle" && m.IsExternal && m.Index != null)
+    .map((/** @type {any} */ m) => `/Videos/${encodeURIComponent(item.Id)}/${encodeURIComponent(src.Id ?? item.Id)}/Subtitles/${m.Index}/Stream.${ext(m.Codec)}`);
 }
 
-/** The player's item for a row: the stream as its one track, where it was left (unless finished), the note to link. */
+/** The player's item for a row: the stream as its one track, where it was left (unless finished), the note to link.
+ *  @param {any} row @param {string} src @param {any} [note] @param {any[]} [subtitles] */
 export function playItem(row, src, note, subtitles = []) {
   return {
     ...(subtitles.length ? { subtitles } : {}),
@@ -65,10 +70,12 @@ export function playItem(row, src, note, subtitles = []) {
 /** A player's report (`[media] progress`) → the requests that tell Jellyfin, in order, and the key for the next one.
  *  The first report opens the play session (`/Sessions/Playing`); a pause or a tick is a progress; the end and a
  *  close stop it (Jellyfin marks a film played when it stopped near its end). */
+/** @param {any} report */
 export function reportRequests(report) {
   const key = report.key ?? {};
   if (!key.item) throw new Error("a report with no item (key.item)");
   const base = { ItemId: key.item, MediaSourceId: key.item, PositionTicks: ticks(report.at), PlayMethod: "DirectPlay", CanSeek: true };
+  /** @type {any[]} */
   const out = [];
   const stopping = report.state === "closed" || report.state === "ended";
   if (!key.started && !stopping) out.push(["/Sessions/Playing", base]);
@@ -81,6 +88,7 @@ export function reportRequests(report) {
  *  server keeps (docs/design/DESIGN-server-libraries.md §3): the series for an episode; its kind, its TMDB/IMDb ids,
  *  what Jellyfin says of it below every source; `why` what just happened (`opened`, `asked`) — watching past the
  *  start makes it yours ("progress", how far). */
+/** @param {any} row @param {string} [server] @param {string} [why] */
 export function thingOf(row, server, why = "opened") {
   const ep = row.type === "Episode" && row.seriesId;
   const t = ep ? { ...row, type: "Series", title: row.series, ids: {}, id: row.seriesId, overview: "", genres: [] } : row;
