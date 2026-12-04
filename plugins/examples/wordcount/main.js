@@ -4,9 +4,11 @@
 //                                 type: wordcount.count
 //                                 ```
 // or in a page / the sidebar:     - [{view: wordcount.count}]
-/** A note's words, its frontmatter left out. */
+// @ts-check
+/** A note's words, its frontmatter left out. @param {string} text */
 const countWords = (text) => text.replace(/^---[\s\S]*?\n---/, "").split(/\s+/).filter(Boolean).length;
 
+/** @param {import("../../../ui/src/lib/plugin-api").PluginApi} atlas */
 export function register(atlas) {
   // A block is a function that draws into `host` and returns its cleanup.
   // Name it `<plugin id>.<name>`: a dotted type waits for its plugin and redraws when it changes.

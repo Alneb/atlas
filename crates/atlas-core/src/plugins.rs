@@ -1358,11 +1358,15 @@ mod tests {
     /// it). Relative specifiers only, resolved against the importing file; sources the page never loads are skipped.
     fn foreign_imports(dir: &Path) -> Vec<(String, String, String)> {
         let spec = regex::Regex::new(r#"(?:\bfrom|\bimport)\s*\(?\s*["'](\.\.?/[^"']+)["']"#).unwrap();
+        // Block comments are stripped first: a JSDoc type reference `import("…")` is erased at runtime — it is not an
+        // import the page loads — so a `@param {import("../../../ui/src/lib/plugin-api").PluginApi}` must not count.
+        let comment = regex::Regex::new(r"/\*[\s\S]*?\*/").unwrap();
         let skip = ["engine", "helper", "ui", "node_modules", "bin", "tests"];
         let mut out = Vec::new();
         let files = walkdir::WalkDir::new(dir).into_iter().filter_entry(|e| e.depth() == 0 || !skip.contains(&e.file_name().to_str().unwrap_or("")));
         for f in files.flatten().filter(|f| f.path().extension().is_some_and(|x| x == "js" || x == "mjs")) {
-            let text = std::fs::read_to_string(f.path()).unwrap_or_default();
+            let raw = std::fs::read_to_string(f.path()).unwrap_or_default();
+            let text = comment.replace_all(&raw, "");
             let rel = f.path().strip_prefix(dir).unwrap();
             for c in spec.captures_iter(&text) {
                 // the specifier's path from the plugin's folder: each `..` that climbs out of it reaches a sibling plugin
