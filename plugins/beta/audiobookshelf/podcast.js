@@ -1,3 +1,4 @@
+// @ts-check
 // A podcast's page (the pane's argument `show:<item>`): its cover, title and author, and its episodes newest first,
 // each with its date, length and how far you are (`/api/me`'s mediaProgress per episode). An episode opens in the
 // player as itself (`<item>/<episode>`: the server's `/play/<episode>`), so where you are is kept per episode.
@@ -5,8 +6,9 @@ import { clock } from "./abs.js";
 import { episodesOf, progressMap } from "./shelf.js";
 import { el, notLoaded } from "./cards.js";
 
-const day = (ms) => (ms ? new Date(ms).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" }) : "");
+const day =(/** @type {number} */ ms) => (ms ? new Date(ms).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" }) : "");
 
+/** @param {HTMLElement} root @param {any} atlas @param {any} a @param {string} item */
 export function podcast(root, atlas, a, item) {
   root.className = "abs-player abs-show";
   const head = el("div", "abs-head"), cover = el("img", "abs-cover"), words = el("div", "abs-words");
@@ -17,7 +19,7 @@ export function podcast(root, atlas, a, item) {
   head.append(cover, words);
   const list = el("ol", "abs-episodes");
   root.append(head, status, list);
-  void a.cover(item).then((u) => { if (u) { cover.src = u; cover.hidden = false; } }).catch(() => {});
+  void a.cover(item).then((/** @type {any} */ u) => { if (u) { cover.src = u; cover.hidden = false; } }).catch(() => {});
 
   async function load() {
     try {
@@ -27,7 +29,7 @@ export function podcast(root, atlas, a, item) {
       who.textContent = m.author ?? "";
       const eps = episodesOf(it, progressMap(me));
       status.textContent = eps.length ? "" : "No episodes yet.";
-      list.replaceChildren(...eps.map((e) => {
+      list.replaceChildren(...eps.map((/** @type {any} */ e) => {
         const li = el("li"), b = el("button", "abs-ep"), name = el("span", "abs-ep-title", e.title);
         const how = e.finished ? "✓ played" : e.progress ? `${Math.round(e.progress * 100)}%` : "";
         b.append(name, el("span", "abs-dim", [day(e.published), e.duration && clock(e.duration, true), how].filter(Boolean).join(" · ")));

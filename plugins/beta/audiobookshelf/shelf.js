@@ -4,21 +4,23 @@
 // cards; the pane's argument (a book, a podcast, an episode, or the home). No DOM and no URL class here: the helper
 // bundles this module too, and QuickJS has neither.
 
-/** Where you are in an item (or one episode of a podcast): the key `/api/me`'s mediaProgress is looked up by. */
+// @ts-check
+/** Where you are in an item (or one episode of a podcast): the key `/api/me`'s mediaProgress is looked up by.
+ *  @param {any} item @param {any} [episode] */
 export const progressKey = (item, episode) => (episode ? `${item}/${episode}` : String(item));
 
-/** `/api/me`'s mediaProgress as a map by `progressKey`. */
+/** `/api/me`'s mediaProgress as a map by `progressKey`. @param {any} me @returns {Map<string, any>} */
 export function progressMap(me) {
-  return new Map((me?.mediaProgress ?? []).map((p) => [progressKey(p.libraryItemId, p.episodeId), p]));
+  return new Map((me?.mediaProgress ?? []).map((/** @type {any} */ p) => [progressKey(p.libraryItemId, p.episodeId), p]));
 }
 
-/** Authors, narrators: expanded (`[{ name }]`, `["…"]`) or minified (`"A, B"`) → one line. */
+/** Authors, narrators: expanded (`[{ name }]`, `["…"]`) or minified (`"A, B"`) → one line. @param {any} v */
 export function namesOf(v) {
   if (typeof v === "string") return v.trim();
-  return (Array.isArray(v) ? v : []).map((n) => (n && typeof n === "object" ? n.name : n)).filter((n) => typeof n === "string" && n.trim()).join(", ");
+  return (Array.isArray(v) ? v : []).map((/** @type {any} */ n) => (n && typeof n === "object" ? n.name : n)).filter((/** @type {any} */ n) => typeof n === "string" && n.trim()).join(", ");
 }
 
-/** The series line: minified `seriesName` ("Dune #1"), else the expanded `series` ([{ name, sequence }]). */
+/** The series line: minified `seriesName` ("Dune #1"), else the expanded `series` ([{ name, sequence }]). @param {any} m */
 function seriesOf(m) {
   if (typeof m.seriesName === "string" && m.seriesName) return m.seriesName;
   const s = Array.isArray(m.series) ? m.series[0] : m.series && typeof m.series === "object" ? m.series : null;
@@ -26,6 +28,7 @@ function seriesOf(m) {
 }
 
 /** What the card's bar says: 0–1, 1 finished, undefined never begun. */
+/** @param {any} p */
 function howFar(p) {
   if (!p) return undefined;
   if (p.isFinished) return 1;
@@ -34,6 +37,7 @@ function howFar(p) {
 }
 
 /** One card: a book, a podcast (its episodes in the pane) or one episode. `progress`: `progressMap`'s map. */
+/** @param {any} item @param {Map<string, any>} [progress] @param {any} [episode] */
 export function cardOf(item, progress = new Map(), episode = null) {
   const media = item?.media ?? {}, m = media.metadata ?? {};
   const show = item?.mediaType === "podcast" || (!!media.episodes && !media.tracks) || typeof media.numEpisodes === "number";
@@ -58,46 +62,52 @@ export function cardOf(item, progress = new Map(), episode = null) {
 }
 
 /** A group of cards opened as one (a series, a collection, a playlist): its own card on a shelf. */
-const groupOf = (kind, id, title, cards) => ({ kind, id: String(id), title: String(title ?? ""), cards });
+const groupOf = (/** @type {string} */ kind, /** @type {any} */ id, /** @type {any} */ title, /** @type {any[]} */ cards) => ({ kind, id: String(id), title: String(title ?? ""), cards });
 
 /** `/api/libraries/<id>/personalized` → shelves: `{ id, label, cards }`, a card being a book, a podcast, an episode or
  *  a group (a series, its books inside). Authors' shelves are left out (the pane has no author page; search finds
  *  their books); empty shelves too. */
+/** @param {any} personalized @param {Map<string, any>} [progress] */
 export function shelvesOf(personalized, progress = new Map()) {
+  /** @type {any[]} */
   const out = [];
   for (const s of Array.isArray(personalized) ? personalized : []) {
     const entities = Array.isArray(s?.entities) ? s.entities : [];
+    /** @type {any[]} */
     let cards = [];
-    if (s.type === "series") cards = entities.map((x) => groupOf("series", x.id, x.name, (x.books ?? []).map((b) => cardOf(b, progress))));
-    else if (s.type === "book" || s.type === "podcast" || s.type === "episode") cards = entities.map((x) => cardOf(x, progress));
+    if (s.type === "series") cards = entities.map((/** @type {any} */ x) => groupOf("series", x.id, x.name, (x.books ?? []).map((/** @type {any} */ b) => cardOf(b, progress))));
+    else if (s.type === "book" || s.type === "podcast" || s.type === "episode") cards = entities.map((/** @type {any} */ x) => cardOf(x, progress));
     if (cards.length) out.push({ id: String(s.id ?? ""), label: String(s.label ?? s.id ?? ""), cards });
   }
   return out;
 }
 
 /** `/api/libraries/<id>/collections` → groups of books. */
+/** @param {any} answer @param {Map<string, any>} [progress] */
 export function collectionsOf(answer, progress = new Map()) {
-  return (answer?.results ?? []).map((c) => groupOf("collection", c.id, c.name, (c.books ?? []).map((b) => cardOf(b, progress)))).filter((g) => g.cards.length);
+  return (answer?.results ?? []).map((/** @type {any} */ c) => groupOf("collection", c.id, c.name, (c.books ?? []).map((/** @type {any} */ b) => cardOf(b, progress)))).filter((/** @type {any} */ g) => g.cards.length);
 }
 
-/** `/api/libraries/<id>/playlists` → groups: books and episodes, in the playlist's order. */
+/** `/api/libraries/<id>/playlists` → groups: books and episodes, in the playlist's order. @param {any} answer @param {Map<string, any>} [progress] */
 export function playlistsOf(answer, progress = new Map()) {
-  return (answer?.results ?? []).map((p) => groupOf("playlist", p.id, p.name, (p.items ?? []).filter((x) => x.libraryItem).map((x) => cardOf(x.libraryItem, progress, x.episode ?? null)))).filter((g) => g.cards.length);
+  return (answer?.results ?? []).map((/** @type {any} */ p) => groupOf("playlist", p.id, p.name, (p.items ?? []).filter((/** @type {any} */ x) => x.libraryItem).map((/** @type {any} */ x) => cardOf(x.libraryItem, progress, x.episode ?? null)))).filter((/** @type {any} */ g) => g.cards.length);
 }
 
 /** `/api/libraries/<id>/search` → `{ cards, groups, authors }`: the books and podcasts found, the series (their books
  *  inside), the authors (each opened by its id: `/api/authors/<id>?include=items`). */
+/** @param {any} answer @param {Map<string, any>} [progress] */
 export function hitsOf(answer, progress = new Map()) {
-  const items = [...(answer?.book ?? []), ...(answer?.podcast ?? [])].map((h) => h?.libraryItem).filter(Boolean);
+  const items = [...(answer?.book ?? []), ...(answer?.podcast ?? [])].map((/** @type {any} */ h) => h?.libraryItem).filter(Boolean);
   return {
-    cards: items.map((it) => cardOf(it, progress)),
-    groups: (answer?.series ?? []).map((s) => groupOf("series", s.series?.id, s.series?.name, (s.books ?? []).map((b) => cardOf(b, progress)))).filter((g) => g.cards.length),
-    authors: (answer?.authors ?? []).map((a) => ({ id: String(a.id), name: String(a.name ?? ""), books: Number(a.numBooks) || 0 })),
+    cards: items.map((/** @type {any} */ it) => cardOf(it, progress)),
+    groups: (answer?.series ?? []).map((/** @type {any} */ s) => groupOf("series", s.series?.id, s.series?.name, (s.books ?? []).map((/** @type {any} */ b) => cardOf(b, progress)))).filter((/** @type {any} */ g) => g.cards.length),
+    authors: (answer?.authors ?? []).map((/** @type {any} */ a) => ({ id: String(a.id), name: String(a.name ?? ""), books: Number(a.numBooks) || 0 })),
   };
 }
 
 /** The pane's argument: "" the home; `<item>` a book; `show:<item>` a podcast's episodes; `<item>/<episode>` an episode
  *  (Audiobookshelf's ids carry neither `:` nor `/`). */
+/** @param {any} arg */
 export function argOf(arg) {
   const a = String(arg ?? "").trim();
   if (!a) return { kind: "home" };
@@ -108,30 +118,32 @@ export function argOf(arg) {
 
 /** A podcast's episodes (its expanded item's `media.episodes`) as episode cards, newest first, each with how far you
  *  are in it and `published` (ms; 0 unknown). */
+/** @param {any} item @param {Map<string, any>} [progress] */
 export function episodesOf(item, progress = new Map()) {
   const eps = Array.isArray(item?.media?.episodes) ? item.media.episodes : [];
-  const when = (e) => Number(e.publishedAt) || 0;
-  return [...eps].sort((p, q) => when(q) - when(p) || (Number(q.index) || 0) - (Number(p.index) || 0))
-    .map((e) => ({ ...cardOf(item, progress, e), published: when(e), finished: !!progress.get(progressKey(item.id, e.id))?.isFinished }));
+  const when = (/** @type {any} */ e) => Number(e.publishedAt) || 0;
+  return [...eps].sort((/** @type {any} */ p, /** @type {any} */ q) => when(q) - when(p) || (Number(q.index) || 0) - (Number(p.index) || 0))
+    .map((/** @type {any} */ e) => ({ ...cardOf(item, progress, e), published: when(e), finished: !!progress.get(progressKey(item.id, e.id))?.isFinished }));
 }
 
 /** What keeping a book (or one episode) for offline means, from its expanded item: the folder of the plugin's cache it
  *  goes in (`kept/<item>` or `kept/<item>_<episode>`), and per track the server's address, the file it is kept as
  *  (`<folder>/<n><ext>`) and where it sits in the item's time; with the title, author and chapters the player shows.
  *  Null when the item has no audio (or no such episode). */
+/** @param {any} item @param {any} [episode] */
 export function keepPlan(item, episode) {
   const media = item?.media ?? {}, m = media.metadata ?? {};
-  const ep = episode ? (media.episodes ?? []).find((e) => String(e.id) === String(episode)) : null;
+  const ep = episode ? (media.episodes ?? []).find((/** @type {any} */ e) => String(e.id) === String(episode)) : null;
   if (episode && !ep) return null;
-  const tracks = ep ? [ep.audioTrack ?? ep.audioFile].filter((t) => t?.contentUrl) : (media.tracks ?? []).filter((t) => t?.contentUrl);
+  const tracks = ep ? [ep.audioTrack ?? ep.audioFile].filter((/** @type {any} */ t) => t?.contentUrl) : (media.tracks ?? []).filter((/** @type {any} */ t) => t?.contentUrl);
   if (!tracks.length) return null;
   const folder = `kept/${item.id}${ep ? `_${ep.id}` : ""}`;
-  const extOf = (t) => { const e = String(t.metadata?.ext ?? "").toLowerCase(); return /^\.[a-z0-9]{1,5}$/.test(e) ? e : /\.[a-z0-9]{1,5}$/i.exec(String(t.metadata?.filename ?? ""))?.[0].toLowerCase() ?? ""; };
+  const extOf = (/** @type {any} */ t) => { const e = String(t.metadata?.ext ?? "").toLowerCase(); return /^\.[a-z0-9]{1,5}$/.test(e) ? e : /\.[a-z0-9]{1,5}$/i.exec(String(t.metadata?.filename ?? ""))?.[0].toLowerCase() ?? ""; };
   let at = 0;
   return {
     folder, title: (ep ? ep.title : m.title) ?? "", author: ep ? m.title ?? "" : namesOf(m.authors ?? m.authorName ?? m.author),
-    chapters: (ep ? ep.chapters ?? [] : media.chapters ?? []).map((c) => ({ start: Number(c.start) || 0, end: Number(c.end) || 0, title: String(c.title ?? "") })),
-    tracks: tracks.map((t, i) => {
+    chapters: (ep ? ep.chapters ?? [] : media.chapters ?? []).map((/** @type {any} */ c) => ({ start: Number(c.start) || 0, end: Number(c.end) || 0, title: String(c.title ?? "") })),
+    tracks: tracks.map((/** @type {any} */ t, /** @type {number} */ i) => {
       const start = Number.isFinite(Number(t.startOffset)) ? Number(t.startOffset) : at, duration = Number(t.duration) || 0;
       at = start + duration;
       return { url: t.contentUrl, file: `${folder}/${i + 1}${extOf(t)}`, start, duration };
@@ -140,30 +152,33 @@ export function keepPlan(item, episode) {
 }
 
 /** A local day as Audiobookshelf keys its listening days: "2026-11-17". */
-export const dayKey = (ms) => { const d = new Date(ms); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+export const dayKey = (/** @type {number} */ ms) => { const d = new Date(ms); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
 
 /** `/api/me/listening-stats` as the home shows it: the total and today's time (seconds), the last seven days (oldest
  *  first, `{ day, seconds }`, a day with none at 0), this week's sum, and the five items listened to most. */
+/** @param {any} answer @param {number} [now] */
 export function statsOf(answer, now = Date.now()) {
   const days = answer?.days && typeof answer.days === "object" ? answer.days : {};
-  const week = Array.from({ length: 7 }, (_, i) => {
+  const week = Array.from({ length: 7 }, (/** @type {any} */ _, /** @type {number} */ i) => {
     const d = new Date(now); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - (6 - i)); // noon: no DST edge
     const day = dayKey(d.getTime());
     return { day, seconds: Number(days[day]) || 0 };
   });
-  const top = Object.values(answer?.items ?? {}).map((x) => ({ id: String(x?.id ?? ""), title: String(x?.mediaMetadata?.title ?? x?.id ?? ""), seconds: Number(x?.timeListening) || 0 }))
+  const top = Object.values(answer?.items ?? {}).map((/** @type {any} */ x) => ({ id: String(x?.id ?? ""), title: String(x?.mediaMetadata?.title ?? x?.id ?? ""), seconds: Number(x?.timeListening) || 0 }))
     .filter((x) => x.seconds > 0).sort((p, q) => q.seconds - p.seconds).slice(0, 5);
   return { total: Number(answer?.totalTime) || 0, today: Number(answer?.today) || week[6].seconds, week, weekTotal: week.reduce((n, d) => n + d.seconds, 0), top };
 }
 
 /** An item's bookmarks from `/api/me` (`bookmarks: [{ libraryItemId, time, title, createdAt }]`; every server version
  *  has them there), in the book's order. */
+/** @param {any} me @param {any} item */
 export function bookmarksOf(me, item) {
-  return (me?.bookmarks ?? []).filter((b) => b.libraryItemId === item).map((b) => ({ time: Number(b.time) || 0, title: String(b.title ?? ""), createdAt: Number(b.createdAt) || 0 })).sort((p, q) => p.time - q.time);
+  return (me?.bookmarks ?? []).filter((/** @type {any} */ b) => b.libraryItemId === item).map((/** @type {any} */ b) => ({ time: Number(b.time) || 0, title: String(b.title ?? ""), createdAt: Number(b.createdAt) || 0 })).sort((/** @type {any} */ p, /** @type {any} */ q) => p.time - q.time);
 }
 
 /** A note's text with `line` added at the end of its `## Bookmarks` section (made at the end when it has none). The
  *  same line twice is written once. Only the owner's click writes it (view.js, "Into the note"). */
+/** @param {any} text @param {string} line */
 export function withBookmark(text, line) {
   const lines = String(text ?? "").replace(/\s+$/, "").split("\n");
   if (lines.some((l) => l.trim() === line.trim())) return null; // there already
@@ -184,18 +199,21 @@ export function withBookmark(text, line) {
 
 /** The spine position (from 1) an EPUB CFI starts in: `epubcfi(/6/14!/4/2…)` → 7 (the package's spine is its 3rd
  *  child, `/6`; an itemref's step is twice its position). Null for anything else. */
+/** @param {any} cfi */
 export function cfiChapter(cfi) {
   const m = /^epubcfi\(\/6\/(\d+)(?:\[[^\]]*\])?!/.exec(String(cfi ?? "").trim());
   const step = m ? Number(m[1]) : NaN;
   return Number.isInteger(step) && step >= 2 && step % 2 === 0 ? step / 2 : null;
 }
 
-const pct = (v) => { const t = String(v ?? "").trim(), n = parseFloat(t); return Number.isFinite(n) ? (t.includes("%") ? n / 100 : n) : null; };
+const pct = (/** @type {any} */ v) => { const t = String(v ?? "").trim(), n = parseFloat(t); return Number.isFinite(n) ? (t.includes("%") ? n / 100 : n) : null; };
 
 /** The note's place as Audiobookshelf's `{ ebookLocation, ebookProgress }` (what it can say of it), with `at`: when it
  *  was read (ms; 0 unknown). Null when the note has no place. `format`: "epub" or "pdf". */
+/** @param {any} props @param {string} format */
 export function serverPlace(props, format) {
   const at = Date.parse(String(props?.last_read ?? "")) || 0, progress = pct(props?.progress);
+  /** @type {Record<string, any>} */
   const out = {};
   if (format === "pdf" && Number(props?.reading_page) > 0) out.ebookLocation = String(Math.floor(Number(props.reading_page)));
   if (format === "epub" && Number(props?.reading_chapter) > 0) out.ebookLocation = `epubcfi(/6/${2 * Math.floor(Number(props.reading_chapter))}!/4/2)`;
@@ -204,8 +222,10 @@ export function serverPlace(props, format) {
 }
 
 /** The server's place as the note's properties (what a reader there starts from), or null when it has none. */
+/** @param {any} p @param {string} format */
 export function notePlace(p, format) {
   const loc = String(p?.ebookLocation ?? "").trim(), progress = Number(p?.ebookProgress);
+  /** @type {Record<string, any>} */
   const props = {};
   if (format === "pdf" && /^\d+$/.test(loc) && Number(loc) > 0) props.reading_page = loc;
   const ch = format === "epub" ? cfiChapter(loc) : null;
@@ -215,6 +235,7 @@ export function notePlace(p, format) {
 }
 
 /** Which side is newer: "server" (its place goes into the note), "note" (the note's goes to the server), or null. */
+/** @param {any} server @param {any} note */
 export function newerPlace(server, note) {
   const s = Number(server?.lastUpdate) || 0, n = Number(note?.at) || 0;
   if (note && (!server?.ebookLocation && server?.ebookProgress == null || n > s)) return "note";

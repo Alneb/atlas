@@ -1,3 +1,4 @@
+// @ts-check
 // The player's Read along (docs/design/DESIGN-audiobooks.md, "Read along"): a book whose Audiobookshelf item carries
 // its ebook (`media.ebookFile`) gets a button that opens that ebook beside the player — kept with the local copies of
 // remote files (abs.js `ebook`), shown by the app's reader (the phone's own reader first, `atlas.open`). Its place is
@@ -9,7 +10,7 @@ import { el } from "./cards.js";
 
 const EVERY_MS = 30_000;
 
-/** The ebook's format ("epub", "pdf"…) and file name, from the expanded item; null when it carries none. */
+/** The ebook's format ("epub", "pdf"…) and file name, from the expanded item; null when it carries none. @param {any} item */
 export function ebookOf(item) {
   const f = item?.media?.ebookFile;
   if (!f) return null;
@@ -20,9 +21,12 @@ export function ebookOf(item) {
 
 /** The row's button, added to `row` once the item is known to carry an ebook. `ctx`: { atlas, a, item }. Returns the
  *  pane's cleanup (the last place sent). */
+/** @param {any} row @param {{ atlas: any; a: any; item: string }} ctx */
 export function readAlong(row, { atlas, a, item }) {
-  let gone = false, timer = 0, sync = async () => {};
-  void a.item(item).then((it) => {
+  let gone = false, timer = 0;
+  /** @type {() => Promise<void>} */
+  let sync = async () => {};
+  void a.item(item).then((/** @type {any} */ it) => {
     const book = ebookOf(it);
     if (!book || gone) return;
     const b = el("button", "atlas-btn", "Read along"), said = el("span", "abs-dim");
@@ -31,13 +35,14 @@ export function readAlong(row, { atlas, a, item }) {
     row.append(b, said);
   }).catch(() => { /* no ebook offered */ });
 
+  /** @param {any} book @param {any} b @param {any} said */
   async function open(book, b, said) {
     b.disabled = true;
     said.textContent = "Fetching the ebook…";
     try {
       const path = await a.ebook(item, book.name);
       const note = await atlas.companion(path);
-      const server = ((await a.me().catch(() => ({}))).mediaProgress ?? []).find((p) => p.libraryItemId === item && !p.episodeId) ?? null;
+      const server = ((await a.me().catch(() => ({}))).mediaProgress ?? []).find((/** @type {any} */ p) => p.libraryItemId === item && !p.episodeId) ?? null;
       let props = await atlas.noteProps(note).catch(() => ({}));
       // what the server is known to hold, so a sync sends only a newer place
       let known = server ? { ebookLocation: server.ebookLocation, ebookProgress: server.ebookProgress, lastUpdate: Number(server.lastUpdate) || 0 } : null;
@@ -62,7 +67,7 @@ export function readAlong(row, { atlas, a, item }) {
       };
       clearInterval(timer);
       timer = setInterval(() => void sync().catch(() => { /* tried again in 30 s */ }), EVERY_MS);
-    } catch (e) { said.textContent = `Not opened: ${e.message ?? e}`; }
+    } catch (e) { said.textContent = `Not opened: ${e instanceof Error ? e.message : e}`; }
     finally { b.disabled = false; }
   }
 

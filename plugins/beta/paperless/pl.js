@@ -1,3 +1,4 @@
+// @ts-check
 // Paperless-ngx's API as this plugin uses it, without a page or a helper around it: its documents turned into what
 // Atlas shows (the library's rows, a document's note), and the addresses it asks (pl.test.mjs runs these on cut-down
 // copies of its answers). Written from Paperless-ngx 2.x's REST API: /api/documents/ (paged, `query` for its full-text
@@ -7,7 +8,6 @@
 /** How many documents one page of the list asks for: Paperless allows up to 100 000, the core's answer up to 32 MB;
  *  100 with the content cut keeps each answer small and the first page quick. */
 export const PAGE = 100;
-// @ts-check
 
 /** The address of one page of documents: the newest first, the content cut to a few hundred characters (the library
  *  searches it), or those Paperless's own full-text search finds for `query`.

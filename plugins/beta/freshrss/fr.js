@@ -1,3 +1,4 @@
+// @ts-check
 // FreshRSS's two APIs as this plugin uses them, without a page or a helper around them (fr.test.mjs runs these on
 // cut-down copies of their answers): the Google Reader API (`/api/greader.php`, what FreshRSS recommends and its apps
 // use: feeds, unread counts, streams with continuations, read and starred marks) and, as the fallback, the Fever API
@@ -16,7 +17,6 @@ export const PAGE = 50;
 
 // ---------------------------------------------------------------------------------------------- Google Reader API
 
-// @ts-check
 /** The `Auth` token of a ClientLogin answer (`SID=…\nLSID=…\nAuth=…`), or null when the login was refused. @param {any} text */
 export function loginToken(text) {
   const m = String(text ?? "").match(/^Auth=(.+)$/m);

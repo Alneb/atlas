@@ -2,7 +2,6 @@
 // library, /api/me's mediaProgress, a play session's tracks and chapters, its sync and close). Every call through the
 // core's fetch with the token as a secret header; the audio through `atlas.media`, the token added by the core.
 // @ts-check
-/** @typedef {import("../../../ui/src/lib/plugin-api").PluginApi} Atlas */
 /** Covers by item id, for the page's life: a promise of an address the page can show, or null.
  *  @type {Map<string, Promise<string | null>>} */
 const covers = new Map();
