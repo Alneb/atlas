@@ -26,6 +26,13 @@ export const STYLE = `
 /* you */
 .ac-you { align-self: flex-end; max-width: 85%; background: var(--bg-elev, var(--bg-alt)); border: 1px solid var(--border); border-radius: .9em .9em .25em .9em;
   padding: .45em .85em; }
+.ac-sending-box { max-width: var(--ac-w); margin: -1em auto 0; padding: 0 clamp(1em, 5%, 3em) 2em; display: flex; flex-direction: column; gap: .6em; }
+.ac-sending-box:empty { display: none; }
+.ac-sending { opacity: .7; border-style: dashed; }
+.ac-sending-note { margin-top: .3em; font-size: .8em; color: var(--text-faint); display: flex; flex-wrap: wrap; align-items: center; gap: .3em .6em; }
+.ac-sending.unseen { opacity: 1; border-color: var(--warning, var(--accent)); }
+.ac-sending.unseen .ac-sending-note { color: var(--text-muted); }
+.ac-sending-note button { border: 1px solid var(--border); background: var(--bg-hover); color: var(--text); border-radius: .4em; padding: .1em .5em; font: inherit; cursor: pointer; }
 .ac-you .ac-text > :first-child { margin-top: 0; } .ac-you .ac-text > :last-child { margin-bottom: 0; }
 .ac-pics { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: .4em; }
 .ac-pic { max-width: 160px; max-height: 120px; border-radius: 6px; border: 1px solid var(--border); cursor: zoom-in; object-fit: cover; }

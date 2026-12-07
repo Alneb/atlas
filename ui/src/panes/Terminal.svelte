@@ -56,8 +56,7 @@
       const t = terminals.get(panel.id);
       if (!t) return;
       t.paste(text);
-      // a moment after the paste: a TUI that reads a paste as a whole (Claude Code) took a key at once as part of it
-      if (enter) setTimeout(() => terminals.get(panel.id)?.input("\r"), 80);
+      if (enter) void enterOnceSettled();
     },
     keys(data) { terminals.get(panel.id)?.input(data); },
     show() { showFace(""); },
@@ -65,6 +64,24 @@
     started() { return startedAt(); },
     screen(n) { return terminals.get(panel.id)?.lines(n) ?? []; },
   };
+  /** Enter after a paste, once the program has drawn it: a TUI that reads a paste as a whole (Claude Code) takes a key
+   *  that arrives with it as part of the paste — a new line, the message left in its prompt. A fixed 80 ms was too short
+   *  when the paste reached the program late (a long one, a busy page), so the screen is watched instead: Enter goes
+   *  once its last lines stayed the same for two reads, never sooner than 80 ms nor later than 1.5 s. */
+  async function enterOnceSettled(): Promise<void> {
+    const shot = () => (terminals.get(panel.id)?.lines(12) ?? []).join("\n");
+    const nap = (ms: number) => new Promise((r) => setTimeout(r, ms));
+    await nap(80);
+    const until = Date.now() + 1500;
+    let last = shot(), still = 0;
+    while (still < 2 && Date.now() < until) {
+      await nap(40);
+      const now = shot();
+      still = now === last ? still + 1 : 0;
+      last = now;
+    }
+    terminals.get(panel.id)?.input("\r");
+  }
   const startedKey = () => `atlas-term-started/${panel.id}`;
   function startedAt(): number { try { return Number(sessionStorage.getItem(startedKey())) || 0; } catch { return 0; } }
   /** This window, the same across a reload of it (sessionStorage), another in a second window or test. */

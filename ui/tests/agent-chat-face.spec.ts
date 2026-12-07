@@ -6,7 +6,7 @@ import { readFileSync } from "node:fs";
 // vault it reads at each call), the agent `sh -c cat`, so what the face's prompt sends comes back on the terminal.
 // Checked: the conversation drawn (bubbles, an "Explored" group, a failed step, the files changed, the plan), the
 // working bar and the mode as the transcript says them, a prompt sent while working handed to the program at once (it
-// queues it itself), a prompt typed into the program, a question with options answered marked once the answer comes, a
+// queues it itself), a sent prompt echoed at once until the transcript has it, a prompt typed into the program, a question with options answered marked once the answer comes, a
 // conversation moved to another id redrawn from its start, and profiles in the + menu.
 const H = { "x-atlas": "1" };
 const DIR = ".atlas/plugins/claude"; // the test vault's agent manifest lives here: put back after
@@ -130,6 +130,12 @@ test("a Claude tab's rendered face draws the conversation, says the turn, and ty
   await box.fill("and now this");
   await box.press("Enter");
   await expect(box).toHaveValue("");
+  // drawn at once, before the program writes it to its transcript; gone when the transcript has it (the older one too)
+  await expect(chat.locator(".ac-sending")).toHaveCount(2);
+  await expect(chat.locator(".ac-sending").last()).toContainText("and now this");
+  await serve(request, { id: A, turn: "idle", mode: "plan", entries: [...FIRST, said("All done."), user("and now this")] });
+  await expect(chat.locator(".ac-sending")).toHaveCount(0);
+  await expect(chat.locator(".ac-you").filter({ hasText: "and now this" })).toHaveCount(1);
   // both reached the program (cat says them back)
   await page.locator(".term-faces").getByRole("tab", { name: "Terminal" }).click();
   await expect(page.locator(".xterm-rows").last()).toContainText("after this turn");

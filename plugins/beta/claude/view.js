@@ -199,12 +199,12 @@ var x = /* @__PURE__ */ t({
 	parse: () => b
 }), S = /* @__PURE__ */ t({
 	Any: () => C,
-	Cc: () => ee,
-	Cf: () => te,
-	P: () => ne,
-	S: () => w,
+	Cc: () => w,
+	Cf: () => ee,
+	P: () => te,
+	S: () => ne,
 	Z: () => re
-}), C = /[\0-\uD7FF\uE000-\uFFFF]|[\uD800-\uDBFF][\uDC00-\uDFFF]|[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?:[^\uD800-\uDBFF]|^)[\uDC00-\uDFFF]/, ee = /[\0-\x1F\x7F-\x9F]/, te = /[\xAD\u0600-\u0605\u061C\u06DD\u070F\u0890\u0891\u08E2\u180E\u200B-\u200F\u202A-\u202E\u2060-\u2064\u2066-\u206F\uFEFF\uFFF9-\uFFFB]|\uD804[\uDCBD\uDCCD]|\uD80D[\uDC30-\uDC3F]|\uD82F[\uDCA0-\uDCA3]|\uD834[\uDD73-\uDD7A]|\uDB40[\uDC01\uDC20-\uDC7F]/, ne = /[!-#%-\*,-\/:;\?@\[-\]_\{\}\xA1\xA7\xAB\xB6\xB7\xBB\xBF\u037E\u0387\u055A-\u055F\u0589\u058A\u05BE\u05C0\u05C3\u05C6\u05F3\u05F4\u0609\u060A\u060C\u060D\u061B\u061D-\u061F\u066A-\u066D\u06D4\u0700-\u070D\u07F7-\u07F9\u0830-\u083E\u085E\u0964\u0965\u0970\u09FD\u0A76\u0AF0\u0C77\u0C84\u0DF4\u0E4F\u0E5A\u0E5B\u0F04-\u0F12\u0F14\u0F3A-\u0F3D\u0F85\u0FD0-\u0FD4\u0FD9\u0FDA\u104A-\u104F\u10FB\u1360-\u1368\u1400\u166E\u169B\u169C\u16EB-\u16ED\u1735\u1736\u17D4-\u17D6\u17D8-\u17DA\u1800-\u180A\u1944\u1945\u1A1E\u1A1F\u1AA0-\u1AA6\u1AA8-\u1AAD\u1B4E\u1B4F\u1B5A-\u1B60\u1B7D-\u1B7F\u1BFC-\u1BFF\u1C3B-\u1C3F\u1C7E\u1C7F\u1CC0-\u1CC7\u1CD3\u2010-\u2027\u2030-\u2043\u2045-\u2051\u2053-\u205E\u207D\u207E\u208D\u208E\u2308-\u230B\u2329\u232A\u2768-\u2775\u27C5\u27C6\u27E6-\u27EF\u2983-\u2998\u29D8-\u29DB\u29FC\u29FD\u2CF9-\u2CFC\u2CFE\u2CFF\u2D70\u2E00-\u2E2E\u2E30-\u2E4F\u2E52-\u2E5D\u3001-\u3003\u3008-\u3011\u3014-\u301F\u3030\u303D\u30A0\u30FB\uA4FE\uA4FF\uA60D-\uA60F\uA673\uA67E\uA6F2-\uA6F7\uA874-\uA877\uA8CE\uA8CF\uA8F8-\uA8FA\uA8FC\uA92E\uA92F\uA95F\uA9C1-\uA9CD\uA9DE\uA9DF\uAA5C-\uAA5F\uAADE\uAADF\uAAF0\uAAF1\uABEB\uFD3E\uFD3F\uFE10-\uFE19\uFE30-\uFE52\uFE54-\uFE61\uFE63\uFE68\uFE6A\uFE6B\uFF01-\uFF03\uFF05-\uFF0A\uFF0C-\uFF0F\uFF1A\uFF1B\uFF1F\uFF20\uFF3B-\uFF3D\uFF3F\uFF5B\uFF5D\uFF5F-\uFF65]|\uD800[\uDD00-\uDD02\uDF9F\uDFD0]|\uD801\uDD6F|\uD802[\uDC57\uDD1F\uDD3F\uDE50-\uDE58\uDE7F\uDEF0-\uDEF6\uDF39-\uDF3F\uDF99-\uDF9C]|\uD803[\uDD6E\uDEAD\uDED0\uDF55-\uDF59\uDF86-\uDF89]|\uD804[\uDC47-\uDC4D\uDCBB\uDCBC\uDCBE-\uDCC1\uDD40-\uDD43\uDD74\uDD75\uDDC5-\uDDC8\uDDCD\uDDDB\uDDDD-\uDDDF\uDE38-\uDE3D\uDEA9\uDFD4\uDFD5\uDFD7\uDFD8]|\uD805[\uDC4B-\uDC4F\uDC5A\uDC5B\uDC5D\uDCC6\uDDC1-\uDDD7\uDE41-\uDE43\uDE60-\uDE6C\uDEB9\uDF3C-\uDF3E]|\uD806[\uDC3B\uDD44-\uDD46\uDDE2\uDE3F-\uDE46\uDE9A-\uDE9C\uDE9E-\uDEA2\uDF00-\uDF09\uDFE1]|\uD807[\uDC41-\uDC45\uDC70\uDC71\uDEF7\uDEF8\uDF43-\uDF4F\uDFFF]|\uD809[\uDC70-\uDC74]|\uD80B[\uDFF1\uDFF2]|\uD81A[\uDE6E\uDE6F\uDEF5\uDF37-\uDF3B\uDF44]|\uD81B[\uDD6D-\uDD6F\uDE97-\uDE9A\uDFE2]|\uD82F\uDC9F|\uD836[\uDE87-\uDE8B]|\uD839\uDDFF|\uD83A[\uDD5E\uDD5F]/, w = /[\$\+<->\^`\|~\xA2-\xA6\xA8\xA9\xAC\xAE-\xB1\xB4\xB8\xD7\xF7\u02C2-\u02C5\u02D2-\u02DF\u02E5-\u02EB\u02ED\u02EF-\u02FF\u0375\u0384\u0385\u03F6\u0482\u058D-\u058F\u0606-\u0608\u060B\u060E\u060F\u06DE\u06E9\u06FD\u06FE\u07F6\u07FE\u07FF\u0888\u09F2\u09F3\u09FA\u09FB\u0AF1\u0B70\u0BF3-\u0BFA\u0C7F\u0D4F\u0D79\u0E3F\u0F01-\u0F03\u0F13\u0F15-\u0F17\u0F1A-\u0F1F\u0F34\u0F36\u0F38\u0FBE-\u0FC5\u0FC7-\u0FCC\u0FCE\u0FCF\u0FD5-\u0FD8\u109E\u109F\u1390-\u1399\u166D\u17DB\u1940\u19DE-\u19FF\u1B61-\u1B6A\u1B74-\u1B7C\u1FBD\u1FBF-\u1FC1\u1FCD-\u1FCF\u1FDD-\u1FDF\u1FED-\u1FEF\u1FFD\u1FFE\u2044\u2052\u207A-\u207C\u208A-\u208C\u20A0-\u20C1\u2100\u2101\u2103-\u2106\u2108\u2109\u2114\u2116-\u2118\u211E-\u2123\u2125\u2127\u2129\u212E\u213A\u213B\u2140-\u2144\u214A-\u214D\u214F\u218A\u218B\u2190-\u2307\u230C-\u2328\u232B-\u2429\u2440-\u244A\u249C-\u24E9\u2500-\u2767\u2794-\u27C4\u27C7-\u27E5\u27F0-\u2982\u2999-\u29D7\u29DC-\u29FB\u29FE-\u2B73\u2B76-\u2BFF\u2CE5-\u2CEA\u2E50\u2E51\u2E80-\u2E99\u2E9B-\u2EF3\u2F00-\u2FD5\u2FF0-\u2FFF\u3004\u3012\u3013\u3020\u3036\u3037\u303E\u303F\u309B\u309C\u3190\u3191\u3196-\u319F\u31C0-\u31E5\u31EF\u3200-\u321E\u322A-\u3247\u3250\u3260-\u327F\u328A-\u32B0\u32C0-\u33FF\u4DC0-\u4DFF\uA490-\uA4C6\uA700-\uA716\uA720\uA721\uA789\uA78A\uA828-\uA82B\uA836-\uA839\uAA77-\uAA79\uAB5B\uAB6A\uAB6B\uFB29\uFBB2-\uFBD2\uFD40-\uFD4F\uFD90\uFD91\uFDC8-\uFDCF\uFDFC-\uFDFF\uFE62\uFE64-\uFE66\uFE69\uFF04\uFF0B\uFF1C-\uFF1E\uFF3E\uFF40\uFF5C\uFF5E\uFFE0-\uFFE6\uFFE8-\uFFEE\uFFFC\uFFFD]|\uD800[\uDD37-\uDD3F\uDD79-\uDD89\uDD8C-\uDD8E\uDD90-\uDD9C\uDDA0\uDDD0-\uDDFC]|\uD802[\uDC77\uDC78\uDEC8]|\uD803[\uDD8E\uDD8F\uDED1-\uDED8]|\uD805\uDF3F|\uD807[\uDFD5-\uDFF1]|\uD81A[\uDF3C-\uDF3F\uDF45]|\uD82F\uDC9C|\uD833[\uDC00-\uDCEF\uDCFA-\uDCFC\uDD00-\uDEB3\uDEBA-\uDED0\uDEE0-\uDEF0\uDF50-\uDFC3]|\uD834[\uDC00-\uDCF5\uDD00-\uDD26\uDD29-\uDD64\uDD6A-\uDD6C\uDD83\uDD84\uDD8C-\uDDA9\uDDAE-\uDDEA\uDE00-\uDE41\uDE45\uDF00-\uDF56]|\uD835[\uDEC1\uDEDB\uDEFB\uDF15\uDF35\uDF4F\uDF6F\uDF89\uDFA9\uDFC3]|\uD836[\uDC00-\uDDFF\uDE37-\uDE3A\uDE6D-\uDE74\uDE76-\uDE83\uDE85\uDE86]|\uD838[\uDD4F\uDEFF]|\uD83B[\uDCAC\uDCB0\uDD2E\uDEF0\uDEF1]|\uD83C[\uDC00-\uDC2B\uDC30-\uDC93\uDCA0-\uDCAE\uDCB1-\uDCBF\uDCC1-\uDCCF\uDCD1-\uDCF5\uDD0D-\uDDAD\uDDE6-\uDE02\uDE10-\uDE3B\uDE40-\uDE48\uDE50\uDE51\uDE60-\uDE65\uDF00-\uDFFF]|\uD83D[\uDC00-\uDED8\uDEDC-\uDEEC\uDEF0-\uDEFC\uDF00-\uDFD9\uDFE0-\uDFEB\uDFF0]|\uD83E[\uDC00-\uDC0B\uDC10-\uDC47\uDC50-\uDC59\uDC60-\uDC87\uDC90-\uDCAD\uDCB0-\uDCBB\uDCC0\uDCC1\uDCD0-\uDCD8\uDD00-\uDE57\uDE60-\uDE6D\uDE70-\uDE7C\uDE80-\uDE8A\uDE8E-\uDEC6\uDEC8\uDECD-\uDEDC\uDEDF-\uDEEA\uDEEF-\uDEF8\uDF00-\uDF92\uDF94-\uDFEF\uDFFA]/, re = /[ \xA0\u1680\u2000-\u200A\u2028\u2029\u202F\u205F\u3000]/, ie = [
+}), C = /[\0-\uD7FF\uE000-\uFFFF]|[\uD800-\uDBFF][\uDC00-\uDFFF]|[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?:[^\uD800-\uDBFF]|^)[\uDC00-\uDFFF]/, w = /[\0-\x1F\x7F-\x9F]/, ee = /[\xAD\u0600-\u0605\u061C\u06DD\u070F\u0890\u0891\u08E2\u180E\u200B-\u200F\u202A-\u202E\u2060-\u2064\u2066-\u206F\uFEFF\uFFF9-\uFFFB]|\uD804[\uDCBD\uDCCD]|\uD80D[\uDC30-\uDC3F]|\uD82F[\uDCA0-\uDCA3]|\uD834[\uDD73-\uDD7A]|\uDB40[\uDC01\uDC20-\uDC7F]/, te = /[!-#%-\*,-\/:;\?@\[-\]_\{\}\xA1\xA7\xAB\xB6\xB7\xBB\xBF\u037E\u0387\u055A-\u055F\u0589\u058A\u05BE\u05C0\u05C3\u05C6\u05F3\u05F4\u0609\u060A\u060C\u060D\u061B\u061D-\u061F\u066A-\u066D\u06D4\u0700-\u070D\u07F7-\u07F9\u0830-\u083E\u085E\u0964\u0965\u0970\u09FD\u0A76\u0AF0\u0C77\u0C84\u0DF4\u0E4F\u0E5A\u0E5B\u0F04-\u0F12\u0F14\u0F3A-\u0F3D\u0F85\u0FD0-\u0FD4\u0FD9\u0FDA\u104A-\u104F\u10FB\u1360-\u1368\u1400\u166E\u169B\u169C\u16EB-\u16ED\u1735\u1736\u17D4-\u17D6\u17D8-\u17DA\u1800-\u180A\u1944\u1945\u1A1E\u1A1F\u1AA0-\u1AA6\u1AA8-\u1AAD\u1B4E\u1B4F\u1B5A-\u1B60\u1B7D-\u1B7F\u1BFC-\u1BFF\u1C3B-\u1C3F\u1C7E\u1C7F\u1CC0-\u1CC7\u1CD3\u2010-\u2027\u2030-\u2043\u2045-\u2051\u2053-\u205E\u207D\u207E\u208D\u208E\u2308-\u230B\u2329\u232A\u2768-\u2775\u27C5\u27C6\u27E6-\u27EF\u2983-\u2998\u29D8-\u29DB\u29FC\u29FD\u2CF9-\u2CFC\u2CFE\u2CFF\u2D70\u2E00-\u2E2E\u2E30-\u2E4F\u2E52-\u2E5D\u3001-\u3003\u3008-\u3011\u3014-\u301F\u3030\u303D\u30A0\u30FB\uA4FE\uA4FF\uA60D-\uA60F\uA673\uA67E\uA6F2-\uA6F7\uA874-\uA877\uA8CE\uA8CF\uA8F8-\uA8FA\uA8FC\uA92E\uA92F\uA95F\uA9C1-\uA9CD\uA9DE\uA9DF\uAA5C-\uAA5F\uAADE\uAADF\uAAF0\uAAF1\uABEB\uFD3E\uFD3F\uFE10-\uFE19\uFE30-\uFE52\uFE54-\uFE61\uFE63\uFE68\uFE6A\uFE6B\uFF01-\uFF03\uFF05-\uFF0A\uFF0C-\uFF0F\uFF1A\uFF1B\uFF1F\uFF20\uFF3B-\uFF3D\uFF3F\uFF5B\uFF5D\uFF5F-\uFF65]|\uD800[\uDD00-\uDD02\uDF9F\uDFD0]|\uD801\uDD6F|\uD802[\uDC57\uDD1F\uDD3F\uDE50-\uDE58\uDE7F\uDEF0-\uDEF6\uDF39-\uDF3F\uDF99-\uDF9C]|\uD803[\uDD6E\uDEAD\uDED0\uDF55-\uDF59\uDF86-\uDF89]|\uD804[\uDC47-\uDC4D\uDCBB\uDCBC\uDCBE-\uDCC1\uDD40-\uDD43\uDD74\uDD75\uDDC5-\uDDC8\uDDCD\uDDDB\uDDDD-\uDDDF\uDE38-\uDE3D\uDEA9\uDFD4\uDFD5\uDFD7\uDFD8]|\uD805[\uDC4B-\uDC4F\uDC5A\uDC5B\uDC5D\uDCC6\uDDC1-\uDDD7\uDE41-\uDE43\uDE60-\uDE6C\uDEB9\uDF3C-\uDF3E]|\uD806[\uDC3B\uDD44-\uDD46\uDDE2\uDE3F-\uDE46\uDE9A-\uDE9C\uDE9E-\uDEA2\uDF00-\uDF09\uDFE1]|\uD807[\uDC41-\uDC45\uDC70\uDC71\uDEF7\uDEF8\uDF43-\uDF4F\uDFFF]|\uD809[\uDC70-\uDC74]|\uD80B[\uDFF1\uDFF2]|\uD81A[\uDE6E\uDE6F\uDEF5\uDF37-\uDF3B\uDF44]|\uD81B[\uDD6D-\uDD6F\uDE97-\uDE9A\uDFE2]|\uD82F\uDC9F|\uD836[\uDE87-\uDE8B]|\uD839\uDDFF|\uD83A[\uDD5E\uDD5F]/, ne = /[\$\+<->\^`\|~\xA2-\xA6\xA8\xA9\xAC\xAE-\xB1\xB4\xB8\xD7\xF7\u02C2-\u02C5\u02D2-\u02DF\u02E5-\u02EB\u02ED\u02EF-\u02FF\u0375\u0384\u0385\u03F6\u0482\u058D-\u058F\u0606-\u0608\u060B\u060E\u060F\u06DE\u06E9\u06FD\u06FE\u07F6\u07FE\u07FF\u0888\u09F2\u09F3\u09FA\u09FB\u0AF1\u0B70\u0BF3-\u0BFA\u0C7F\u0D4F\u0D79\u0E3F\u0F01-\u0F03\u0F13\u0F15-\u0F17\u0F1A-\u0F1F\u0F34\u0F36\u0F38\u0FBE-\u0FC5\u0FC7-\u0FCC\u0FCE\u0FCF\u0FD5-\u0FD8\u109E\u109F\u1390-\u1399\u166D\u17DB\u1940\u19DE-\u19FF\u1B61-\u1B6A\u1B74-\u1B7C\u1FBD\u1FBF-\u1FC1\u1FCD-\u1FCF\u1FDD-\u1FDF\u1FED-\u1FEF\u1FFD\u1FFE\u2044\u2052\u207A-\u207C\u208A-\u208C\u20A0-\u20C1\u2100\u2101\u2103-\u2106\u2108\u2109\u2114\u2116-\u2118\u211E-\u2123\u2125\u2127\u2129\u212E\u213A\u213B\u2140-\u2144\u214A-\u214D\u214F\u218A\u218B\u2190-\u2307\u230C-\u2328\u232B-\u2429\u2440-\u244A\u249C-\u24E9\u2500-\u2767\u2794-\u27C4\u27C7-\u27E5\u27F0-\u2982\u2999-\u29D7\u29DC-\u29FB\u29FE-\u2B73\u2B76-\u2BFF\u2CE5-\u2CEA\u2E50\u2E51\u2E80-\u2E99\u2E9B-\u2EF3\u2F00-\u2FD5\u2FF0-\u2FFF\u3004\u3012\u3013\u3020\u3036\u3037\u303E\u303F\u309B\u309C\u3190\u3191\u3196-\u319F\u31C0-\u31E5\u31EF\u3200-\u321E\u322A-\u3247\u3250\u3260-\u327F\u328A-\u32B0\u32C0-\u33FF\u4DC0-\u4DFF\uA490-\uA4C6\uA700-\uA716\uA720\uA721\uA789\uA78A\uA828-\uA82B\uA836-\uA839\uAA77-\uAA79\uAB5B\uAB6A\uAB6B\uFB29\uFBB2-\uFBD2\uFD40-\uFD4F\uFD90\uFD91\uFDC8-\uFDCF\uFDFC-\uFDFF\uFE62\uFE64-\uFE66\uFE69\uFF04\uFF0B\uFF1C-\uFF1E\uFF3E\uFF40\uFF5C\uFF5E\uFFE0-\uFFE6\uFFE8-\uFFEE\uFFFC\uFFFD]|\uD800[\uDD37-\uDD3F\uDD79-\uDD89\uDD8C-\uDD8E\uDD90-\uDD9C\uDDA0\uDDD0-\uDDFC]|\uD802[\uDC77\uDC78\uDEC8]|\uD803[\uDD8E\uDD8F\uDED1-\uDED8]|\uD805\uDF3F|\uD807[\uDFD5-\uDFF1]|\uD81A[\uDF3C-\uDF3F\uDF45]|\uD82F\uDC9C|\uD833[\uDC00-\uDCEF\uDCFA-\uDCFC\uDD00-\uDEB3\uDEBA-\uDED0\uDEE0-\uDEF0\uDF50-\uDFC3]|\uD834[\uDC00-\uDCF5\uDD00-\uDD26\uDD29-\uDD64\uDD6A-\uDD6C\uDD83\uDD84\uDD8C-\uDDA9\uDDAE-\uDDEA\uDE00-\uDE41\uDE45\uDF00-\uDF56]|\uD835[\uDEC1\uDEDB\uDEFB\uDF15\uDF35\uDF4F\uDF6F\uDF89\uDFA9\uDFC3]|\uD836[\uDC00-\uDDFF\uDE37-\uDE3A\uDE6D-\uDE74\uDE76-\uDE83\uDE85\uDE86]|\uD838[\uDD4F\uDEFF]|\uD83B[\uDCAC\uDCB0\uDD2E\uDEF0\uDEF1]|\uD83C[\uDC00-\uDC2B\uDC30-\uDC93\uDCA0-\uDCAE\uDCB1-\uDCBF\uDCC1-\uDCCF\uDCD1-\uDCF5\uDD0D-\uDDAD\uDDE6-\uDE02\uDE10-\uDE3B\uDE40-\uDE48\uDE50\uDE51\uDE60-\uDE65\uDF00-\uDFFF]|\uD83D[\uDC00-\uDED8\uDEDC-\uDEEC\uDEF0-\uDEFC\uDF00-\uDFD9\uDFE0-\uDFEB\uDFF0]|\uD83E[\uDC00-\uDC0B\uDC10-\uDC47\uDC50-\uDC59\uDC60-\uDC87\uDC90-\uDCAD\uDCB0-\uDCBB\uDCC0\uDCC1\uDCD0-\uDCD8\uDD00-\uDE57\uDE60-\uDE6D\uDE70-\uDE7C\uDE80-\uDE8A\uDE8E-\uDEC6\uDEC8\uDECD-\uDEDC\uDEDF-\uDEEA\uDEEF-\uDEF8\uDF00-\uDF92\uDF94-\uDFEF\uDFFA]/, re = /[ \xA0\u1680\u2000-\u200A\u2028\u2029\u202F\u205F\u3000]/, ie = [
 	8364,
 	0,
 	8218,
@@ -238,39 +238,39 @@ var x = /* @__PURE__ */ t({
 	382,
 	376
 ];
-function T(e) {
+function ae(e) {
 	return e === 0 || e >= 55296 && e <= 57343 || e > 1114111;
 }
-function ae(e) {
-	return T(e) ? 65533 : e >= 128 && e <= 159 && ie[e - 128] || e;
+function T(e) {
+	return ae(e) ? 65533 : e >= 128 && e <= 159 && ie[e - 128] || e;
 }
-function E(e) {
-	return e - 1 >>> 0 < 127 || e - 160 >>> 0 < 55136 ? String.fromCharCode(e) : String.fromCodePoint(ae(e));
+function oe(e) {
+	return e - 1 >>> 0 < 127 || e - 160 >>> 0 < 55136 ? String.fromCharCode(e) : String.fromCodePoint(T(e));
 }
 // ui/node_modules/entities/dist/internal/decode-shared.js
-var D = /* #__PURE__ */ (() => {
+var E = /* #__PURE__ */ (() => {
 	let e = /* @__PURE__ */ new Uint8Array(127), t = 0;
 	for (let n = 33; n <= 126; n++) n !== 34 && n !== 36 && n !== 92 && (e[n] = t++);
 	return e;
 })();
-function O(e, t, n, r, i, a) {
+function D(e, t, n, r, i, a) {
 	let o = e.length, s = a * 90, c = 0, l = () => {
-		let t = D[e.charCodeAt(c++)];
-		return t < a ? t : t * 91 - s + D[e.charCodeAt(c++)];
+		let t = E[e.charCodeAt(c++)];
+		return t < a ? t : t * 91 - s + E[e.charCodeAt(c++)];
 	}, u = n - r, d = n + i, f = new Int32Array(d);
 	f.fill(-1, r, a), f.fill(-1, a + u, d);
 	let p = new Int32Array(d), m = new Int32Array(d);
 	function h(t, n) {
 		let r = 0, i = n, a = n + t;
 		for (; i < a;) {
-			let t = D[e.charCodeAt(c++)];
+			let t = E[e.charCodeAt(c++)];
 			if (t < 89) r += t, f[i++] = r;
 			else if (t === 89) {
-				let t = D[e.charCodeAt(c++)] + 2;
+				let t = E[e.charCodeAt(c++)] + 2;
 				for (; t--;) f[i++] = ++r;
 			} else {
-				let t = D[e.charCodeAt(c++)];
-				r += 89 + (t < 90 ? t * 91 + D[e.charCodeAt(c++)] : D[e.charCodeAt(c++)] * 8281 + D[e.charCodeAt(c++)] * 91 + D[e.charCodeAt(c++)]), f[i++] = r;
+				let t = E[e.charCodeAt(c++)];
+				r += 89 + (t < 90 ? t * 91 + E[e.charCodeAt(c++)] : E[e.charCodeAt(c++)] * 8281 + E[e.charCodeAt(c++)] * 91 + E[e.charCodeAt(c++)]), f[i++] = r;
 			}
 		}
 	}
@@ -295,8 +295,8 @@ function O(e, t, n, r, i, a) {
 	}
 	let S = new Uint16Array(t), C = 0;
 	for (; c < o;) {
-		let t = D[e.charCodeAt(c++)];
-		t >= a && (t = t * 91 - s + D[e.charCodeAt(c++)]);
+		let t = E[e.charCodeAt(c++)];
+		t >= a && (t = t * 91 - s + E[e.charCodeAt(c++)]);
 		let n = f[t];
 		if (n < 0) {
 			let e = p[t], n = e + m[t];
@@ -306,7 +306,7 @@ function O(e, t, n, r, i, a) {
 	return S;
 }
 // ui/node_modules/entities/dist/generated/decode-data-html.js
-var oe = /* #__PURE__ */ O("!}.&u%}'&}*'~!6*)%&,~!J~!J~%L~y<~!R,~~%Lu~~#GD~~#|)1#%}^%}2%+#.##%##%}&%##%'#%##&%#%#'%#&#%#&#'#%%#&#%##%#)%''%&%#%#'%#%%#%%}%%%#%#&(23#%%#&-%0%('1#(##%#'##+%'*.:1}#%#6-+(%'%%#%%%}#L'2351&('%}&/N'(0(/*-%(%%}#'+&T%7.2}#&%&#%#36/5##%&%%#&#%%#))2%%##%&&'0~!#*+&'%1~!%).'3q?&%'1~!.##%6(~!+%%%(Gw'rT~!E#<nA%#jZ~!H%(~!42##~!*31&~!G%U~#)5~#`3~!J~!Z~%]~%Y~%C~!q~!u~#kz~%#~!6'~!D~!U~!?~#T~!c%~!G#'~%7|~!G~!J~!G&~#pb~(Df}#%}*&}#%##%##%##&#-}&'#'&%#.++}%mI,#,@&(}*%}*'%&##&#%##%}&0}#.},U},%}+%}&%}#%##&}B%(}(%}+%)})%##%#&}&%##%&}<%}>%#%&}*%}(%}9%}/%})%}*%}*%}?&}&%}3%}&*#%})%#%#)}#&#-#+*%E%%'%'#%}#*V##&##I}#&&##%&%#&&Qf%%))w/0+&%#(#.%-''''++++7}>%4'',##1,#%#&%##&#'##&#*#9)%&%}#*}%,#+P(%A&%#'&##wSD',9E00#y#@}(+}&%&>~!#~!X}#*}(&&}(&}(,%}%&#+&}#&}I%#%}%)#(},'%#*}4%%#%}(''}#/##(##),%-##%%)#&}(.}&%#&}%%}*&#%},&&}&%}#%*'#%})%}D&}&%}-&}6&#&}-,%}#%})-(~+`~,=?~I9'9%~!,#%})%})%}@%}?%}(~!?~#<~#pP~#BG~#=1#%K+~#?#~%;)~#A~#mF1~#A'~'X%'~#lR~#N~'N~#r~#m#-~#i'?%#'%~#B%##%,%#~#_%#0%~#]732~,w~2+#:&#%&'0%&>%}#>##F+)#%&&#(+_}4&}-%}(&}@&}O7Fdf0@+/v4}&WU##&/0#&'('B#%}.%}'+#%}#%%&#&%#%##+#&#)#6#'#.},%}c%},%#%##%&#&%#&~#>'*-.%##%##%}#%%}%'~#)D1}#%*&~#_%%'(~#S2%'.}#~#=##*'*-%}&'%'##&&~'E%.#&~#M4}%%##&'%#~#O1##%&#'+~#<B%##%%'%+~#;#@%}#&%#&&%#(~#H1}'%'##&&~#?A}&'~#D#%32}'&&&&~#[}'(#%}'~#;C})&}%%#%~#=&%,3}%'(#%%~#^'#&&)#%'~#Y%-~#d-%'~#^%%&#&&&}#~#b~2t*&'~&(~&@~0%~e~3}%*''0})&}+~!9##-}#%-hD*)1fC#%/&/fB#40~!+#)*4~!+~!K'&:~!/*7~!.#~!H~!L':~%x&~!H#~!*~%1~!I#~!+A~#p'~!F~~#-#~,,(~.Z~!V~%;'B'mq-W~!N~%I%#&&#&}#%},%%}'%}+X#%}#&}(%}'%}<%}#%}%%'}'%}:~![)9@~%>~#UA%-%##&~!C%~!-.9:~!1~!-^2/:a~!y,D*J#-5)/4~%23,~#G~!L1~!0X3`~!2+~!!0-~&E~!W~!o,>Y&]~%cZx_&~#O*9#A#'#+I'%#)~!0B*-5A+-((F&*M#)(-7-5+'-3a5Vi~!Y~!?+[)%3),ERHm~!+:D,VG.+)?fB%%*(%)'(#&80%1'8`K8?`+'Z#&O&'H5#*9)A%%5&3))0%39+.*7#()&&*=4@**L)<'_&*+..;(#*+)./&0#3)%')-8(4ixD(&.}%,('aI:,)%,k2231T)I'#/-W7,/'Q#.'Y24+h')37</31&83##&0#),H(?'&?/1##%#&&#%''-%&&&#(&''&#.-'%#%%(,')*'&#&#'##%(%(#%('#&##%%%%('%#%#%%#%#&%##h>w+v<ayvyvcg.uuhKr}g/v|g>u9i[~>g5uI~=RvdwEg;v/g;uk!!TTSx]@RT!U!#!@VBRUU!'UTe-d0c`e&gSdicedFcrdTaqb.kYcAohdYd@a3e+d}dMdtd.aJ#bqcK`dle/e.e'dwdPdodddjbEb}ogd^ofdpduc6j?l%d{drdqc)d7bacOdQ%T#Y)X.sR[yH>6Vyv3[xwLu>vo'!*.[yBacahoj>6Rew3[xqdZa#!a&#^(X-[yG>6Vyu3[xvg3sEr|g.u/Ri9db0T#^(Xa)!-[y;>6Vylg4wKs{JwNZt3@3r=c4Z([xlg;wKt!cpq's@v7A'*a(a+!-a#[y<3Dt?3Dt'>6Vym3[xmg9rxsNJwLZt4~?r?db1T#`-!(Xa,!0[yS>6Vz%NuQs.g4wKtnJwNZtS@3r>c4Z([y%g;wKtrdga8!a(!#&T*Y-Xa#!a0<or[yc3Dtq>6Vz43[y3JwNZtf@3s!Ju}!%Dti:pm3c_%X#tjB5pkd6q!r]u?voC'*-a.a2!0a&a+[yI3DtI3Ds~3DtH>6Vyw3[xx;:s#~<5pKJwNZtE@3r~d`a)!a2T#a.(!+U.X1[yT3Dt`3Dtv>6Vz&3[y&g9rxwzcxstPu.<rAJwLZtT~?r@dZa%!a.&^*Za(/Reu[ya>6Vz23[y1g3sEr}wkg{NuQRg{ci(U#5@b`~,cg#U(2WnH5wugcRh7dX#T(Y,a'Ta!!a,[yZ<]mj>6Vz,3[y+Pv#5ReZKu+=,%!H}7ABwkaS?Rh:BcW(X#<]mrj:ubv/ARekdg%!(!a.*Ta(Y.X1!#sP>Rl*Dt6[y>>6Vyo3Wf*jOvuumvuRgRJuq*!:9<B@bX~3jVv&v@s@5Re[d/rQt{uAvo&a&a*)a2!,0Wf!3Dt0=Bs'>6Re}3[xy~<5s%JwJZt1~Gs)c;&!#2sJkNuXvzq7rxu,Re8dka4!a8(aEZ+a@Y.X1Xa)[yd=Bs(3DtP>6Vz53[y4cX#X&Re:avRe9~<5s&JwJZtQ~Gs*i^rzvdRg+Jv{%!2sbB@bX}kdga,!Za?&^*T1/!a'Dt+[y6>6Vyf3Wf%g/u;s4hGu6?Rh-JvZ,!c%#&RoX54Rivj7uyvf8RgTKvZB%*!2sGh<vu5Rgq<=C::9bb~#dZ#T&Ta6Y.X*Dt>[y93Wf)coZ(T,6VyifluvRgC@95@B@bX~/hFu34cC#T,k/unq8w8Q5RkUklwQuzunq8w8Q5Rk8d/rJu?v8w9)-&!a0a;a&aIWejg3sEr/h1s<DtDJvyZqY5aws3Jvy!&Wei~Hr1:au5@Bag>23E~5c:Z&bX};kKv?w&unuVu5Rjc;>bs)#~@:Rh.=ay<a]C;b`}Vd6s/t{uAvoaxa()!a,a7%-a#a2Dt,[yF2Wo[>6Vyt3[xuNuPRi&NuPwpi#RoWh?vf8Ri%Jv]!%Ri:KvxD!.'2WeAjZu`q9rxu,Re7woeAg-unLq(qA_/*2Wg_g3u5q^9:4E}/jTrxrzv=Wkkd~0UX#^^Xa-a1a5T&a=U1a'*aEa]!a*aPaA-adok[y54Rn>;:p3~Dp5g9rpsFNvZqjg3uJp4~<5p0Pw;5qlJwNZt*@3p1Pw:5p/Ou!5p2JvG'!6Vye=<qnJvh_[xhg3v,Rh3kOwOw-sDuev/Re^dha[a%!%!a+#Ta7)-5TaCaO!aka!a)sf[yb2>Rl!9ARiq5E}Qg=ucRkBE|oJrJ_@Wk~@Wk{JrJ_@Wk|@WkyJrJ_@Wk}@WkzJvO_[y2g-vMRmiKuYC!)&>Ri;>Ri<@3RkNc](X#@9Rk=g5vuRmhKvDB!+'=]meg3u4Rmgd)#Y'Vz3CARmfd`a+!%T'!+#Ta1Ta6TaM-sTDt9[yA9sYd'%Y#s[[xpj:ueunaXRgEjRq,v-vuqdd2'`#6Rev<32@5>:2<E}5xIo9a*X#Y(;5RePJvD_g>vyRgNj8w)v8<wggs:RgXiZt|vjx,hSq3ah!-(~@:Ro/Ou!5RhWj^v(pyw8unRhUdx-UY#^Ua.a3a70!)%UX1TaDa)'omRiRRhE[y:3Dsz=Br,>6Vyj3[xkg6ruwjcqsrPw;5r*Ku]D'Zt-@3r(~?r.i[vwv]dU1a--U#`a4(g/vsRhPOu!5RhLj:rmu9Wo!~@:wdh@g/vsRiTjXuvvNr}:RhBj^v(pyw8unRn]dz1UYa'a+^Y(!aETZalaRY.Ta?a4[yDJw1!#qLsW>6Vyrfzq-pLflpwRe|Js>%!Dt@3Dt&Jvy_[xs~HrnjMuwpsw'RecKu+D#'!t<~Grl~?rjg5u-x,gwp{ah!-(~@:Rg~Ou!5Rh'jXuvvNr}:Rh#cW#X/c;&!#2sLi[v7u7RgpJv)(!iLrxu,Re6j7v@s@5Se[e7d`aW!Za(a`T.a#!a3!&aDa-!9)Dt_=6s+3[x~~DR|h~DS6avhGun5RkZj3w)v-]mkKunB!&*]kb97R|i<ARk<c:Z(6Vy}Juh'!wziMRoS:F|vkLuauJv5vtvQRh1d='T+Y#VyO~DR|jcF#T'7R|g97R|kJv3'!ay<Rj,Jvh&!:ReXcsa6*a+#a#_aIRf9aLRf?c,Z&Rf5Rf7c.Z&Rf;Rf>cQ#%T'p-Rf8Rf=ct#%'(*!,p,Rf4p+Rf6Rf:Rf<d~'Ua%U*^UYa(!a,-!#a4YaTalaEX0a8a<Weo3Dt/3Dsx=Br93Wen~Dr;~<5p<JwNZt2@3p=Pw:5p;Ou!5r3c7&!#:p>3Ds}KvGB)_6Vyk2sM=<r7x'eovA(!hFu1ARf}cV#X&@r5j6rvwQa^Rf3c=Za'wkghJv__g;unRggA53B9=b^}%j6uduo5Jq;!(hIv%2Re`Ou4ARe_e%a#^^^Xa&!a*a2!&a6YaP!*ad!#a:aE/5Rn?[y@>6Vyp;:pE~DrY~<5pBJwNZt8@3pCh=rt3rWPw:5pAJup_[xoNuPpF9c!#'45pD5ARn)d8#X'X*3@rU72s]h>v<<sSjJpqvewOJq/(!hNw'5ReBk0s2u3w/w'5ReE5@Jq.!a+JQ!&WeU23d(#Y&RjG5]jBk!u7w&u0udARjEe#+^^^Ub#!a2/a`Z(agT1!a-a;|@TaG!aS[yV=Re~fow'RguNuPRe?bz#'>RoUWeL>:Cbb|?JwPZtVg6ruRmzJvD'!6Vz(g/vmRh~Jvy_[y(g9voRgyx*cy(#2>Ri2B9b]~9kIw9u7rluJu3Rg]dI#a%UY'@=p%CAx.gQZ&RhwwygtRm{x5g_Z'+ABqR9Woa=Bp&dV#^*Xa'!&@o{g4v]Rk;Jv{!%Rk[wkkiA5RkiwwfUB=x,fUuqC&*!>RfTg8v0RfV~ARfSd;rJsAuAv9wR'ae+/aO!a@aza/a#[yQ@Wg!2Wemg3sEr0JvB_g>uvReWg2v+Re=KupB_+[y!2AbY~-~Hr2AJwD!(h<~El>h<~El?Kun@+_:9b`}Kg-v/Ri3g;vtwyk_9]k_d=&T#*U.6qh@Ab`|K9:H|CJv[!&3Dtex'fDwC%!Rf[9WlMd[(^X,!a%Z06Vz!@WgBg=v~Rgvg,QRe@awd,#Y+jTv|Q~EfWj]uNr|~FRfXdy#Y&^Ua%!aO.!(a)Ua;=!a@aKap!a-,a!Ta]a[rSa]p?[y82sK=Bq~;:p:~<5p8Pw:5p7d'#Y'Wf(;RnRi[u4w&RgJJvG'!6Vyh=<r#ijuuv/sIKuYD'ZtG@3p9~Gr&d2#`(g<vtRgFj`u5w&rqpxRf2CJuY!+:wfnTOu!5Rg}jNs1ucv&RfwJvA!&3@q|BDcC#T,k/unq8w8Q5RkTklwQuzunq8w8Q5Rk9dga#!a'!a=#a0!:+Tb*b@aO.a4!aba8aFJv^}?!VyR~Dr<g;u%Rn.~<5p[x'e`wNZtR@3p]Pw:5pZhNvjBp.woe_g5u-r4JwF!%DtO3:ooc7&!#:p^3DtpLuGw(!+%)Dtk6Vz#2sd=<r8d'#Y([y#<x3gJt`w@!)%}MRiowzikRij=]ilxAf3,U(#B2Rf#g0v-Rm[ck{`U#]giKv3>)!&6Ri154s,KuGB_%@r68r:dJ|t`#X(9<E|u2@H|rx3gJu?w'!+'1Nu7Reg4=H~+9<wxgY95Rm]xLggZ-`(X}U2:Ri4h<uOawRmsJv__5@bb{jbV~3dka#a'a]!,#a+U=a>b6a3b%!/aKa/)!arwve^VyJ;:pR~DpTg3uJpS~<5pOPw;5qmPw:5pNOu!5pQJvG'!6Vyx=<qoJvA!{~Jup!%@qk7Rn/KvyD!}''[xz;>wkh'?Rh,x8gyt`w5D!&),(SgyccRgztJ@3pPB5p#d'(Y#<]mmifubw&RgoJvE&!82s^JvF&!8Rf,ADb]~;x=h'rNu]vK!,%'*0RnORh)4Rh*AqQg-vaRnNg;wHwkh'ba~4cE#Ta*x3gctyw@'!+%RnFRnD<4Rn@hFvK5RnCxWg[#`&a0Ua()`1Rm75Rg[c]%X#qi8Rg^NvdRj>BwzgZauwji7Rm6A4wgg]d1#&(*,.0a#Rm;Rm<Rm=Rm>Rm?Rm@RmARmBe%#^^^Xaea?aC/b+(,!a+a#!a/!>a&Ta<aKbD!2wphBRnk[yPw}hE|.=Br-3Dtm>6Vy~g6urRf.x,hPrNav!%'RnqRo%Ro#Nu;q[Pw;5r+JwNZtM@3r)d'#Y'Weh;xChL#`&RnmRnoKu}>%(!Rne~Bs-;2wjcussJv+'!aYSO}6@B<5?ba~8LrNvj!.%*ROwungw~ng~:9;Ri^>wtnig;wHRnixDh@|(UZ.x1h@|)!#:2<H|*xHn]#-UX'3Ro)z=iT}6ARns=Bwsn_wpnaRncw]aR(#UXa&Ua*a/=]iPd'#Y&Ro'WnXf{QRm2hNvj]nZd`'T~&1`{|`#9b]{}c:'!#Wl{>@=be}]?cl{{U#:5Abb}Jds#^YaF!a*b4a#a3aPa>&Tb!bH!*a_!Eau?/a&RjY<]gj>6Vz*;:pe~DrZg,QRj1JwNZtX@wihspcJvZ&!VyX9WmOJu|!|N2WmHJvh&!]ht~Bpbcn&T(!#RmQ<s7Nu;padH#X'`+WmJ@>RmKCARhnKup=!)&Wf+:RhqNuPpf9c!#'45pd5AwghpARn(Ls@w!%,)!RmP@Wfe<E|IJva!&WmNg8vsRmLd`*.`#Y'Xa!axRn*]hrA8Rhug5s@rXg8u!RmMd8#X'X*3@rV72smdI*#UY&RmICARho~GsgxVgd)Ta'U-Y&Xa!T#RnEWnA@Wffg1uDRi0hFvK5RnBxGnG&#`%owp)@wsf+bX}Ze-*1!a*^^^Ua|!#a.aq&Ya2!a>.a6!a:aO`aJDtL[y`@Wg#>6Vz12@wzoYRoZNuPRi!NuPRhzg=ucRi,@=b`{Yg=ucRi-ACJvB!&Sh[ebSh]ebi`wUuFRm4Jw2_[y0JvB!.<Ju(!&SoG}6Shd}6<Ju(!&SoH}6She}6Kur@._g5vHRieJvx!{L2G{Kx6gd'T#?Rh82Wi5cZ#X(g1w)Rm5dW-Y(Ta#!a)!#aYa=wnfE=su2>>bU{0j9udv:<svj8uQv-7RgHdE%#^'sq9sp=>Bb_{TJv`!&g/r|snj6v(us5d,#Y(56H}[978H}]Jw5!&g1rushJvB!+j;v{u5?zDhd}6}bj;v{u5?zDhe}6}ce*#`(^^^a[aea!=!a6a*aoXb1a.!aAbL!b>,b'aL!aV@Wf|2Wlg3[y/JwNZt^@3piPw:5pgJunZou3@rsJva&!Vy_g<v~Rm#JvG'!6Vz0=<r{Ju{%!:pj@WfsiXuJu3Rm:JvZ&!WfA~Bph@c4Z&Dtwax5rubx(#:awRk1@d,#Y&RfjRfid1#,Y(@Wfp2Wlrg5s@ryKu[@!,'=]ig9wlk?Rk>g5u-rqJvy'!@9RkQcH(T#=>Ri~@<wkj(Wj(KuZB*!&<7rw@9RkRcH(T#=>Ri}@<wkj)Wj)dg(Ta2Xa9X#`-!a*CARhg@@=I}d9x;c~#X%so=<sj>2@@=aybb}XjWv0Q~EfEj3vLv;<d,#Y(56H}`978H}_dgaPaFa'a/!#a3Y0a_a;a|!1(a7-[yE3[xt;:pJNvZrrg3uJrvJwNZt=@3pIh=rt3rxPw:5pGOu!5rpJvG'!6Vys=<rz@c4Z&Dt(ax5rtJvZ!&~BpH@wsfNg-vaRlNci*U#=<wei<F}a5@Jq.!a*JQ!%@qZ23d(#Y&RjH5]jCk!u7w&u0udARjFd/prq=tyvpaEa(a:.!a1aZ(@@=I}:9wpd%=<sX55w_h}@@=I{t=ay<aU@@=I}T=ay<2@@=I})?C9:9au@9Cb]}DP~=x-fAZ(2Wl1=ay<aU@@=I}>5@d##Y+jTv|vV~EfFj]uNpn~FRfGdgaK!Z2&!a8a-Tb({E!acTbM*!a(DtY[yYd'%Y#sl[y*hHvh>Re5x2c{Z}.j4uCvcawRiMd+#X+_x&d!},<5RkX;2Hzw@x,gavfB-!{CcF&T#Roe;RodwWbBg5urRgaKvHC*_6Vz+<4opieuew&Rmq@d]&Y)X,T#X0Rh}<BqP=4qS9:ReMg/ujReNJw0!/<Jui%!bd{kawwnemRelAxUa?a3#*.&UX(Ya+a/RhvRnQ<o}9Wmtd-#Y&RgSRmw9;Rmxay=Rmyg-vaRmuxEhSrNu,v-voC!%(aR.a(a7+1Ro1>Ro5CE{A9b]{@;5x#eO{:g;urRi+KrNA!%(Ro3>Ro79;Ri_Ku@>{;&!x%gX|{KunA_+g5QRj/g3u5Rj#g>uERj%wio/xRhS&!,!#^1U}wba{8>>@=be}qC@:D5ba{7Ku+A&!}x?ba}t>>@=be}se(aA^^^Uat!b0#{pa+awUazbGa#aLb9bgaWac'a5TbS=Br!d1#`%scp_Jvl!#rT>Re0JvX&!VyN=H{Fcm#U&:pY=ReaJv2&!]h0=]nUJvG'!6Vy|=<r%JrM_=]h2@Wlud'#)U'Wf'b]{i=]h/Jvh!&~BpWg=v]RnMx+ny#'Nu;pVwjnu=]nwxJnx,T#`&Reqwjnt=]nvieu9vrRjLLuYwP(#+!th@wih5pX~Gr'g5v/Rh4KunA'!-CARnP@wwiN:Rm_9x'cvw>!|l=<saKvAA!0&3@q}>w^e1bp#&Re2Re3BDx7gH#T|f5H|eKuZ>!%(:qNAH{]Jv6!+3B2B9=b^{X<5<B92:E{ZLvhwA(a;a%!igQuyRmad+#Y}m@3Rh5d8#X'X*:AqUAHzmaxwbh<aXRnVcF}RT#Nw&cj#U(BWnug/vsRntdka)(a3+.Zb7aYYan1!bVa@Xa}[y^@b[{G=H{+hFu73Rj&Pv#5ReQcK%T#sig1v{Rj'Ku+D#'!t]~Grm~?rkKuMB!01d5#`'Vy.ta3Dtu~Hroc8#'{^45s85AwZbP&!#Rn!wghxWn#KvEA!)&2RlA2RlBx:h|#(T,=]j09Wobz>x]z/@awRoTd+#Y(az]hFhCrm4d,#Y+jTv|Q~EfMj]uNr|~FRfOdCa!Xa9_X#@<plJvf!%b`{(9;Rgwc;.!#2x7cw#T|UDb]|T5Ju={(!=@E{&Jv)&!Ab`{'awJvf!~*>>@=be{#KuY>!+&4Ezyi[ugv&RjIdea+T)#UXa&T-T&a!Rh9auRmW=]kLg5vuRn+g3u4Rn-Ow6ARn,hHus5xNk?#UX(U~)/g8v0RkD~AwkkF?Ri.OuNBwkkA?Ri/d|a2`a*^UYa.!aBTZaTa'Xa;!(!2!-a#b2[yC>6Vyq3[xr2Wi?g1rusVh%s?DtF~<5rbJs;%!DtBfswKtCj[uvuSsEu3RgVx3o:u+wN'*Zt;@3rd~Grh~?rfg8w)Lq)qE&-a%!>bI|`jWv0vV~EfCjTv|vV~Ef@j]uNpn~FRfBcK#T']gWNu7x,k7q4ai(0!hHv8<RhmkMu9vrsBuev/RhlCJvB!,g<v{wchh~@:Rhji[vrv{wchi~@:RhkdS&a5UY#Ta!RgPwwiI5BwciI~@:Rh`x'iJvj'!5]iJPu8Bwch]~@:Rhach)U#h3rp]gLh@t|Ax,hTq3ah!-(~@:Ro0Ou!5RhXj^v(pyw8unRhVd|)`,^UYas!a?/a2Z'a^Ta{Tb7Ta(a#!a,Wf&9sZ3DtAadamov=Bqt3[xig8vsRm~>waiL2b`{QJv*_Ouv2qgj<v]v2BqfdR'X*X#Y-@3qr~Gqv~?p6hHv-]glPup5Lq+q?_%*b_{qF{n9b^{rOu4ARhpKvCD!+&~Bqp:5Dbb}nwoiKl&unuTuBv]v+ueunaXRf0=Jvh!0nKufu8v1w&w7q%w&uHrz:Rgnj5w,uxDJq/(!hNw'5ReCk0s2u3w/w'5ReFd>Za&!*UaA=<wkgsRnSJv^!%Refifw3vyRgOKu_B'!,<]gkiiu:w&Rh<=C@a^<B57@2F{[<B5@aW:=3away9A5aW=<B=C@a^<B57@2F{Ie-#`(^^^bCara.b8aza6!/bZ,!adTbnTbOb+aFaS!aAT9@Wf~2Wli3Dtl2@d,#Y&RfnRfmJwJZtN~GqyJva&!VyMg<v~Rm%iXuJu3Rm9Jv[_=]ih9wlkDRkCd1#`(@Wg>2Wls3cH#T(@<Rj*=>Ri|b~'#23s9h<~El.d'#Y&Dtxi^rzvdRl#d*#U%(o|B2s`hJwSaxRmDKv4B&!1:Rmdd5#`'Vx}to~Hq{x'f1v3(!BA5ba|bJv_&!Wfug1v]ReIdO+U/Y#&G}-8wze=Rh{g1v]ReHg/uQRf/by#)ibQwERl/cH#T(@<Rj+=>Ri{cNu+vlax-!(#a0qa9<Rii2;;bU{H;x<i=&X#Rk`<4wwi=C9H~8xAI(Y#<azRi@45wXI<B9;5bb~7dL(X#Xa(+!aL6Vy{g5QqOau:5au2@ay547EzbxOcU(UX-T#Ta#:Cbb|A?wjh/b_|SOw6ARgtihr}u7Rhy<d1#T)X1@@=I|~=ay<2@@=aybb}Sj3vLv;<d,#Y(56H}A978H}@dGpvs@uAu`vcw9*!aFa+ai%(b!aXa8.a?a[ozWey=sU2@G}Nch&U#Rf_WexKu+D#'!t:~Gr`~?r^j]uNr|~FRg*j^psurwJt|RmcKv)@&!)7Rkv~Br[@wxfO:Rl3co#U'6Rezj_q#vIuavjRltwzeyh@vr5JqD0!>aY?C9:9au@9Cb]}9cl#U*5;5<H||jbuus1ucv&Rfvg1v~d/pppzqFr^a--a~!aMat1(hFv;Wiz@@=Izoj5uuv-7Rix~Cw`fk2WlVcZ#X,k)u3vWs@u2]ktg;wEx'fBq(_2Wg/jTv|vV~EfoJv]!15x'hzqG!(P~EfU~CRl_j6v(us5x4i-#T(2WmZ?C2F|d>Kq<aj1!*jTqIsBv=Wl`~Cw`fi2WlWj`v0u*~>RlR=c>Z,k#u3vWs@u2]kr<c1Z+jTqIsBv=Wla~Cw`fm2WlXdmb3!a{(arZa`bkTa%TbQTa-a9+c'!aM!/[yL=Bqug.w'RifhFvyDRj.g>vgwyk^9]k^Jv3_@WfbAARkhJw2_[x|JvB_wkoIRoKwkoJRoLd'(Y#<]gm=<9<H|yd'%_X#skDtb3awwqkgNulRkgdB#^',9:p'hJwSaxRmEBwVb8@4=H|qLu+w50&!)@3qs~?pU>Awwn;;Rn=c:Z'ARn<=<qwKvC@!/&~BqqJv6!&]eVb^z^xRge'/a%+^`#Sge}6<4Rn3=]n0Pw2>Rn8Jw0!&>Rn:>Rn6cY#a7+!a&=<wkaNw~h3z_c5Z{=wjh#=]nLKv^D!&)Vyz=bW|swYb<WetcG#T(2wxa@qVx@gD#Y&b^|V5JwG&!5bb|pg/w&RgD@x=kHs=uAvn!a%%/'+RmSRh694Ro`g-vaRmRhHv-]mlxCcS#`&ba~.5cD#Ta)P~=d,#Y(56H{>978H{Dd_#{2^Y%_+qbbb{6g3sERhsbU{?dfa.,`a(Xa<!aiX#(55RiG54RiHcI#T'WiU3RiVNvdwtfcRlKNvdd,#Y&RlHRlExQgf.1*^T'X#Sgf}6Wn4=]hfPrk>Rn7Jw0!&>Rn5>Rn9Lunw?&a2!,5<oq@@wqfdRlJj5Q~=d,#Y(~ARfcOuN]fdDKw;ay(}i!547E}j?cI#T(@5bV}iCbV}hdv(^^Tb?a40,b##Tbo!a*bR!a<b|a/!aKai!aU[yK=]o^g:v>ReGJwPZtK<7Rh+h<~El,Pv#5ReR@awwxjCg,ulRjDJv6&!]j!z?aQeeg>w=Sh<eeJw;!&axEzOg,Qosc!#*:wkeJ]eJ>x'h-u(!%Ro.w~h.zPdNZ(X,Ya![x{;9ReY;wkgxRiF:x?ap#Y&RmUg<s2Rkod]+UY0TZ'!a&A9sw<=bczLNvuw{gqzNhJwSaxRmCKuLay!#&s_Rf-55b^{uJvZa!!c%#(55Ri654wmiu5RiuawLu,vp!+}^%b_}Y9;wkgxba}o>A9:=b^}zKuh=a''!3awRk3c*'!#aHRk6c+Z&Rk5Rk4Jv)&!awRjSawd9*`#0?C2@EzMj8u<uJ5RmbjQrquJu3x,k>uq@_+=ayb^|W~ARkEOuN]k@7dhzV^X/X&a-#zRzSb`zXcJzTT#2WkVKvDBzW!%FzY9;5bbzWjQrquJu3Jw3%!b`zU=ayb^zQd:#X(T-a!6Vyywxh}=b]{Jg=u1RiAdGp~qHtzv!w(wA+a+a;<!aJaYai'anasb(=azRmV:Cbb{MLq2vb!%')RjuRjrRjtRjqx3jnqCw3!%')Rk(Rk+Rk&Rk)Lq2vb!%')Rj{RjxRjzRjwLq2vb!%')RjsRjpRjfRjex3jcqCw3!%')Rk'Rk*RjkRjl9<CbbzfOu4ARhxLq2vb!%')RjyRjvRjhRjgx=joq*uKvb!%')+-Rk.Rk%Rj~Rk-Rk#Rj}x=jdq*uKvb!%')+-Rk,Rk!Rj|RjmRjjRjidAq&qKs@uAv8Aa.'*-a@a&0!aM@a5[y73Dsy3Ds|3Dt):wxgI2sHJwJZt.~Gqxwsf0ikrzt}Rl0Jvy_[xj~HqzKv_A|D!&WfP8axRoVcf,U#k(v]v+ueunaXRf1Ju}'!g8u#Ri=jQw!sCunLprq>!,')~<5qeGzq9F{W=c##%s5au:5aU3CBE|;d4#X(D!a&6Vygx(b;#(=]ed?C2F{N<capoq2r[a&!aPa9,'Pw;5s:@@=I|,55w_h|@@=IzcP~=x'fCqB_2Wl2>aU@@=I|1OuNBc1Z+jTqIsBv=Wlc~Cw`fl2WlZ~AcTa%!Z+jTqIsBv=Wlb~Cw`fh2WlYk+uNqJsBv=WlSg,u3dca3#UXaMYa)TaB-=cM|7T#<bI}l5@B932:aV2G{BOuNBJq:|M!5Ezt=<B=C@a^<B57@2F{v>cB{/T#=ay<bI{3Jv6!a.6BKq0ah&+!5E}HP~Ef{978BaU@@=Iza<7d#.Y#978BaU@@=IzH~AJq0!(@@=IzG978BaU@@=IzFe,aU*Y&^^^bvJb,b:bFad!a,c2Ta>aL.bo6!a#CbTa'T#Re{2Wlh2@G{yg6t~Ro_NvdRfticuRQRllJv3&!x&c|zs@Jw3!%RflwpfkRlpKuL;%(!Re<@G|C2GzdhIvuBwgjAg-u0RjAKQB%!(GzZ@G|5NuuRl7d='T+Y#Vy[g<v~Rm!==G|>JvA!)@wma=]m1ifuaw&RmnLs@vT'!|/+[y,g:v>ReTJw1!#qX=x!eC{bLu+wT&)ZtZauq_~Graci&U#F|89:r_Lupvq!.)&2RlG8RfaC=x!eF{_h?rpWlmd&'!#X|&]k::xJey#`'T|+<E|&2@H|%dE#(^,g;u.RiEg6vjRiC9xCkA{O|zY#g=ucRmXKs0@!&*@G|m@awRknJuh!,3d(}gY}eJvj!%Rm):Jw3!%Rm+Rm-Ls0w(&!a(a#@b[|6cZ#X'7RkxWgAOu4ARn'dH'U#Y*Vz-Wm'CARm}d]*#a%^a*T'aK!a<9bV{PC=p*Jw4!&SgxcbB5r]idw(wBRmF7xFkt#&`(Rm/Rm8E|!JuY_9:Rl5=wrgr2:bbxd@xXfB(a*#T+!.X0X1Ta/a'T&RlDRfL>RlyARl9b[z[>RfZ:RlL:RfRwlg/ARl;9;RlxKv,A/!%7s69<74=BA5ba{-8Bde#`a<XaKYa1,a'P~=wxfB2bZ}}?C972@@=I}r8@55B9;5bb}G978B2@@=aybb}3j3vLv;<Jw3&!>Rfk=ayb^}4~Ad1#`*@@=aybb{w2@>==<bbz]dx+UY#^UaF!a9!bB'Ya1.!ajXa#%olRhD[y=3Dt#Ov5BrHKuMB%!(Rf^Wep~HrJwkiQjKr|~FRg)Ku+D#'!t5~GrF~?rDdV)UY,Z/_7RkuG{<~BrBg,rlsO:235B@bX}|d?a1!#`(6Vyn5@d##Y+jTv|vV~EfIj]uNpn~FRfH7Lq2vb1!a9-978BaU@@=Iz9978BbU}#~AJq0!(@@=Iz8978BaU@@=Iz7~AJQ|}!978BbU}!JvkaK!AdUa21-U#`a+(g/vsRn~Ou!5RPj:rmu9WhOjXuvvNr}:RhAj^v(pyw8unRn[kPr}p|u7vwv]RiSBd;pppzq@qHQa?(b.!a.a`@.|xa(hFv;Wiyj5uuv-7Riw~Cw`fg2WlU978BbU|wOuNBJqG!(P~EfD~CRlQcZ#X,k)u3vWs@u2]ksg;wEx'f@q1_2Wg.j]uNpn~FRfqJv]!15x'h{qG!(@@=IzK~CRl^j6v(us5x4i,#T(2WmY?C2F{1>Kq<aj1!*jTqIsBv=Wld~Cw`fj2Wl[j`v0u*~>RlT=c>Z,k#u3vWs@u2]kq<c1Z+jTqIsBv=Wle~Cw`fn2Wl]dn1#c(a(b^a2!b/bAT(bj!aDa7bu,a_a{c0!2T0g:v>ReD2@G{42@G{5~DpM~<5rc=Bx6i>{RT#RnI@zCx]y]z:2Jv[!zr5Awyk]9]k]dD(Y+X#6Vz.g=wKtgwhaCwgmTWj2Lu,w%_+/[y-B;b^xeg3u3Rj-2@bX{*KrJ<!+'@Wg(g?QRlC@Jv`!%b[zIwsfII}8JQ_@w|kW|=Jv(%!AqcOuNBJvEzh!bYzjLs@wP#(0!oy@>RkdJwMZtc3Dtd@BcG#T'9bWxg2@2Fznd*#Y+;2x'c}w<zizixNgwa#Z'U+!/!a'!a+w~g~z6wcn{Rn}wcnzRn|5Rh%=]nJg5vuRmvNvdRlvcprJu}w*az*a#!%.a.'Bot9qT]kj@Wg'ay2Gzv@Jv`!%b[zEwsfHI}1;ck#Ux`<Cbbx_Lu+w!a&0*!wko*wwo,So,}6Juqxf!E}PigQuyRm`d3(`#8>Rn%:A5B;bZ~%KvhCa!a2!x>k7#Uxb@b{#xaRk7Jw0!)>wwhlShl}6>wwhmShm}6CJvB!.x'hhvj{!!5Bwkhhbaz}x'hivjz~!5Bwkhibaz|xEhTrNu,v-vpD!a%&/)a3a.,%Ro2t[CE{)@3re9b]{%wjo09:rgc:Z&Ro6=<riifuaw&RmoKrNA!%(Ro4>Ro89;Ri`dSaL'UYzxZb)7Rka3xRhT&!,!#^1U}vbaz{>>@=be}yC@:D5bazzKu+A&!}{?ba}y>>@=be}wxBh[t`u~vJvr!%a!a()a,a0a4RoC=]o;Ju(!%RoGRhdwjh`=]oAg>w#Ro?g5vuRo=NvdRl|Ku]C.!&;RoEJvB!%RoORoMBx'h[v+_?w~h`}~5?w~hd~!xKh]oiptu-utv.vp!#%&a30a@a'a+(a/aOp(o~p!RoDJu(!%RoHRhewjha=]oBNvdRl}g>w#Ro@g5vuRo>c[#X']o<CauRoRAd-#Y':RkpauRoQKu]C.!&;RoFJvB!%RoNRoPBx'h]v+_?w~ha}t5?w~he}ue!/UbhYacXaW^Tc&a;b:a-c/#b&aja1(!cL+!bKbt!bmcRc9aIc?8[yW3Dtt94Rg`Jv}!&SiRMzBhEebShEMNuPRe>x7gL#TzuwjirRipc<Z&>on;>z=h-MSh.Mwqczx'a7vj&!>Re4@=ResJt__NuPRi*NuPRi)j]uNr|~FRfzKrJ>_+@Wfy@Wf]2WocKrJ<!+'@Wg%g/QRl@@Jv`!&awRl<wsfFIzgLu(w*!.*&ShBMwvhIRhI9;RhNx1hK'!#Sn]Mx1hK~0!#:2<H~7cNu+w7D*'1ZtW>Rn1~?rOc:Z&Rn2=<rQ<7wjh&=BSnLMc]#X(6Vz)w[b=a!U#9wzgMc3#&(RgMRitRis<x,gKt`ax!&+SioM=BSilMc3#&(RgKRinRimKurB,!&SiQMzBhDebShDM6BJQ!(P~Efx978B2@@=I}WLrJw!!,a*&@G}O@9wkibRid@@x'fKwC!&SlDMSfLMjUv~Q~EfKKv3@a+!(hFv-]mpx/hYZ(C5RiWz<o/MwkhY?So/M@x,gbvfB*&!SgEM:SoeeehFu3:Rgbda(,^TZa)X/7Sg[eb:2RgI~BrMC@wgkc:wwkcRerx3h(uUvK!&*,SnOM4Sh*MArRg;wHRh(x=h;rJvPwI!a4',a'0@Wg&=BSh/Mg>w=Rh=g3w*wwgGRgGcW(X#;Sg}M2Gzk@Jv`!&awRl=wsfGIz`dKZ*T'Y-:RhR7RhQg5u-p`j6v(us5d,#Y+~Awkia?RicOuNBwkibba}Ld6p~tyu_vbAa'a+!a/'a3aEa8a!>Sh,ebJv{!&Sh@ebSaReb9;SgwebNuPRi(NvdRl)NuPRi'hHu^<Rm^Jvv_@Wl(g;u1Si/ebKu'B&!*Sh?eb@Wl'z@aPeb95Si.ebcpputyvjB)!,&a+0a%ShAMWeK@G}C@WfJ9;RhMwvhH9w{ia}ix,hJvRA1(!zAn[MRhHx1hJ~*!#hFv(BSn[MBJQ!(@@=I~'978B2@@=I}2db.Ua<'X}+T#a0XaG2G}E;wkg|wuh!Rh!x,hZu,@)!&So0MVy)C5RiXACJvB!&5RiY5RiZg8w)cG}*T#2@bU}=KsA>(!a.3wkhZba~(x,h^u(A!&(SoCMRhb5Bz=h[eb?w~hb~6x,h_u(A!&(SoDMRhc5Bz=h]eb?w~hc~6e)aA1T#T,^^^c-bMb&blcPaP(a/!0!bA=b5c@a(!bfbrc#2afwmhARnjwchORnp2Wlf3DtsNvdRl-2@wpa<]m0bx(#:awRk2@Jw3!%RfhwpfgRlnKQB%!(G{V@G|'NuuRl6d='T+Y#VyUg<v~Rl~==G|<Jv+'!aYShC}6@B<5?ba~8@Jw3'!g2QRljhLrpWlOd+#Y'g.w'rIg>w*wgj@g-u0Rj@Lu+wT&)ZtUauq]~GrGci&U#F|39:rELrNvj!.%*RhCwunfw~nf~:9;Ri]>wtnhg;wHRnhx3hDs@v~!/+'@Wfr@9RkSNu&Rlo=@<5GzoKs0@_+@Wl+@awRkmJuh!-3d(}pY#qWJvj!%Rm(:Jw3!%Rm,Rm*de&!1U-U#`)Re;@G|.@9Ri82@wjfvRlq=@<5GzpLvOvr!).&2RlF8Rf`C=x!eE{.Jw3_g2QRlkhLrpWlPde(!#U{s,UXa*Ta'[y'g:v>ReS;x0PZ&RnlRnn~HrKJw1}f!=x!eB|2w]aP(#Xa&a*Ta.Ua2a7=]iOd'#Y&Ro&WnWg;u.RiDg6vjRiBNvdRlzhNvj]nYJuW_2Wm3x)kFze{9d])!a.!,Y01!#&aC!a3RndC=ox~BrC@2b^{pg,rlse7x'ksuq!%Rm.E{xidw(wBRmGx9o+)X#wwo-So-}69:Rl4@xSf@a#XZ'X)X,Ta(/ARl8b[xc>RfY:RlI:RfQwlg.ARl:9;Rlwdn'#^XafaQa1X1TaHTa)@b[{zcZ#X'7RkwWg@Ou4ARn&x)kG#{,g7u/RkGdH'U#Y*Vz'Wm&CARm|bx#(A]gUbUzJj9Q~=d,#Y(56H}l978H{U7d,0#U*2>ABb_xZ978BbU{e~AJQ{g!978BbU{hxMh?ad{oUYZ.x1h?{l!#:2<H{mx3n[t{vl!,&a%3Ro(z=iS}6ARnr=Bwsn^wvn`Rnbd`*T}B0!#^X'BG{c9b]{a>>@=be}F?JvS!&BG{d7BG}(Bde#`a1X,Ya@!a'P~=wxf@2bZ}I56B2@@=aybb}08@55B9;5bb}<j3vLv;<Jw3&!>Rfg=ayb^}&OuNBKuLA!)a!P~=x#fD{f2@>==<bbzl?C972@@=Ix^d6rSu,v7w*C(0a)a6#B+a%!sQ[y?3Dt%3[xn~<5rLOu!5p@Ku+D#'!t7~GrP~?rNKvlaya7'!h+v-5qMg=t|cd,U#5AAaa5Abb{S@52B5@a[@52B5Gx[iXueu;d<#`a(!/549C;ag>23ExY5@Dah89b^~689Jv)!~2b[~1Lv'w(%*!a#bX|aPrmawRe]keu7uhv-q6rxu,q`xTo]/a5aU!bNaDXbi!b-!ao!b<bwA!#5@B932:aV2G|:d-)Y#hJrL>RhG<7@C5<H|_=Cau:5aj5@B932:bJ|ng>vIbs)#?C2F|9jPv0w.vISh-MKvUaz(.!9ABbb|[5;5<H|Eg>unwfh;9:4E|YjQsBt|vjx'hYq3!(?C2F|J:2<BaY?C2F|GOu!5x,g|p{ah!-(?C2F|c9:4E|OjXuvvNr}:Rh&i[w*t|cd+U#jJvsu)vsSn~Mkfrmu9p}u7vwv]So!McW#Xa!ax5@A5aY:5;5<H|>kJv~vYrquJu3x4ib#T)2@SmZM?C2F|Bj:rmu9@xPhI(a*a#U#`a3-5Abb|L~@:RhK9:4E|0@52B5G|#C::aY?C2F|-:2<BaY?C2F|.5Jvk!a)javYrquJu3x4ia#T)2@SmYM?C2F|HAxPhH(!a#U#`a*-5Abb|4~@:RhJ9:4E|R@52B5G|F:2<BaY?C2F|Sc^#Xa2j=Qq5CJvB!-g<v{z;hhM?C2F|Zi[vrv{z;hiM?C2F|XKsA>!a)-g<v{z;h[eb?C2F|]i[vrv{z;h]eb?C2F|^iZu.vix,hZq3ah!.(?C2F|QOu!5ShXM:2<BaY?C2F|P", 13494, 2713, 49, 25, 61), k;
+var O = /* #__PURE__ */ D("!}.&u%}'&}*'~!6*)%&,~!J~!J~%L~y<~!R,~~%Lu~~#GD~~#|)1#%}^%}2%+#.##%##%}&%##%'#%##&%#%#'%#&#%#&#'#%%#&#%##%#)%''%&%#%#'%#%%#%%}%%%#%#&(23#%%#&-%0%('1#(##%#'##+%'*.:1}#%#6-+(%'%%#%%%}#L'2351&('%}&/N'(0(/*-%(%%}#'+&T%7.2}#&%&#%#36/5##%&%%#&#%%#))2%%##%&&'0~!#*+&'%1~!%).'3q?&%'1~!.##%6(~!+%%%(Gw'rT~!E#<nA%#jZ~!H%(~!42##~!*31&~!G%U~#)5~#`3~!J~!Z~%]~%Y~%C~!q~!u~#kz~%#~!6'~!D~!U~!?~#T~!c%~!G#'~%7|~!G~!J~!G&~#pb~(Df}#%}*&}#%##%##%##&#-}&'#'&%#.++}%mI,#,@&(}*%}*'%&##&#%##%}&0}#.},U},%}+%}&%}#%##&}B%(}(%}+%)})%##%#&}&%##%&}<%}>%#%&}*%}(%}9%}/%})%}*%}*%}?&}&%}3%}&*#%})%#%#)}#&#-#+*%E%%'%'#%}#*V##&##I}#&&##%&%#&&Qf%%))w/0+&%#(#.%-''''++++7}>%4'',##1,#%#&%##&#'##&#*#9)%&%}#*}%,#+P(%A&%#'&##wSD',9E00#y#@}(+}&%&>~!#~!X}#*}(&&}(&}(,%}%&#+&}#&}I%#%}%)#(},'%#*}4%%#%}(''}#/##(##),%-##%%)#&}(.}&%#&}%%}*&#%},&&}&%}#%*'#%})%}D&}&%}-&}6&#&}-,%}#%})-(~+`~,=?~I9'9%~!,#%})%})%}@%}?%}(~!?~#<~#pP~#BG~#=1#%K+~#?#~%;)~#A~#mF1~#A'~'X%'~#lR~#N~'N~#r~#m#-~#i'?%#'%~#B%##%,%#~#_%#0%~#]732~,w~2+#:&#%&'0%&>%}#>##F+)#%&&#(+_}4&}-%}(&}@&}O7Fdf0@+/v4}&WU##&/0#&'('B#%}.%}'+#%}#%%&#&%#%##+#&#)#6#'#.},%}c%},%#%##%&#&%#&~#>'*-.%##%##%}#%%}%'~#)D1}#%*&~#_%%'(~#S2%'.}#~#=##*'*-%}&'%'##&&~'E%.#&~#M4}%%##&'%#~#O1##%&#'+~#<B%##%%'%+~#;#@%}#&%#&&%#(~#H1}'%'##&&~#?A}&'~#D#%32}'&&&&~#[}'(#%}'~#;C})&}%%#%~#=&%,3}%'(#%%~#^'#&&)#%'~#Y%-~#d-%'~#^%%&#&&&}#~#b~2t*&'~&(~&@~0%~e~3}%*''0})&}+~!9##-}#%-hD*)1fC#%/&/fB#40~!+#)*4~!+~!K'&:~!/*7~!.#~!H~!L':~%x&~!H#~!*~%1~!I#~!+A~#p'~!F~~#-#~,,(~.Z~!V~%;'B'mq-W~!N~%I%#&&#&}#%},%%}'%}+X#%}#&}(%}'%}<%}#%}%%'}'%}:~![)9@~%>~#UA%-%##&~!C%~!-.9:~!1~!-^2/:a~!y,D*J#-5)/4~%23,~#G~!L1~!0X3`~!2+~!!0-~&E~!W~!o,>Y&]~%cZx_&~#O*9#A#'#+I'%#)~!0B*-5A+-((F&*M#)(-7-5+'-3a5Vi~!Y~!?+[)%3),ERHm~!+:D,VG.+)?fB%%*(%)'(#&80%1'8`K8?`+'Z#&O&'H5#*9)A%%5&3))0%39+.*7#()&&*=4@**L)<'_&*+..;(#*+)./&0#3)%')-8(4ixD(&.}%,('aI:,)%,k2231T)I'#/-W7,/'Q#.'Y24+h')37</31&83##&0#),H(?'&?/1##%#&&#%''-%&&&#(&''&#.-'%#%%(,')*'&#&#'##%(%(#%('#&##%%%%('%#%#%%#%#&%##h>w+v<ayvyvcg.uuhKr}g/v|g>u9i[~>g5uI~=RvdwEg;v/g;uk!!TTSx]@RT!U!#!@VBRUU!'UTe-d0c`e&gSdicedFcrdTaqb.kYcAohdYd@a3e+d}dMdtd.aJ#bqcK`dle/e.e'dwdPdodddjbEb}ogd^ofdpduc6j?l%d{drdqc)d7bacOdQ%T#Y)X.sR[yH>6Vyv3[xwLu>vo'!*.[yBacahoj>6Rew3[xqdZa#!a&#^(X-[yG>6Vyu3[xvg3sEr|g.u/Ri9db0T#^(Xa)!-[y;>6Vylg4wKs{JwNZt3@3r=c4Z([xlg;wKt!cpq's@v7A'*a(a+!-a#[y<3Dt?3Dt'>6Vym3[xmg9rxsNJwLZt4~?r?db1T#`-!(Xa,!0[yS>6Vz%NuQs.g4wKtnJwNZtS@3r>c4Z([y%g;wKtrdga8!a(!#&T*Y-Xa#!a0<or[yc3Dtq>6Vz43[y3JwNZtf@3s!Ju}!%Dti:pm3c_%X#tjB5pkd6q!r]u?voC'*-a.a2!0a&a+[yI3DtI3Ds~3DtH>6Vyw3[xx;:s#~<5pKJwNZtE@3r~d`a)!a2T#a.(!+U.X1[yT3Dt`3Dtv>6Vz&3[y&g9rxwzcxstPu.<rAJwLZtT~?r@dZa%!a.&^*Za(/Reu[ya>6Vz23[y1g3sEr}wkg{NuQRg{ci(U#5@b`~,cg#U(2WnH5wugcRh7dX#T(Y,a'Ta!!a,[yZ<]mj>6Vz,3[y+Pv#5ReZKu+=,%!H}7ABwkaS?Rh:BcW(X#<]mrj:ubv/ARekdg%!(!a.*Ta(Y.X1!#sP>Rl*Dt6[y>>6Vyo3Wf*jOvuumvuRgRJuq*!:9<B@bX~3jVv&v@s@5Re[d/rQt{uAvo&a&a*)a2!,0Wf!3Dt0=Bs'>6Re}3[xy~<5s%JwJZt1~Gs)c;&!#2sJkNuXvzq7rxu,Re8dka4!a8(aEZ+a@Y.X1Xa)[yd=Bs(3DtP>6Vz53[y4cX#X&Re:avRe9~<5s&JwJZtQ~Gs*i^rzvdRg+Jv{%!2sbB@bX}kdga,!Za?&^*T1/!a'Dt+[y6>6Vyf3Wf%g/u;s4hGu6?Rh-JvZ,!c%#&RoX54Rivj7uyvf8RgTKvZB%*!2sGh<vu5Rgq<=C::9bb~#dZ#T&Ta6Y.X*Dt>[y93Wf)coZ(T,6VyifluvRgC@95@B@bX~/hFu34cC#T,k/unq8w8Q5RkUklwQuzunq8w8Q5Rk8d/rJu?v8w9)-&!a0a;a&aIWejg3sEr/h1s<DtDJvyZqY5aws3Jvy!&Wei~Hr1:au5@Bag>23E~5c:Z&bX};kKv?w&unuVu5Rjc;>bs)#~@:Rh.=ay<a]C;b`}Vd6s/t{uAvoaxa()!a,a7%-a#a2Dt,[yF2Wo[>6Vyt3[xuNuPRi&NuPwpi#RoWh?vf8Ri%Jv]!%Ri:KvxD!.'2WeAjZu`q9rxu,Re7woeAg-unLq(qA_/*2Wg_g3u5q^9:4E}/jTrxrzv=Wkkd~0UX#^^Xa-a1a5T&a=U1a'*aEa]!a*aPaA-adok[y54Rn>;:p3~Dp5g9rpsFNvZqjg3uJp4~<5p0Pw;5qlJwNZt*@3p1Pw:5p/Ou!5p2JvG'!6Vye=<qnJvh_[xhg3v,Rh3kOwOw-sDuev/Re^dha[a%!%!a+#Ta7)-5TaCaO!aka!a)sf[yb2>Rl!9ARiq5E}Qg=ucRkBE|oJrJ_@Wk~@Wk{JrJ_@Wk|@WkyJrJ_@Wk}@WkzJvO_[y2g-vMRmiKuYC!)&>Ri;>Ri<@3RkNc](X#@9Rk=g5vuRmhKvDB!+'=]meg3u4Rmgd)#Y'Vz3CARmfd`a+!%T'!+#Ta1Ta6TaM-sTDt9[yA9sYd'%Y#s[[xpj:ueunaXRgEjRq,v-vuqdd2'`#6Rev<32@5>:2<E}5xIo9a*X#Y(;5RePJvD_g>vyRgNj8w)v8<wggs:RgXiZt|vjx,hSq3ah!-(~@:Ro/Ou!5RhWj^v(pyw8unRhUdx-UY#^Ua.a3a70!)%UX1TaDa)'omRiRRhE[y:3Dsz=Br,>6Vyj3[xkg6ruwjcqsrPw;5r*Ku]D'Zt-@3r(~?r.i[vwv]dU1a--U#`a4(g/vsRhPOu!5RhLj:rmu9Wo!~@:wdh@g/vsRiTjXuvvNr}:RhBj^v(pyw8unRn]dz1UYa'a+^Y(!aETZalaRY.Ta?a4[yDJw1!#qLsW>6Vyrfzq-pLflpwRe|Js>%!Dt@3Dt&Jvy_[xs~HrnjMuwpsw'RecKu+D#'!t<~Grl~?rjg5u-x,gwp{ah!-(~@:Rg~Ou!5Rh'jXuvvNr}:Rh#cW#X/c;&!#2sLi[v7u7RgpJv)(!iLrxu,Re6j7v@s@5Se[e7d`aW!Za(a`T.a#!a3!&aDa-!9)Dt_=6s+3[x~~DR|h~DS6avhGun5RkZj3w)v-]mkKunB!&*]kb97R|i<ARk<c:Z(6Vy}Juh'!wziMRoS:F|vkLuauJv5vtvQRh1d='T+Y#VyO~DR|jcF#T'7R|g97R|kJv3'!ay<Rj,Jvh&!:ReXcsa6*a+#a#_aIRf9aLRf?c,Z&Rf5Rf7c.Z&Rf;Rf>cQ#%T'p-Rf8Rf=ct#%'(*!,p,Rf4p+Rf6Rf:Rf<d~'Ua%U*^UYa(!a,-!#a4YaTalaEX0a8a<Weo3Dt/3Dsx=Br93Wen~Dr;~<5p<JwNZt2@3p=Pw:5p;Ou!5r3c7&!#:p>3Ds}KvGB)_6Vyk2sM=<r7x'eovA(!hFu1ARf}cV#X&@r5j6rvwQa^Rf3c=Za'wkghJv__g;unRggA53B9=b^}%j6uduo5Jq;!(hIv%2Re`Ou4ARe_e%a#^^^Xa&!a*a2!&a6YaP!*ad!#a:aE/5Rn?[y@>6Vyp;:pE~DrY~<5pBJwNZt8@3pCh=rt3rWPw:5pAJup_[xoNuPpF9c!#'45pD5ARn)d8#X'X*3@rU72s]h>v<<sSjJpqvewOJq/(!hNw'5ReBk0s2u3w/w'5ReE5@Jq.!a+JQ!&WeU23d(#Y&RjG5]jBk!u7w&u0udARjEe#+^^^Ub#!a2/a`Z(agT1!a-a;|@TaG!aS[yV=Re~fow'RguNuPRe?bz#'>RoUWeL>:Cbb|?JwPZtVg6ruRmzJvD'!6Vz(g/vmRh~Jvy_[y(g9voRgyx*cy(#2>Ri2B9b]~9kIw9u7rluJu3Rg]dI#a%UY'@=p%CAx.gQZ&RhwwygtRm{x5g_Z'+ABqR9Woa=Bp&dV#^*Xa'!&@o{g4v]Rk;Jv{!%Rk[wkkiA5RkiwwfUB=x,fUuqC&*!>RfTg8v0RfV~ARfSd;rJsAuAv9wR'ae+/aO!a@aza/a#[yQ@Wg!2Wemg3sEr0JvB_g>uvReWg2v+Re=KupB_+[y!2AbY~-~Hr2AJwD!(h<~El>h<~El?Kun@+_:9b`}Kg-v/Ri3g;vtwyk_9]k_d=&T#*U.6qh@Ab`|K9:H|CJv[!&3Dtex'fDwC%!Rf[9WlMd[(^X,!a%Z06Vz!@WgBg=v~Rgvg,QRe@awd,#Y+jTv|Q~EfWj]uNr|~FRfXdy#Y&^Ua%!aO.!(a)Ua;=!a@aKap!a-,a!Ta]a[rSa]p?[y82sK=Bq~;:p:~<5p8Pw:5p7d'#Y'Wf(;RnRi[u4w&RgJJvG'!6Vyh=<r#ijuuv/sIKuYD'ZtG@3p9~Gr&d2#`(g<vtRgFj`u5w&rqpxRf2CJuY!+:wfnTOu!5Rg}jNs1ucv&RfwJvA!&3@q|BDcC#T,k/unq8w8Q5RkTklwQuzunq8w8Q5Rk9dga#!a'!a=#a0!:+Tb*b@aO.a4!aba8aFJv^}?!VyR~Dr<g;u%Rn.~<5p[x'e`wNZtR@3p]Pw:5pZhNvjBp.woe_g5u-r4JwF!%DtO3:ooc7&!#:p^3DtpLuGw(!+%)Dtk6Vz#2sd=<r8d'#Y([y#<x3gJt`w@!)%}MRiowzikRij=]ilxAf3,U(#B2Rf#g0v-Rm[ck{`U#]giKv3>)!&6Ri154s,KuGB_%@r68r:dJ|t`#X(9<E|u2@H|rx3gJu?w'!+'1Nu7Reg4=H~+9<wxgY95Rm]xLggZ-`(X}U2:Ri4h<uOawRmsJv__5@bb{jbV~3dka#a'a]!,#a+U=a>b6a3b%!/aKa/)!arwve^VyJ;:pR~DpTg3uJpS~<5pOPw;5qmPw:5pNOu!5pQJvG'!6Vyx=<qoJvA!{~Jup!%@qk7Rn/KvyD!}''[xz;>wkh'?Rh,x8gyt`w5D!&),(SgyccRgztJ@3pPB5p#d'(Y#<]mmifubw&RgoJvE&!82s^JvF&!8Rf,ADb]~;x=h'rNu]vK!,%'*0RnORh)4Rh*AqQg-vaRnNg;wHwkh'ba~4cE#Ta*x3gctyw@'!+%RnFRnD<4Rn@hFvK5RnCxWg[#`&a0Ua()`1Rm75Rg[c]%X#qi8Rg^NvdRj>BwzgZauwji7Rm6A4wgg]d1#&(*,.0a#Rm;Rm<Rm=Rm>Rm?Rm@RmARmBe%#^^^Xaea?aC/b+(,!a+a#!a/!>a&Ta<aKbD!2wphBRnk[yPw}hE|.=Br-3Dtm>6Vy~g6urRf.x,hPrNav!%'RnqRo%Ro#Nu;q[Pw;5r+JwNZtM@3r)d'#Y'Weh;xChL#`&RnmRnoKu}>%(!Rne~Bs-;2wjcussJv+'!aYSO}6@B<5?ba~8LrNvj!.%*ROwungw~ng~:9;Ri^>wtnig;wHRnixDh@|(UZ.x1h@|)!#:2<H|*xHn]#-UX'3Ro)z=iT}6ARns=Bwsn_wpnaRncw]aR(#UXa&Ua*a/=]iPd'#Y&Ro'WnXf{QRm2hNvj]nZd`'T~&1`{|`#9b]{}c:'!#Wl{>@=be}]?cl{{U#:5Abb}Jds#^YaF!a*b4a#a3aPa>&Tb!bH!*a_!Eau?/a&RjY<]gj>6Vz*;:pe~DrZg,QRj1JwNZtX@wihspcJvZ&!VyX9WmOJu|!|N2WmHJvh&!]ht~Bpbcn&T(!#RmQ<s7Nu;padH#X'`+WmJ@>RmKCARhnKup=!)&Wf+:RhqNuPpf9c!#'45pd5AwghpARn(Ls@w!%,)!RmP@Wfe<E|IJva!&WmNg8vsRmLd`*.`#Y'Xa!axRn*]hrA8Rhug5s@rXg8u!RmMd8#X'X*3@rV72smdI*#UY&RmICARho~GsgxVgd)Ta'U-Y&Xa!T#RnEWnA@Wffg1uDRi0hFvK5RnBxGnG&#`%owp)@wsf+bX}Ze-*1!a*^^^Ua|!#a.aq&Ya2!a>.a6!a:aO`aJDtL[y`@Wg#>6Vz12@wzoYRoZNuPRi!NuPRhzg=ucRi,@=b`{Yg=ucRi-ACJvB!&Sh[ebSh]ebi`wUuFRm4Jw2_[y0JvB!.<Ju(!&SoG}6Shd}6<Ju(!&SoH}6She}6Kur@._g5vHRieJvx!{L2G{Kx6gd'T#?Rh82Wi5cZ#X(g1w)Rm5dW-Y(Ta#!a)!#aYa=wnfE=su2>>bU{0j9udv:<svj8uQv-7RgHdE%#^'sq9sp=>Bb_{TJv`!&g/r|snj6v(us5d,#Y(56H}[978H}]Jw5!&g1rushJvB!+j;v{u5?zDhd}6}bj;v{u5?zDhe}6}ce*#`(^^^a[aea!=!a6a*aoXb1a.!aAbL!b>,b'aL!aV@Wf|2Wlg3[y/JwNZt^@3piPw:5pgJunZou3@rsJva&!Vy_g<v~Rm#JvG'!6Vz0=<r{Ju{%!:pj@WfsiXuJu3Rm:JvZ&!WfA~Bph@c4Z&Dtwax5rubx(#:awRk1@d,#Y&RfjRfid1#,Y(@Wfp2Wlrg5s@ryKu[@!,'=]ig9wlk?Rk>g5u-rqJvy'!@9RkQcH(T#=>Ri~@<wkj(Wj(KuZB*!&<7rw@9RkRcH(T#=>Ri}@<wkj)Wj)dg(Ta2Xa9X#`-!a*CARhg@@=I}d9x;c~#X%so=<sj>2@@=aybb}XjWv0Q~EfEj3vLv;<d,#Y(56H}`978H}_dgaPaFa'a/!#a3Y0a_a;a|!1(a7-[yE3[xt;:pJNvZrrg3uJrvJwNZt=@3pIh=rt3rxPw:5pGOu!5rpJvG'!6Vys=<rz@c4Z&Dt(ax5rtJvZ!&~BpH@wsfNg-vaRlNci*U#=<wei<F}a5@Jq.!a*JQ!%@qZ23d(#Y&RjH5]jCk!u7w&u0udARjFd/prq=tyvpaEa(a:.!a1aZ(@@=I}:9wpd%=<sX55w_h}@@=I{t=ay<aU@@=I}T=ay<2@@=I})?C9:9au@9Cb]}DP~=x-fAZ(2Wl1=ay<aU@@=I}>5@d##Y+jTv|vV~EfFj]uNpn~FRfGdgaK!Z2&!a8a-Tb({E!acTbM*!a(DtY[yYd'%Y#sl[y*hHvh>Re5x2c{Z}.j4uCvcawRiMd+#X+_x&d!},<5RkX;2Hzw@x,gavfB-!{CcF&T#Roe;RodwWbBg5urRgaKvHC*_6Vz+<4opieuew&Rmq@d]&Y)X,T#X0Rh}<BqP=4qS9:ReMg/ujReNJw0!/<Jui%!bd{kawwnemRelAxUa?a3#*.&UX(Ya+a/RhvRnQ<o}9Wmtd-#Y&RgSRmw9;Rmxay=Rmyg-vaRmuxEhSrNu,v-voC!%(aR.a(a7+1Ro1>Ro5CE{A9b]{@;5x#eO{:g;urRi+KrNA!%(Ro3>Ro79;Ri_Ku@>{;&!x%gX|{KunA_+g5QRj/g3u5Rj#g>uERj%wio/xRhS&!,!#^1U}wba{8>>@=be}qC@:D5ba{7Ku+A&!}x?ba}t>>@=be}se(aA^^^Uat!b0#{pa+awUazbGa#aLb9bgaWac'a5TbS=Br!d1#`%scp_Jvl!#rT>Re0JvX&!VyN=H{Fcm#U&:pY=ReaJv2&!]h0=]nUJvG'!6Vy|=<r%JrM_=]h2@Wlud'#)U'Wf'b]{i=]h/Jvh!&~BpWg=v]RnMx+ny#'Nu;pVwjnu=]nwxJnx,T#`&Reqwjnt=]nvieu9vrRjLLuYwP(#+!th@wih5pX~Gr'g5v/Rh4KunA'!-CARnP@wwiN:Rm_9x'cvw>!|l=<saKvAA!0&3@q}>w^e1bp#&Re2Re3BDx7gH#T|f5H|eKuZ>!%(:qNAH{]Jv6!+3B2B9=b^{X<5<B92:E{ZLvhwA(a;a%!igQuyRmad+#Y}m@3Rh5d8#X'X*:AqUAHzmaxwbh<aXRnVcF}RT#Nw&cj#U(BWnug/vsRntdka)(a3+.Zb7aYYan1!bVa@Xa}[y^@b[{G=H{+hFu73Rj&Pv#5ReQcK%T#sig1v{Rj'Ku+D#'!t]~Grm~?rkKuMB!01d5#`'Vy.ta3Dtu~Hroc8#'{^45s85AwZbP&!#Rn!wghxWn#KvEA!)&2RlA2RlBx:h|#(T,=]j09Wobz>x]z/@awRoTd+#Y(az]hFhCrm4d,#Y+jTv|Q~EfMj]uNr|~FRfOdCa!Xa9_X#@<plJvf!%b`{(9;Rgwc;.!#2x7cw#T|UDb]|T5Ju={(!=@E{&Jv)&!Ab`{'awJvf!~*>>@=be{#KuY>!+&4Ezyi[ugv&RjIdea+T)#UXa&T-T&a!Rh9auRmW=]kLg5vuRn+g3u4Rn-Ow6ARn,hHus5xNk?#UX(U~)/g8v0RkD~AwkkF?Ri.OuNBwkkA?Ri/d|a2`a*^UYa.!aBTZaTa'Xa;!(!2!-a#b2[yC>6Vyq3[xr2Wi?g1rusVh%s?DtF~<5rbJs;%!DtBfswKtCj[uvuSsEu3RgVx3o:u+wN'*Zt;@3rd~Grh~?rfg8w)Lq)qE&-a%!>bI|`jWv0vV~EfCjTv|vV~Ef@j]uNpn~FRfBcK#T']gWNu7x,k7q4ai(0!hHv8<RhmkMu9vrsBuev/RhlCJvB!,g<v{wchh~@:Rhji[vrv{wchi~@:RhkdS&a5UY#Ta!RgPwwiI5BwciI~@:Rh`x'iJvj'!5]iJPu8Bwch]~@:Rhach)U#h3rp]gLh@t|Ax,hTq3ah!-(~@:Ro0Ou!5RhXj^v(pyw8unRhVd|)`,^UYas!a?/a2Z'a^Ta{Tb7Ta(a#!a,Wf&9sZ3DtAadamov=Bqt3[xig8vsRm~>waiL2b`{QJv*_Ouv2qgj<v]v2BqfdR'X*X#Y-@3qr~Gqv~?p6hHv-]glPup5Lq+q?_%*b_{qF{n9b^{rOu4ARhpKvCD!+&~Bqp:5Dbb}nwoiKl&unuTuBv]v+ueunaXRf0=Jvh!0nKufu8v1w&w7q%w&uHrz:Rgnj5w,uxDJq/(!hNw'5ReCk0s2u3w/w'5ReFd>Za&!*UaA=<wkgsRnSJv^!%Refifw3vyRgOKu_B'!,<]gkiiu:w&Rh<=C@a^<B57@2F{[<B5@aW:=3away9A5aW=<B=C@a^<B57@2F{Ie-#`(^^^bCara.b8aza6!/bZ,!adTbnTbOb+aFaS!aAT9@Wf~2Wli3Dtl2@d,#Y&RfnRfmJwJZtN~GqyJva&!VyMg<v~Rm%iXuJu3Rm9Jv[_=]ih9wlkDRkCd1#`(@Wg>2Wls3cH#T(@<Rj*=>Ri|b~'#23s9h<~El.d'#Y&Dtxi^rzvdRl#d*#U%(o|B2s`hJwSaxRmDKv4B&!1:Rmdd5#`'Vx}to~Hq{x'f1v3(!BA5ba|bJv_&!Wfug1v]ReIdO+U/Y#&G}-8wze=Rh{g1v]ReHg/uQRf/by#)ibQwERl/cH#T(@<Rj+=>Ri{cNu+vlax-!(#a0qa9<Rii2;;bU{H;x<i=&X#Rk`<4wwi=C9H~8xAI(Y#<azRi@45wXI<B9;5bb~7dL(X#Xa(+!aL6Vy{g5QqOau:5au2@ay547EzbxOcU(UX-T#Ta#:Cbb|A?wjh/b_|SOw6ARgtihr}u7Rhy<d1#T)X1@@=I|~=ay<2@@=aybb}Sj3vLv;<d,#Y(56H}A978H}@dGpvs@uAu`vcw9*!aFa+ai%(b!aXa8.a?a[ozWey=sU2@G}Nch&U#Rf_WexKu+D#'!t:~Gr`~?r^j]uNr|~FRg*j^psurwJt|RmcKv)@&!)7Rkv~Br[@wxfO:Rl3co#U'6Rezj_q#vIuavjRltwzeyh@vr5JqD0!>aY?C9:9au@9Cb]}9cl#U*5;5<H||jbuus1ucv&Rfvg1v~d/pppzqFr^a--a~!aMat1(hFv;Wiz@@=Izoj5uuv-7Rix~Cw`fk2WlVcZ#X,k)u3vWs@u2]ktg;wEx'fBq(_2Wg/jTv|vV~EfoJv]!15x'hzqG!(P~EfU~CRl_j6v(us5x4i-#T(2WmZ?C2F|d>Kq<aj1!*jTqIsBv=Wl`~Cw`fi2WlWj`v0u*~>RlR=c>Z,k#u3vWs@u2]kr<c1Z+jTqIsBv=Wla~Cw`fm2WlXdmb3!a{(arZa`bkTa%TbQTa-a9+c'!aM!/[yL=Bqug.w'RifhFvyDRj.g>vgwyk^9]k^Jv3_@WfbAARkhJw2_[x|JvB_wkoIRoKwkoJRoLd'(Y#<]gm=<9<H|yd'%_X#skDtb3awwqkgNulRkgdB#^',9:p'hJwSaxRmEBwVb8@4=H|qLu+w50&!)@3qs~?pU>Awwn;;Rn=c:Z'ARn<=<qwKvC@!/&~BqqJv6!&]eVb^z^xRge'/a%+^`#Sge}6<4Rn3=]n0Pw2>Rn8Jw0!&>Rn:>Rn6cY#a7+!a&=<wkaNw~h3z_c5Z{=wjh#=]nLKv^D!&)Vyz=bW|swYb<WetcG#T(2wxa@qVx@gD#Y&b^|V5JwG&!5bb|pg/w&RgD@x=kHs=uAvn!a%%/'+RmSRh694Ro`g-vaRmRhHv-]mlxCcS#`&ba~.5cD#Ta)P~=d,#Y(56H{>978H{Dd_#{2^Y%_+qbbb{6g3sERhsbU{?dfa.,`a(Xa<!aiX#(55RiG54RiHcI#T'WiU3RiVNvdwtfcRlKNvdd,#Y&RlHRlExQgf.1*^T'X#Sgf}6Wn4=]hfPrk>Rn7Jw0!&>Rn5>Rn9Lunw?&a2!,5<oq@@wqfdRlJj5Q~=d,#Y(~ARfcOuN]fdDKw;ay(}i!547E}j?cI#T(@5bV}iCbV}hdv(^^Tb?a40,b##Tbo!a*bR!a<b|a/!aKai!aU[yK=]o^g:v>ReGJwPZtK<7Rh+h<~El,Pv#5ReR@awwxjCg,ulRjDJv6&!]j!z?aQeeg>w=Sh<eeJw;!&axEzOg,Qosc!#*:wkeJ]eJ>x'h-u(!%Ro.w~h.zPdNZ(X,Ya![x{;9ReY;wkgxRiF:x?ap#Y&RmUg<s2Rkod]+UY0TZ'!a&A9sw<=bczLNvuw{gqzNhJwSaxRmCKuLay!#&s_Rf-55b^{uJvZa!!c%#(55Ri654wmiu5RiuawLu,vp!+}^%b_}Y9;wkgxba}o>A9:=b^}zKuh=a''!3awRk3c*'!#aHRk6c+Z&Rk5Rk4Jv)&!awRjSawd9*`#0?C2@EzMj8u<uJ5RmbjQrquJu3x,k>uq@_+=ayb^|W~ARkEOuN]k@7dhzV^X/X&a-#zRzSb`zXcJzTT#2WkVKvDBzW!%FzY9;5bbzWjQrquJu3Jw3%!b`zU=ayb^zQd:#X(T-a!6Vyywxh}=b]{Jg=u1RiAdGp~qHtzv!w(wA+a+a;<!aJaYai'anasb(=azRmV:Cbb{MLq2vb!%')RjuRjrRjtRjqx3jnqCw3!%')Rk(Rk+Rk&Rk)Lq2vb!%')Rj{RjxRjzRjwLq2vb!%')RjsRjpRjfRjex3jcqCw3!%')Rk'Rk*RjkRjl9<CbbzfOu4ARhxLq2vb!%')RjyRjvRjhRjgx=joq*uKvb!%')+-Rk.Rk%Rj~Rk-Rk#Rj}x=jdq*uKvb!%')+-Rk,Rk!Rj|RjmRjjRjidAq&qKs@uAv8Aa.'*-a@a&0!aM@a5[y73Dsy3Ds|3Dt):wxgI2sHJwJZt.~Gqxwsf0ikrzt}Rl0Jvy_[xj~HqzKv_A|D!&WfP8axRoVcf,U#k(v]v+ueunaXRf1Ju}'!g8u#Ri=jQw!sCunLprq>!,')~<5qeGzq9F{W=c##%s5au:5aU3CBE|;d4#X(D!a&6Vygx(b;#(=]ed?C2F{N<capoq2r[a&!aPa9,'Pw;5s:@@=I|,55w_h|@@=IzcP~=x'fCqB_2Wl2>aU@@=I|1OuNBc1Z+jTqIsBv=Wlc~Cw`fl2WlZ~AcTa%!Z+jTqIsBv=Wlb~Cw`fh2WlYk+uNqJsBv=WlSg,u3dca3#UXaMYa)TaB-=cM|7T#<bI}l5@B932:aV2G{BOuNBJq:|M!5Ezt=<B=C@a^<B57@2F{v>cB{/T#=ay<bI{3Jv6!a.6BKq0ah&+!5E}HP~Ef{978BaU@@=Iza<7d#.Y#978BaU@@=IzH~AJq0!(@@=IzG978BaU@@=IzFe,aU*Y&^^^bvJb,b:bFad!a,c2Ta>aL.bo6!a#CbTa'T#Re{2Wlh2@G{yg6t~Ro_NvdRfticuRQRllJv3&!x&c|zs@Jw3!%RflwpfkRlpKuL;%(!Re<@G|C2GzdhIvuBwgjAg-u0RjAKQB%!(GzZ@G|5NuuRl7d='T+Y#Vy[g<v~Rm!==G|>JvA!)@wma=]m1ifuaw&RmnLs@vT'!|/+[y,g:v>ReTJw1!#qX=x!eC{bLu+wT&)ZtZauq_~Graci&U#F|89:r_Lupvq!.)&2RlG8RfaC=x!eF{_h?rpWlmd&'!#X|&]k::xJey#`'T|+<E|&2@H|%dE#(^,g;u.RiEg6vjRiC9xCkA{O|zY#g=ucRmXKs0@!&*@G|m@awRknJuh!,3d(}gY}eJvj!%Rm):Jw3!%Rm+Rm-Ls0w(&!a(a#@b[|6cZ#X'7RkxWgAOu4ARn'dH'U#Y*Vz-Wm'CARm}d]*#a%^a*T'aK!a<9bV{PC=p*Jw4!&SgxcbB5r]idw(wBRmF7xFkt#&`(Rm/Rm8E|!JuY_9:Rl5=wrgr2:bbxd@xXfB(a*#T+!.X0X1Ta/a'T&RlDRfL>RlyARl9b[z[>RfZ:RlL:RfRwlg/ARl;9;RlxKv,A/!%7s69<74=BA5ba{-8Bde#`a<XaKYa1,a'P~=wxfB2bZ}}?C972@@=I}r8@55B9;5bb}G978B2@@=aybb}3j3vLv;<Jw3&!>Rfk=ayb^}4~Ad1#`*@@=aybb{w2@>==<bbz]dx+UY#^UaF!a9!bB'Ya1.!ajXa#%olRhD[y=3Dt#Ov5BrHKuMB%!(Rf^Wep~HrJwkiQjKr|~FRg)Ku+D#'!t5~GrF~?rDdV)UY,Z/_7RkuG{<~BrBg,rlsO:235B@bX}|d?a1!#`(6Vyn5@d##Y+jTv|vV~EfIj]uNpn~FRfH7Lq2vb1!a9-978BaU@@=Iz9978BbU}#~AJq0!(@@=Iz8978BaU@@=Iz7~AJQ|}!978BbU}!JvkaK!AdUa21-U#`a+(g/vsRn~Ou!5RPj:rmu9WhOjXuvvNr}:RhAj^v(pyw8unRn[kPr}p|u7vwv]RiSBd;pppzq@qHQa?(b.!a.a`@.|xa(hFv;Wiyj5uuv-7Riw~Cw`fg2WlU978BbU|wOuNBJqG!(P~EfD~CRlQcZ#X,k)u3vWs@u2]ksg;wEx'f@q1_2Wg.j]uNpn~FRfqJv]!15x'h{qG!(@@=IzK~CRl^j6v(us5x4i,#T(2WmY?C2F{1>Kq<aj1!*jTqIsBv=Wld~Cw`fj2Wl[j`v0u*~>RlT=c>Z,k#u3vWs@u2]kq<c1Z+jTqIsBv=Wle~Cw`fn2Wl]dn1#c(a(b^a2!b/bAT(bj!aDa7bu,a_a{c0!2T0g:v>ReD2@G{42@G{5~DpM~<5rc=Bx6i>{RT#RnI@zCx]y]z:2Jv[!zr5Awyk]9]k]dD(Y+X#6Vz.g=wKtgwhaCwgmTWj2Lu,w%_+/[y-B;b^xeg3u3Rj-2@bX{*KrJ<!+'@Wg(g?QRlC@Jv`!%b[zIwsfII}8JQ_@w|kW|=Jv(%!AqcOuNBJvEzh!bYzjLs@wP#(0!oy@>RkdJwMZtc3Dtd@BcG#T'9bWxg2@2Fznd*#Y+;2x'c}w<zizixNgwa#Z'U+!/!a'!a+w~g~z6wcn{Rn}wcnzRn|5Rh%=]nJg5vuRmvNvdRlvcprJu}w*az*a#!%.a.'Bot9qT]kj@Wg'ay2Gzv@Jv`!%b[zEwsfHI}1;ck#Ux`<Cbbx_Lu+w!a&0*!wko*wwo,So,}6Juqxf!E}PigQuyRm`d3(`#8>Rn%:A5B;bZ~%KvhCa!a2!x>k7#Uxb@b{#xaRk7Jw0!)>wwhlShl}6>wwhmShm}6CJvB!.x'hhvj{!!5Bwkhhbaz}x'hivjz~!5Bwkhibaz|xEhTrNu,v-vpD!a%&/)a3a.,%Ro2t[CE{)@3re9b]{%wjo09:rgc:Z&Ro6=<riifuaw&RmoKrNA!%(Ro4>Ro89;Ri`dSaL'UYzxZb)7Rka3xRhT&!,!#^1U}vbaz{>>@=be}yC@:D5bazzKu+A&!}{?ba}y>>@=be}wxBh[t`u~vJvr!%a!a()a,a0a4RoC=]o;Ju(!%RoGRhdwjh`=]oAg>w#Ro?g5vuRo=NvdRl|Ku]C.!&;RoEJvB!%RoORoMBx'h[v+_?w~h`}~5?w~hd~!xKh]oiptu-utv.vp!#%&a30a@a'a+(a/aOp(o~p!RoDJu(!%RoHRhewjha=]oBNvdRl}g>w#Ro@g5vuRo>c[#X']o<CauRoRAd-#Y':RkpauRoQKu]C.!&;RoFJvB!%RoNRoPBx'h]v+_?w~ha}t5?w~he}ue!/UbhYacXaW^Tc&a;b:a-c/#b&aja1(!cL+!bKbt!bmcRc9aIc?8[yW3Dtt94Rg`Jv}!&SiRMzBhEebShEMNuPRe>x7gL#TzuwjirRipc<Z&>on;>z=h-MSh.Mwqczx'a7vj&!>Re4@=ResJt__NuPRi*NuPRi)j]uNr|~FRfzKrJ>_+@Wfy@Wf]2WocKrJ<!+'@Wg%g/QRl@@Jv`!&awRl<wsfFIzgLu(w*!.*&ShBMwvhIRhI9;RhNx1hK'!#Sn]Mx1hK~0!#:2<H~7cNu+w7D*'1ZtW>Rn1~?rOc:Z&Rn2=<rQ<7wjh&=BSnLMc]#X(6Vz)w[b=a!U#9wzgMc3#&(RgMRitRis<x,gKt`ax!&+SioM=BSilMc3#&(RgKRinRimKurB,!&SiQMzBhDebShDM6BJQ!(P~Efx978B2@@=I}WLrJw!!,a*&@G}O@9wkibRid@@x'fKwC!&SlDMSfLMjUv~Q~EfKKv3@a+!(hFv-]mpx/hYZ(C5RiWz<o/MwkhY?So/M@x,gbvfB*&!SgEM:SoeeehFu3:Rgbda(,^TZa)X/7Sg[eb:2RgI~BrMC@wgkc:wwkcRerx3h(uUvK!&*,SnOM4Sh*MArRg;wHRh(x=h;rJvPwI!a4',a'0@Wg&=BSh/Mg>w=Rh=g3w*wwgGRgGcW(X#;Sg}M2Gzk@Jv`!&awRl=wsfGIz`dKZ*T'Y-:RhR7RhQg5u-p`j6v(us5d,#Y+~Awkia?RicOuNBwkibba}Ld6p~tyu_vbAa'a+!a/'a3aEa8a!>Sh,ebJv{!&Sh@ebSaReb9;SgwebNuPRi(NvdRl)NuPRi'hHu^<Rm^Jvv_@Wl(g;u1Si/ebKu'B&!*Sh?eb@Wl'z@aPeb95Si.ebcpputyvjB)!,&a+0a%ShAMWeK@G}C@WfJ9;RhMwvhH9w{ia}ix,hJvRA1(!zAn[MRhHx1hJ~*!#hFv(BSn[MBJQ!(@@=I~'978B2@@=I}2db.Ua<'X}+T#a0XaG2G}E;wkg|wuh!Rh!x,hZu,@)!&So0MVy)C5RiXACJvB!&5RiY5RiZg8w)cG}*T#2@bU}=KsA>(!a.3wkhZba~(x,h^u(A!&(SoCMRhb5Bz=h[eb?w~hb~6x,h_u(A!&(SoDMRhc5Bz=h]eb?w~hc~6e)aA1T#T,^^^c-bMb&blcPaP(a/!0!bA=b5c@a(!bfbrc#2afwmhARnjwchORnp2Wlf3DtsNvdRl-2@wpa<]m0bx(#:awRk2@Jw3!%RfhwpfgRlnKQB%!(G{V@G|'NuuRl6d='T+Y#VyUg<v~Rl~==G|<Jv+'!aYShC}6@B<5?ba~8@Jw3'!g2QRljhLrpWlOd+#Y'g.w'rIg>w*wgj@g-u0Rj@Lu+wT&)ZtUauq]~GrGci&U#F|39:rELrNvj!.%*RhCwunfw~nf~:9;Ri]>wtnhg;wHRnhx3hDs@v~!/+'@Wfr@9RkSNu&Rlo=@<5GzoKs0@_+@Wl+@awRkmJuh!-3d(}pY#qWJvj!%Rm(:Jw3!%Rm,Rm*de&!1U-U#`)Re;@G|.@9Ri82@wjfvRlq=@<5GzpLvOvr!).&2RlF8Rf`C=x!eE{.Jw3_g2QRlkhLrpWlPde(!#U{s,UXa*Ta'[y'g:v>ReS;x0PZ&RnlRnn~HrKJw1}f!=x!eB|2w]aP(#Xa&a*Ta.Ua2a7=]iOd'#Y&Ro&WnWg;u.RiDg6vjRiBNvdRlzhNvj]nYJuW_2Wm3x)kFze{9d])!a.!,Y01!#&aC!a3RndC=ox~BrC@2b^{pg,rlse7x'ksuq!%Rm.E{xidw(wBRmGx9o+)X#wwo-So-}69:Rl4@xSf@a#XZ'X)X,Ta(/ARl8b[xc>RfY:RlI:RfQwlg.ARl:9;Rlwdn'#^XafaQa1X1TaHTa)@b[{zcZ#X'7RkwWg@Ou4ARn&x)kG#{,g7u/RkGdH'U#Y*Vz'Wm&CARm|bx#(A]gUbUzJj9Q~=d,#Y(56H}l978H{U7d,0#U*2>ABb_xZ978BbU{e~AJQ{g!978BbU{hxMh?ad{oUYZ.x1h?{l!#:2<H{mx3n[t{vl!,&a%3Ro(z=iS}6ARnr=Bwsn^wvn`Rnbd`*T}B0!#^X'BG{c9b]{a>>@=be}F?JvS!&BG{d7BG}(Bde#`a1X,Ya@!a'P~=wxf@2bZ}I56B2@@=aybb}08@55B9;5bb}<j3vLv;<Jw3&!>Rfg=ayb^}&OuNBKuLA!)a!P~=x#fD{f2@>==<bbzl?C972@@=Ix^d6rSu,v7w*C(0a)a6#B+a%!sQ[y?3Dt%3[xn~<5rLOu!5p@Ku+D#'!t7~GrP~?rNKvlaya7'!h+v-5qMg=t|cd,U#5AAaa5Abb{S@52B5@a[@52B5Gx[iXueu;d<#`a(!/549C;ag>23ExY5@Dah89b^~689Jv)!~2b[~1Lv'w(%*!a#bX|aPrmawRe]keu7uhv-q6rxu,q`xTo]/a5aU!bNaDXbi!b-!ao!b<bwA!#5@B932:aV2G|:d-)Y#hJrL>RhG<7@C5<H|_=Cau:5aj5@B932:bJ|ng>vIbs)#?C2F|9jPv0w.vISh-MKvUaz(.!9ABbb|[5;5<H|Eg>unwfh;9:4E|YjQsBt|vjx'hYq3!(?C2F|J:2<BaY?C2F|GOu!5x,g|p{ah!-(?C2F|c9:4E|OjXuvvNr}:Rh&i[w*t|cd+U#jJvsu)vsSn~Mkfrmu9p}u7vwv]So!McW#Xa!ax5@A5aY:5;5<H|>kJv~vYrquJu3x4ib#T)2@SmZM?C2F|Bj:rmu9@xPhI(a*a#U#`a3-5Abb|L~@:RhK9:4E|0@52B5G|#C::aY?C2F|-:2<BaY?C2F|.5Jvk!a)javYrquJu3x4ia#T)2@SmYM?C2F|HAxPhH(!a#U#`a*-5Abb|4~@:RhJ9:4E|R@52B5G|F:2<BaY?C2F|Sc^#Xa2j=Qq5CJvB!-g<v{z;hhM?C2F|Zi[vrv{z;hiM?C2F|XKsA>!a)-g<v{z;h[eb?C2F|]i[vrv{z;h]eb?C2F|^iZu.vix,hZq3ah!.(?C2F|QOu!5ShXM:2<BaY?C2F|P", 13494, 2713, 49, 25, 61), k;
 (function(e) {
 	e[e.VALUE_LENGTH = 49152] = "VALUE_LENGTH", e[e.FLAG13 = 8192] = "FLAG13", e[e.BRANCH_LENGTH = 8064] = "BRANCH_LENGTH", e[e.JUMP_TABLE = 127] = "JUMP_TABLE", e[e.VALUE_MASK = 8191] = "VALUE_MASK";
 })(k ||= {});
@@ -315,32 +315,32 @@ var A;
 (function(e) {
 	e[e.AMP = 38] = "AMP", e[e.NUM = 35] = "NUM", e[e.SEMI = 59] = "SEMI", e[e.EQUALS = 61] = "EQUALS", e[e.ZERO = 48] = "ZERO", e[e.NINE = 57] = "NINE", e[e.LOWER_A = 97] = "LOWER_A", e[e.LOWER_X = 120] = "LOWER_X";
 })(A ||= {});
-var se = 32, j = 21, ce = 2097151, le = 2047, ue = 0;
-function M(e) {
-	let t = e >>> j;
-	return t === le ? ue : t;
+var j = 32, se = 21, ce = 2097151, M = 2047, le = 0;
+function ue(e) {
+	let t = e >>> se;
+	return t === M ? le : t;
 }
-function de(e) {
+function N(e) {
 	return e - A.ZERO >>> 0 <= 9;
 }
+function de(e) {
+	return (e | j) - A.LOWER_A >>> 0 <= 5;
+}
 function fe(e) {
-	return (e | se) - A.LOWER_A >>> 0 <= 5;
+	return (e | j) - A.LOWER_A >>> 0 <= 25;
 }
 function pe(e) {
-	return (e | se) - A.LOWER_A >>> 0 <= 25;
+	return e === A.EQUALS || fe(e) || N(e);
 }
-function me(e) {
-	return e === A.EQUALS || pe(e) || de(e);
-}
-var he;
+var me;
 (function(e) {
 	e[e.EntityStart = 0] = "EntityStart", e[e.NumericStart = 1] = "NumericStart", e[e.NumericDecimal = 2] = "NumericDecimal", e[e.NumericHex = 3] = "NumericHex", e[e.NamedEntity = 4] = "NamedEntity";
-})(he ||= {});
-var ge;
+})(me ||= {});
+var he;
 (function(e) {
 	e[e.Legacy = 0] = "Legacy", e[e.Strict = 1] = "Strict", e[e.Attribute = 2] = "Attribute";
-})(ge ||= {});
-function _e(e, t, n, r) {
+})(he ||= {});
+function ge(e, t, n, r) {
 	let i = (t & k.BRANCH_LENGTH) >> 7, a = t & k.JUMP_TABLE;
 	if (a) {
 		if (i === 0) return r === a ? n : -1;
@@ -358,15 +358,15 @@ function _e(e, t, n, r) {
 	}
 	return -1;
 }
-function ve(e, t, n) {
+function _e(e, t, n) {
 	return n === 1 ? String.fromCharCode(e[t] & k.VALUE_MASK) : n === 2 ? String.fromCharCode(e[t + 1]) : String.fromCharCode(e[t + 1], e[t + 2]);
 }
-function ye(e, t, n) {
+function ve(e, t, n) {
 	let r = t + 1, i = 0, a = r;
-	if (r < n && (e.charCodeAt(r) | se) === A.LOWER_X) for (r += 1, a = r; r < n;) {
+	if (r < n && (e.charCodeAt(r) | j) === A.LOWER_X) for (r += 1, a = r; r < n;) {
 		let t = e.charCodeAt(r);
-		if (de(t)) i = i * 16 + (t - A.ZERO);
-		else if (fe(t)) i = i * 16 + ((t | se) - A.LOWER_A + 10);
+		if (N(t)) i = i * 16 + (t - A.ZERO);
+		else if (de(t)) i = i * 16 + ((t | j) - A.LOWER_A + 10);
 		else break;
 		r += 1;
 	}
@@ -378,18 +378,18 @@ function ye(e, t, n) {
 	if (r === a) return 0;
 	r < n && e.charCodeAt(r) === A.SEMI && (r += 1), i > 1114111 && (i = 1114112);
 	let o = r - t;
-	return o >= le && (ue = o, o = le), o << j | i;
+	return o >= M && (le = o, o = M), o << se | i;
 }
-function be(e, t, n) {
-	let r = oe, i = e.indexOf("&");
+function ye(e, t, n) {
+	let r = O, i = e.indexOf("&");
 	if (i < 0) return e;
 	let a = e.length, o = 0, s = "", c = r[0], l = c & k.JUMP_TABLE, u = (c & k.BRANCH_LENGTH) >> 7;
 	do {
 		let c = i + 1, d = e.charCodeAt(c), f, p;
 		if (d === A.NUM) {
-			let n = ye(e, c, a);
-			f = M(n), t && f > 0 && e.charCodeAt(c + f - 1) !== A.SEMI && (f = 0), p = f === 0 ? "" : E(n & ce);
-		} else if (pe(d)) {
+			let n = ve(e, c, a);
+			f = ue(n), t && f > 0 && e.charCodeAt(c + f - 1) !== A.SEMI && (f = 0), p = f === 0 ? "" : oe(n & ce);
+		} else if (fe(d)) {
 			f = 0, p = "";
 			let n = d - l, i;
 			if (n >>> 0 < u) {
@@ -432,33 +432,33 @@ function be(e, t, n) {
 				let n = m >>> 14, l = e.charCodeAt(h);
 				if (n !== 0) {
 					if (l === A.SEMI) {
-						f = h - c + 1, p = n === 1 ? String.fromCharCode(m & k.VALUE_MASK) : ve(r, i, n);
+						f = h - c + 1, p = n === 1 ? String.fromCharCode(m & k.VALUE_MASK) : _e(r, i, n);
 						break;
 					}
 					if (!t && (m & k.FLAG13) === 0 && (f = h - c, o = i, s = n), n === 1) break;
 				}
-				let u = _e(r, m, i + (n || 1), l);
+				let u = ge(r, m, i + (n || 1), l);
 				if (u < 0) break;
 				i = u, m = r[i], h += 1;
 			}
 			if (p === "") {
 				let e = m >>> 14;
-				e !== 0 && !t && (m & k.FLAG13) === 0 && (f = h - c, o = i, s = e), f > 0 && (p = ve(r, o, s));
+				e !== 0 && !t && (m & k.FLAG13) === 0 && (f = h - c, o = i, s = e), f > 0 && (p = _e(r, o, s));
 			}
 		} else f = 0, p = "";
-		f === 0 || n && d !== A.NUM && e.charCodeAt(c + f - 1) !== A.SEMI && c + f < a && me(e.charCodeAt(c + f)) ? i = c : (o < i && (s += e.slice(o, i)), s += p, i = o = c + f), e.charCodeAt(i) !== A.AMP && (i = e.indexOf("&", i));
+		f === 0 || n && d !== A.NUM && e.charCodeAt(c + f - 1) !== A.SEMI && c + f < a && pe(e.charCodeAt(c + f)) ? i = c : (o < i && (s += e.slice(o, i)), s += p, i = o = c + f), e.charCodeAt(i) !== A.AMP && (i = e.indexOf("&", i));
 	} while (i >= 0);
 	return s + e.slice(o);
 }
-function xe(e) {
-	return be(e, !0, !1);
+function be(e) {
+	return ye(e, !0, !1);
 }
 // ui/node_modules/linkify-it/build/index.mjs
-var Se = class {
+var xe = class {
 	src_Any = C.source;
-	src_Cc = ee.source;
+	src_Cc = w.source;
 	src_Z = re.source;
-	src_P = ne.source;
+	src_P = te.source;
 	src_ZPCc = [
 		this.src_Z,
 		this.src_P,
@@ -584,7 +584,7 @@ var Se = class {
 	get_schema_at_start() {
 		return this.cache.schema_at_start ??= RegExp(`^${this.get_schema_search().source}`, "i");
 	}
-}, Ce = {
+}, Se = {
 	validate: (e, t, n) => {
 		let r = n.re.get_http_validator();
 		r.lastIndex = t;
@@ -592,10 +592,10 @@ var Se = class {
 		return i ? i[0].length : 0;
 	},
 	normalize: (e, t) => t.normalize(e)
-}, we = {
-	"http:": Ce,
-	"https:": Ce,
-	"ftp:": Ce,
+}, Ce = {
+	"http:": Se,
+	"https:": Se,
+	"ftp:": Se,
 	"//": {
 		validate: function(e, t, n) {
 			let r = n.re.get_relative_proto_validator();
@@ -614,23 +614,23 @@ var Se = class {
 		},
 		normalize: (e, t) => t.normalize(e)
 	}
-}, Te = "a:cdefgilmnoqrstuwxz|b:abdefghijmnorstvwyz|c:acdfghiklmnoruvwxyz|d:ejkmoz|e:cegrstu|f:ijkmor|g:abdefghilmnpqrstuwy|h:kmnrtu|i:delmnoqrst|j:emop|k:eghimnprwyz|l:abcikrstuvy|m:acdeghklmnopqrstuvwxyz|n:acefgilopruz|o:m|p:aefghklmnrstwy|q:a|r:eosuw|s:abcdeghijklmnortuvxyz|t:cdfghjklmnortvwz|u:agksyz|v:aceginu|w:fs|y:et|z:amw", Ee = "biz|com|edu|gov|net|org|pro|web|xxx|aero|asia|coop|info|museum|name|shop|рф";
-function De() {
-	let e = Ee.split("|");
-	return Te.split("|").forEach((t) => {
+}, we = "a:cdefgilmnoqrstuwxz|b:abdefghijmnorstvwyz|c:acdfghiklmnoruvwxyz|d:ejkmoz|e:cegrstu|f:ijkmor|g:abdefghilmnpqrstuwy|h:kmnrtu|i:delmnoqrst|j:emop|k:eghimnprwyz|l:abcikrstuvy|m:acdeghklmnopqrstuvwxyz|n:acefgilopruz|o:m|p:aefghklmnrstwy|q:a|r:eosuw|s:abcdeghijklmnortuvxyz|t:cdfghjklmnortvwz|u:agksyz|v:aceginu|w:fs|y:et|z:amw", Te = "biz|com|edu|gov|net|org|pro|web|xxx|aero|asia|coop|info|museum|name|shop|рф";
+function Ee() {
+	let e = Te.split("|");
+	return we.split("|").forEach((t) => {
 		let n = t.indexOf(":"), r = t.slice(0, n);
 		for (let i of t.slice(n + 1)) e.push(r + i);
 	}), e;
 }
-var N = {
+var De = {
 	fuzzyLink: !1,
 	fuzzyEmail: !0,
 	fuzzyIP: !1,
 	"---": !1,
-	tlds: De(),
+	tlds: Ee(),
 	urlAuth: !1,
 	maxLength: 1e4
-}, Oe = class {
+}, P = class {
 	schema;
 	index;
 	lastIndex;
@@ -641,16 +641,16 @@ var N = {
 		let i = e.slice(n, r);
 		this.schema = t.toLowerCase(), this.index = n, this.lastIndex = r, this.raw = i, this.text = i, this.url = i;
 	}
-}, ke = class {
+}, Oe = class {
 	__opts__;
 	__schemas__;
 	re;
 	constructor(e = {}) {
 		let { rebuilder: t, ...n } = e;
 		this.__opts__ = {
-			...N,
+			...De,
 			...n
-		}, this.__schemas__ = { ...we }, this.re = t || new Se(), this.re.set({
+		}, this.__schemas__ = { ...Ce }, this.re = t || new xe(), this.re.set({
 			...this.__opts__,
 			schema_names: Object.keys(this.__schemas__)
 		});
@@ -766,7 +766,7 @@ var N = {
 			let g = h;
 			if ((!g || s && (s.index < g.index || s.index === g.index && s.lastIndex > g.lastIndex)) && (g = s), (!g || o && (o.index < g.index || o.index === g.index && o.lastIndex > g.lastIndex)) && (g = o), !g) break;
 			g === s ? s = void 0 : g === o && (o = void 0);
-			let _ = new Oe(e, g.schema, g.index, g.lastIndex);
+			let _ = new P(e, g.schema, g.index, g.lastIndex);
 			_.schema ? this.__schemas__[_.schema].normalize(_, this) : this.normalize(_), t.push(_), f = g.lastIndex;
 		}
 		return t.length ? t : null;
@@ -777,7 +777,7 @@ var N = {
 		if (!t) return null;
 		let n = this.testSchemaAt(e, t[2], t[0].length);
 		if (!n) return null;
-		let r = new Oe(e, t[2], t.index + t[1].length, t.index + t[0].length + n);
+		let r = new P(e, t[2], t.index + t[1].length, t.index + t[0].length + n);
 		return this.__schemas__[r.schema].normalize(r, this), r;
 	}
 	tlds(e, t = !1) {
@@ -789,26 +789,26 @@ var N = {
 	normalize(e) {
 		e.schema || (e.url = `http://${e.url}`), e.schema === "mailto:" && !/^mailto:/i.test(e.url) && (e.url = `mailto:${e.url}`);
 	}
-}, P = 2147483647, F = 36, Ae = 1, je = 26, Me = 38, Ne = 700, Pe = 72, Fe = 128, Ie = "-", I = /^xn--/, Le = /[^\0-\x7F]/, Re = /[\x2E\u3002\uFF0E\uFF61]/g, ze = {
+}, F = 2147483647, I = 36, ke = 1, Ae = 26, je = 38, Me = 700, Ne = 72, Pe = 128, Fe = "-", Ie = /^xn--/, L = /[^\0-\x7F]/, Le = /[\x2E\u3002\uFF0E\uFF61]/g, Re = {
 	overflow: "Overflow: input needs wider integers to process",
 	"not-basic": "Illegal input >= 0x80 (not a basic code point)",
 	"invalid-input": "Invalid input"
-}, Be = 35, L = Math.floor, Ve = String.fromCharCode;
-function R(e) {
-	throw RangeError(ze[e]);
+}, ze = 35, R = Math.floor, z = String.fromCharCode;
+function B(e) {
+	throw RangeError(Re[e]);
 }
-function z(e, t) {
+function Be(e, t) {
 	let n = [], r = e.length;
 	for (; r--;) n[r] = t(e[r]);
 	return n;
 }
-function He(e, t) {
+function V(e, t) {
 	let n = e.split("@"), r = "";
-	n.length > 1 && (r = n[0] + "@", e = n[1]), e = e.replace(Re, ".");
-	let i = z(e.split("."), t).join(".");
+	n.length > 1 && (r = n[0] + "@", e = n[1]), e = e.replace(Le, ".");
+	let i = Be(e.split("."), t).join(".");
 	return r + i;
 }
-function B(e) {
+function Ve(e) {
 	let t = [], n = 0, r = e.length;
 	for (; n < r;) {
 		let i = e.charCodeAt(n++);
@@ -819,113 +819,113 @@ function B(e) {
 	}
 	return t;
 }
-var Ue = (e) => String.fromCodePoint(...e), We = function(e) {
-	return e >= 48 && e < 58 ? 26 + (e - 48) : e >= 65 && e < 91 ? e - 65 : e >= 97 && e < 123 ? e - 97 : F;
-}, Ge = function(e, t) {
+var H = (e) => String.fromCodePoint(...e), He = function(e) {
+	return e >= 48 && e < 58 ? 26 + (e - 48) : e >= 65 && e < 91 ? e - 65 : e >= 97 && e < 123 ? e - 97 : I;
+}, Ue = function(e, t) {
 	return e + 22 + 75 * (e < 26) - ((t != 0) << 5);
-}, V = function(e, t, n) {
+}, We = function(e, t, n) {
 	let r = 0;
-	for (e = n ? L(e / Ne) : e >> 1, e += L(e / t); e > 455; r += F) e = L(e / Be);
-	return L(r + 36 * e / (e + Me));
-}, Ke = function(e) {
-	let t = [], n = e.length, r = 0, i = Fe, a = Pe, o = e.lastIndexOf(Ie);
+	for (e = n ? R(e / Me) : e >> 1, e += R(e / t); e > 455; r += I) e = R(e / ze);
+	return R(r + 36 * e / (e + je));
+}, U = function(e) {
+	let t = [], n = e.length, r = 0, i = Pe, a = Ne, o = e.lastIndexOf(Fe);
 	o < 0 && (o = 0);
-	for (let n = 0; n < o; ++n) e.charCodeAt(n) >= 128 && R("not-basic"), t.push(e.charCodeAt(n));
+	for (let n = 0; n < o; ++n) e.charCodeAt(n) >= 128 && B("not-basic"), t.push(e.charCodeAt(n));
 	for (let s = o > 0 ? o + 1 : 0; s < n;) {
 		let o = r;
-		for (let t = 1, i = F;; i += F) {
-			s >= n && R("invalid-input");
-			let o = We(e.charCodeAt(s++));
-			o >= F && R("invalid-input"), o > L((P - r) / t) && R("overflow"), r += o * t;
-			let c = i <= a ? Ae : i >= a + je ? je : i - a;
+		for (let t = 1, i = I;; i += I) {
+			s >= n && B("invalid-input");
+			let o = He(e.charCodeAt(s++));
+			o >= I && B("invalid-input"), o > R((F - r) / t) && B("overflow"), r += o * t;
+			let c = i <= a ? ke : i >= a + Ae ? Ae : i - a;
 			if (o < c) break;
-			let l = F - c;
-			t > L(P / l) && R("overflow"), t *= l;
+			let l = I - c;
+			t > R(F / l) && B("overflow"), t *= l;
 		}
 		let c = t.length + 1;
-		a = V(r - o, c, o == 0), L(r / c) > P - i && R("overflow"), i += L(r / c), r %= c, t.splice(r++, 0, i);
+		a = We(r - o, c, o == 0), R(r / c) > F - i && B("overflow"), i += R(r / c), r %= c, t.splice(r++, 0, i);
 	}
 	return String.fromCodePoint(...t);
-}, qe = function(e) {
+}, Ge = function(e) {
 	let t = [];
-	e = B(e);
-	let n = e.length, r = Fe, i = 0, a = Pe;
-	for (let n of e) n < 128 && t.push(Ve(n));
+	e = Ve(e);
+	let n = e.length, r = Pe, i = 0, a = Ne;
+	for (let n of e) n < 128 && t.push(z(n));
 	let o = t.length, s = o;
-	for (o && t.push(Ie); s < n;) {
-		let n = P;
+	for (o && t.push(Fe); s < n;) {
+		let n = F;
 		for (let t of e) t >= r && t < n && (n = t);
 		let c = s + 1;
-		n - r > L((P - i) / c) && R("overflow"), i += (n - r) * c, r = n;
-		for (let n of e) if (n < r && ++i > P && R("overflow"), n === r) {
+		n - r > R((F - i) / c) && B("overflow"), i += (n - r) * c, r = n;
+		for (let n of e) if (n < r && ++i > F && B("overflow"), n === r) {
 			let e = i;
-			for (let n = F;; n += F) {
-				let r = n <= a ? Ae : n >= a + je ? je : n - a;
+			for (let n = I;; n += I) {
+				let r = n <= a ? ke : n >= a + Ae ? Ae : n - a;
 				if (e < r) break;
-				let i = e - r, o = F - r;
-				t.push(Ve(Ge(r + i % o, 0))), e = L(i / o);
+				let i = e - r, o = I - r;
+				t.push(z(Ue(r + i % o, 0))), e = R(i / o);
 			}
-			t.push(Ve(Ge(e, 0))), a = V(i, c, s === o), i = 0, ++s;
+			t.push(z(Ue(e, 0))), a = We(i, c, s === o), i = 0, ++s;
 		}
 		++i, ++r;
 	}
 	return t.join("");
-}, Je = {
+}, Ke = {
 	version: "2.3.1",
 	ucs2: {
-		decode: B,
-		encode: Ue
+		decode: Ve,
+		encode: H
 	},
-	decode: Ke,
-	encode: qe,
+	decode: U,
+	encode: Ge,
 	toASCII: function(e) {
-		return He(e, function(e) {
-			return Le.test(e) ? "xn--" + qe(e) : e;
+		return V(e, function(e) {
+			return L.test(e) ? "xn--" + Ge(e) : e;
 		});
 	},
 	toUnicode: function(e) {
-		return He(e, function(e) {
-			return I.test(e) ? Ke(e.slice(4).toLowerCase()) : e;
+		return V(e, function(e) {
+			return Ie.test(e) ? U(e.slice(4).toLowerCase()) : e;
 		});
 	}
-}, H = Object.defineProperty, Ye = (e, t) => {
+}, qe = Object.defineProperty, Je = (e, t) => {
 	let n = {};
-	for (var r in e) H(n, r, {
+	for (var r in e) qe(n, r, {
 		get: e[r],
 		enumerable: !0
 	});
-	return t || H(n, Symbol.toStringTag, { value: "Module" }), n;
-}, Xe = /* @__PURE__ */ Ye({
-	arrayReplaceAt: () => Qe,
-	asciiTrim: () => _t,
-	callable: () => Ze,
-	escapeHtml: () => G,
-	escapeRE: () => ut,
-	fromCodePoint: () => U,
-	isMdAsciiPunct: () => mt,
-	isPunctChar: () => ft,
-	isPunctCharCode: () => pt,
-	isSpace: () => K,
-	isValidEntityCode: () => $e,
-	isWhiteSpace: () => dt,
-	lib: () => vt,
-	normalizeReference: () => ht,
-	unescapeAll: () => W,
-	unescapeMd: () => it
+	return t || qe(n, Symbol.toStringTag, { value: "Module" }), n;
+}, Ye = /* @__PURE__ */ Je({
+	arrayReplaceAt: () => Xe,
+	asciiTrim: () => ht,
+	callable: () => W,
+	escapeHtml: () => q,
+	escapeRE: () => ct,
+	fromCodePoint: () => Qe,
+	isMdAsciiPunct: () => ft,
+	isPunctChar: () => ut,
+	isPunctCharCode: () => dt,
+	isSpace: () => J,
+	isValidEntityCode: () => Ze,
+	isWhiteSpace: () => lt,
+	lib: () => gt,
+	normalizeReference: () => pt,
+	unescapeAll: () => K,
+	unescapeMd: () => nt
 });
-function Ze(e) {
+function W(e) {
 	let t = function(...n) {
 		return Reflect.construct(e, n, new.target && new.target !== t ? new.target : e);
 	};
 	return Object.defineProperty(t, "name", { value: e.name }), Object.setPrototypeOf(t, e), t.prototype = e.prototype, t;
 }
-function Qe(e, t, n) {
+function Xe(e, t, n) {
 	return [].concat(e.slice(0, t), n, e.slice(t + 1));
 }
-function $e(e) {
+function Ze(e) {
 	return !(e >= 55296 && e <= 57343 || e >= 64976 && e <= 65007 || (e & 65535) == 65535 || (e & 65535) == 65534 || e >= 0 && e <= 8 || e === 11 || e >= 14 && e <= 31 || e >= 127 && e <= 159 || e > 1114111);
 }
-function U(e) {
+function Qe(e) {
 	if (e > 65535) {
 		e -= 65536;
 		let t = 55296 + (e >> 10), n = 56320 + (e & 1023);
@@ -933,47 +933,47 @@ function U(e) {
 	}
 	return String.fromCharCode(e);
 }
-var et = /\\([!"#$%&'()*+,\-./:;<=>?@[\\\]^_`{|}~])/g, tt = RegExp(`${et.source}|&([a-z#][a-z0-9]{1,31});`, "gi"), nt = /^#((?:x[a-f0-9]{1,8}|[0-9]{1,8}))$/i;
-function rt(e, t) {
-	if (t.charCodeAt(0) === 35 && nt.test(t)) {
+var G = /\\([!"#$%&'()*+,\-./:;<=>?@[\\\]^_`{|}~])/g, $e = RegExp(`${G.source}|&([a-z#][a-z0-9]{1,31});`, "gi"), et = /^#((?:x[a-f0-9]{1,8}|[0-9]{1,8}))$/i;
+function tt(e, t) {
+	if (t.charCodeAt(0) === 35 && et.test(t)) {
 		let n = t[1].toLowerCase() === "x" ? parseInt(t.slice(2), 16) : parseInt(t.slice(1), 10);
-		return $e(n) ? U(n) : e;
+		return Ze(n) ? Qe(n) : e;
 	}
-	let n = xe(e);
+	let n = be(e);
 	return n === e ? e : n;
 }
-function it(e) {
-	return e.indexOf("\\") < 0 ? e : e.replace(et, "$1");
+function nt(e) {
+	return e.indexOf("\\") < 0 ? e : e.replace(G, "$1");
 }
-function W(e) {
-	return e.indexOf("\\") < 0 && e.indexOf("&") < 0 ? e : e.replace(tt, function(e, t, n) {
-		return t || rt(e, n);
+function K(e) {
+	return e.indexOf("\\") < 0 && e.indexOf("&") < 0 ? e : e.replace($e, function(e, t, n) {
+		return t || tt(e, n);
 	});
 }
-var at = /[&<>"]/, ot = /[&<>"]/g, st = {
+var rt = /[&<>"]/, it = /[&<>"]/g, at = {
 	"&": "&amp;",
 	"<": "&lt;",
 	">": "&gt;",
 	"\"": "&quot;"
 };
+function ot(e) {
+	return at[e];
+}
+function q(e) {
+	return rt.test(e) ? e.replace(it, ot) : e;
+}
+var st = /[.?*+^$[\]\\(){}|-]/g;
 function ct(e) {
-	return st[e];
+	return e.replace(st, "\\$&");
 }
-function G(e) {
-	return at.test(e) ? e.replace(ot, ct) : e;
-}
-var lt = /[.?*+^$[\]\\(){}|-]/g;
-function ut(e) {
-	return e.replace(lt, "\\$&");
-}
-function K(e) {
+function J(e) {
 	switch (e) {
 		case 9:
 		case 32: return !0;
 	}
 	return !1;
 }
-function dt(e) {
+function lt(e) {
 	if (e >= 8192 && e <= 8202) return !0;
 	switch (e) {
 		case 9:
@@ -990,13 +990,13 @@ function dt(e) {
 	}
 	return !1;
 }
+function ut(e) {
+	return te.test(e) || ne.test(e);
+}
+function dt(e) {
+	return ut(Qe(e));
+}
 function ft(e) {
-	return ne.test(e) || w.test(e);
-}
-function pt(e) {
-	return ft(U(e));
-}
-function mt(e) {
 	switch (e) {
 		case 33:
 		case 34:
@@ -1033,24 +1033,24 @@ function mt(e) {
 		default: return !1;
 	}
 }
-function ht(e) {
+function pt(e) {
 	return e = e.trim().replace(/\s+/g, " "), e.toLowerCase().toUpperCase();
 }
-function gt(e) {
+function mt(e) {
 	return e === 32 || e === 9 || e === 10 || e === 13;
 }
-function _t(e) {
+function ht(e) {
 	let t = 0;
-	for (; t < e.length && gt(e.charCodeAt(t)); t++);
+	for (; t < e.length && mt(e.charCodeAt(t)); t++);
 	let n = e.length - 1;
-	for (; n >= t && gt(e.charCodeAt(n)); n--);
+	for (; n >= t && mt(e.charCodeAt(n)); n--);
 	return e.slice(t, n + 1);
 }
-var vt = {
+var gt = {
 	mdurl: x,
 	ucmicro: S
 };
-function yt(e, t, n) {
+function _t(e, t, n) {
 	let r, i, a, o, s = e.posMax, c = e.pos;
 	for (e.pos = t + 1, r = 1; e.pos < s;) {
 		if (a = e.src.charCodeAt(e.pos), a === 93 && (r--, r === 0)) {
@@ -1065,7 +1065,7 @@ function yt(e, t, n) {
 	let l = -1;
 	return i && (l = e.pos), e.pos = c, l;
 }
-function bt(e, t, n) {
+function vt(e, t, n) {
 	let r, i = t, a = {
 		ok: !1,
 		pos: 0,
@@ -1074,7 +1074,7 @@ function bt(e, t, n) {
 	if (e.charCodeAt(i) === 60) {
 		for (i++; i < n;) {
 			if (r = e.charCodeAt(i), r === 10 || r === 60) return a;
-			if (r === 62) return a.pos = i + 1, a.str = W(e.slice(t + 1, i)), a.ok = !0, a;
+			if (r === 62) return a.pos = i + 1, a.str = K(e.slice(t + 1, i)), a.ok = !0, a;
 			r === 92 && i + 1 < n ? i += 2 : i++;
 		}
 		return a;
@@ -1094,9 +1094,9 @@ function bt(e, t, n) {
 		}
 		i++;
 	}
-	return t === i || o !== 0 || (a.str = W(e.slice(t, i)), a.pos = i, a.ok = !0), a;
+	return t === i || o !== 0 || (a.str = K(e.slice(t, i)), a.pos = i, a.ok = !0), a;
 }
-function xt(e, t, n, r) {
+function yt(e, t, n, r) {
 	let i, a = t, o = {
 		ok: !1,
 		can_continue: !1,
@@ -1112,50 +1112,50 @@ function xt(e, t, n, r) {
 		t++, a++, r === 40 && (r = 41), o.marker = r;
 	}
 	for (; a < n;) {
-		if (i = e.charCodeAt(a), i === o.marker) return o.pos = a + 1, o.str += W(e.slice(t, a)), o.ok = !0, o;
+		if (i = e.charCodeAt(a), i === o.marker) return o.pos = a + 1, o.str += K(e.slice(t, a)), o.ok = !0, o;
 		if (i === 40 && o.marker === 41) return o;
 		i === 92 && a + 1 < n && a++, a++;
 	}
-	return o.can_continue = !0, o.str += W(e.slice(t, a)), o;
+	return o.can_continue = !0, o.str += K(e.slice(t, a)), o;
 }
-var St = /* @__PURE__ */ Ye({
-	parseLinkDestination: () => bt,
-	parseLinkLabel: () => yt,
-	parseLinkTitle: () => xt
+var bt = /* @__PURE__ */ Je({
+	parseLinkDestination: () => vt,
+	parseLinkLabel: () => _t,
+	parseLinkTitle: () => yt
 });
-function Ct(e) {
+function xt(e) {
 	"@babel/helpers - typeof";
-	return Ct = typeof Symbol == "function" && typeof Symbol.iterator == "symbol" ? function(e) {
+	return xt = typeof Symbol == "function" && typeof Symbol.iterator == "symbol" ? function(e) {
 		return typeof e;
 	} : function(e) {
 		return e && typeof Symbol == "function" && e.constructor === Symbol && e !== Symbol.prototype ? "symbol" : typeof e;
-	}, Ct(e);
+	}, xt(e);
 }
-function wt(e, t) {
-	if (Ct(e) != "object" || !e) return e;
+function St(e, t) {
+	if (xt(e) != "object" || !e) return e;
 	var n = e[Symbol.toPrimitive];
 	if (n !== void 0) {
 		var r = n.call(e, t || "default");
-		if (Ct(r) != "object") return r;
+		if (xt(r) != "object") return r;
 		throw TypeError("@@toPrimitive must return a primitive value.");
 	}
 	return (t === "string" ? String : Number)(e);
 }
-function Tt(e) {
-	var t = wt(e, "string");
-	return Ct(t) == "symbol" ? t : t + "";
+function Ct(e) {
+	var t = St(e, "string");
+	return xt(t) == "symbol" ? t : t + "";
 }
-function q(e, t, n) {
-	return (t = Tt(t)) in e ? Object.defineProperty(e, t, {
+function Y(e, t, n) {
+	return (t = Ct(t)) in e ? Object.defineProperty(e, t, {
 		value: n,
 		enumerable: !0,
 		configurable: !0,
 		writable: !0
 	}) : e[t] = n, e;
 }
-var Et = class {
+var wt = class {
 	constructor(e, t, n) {
-		q(this, "map", null), q(this, "level", 0), q(this, "children", null), q(this, "content", ""), q(this, "markup", ""), q(this, "info", ""), q(this, "block", !1), q(this, "hidden", !1), this.type = e, this.tag = t, this.attrs = null, this.nesting = n, this.meta = null;
+		Y(this, "map", null), Y(this, "level", 0), Y(this, "children", null), Y(this, "content", ""), Y(this, "markup", ""), Y(this, "info", ""), Y(this, "block", !1), Y(this, "hidden", !1), this.type = e, this.tag = t, this.attrs = null, this.nesting = n, this.meta = null;
 	}
 	attrIndex(e) {
 		if (!this.attrs) return -1;
@@ -1178,9 +1178,9 @@ var Et = class {
 		let n = this.attrIndex(e);
 		n < 0 ? this.attrPush([e, t]) : this.attrs[n][1] = `${this.attrs[n][1]} ${t}`;
 	}
-}, Dt = class {
+}, Tt = class {
 	constructor() {
-		q(this, "__rules__", []), q(this, "__cache__", null);
+		Y(this, "__rules__", []), Y(this, "__cache__", null);
 	}
 	__find__(e) {
 		for (let t = 0; t < this.__rules__.length; t++) if (this.__rules__[t].name === e) return t;
@@ -1265,21 +1265,21 @@ var Et = class {
 	getRules(e) {
 		return this.__cache__ || this.__compile__(), this.__cache__[e] || [];
 	}
-}, J = {};
-J.code_inline = function(e, t, n, r, i) {
+}, X = {};
+X.code_inline = function(e, t, n, r, i) {
 	let a = e[t];
-	return `<code${i.renderAttrs(a)}>${G(a.content)}</code>`;
-}, J.code_block = function(e, t, n, r, i) {
+	return `<code${i.renderAttrs(a)}>${q(a.content)}</code>`;
+}, X.code_block = function(e, t, n, r, i) {
 	let a = e[t];
-	return `<pre${i.renderAttrs(a)}><code>${G(e[t].content)}</code></pre>\n`;
-}, J.fence = function(e, t, n, r, i) {
-	let a = e[t], o = a.info ? W(a.info).trim() : "", s = "", c = "";
+	return `<pre${i.renderAttrs(a)}><code>${q(e[t].content)}</code></pre>\n`;
+}, X.fence = function(e, t, n, r, i) {
+	let a = e[t], o = a.info ? K(a.info).trim() : "", s = "", c = "";
 	if (o) {
 		let e = o.split(/(\s+)/g);
 		s = e[0], c = e.slice(2).join("");
 	}
 	let l;
-	if (l = n.highlight && n.highlight(a.content, s, c) || G(a.content), l.indexOf("<pre") === 0) return l + "\n";
+	if (l = n.highlight && n.highlight(a.content, s, c) || q(a.content), l.indexOf("<pre") === 0) return l + "\n";
 	if (o) {
 		let e = a.attrIndex("class"), t = a.attrs ? a.attrs.slice() : [];
 		e < 0 ? t.push(["class", `${n.langPrefix}${s}`]) : (t[e] = [t[e][0], t[e][1]], t[e][1] += ` ${n.langPrefix}${s}`);
@@ -1287,28 +1287,28 @@ J.code_inline = function(e, t, n, r, i) {
 		return `<pre><code${i.renderAttrs(r)}>${l}</code></pre>\n`;
 	}
 	return `<pre><code${i.renderAttrs(a)}>${l}</code></pre>\n`;
-}, J.image = function(e, t, n, r, i) {
+}, X.image = function(e, t, n, r, i) {
 	let a = e[t];
 	return a.attrs[a.attrIndex("alt")][1] = i.renderInlineAsText(a.children, n, r), i.renderToken(e, t, n);
-}, J.hardbreak = function(e, t, n) {
+}, X.hardbreak = function(e, t, n) {
 	return n.xhtmlOut ? "<br />\n" : "<br>\n";
-}, J.softbreak = function(e, t, n) {
+}, X.softbreak = function(e, t, n) {
 	return n.breaks ? n.xhtmlOut ? "<br />\n" : "<br>\n" : "\n";
-}, J.text = function(e, t) {
-	return G(e[t].content);
-}, J.html_block = function(e, t) {
+}, X.text = function(e, t) {
+	return q(e[t].content);
+}, X.html_block = function(e, t) {
 	return e[t].content;
-}, J.html_inline = function(e, t) {
+}, X.html_inline = function(e, t) {
 	return e[t].content;
 };
-var Ot = class {
+var Et = class {
 	constructor() {
-		q(this, "rules", Object.assign({}, J));
+		Y(this, "rules", Object.assign({}, X));
 	}
 	renderAttrs(e) {
 		let t, n, r;
 		if (!e.attrs) return "";
-		for (r = "", t = 0, n = e.attrs.length; t < n; t++) r += ` ${G(e.attrs[t][0])}="${G(String(e.attrs[t][1]))}"`;
+		for (r = "", t = 0, n = e.attrs.length; t < n; t++) r += ` ${q(e.attrs[t][0])}="${q(String(e.attrs[t][1]))}"`;
 		return r;
 	}
 	renderToken(e, t, n) {
@@ -1363,38 +1363,38 @@ var Ot = class {
 		}
 		return r;
 	}
-}, kt = class {
+}, Dt = class {
 	constructor(e, t, n) {
-		q(this, "tokens", []), q(this, "inlineMode", !1), q(this, "Token", Et), this.src = e, this.env = n, this.md = t;
+		Y(this, "tokens", []), Y(this, "inlineMode", !1), Y(this, "Token", wt), this.src = e, this.env = n, this.md = t;
 	}
-}, At = /\r\n?/g, jt = /\0/g;
-function Mt(e) {
+}, Ot = /\r\n?/g, kt = /\0/g;
+function At(e) {
 	let t;
-	t = e.src.replace(At, "\n"), t = t.replace(jt, "�"), e.src = t;
+	t = e.src.replace(Ot, "\n"), t = t.replace(kt, "�"), e.src = t;
 }
-function Nt(e) {
+function jt(e) {
 	let t;
 	e.inlineMode ? (t = new e.Token("inline", "", 0), t.content = e.src, t.map = [0, 1], t.children = [], e.tokens.push(t)) : e.md.block.parse(e.src, e.md, e.env, e.tokens);
 }
-function Pt(e) {
+function Mt(e) {
 	let t = e.tokens, n = 0;
 	for (let e = 0; e < t.length; e++) t[e].type !== "reference_definition" && (e !== n && (t[n] = t[e]), n++);
 	t.length !== n && (t.length = n);
 }
-function Ft(e) {
+function Nt(e) {
 	let t = e.tokens;
 	for (let n = 0, r = t.length; n < r; n++) {
 		let r = t[n];
 		r.type === "inline" && e.md.inline.parse(r.content, e.md, e.env, r.children);
 	}
 }
-function It(e) {
+function Pt(e) {
 	return /^<a[>\s]/i.test(e);
 }
-function Lt(e) {
+function Ft(e) {
 	return /^<\/a\s*>/i.test(e);
 }
-function Rt(e) {
+function It(e) {
 	let t = e.tokens;
 	if (e.md.options.linkify) for (let n = 0, r = t.length; n < r; n++) {
 		if (t[n].type !== "inline" || !e.md.linkify.test(t[n].content)) continue;
@@ -1402,7 +1402,7 @@ function Rt(e) {
 		for (let t = r.length - 1; t >= 0; t--) {
 			let n = r[t];
 			if (n.type === "link_close") for (t--; r[t].level !== n.level && r[t].type !== "link_open";) t--;
-			else if (n.type === "html_inline" && (It(n.content) && a > 0 && a--, Lt(n.content) && a++), !(a > 0) && n.type === "text" && e.md.linkify.test(n.content)) {
+			else if (n.type === "html_inline" && (Pt(n.content) && a > 0 && a--, Ft(n.content) && a++), !(a > 0) && n.type === "text" && e.md.linkify.test(n.content)) {
 				let a = n.content, o = e.md.linkify.match(a), s = [], c = n.level, l = 0;
 				o.length > 0 && o[0].index === 0 && t > 0 && r[t - 1].type === "text_special" && (o = o.slice(1));
 				for (let t = 0; t < o.length; t++) {
@@ -1448,46 +1448,46 @@ function Rt(e) {
 		}
 	}
 }
-var zt = /\+-|\.\.|\?\?\?\?|!!!!|,,|--/, Bt = /\((c|tm|r)\)/i, Vt = /\((c|tm|r)\)/gi, Ht = {
+var Lt = /\+-|\.\.|\?\?\?\?|!!!!|,,|--/, Rt = /\((c|tm|r)\)/i, zt = /\((c|tm|r)\)/gi, Bt = {
 	c: "©",
 	r: "®",
 	tm: "™"
 };
-function Ut(e, t) {
-	return Ht[t.toLowerCase()];
+function Vt(e, t) {
+	return Bt[t.toLowerCase()];
+}
+function Ht(e) {
+	let t = 0;
+	for (let n = e.length - 1; n >= 0; n--) {
+		let r = e[n];
+		r.type === "text" && !t && (r.content = r.content.replace(zt, Vt)), r.type === "link_open" && r.info === "auto" && t--, r.type === "link_close" && r.info === "auto" && t++;
+	}
+}
+function Ut(e) {
+	let t = 0;
+	for (let n = e.length - 1; n >= 0; n--) {
+		let r = e[n];
+		r.type === "text" && !t && Lt.test(r.content) && (r.content = r.content.replace(/\+-/g, "±").replace(/\.{2,}/g, "…").replace(/([?!])…/g, "$1..").replace(/([?!]){4,}/g, "$1$1$1").replace(/,{2,}/g, ",").replace(/(^|[^-])---(?=[^-]|$)/gm, "$1—").replace(/(^|\s)--(?=\s|$)/gm, "$1–").replace(/(^|[^-\s])--(?=[^-\s]|$)/gm, "$1–")), r.type === "link_open" && r.info === "auto" && t--, r.type === "link_close" && r.info === "auto" && t++;
+	}
 }
 function Wt(e) {
-	let t = 0;
-	for (let n = e.length - 1; n >= 0; n--) {
-		let r = e[n];
-		r.type === "text" && !t && (r.content = r.content.replace(Vt, Ut)), r.type === "link_open" && r.info === "auto" && t--, r.type === "link_close" && r.info === "auto" && t++;
-	}
-}
-function Gt(e) {
-	let t = 0;
-	for (let n = e.length - 1; n >= 0; n--) {
-		let r = e[n];
-		r.type === "text" && !t && zt.test(r.content) && (r.content = r.content.replace(/\+-/g, "±").replace(/\.{2,}/g, "…").replace(/([?!])…/g, "$1..").replace(/([?!]){4,}/g, "$1$1$1").replace(/,{2,}/g, ",").replace(/(^|[^-])---(?=[^-]|$)/gm, "$1—").replace(/(^|\s)--(?=\s|$)/gm, "$1–").replace(/(^|[^-\s])--(?=[^-\s]|$)/gm, "$1–")), r.type === "link_open" && r.info === "auto" && t--, r.type === "link_close" && r.info === "auto" && t++;
-	}
-}
-function Kt(e) {
 	let t;
-	if (e.md.options.typographer) for (t = e.tokens.length - 1; t >= 0; t--) e.tokens[t].type === "inline" && (Bt.test(e.tokens[t].content) && Wt(e.tokens[t].children), zt.test(e.tokens[t].content) && Gt(e.tokens[t].children));
+	if (e.md.options.typographer) for (t = e.tokens.length - 1; t >= 0; t--) e.tokens[t].type === "inline" && (Rt.test(e.tokens[t].content) && Ht(e.tokens[t].children), Lt.test(e.tokens[t].content) && Ut(e.tokens[t].children));
 }
-var qt = /['"]/, Jt = /['"]/g, Yt = "’", Xt = 1e3;
-function Zt(e, t, n) {
+var Gt = /['"]/, Kt = /['"]/g, qt = "’", Jt = 1e3;
+function Yt(e, t, n) {
 	for (; e.length > n;) {
 		let n = e.pop();
 		n.isSingleQuote ? t.single = n.prevSameQuoteIdx : t.double = n.prevSameQuoteIdx;
 	}
 }
-function Qt(e, t, n, r) {
+function Xt(e, t, n, r) {
 	e[t] || (e[t] = []), e[t].push({
 		pos: n,
 		ch: r
 	});
 }
-function $t(e, t) {
+function Zt(e, t) {
 	let n = "", r = 0;
 	t.sort((e, t) => e.pos - t.pos);
 	for (let i = 0; i < t.length; i++) {
@@ -1496,7 +1496,7 @@ function $t(e, t) {
 	}
 	return n + e.slice(r);
 }
-function en(e, t) {
+function Qt(e, t) {
 	let n, r = [], i = {
 		single: -1,
 		double: -1
@@ -1504,11 +1504,11 @@ function en(e, t) {
 	for (let o = 0; o < e.length; o++) {
 		let s = e[o], c = e[o].level;
 		for (n = r.length - 1; n >= 0 && !(r[n].level <= c); n--);
-		if (Zt(r, i, n + 1), s.type !== "text") continue;
+		if (Yt(r, i, n + 1), s.type !== "text") continue;
 		let l = s.content, u = 0, d = l.length;
 		OUTER: for (; u < d;) {
-			Jt.lastIndex = u;
-			let s = Jt.exec(l);
+			Kt.lastIndex = u;
+			let s = Kt.exec(l);
 			if (!s) break;
 			let f = !0, p = !0;
 			u = s.index + 1;
@@ -1524,16 +1524,16 @@ function en(e, t) {
 				g = e[n].content.charCodeAt(0);
 				break;
 			}
-			let _ = mt(h) || pt(h), v = mt(g) || pt(g), y = dt(h), b = dt(g);
-			if (b ? f = !1 : v && (y || _ || (f = !1)), y ? p = !1 : _ && (b || v || (p = !1)), g === 34 && s[0] === "\"" && h >= 48 && h <= 57 && (p = f = !1), f && p && (f = _, p = v), !f && !p) m && Qt(a, o, s.index, Yt);
+			let _ = ft(h) || dt(h), v = ft(g) || dt(g), y = lt(h), b = lt(g);
+			if (b ? f = !1 : v && (y || _ || (f = !1)), y ? p = !1 : _ && (b || v || (p = !1)), g === 34 && s[0] === "\"" && h >= 48 && h <= 57 && (p = f = !1), f && p && (f = _, p = v), !f && !p) m && Xt(a, o, s.index, qt);
 			else {
 				if (p && (n = m ? i.single : i.double, n >= 0 && r[n].level === c)) {
 					let e = r[n], c, l;
-					m ? (c = t.md.options.quotes[2], l = t.md.options.quotes[3]) : (c = t.md.options.quotes[0], l = t.md.options.quotes[1]), Qt(a, o, s.index, l), Qt(a, e.tokenIdx, e.contentPos, c), Zt(r, i, n);
+					m ? (c = t.md.options.quotes[2], l = t.md.options.quotes[3]) : (c = t.md.options.quotes[0], l = t.md.options.quotes[1]), Xt(a, o, s.index, l), Xt(a, e.tokenIdx, e.contentPos, c), Yt(r, i, n);
 					continue OUTER;
 				}
 				if (f) {
-					if (r.length >= Xt) return;
+					if (r.length >= Jt) return;
 					r.push({
 						tokenIdx: o,
 						contentPos: s.index,
@@ -1541,60 +1541,60 @@ function en(e, t) {
 						level: c,
 						prevSameQuoteIdx: m ? i.single : i.double
 					}), m ? i.single = r.length - 1 : i.double = r.length - 1;
-				} else p && m && Qt(a, o, s.index, Yt);
+				} else p && m && Xt(a, o, s.index, qt);
 			}
 		}
 	}
 	Object.keys(a).forEach(function(t) {
 		let n = Number(t);
-		e[n].content = $t(e[n].content, a[t]);
+		e[n].content = Zt(e[n].content, a[t]);
 	});
 }
-function tn(e) {
-	if (e.md.options.typographer) for (let t = e.tokens.length - 1; t >= 0; t--) e.tokens[t].type === "inline" && qt.test(e.tokens[t].content) && en(e.tokens[t].children, e);
+function $t(e) {
+	if (e.md.options.typographer) for (let t = e.tokens.length - 1; t >= 0; t--) e.tokens[t].type === "inline" && Gt.test(e.tokens[t].content) && Qt(e.tokens[t].children, e);
 }
-function nn(e) {
+function en(e) {
 	let t, n, r = e.length;
 	for (t = 0; t < r; t++) e[t].type === "text_special" && (e[t].type = "text");
 	for (t = n = 0; t < r; t++) e[t].type === "text" && t + 1 < r && e[t + 1].type === "text" ? e[t + 1].content = e[t].content + e[t + 1].content : (t !== n && (e[n] = e[t]), n++);
 	t !== n && (e.length = n);
 }
-function rn(e) {
+function tn(e) {
 	let t, n, r = e.tokens, i = r.length;
 	for (let e = 0; e < i; e++) {
 		if (r[e].type !== "inline") continue;
 		let i = r[e].children, a = i.length;
-		for (t = 0; t < a; t++) i[t].type === "text_special" && (i[t].type = "text"), i[t].children && nn(i[t].children);
+		for (t = 0; t < a; t++) i[t].type === "text_special" && (i[t].type = "text"), i[t].children && en(i[t].children);
 		for (t = n = 0; t < a; t++) i[t].type === "text" && t + 1 < a && i[t + 1].type === "text" ? i[t + 1].content = i[t].content + i[t + 1].content : (t !== n && (i[n] = i[t]), n++);
 		t !== n && (i.length = n);
 	}
 }
-var an = [
-	["normalize", Mt],
-	["block", Nt],
-	["strip_references", Pt],
-	["inline", Ft],
-	["linkify", Rt],
-	["replacements", Kt],
-	["smartquotes", tn],
-	["text_join", rn]
-], on = class {
+var nn = [
+	["normalize", At],
+	["block", jt],
+	["strip_references", Mt],
+	["inline", Nt],
+	["linkify", It],
+	["replacements", Wt],
+	["smartquotes", $t],
+	["text_join", tn]
+], rn = class {
 	constructor() {
-		q(this, "ruler", new Dt()), q(this, "State", kt);
-		for (let e = 0; e < an.length; e++) this.ruler.push(an[e][0], an[e][1]);
+		Y(this, "ruler", new Tt()), Y(this, "State", Dt);
+		for (let e = 0; e < nn.length; e++) this.ruler.push(nn[e][0], nn[e][1]);
 	}
 	process(e) {
 		let t = this.ruler.getRules("");
 		for (let n = 0, r = t.length; n < r; n++) t[n](e);
 	}
-}, sn = class {
+}, an = class {
 	constructor(e, t, n, r) {
-		q(this, "bMarks", []), q(this, "eMarks", []), q(this, "tShift", []), q(this, "sCount", []), q(this, "bsCount", []), q(this, "blkIndent", 0), q(this, "line", 0), q(this, "lineMax", 0), q(this, "tight", !1), q(this, "listIndent", -1), q(this, "parentType", "root"), q(this, "level", 0), q(this, "Token", Et), this.src = e, this.md = t, this.env = n, this.tokens = r;
+		Y(this, "bMarks", []), Y(this, "eMarks", []), Y(this, "tShift", []), Y(this, "sCount", []), Y(this, "bsCount", []), Y(this, "blkIndent", 0), Y(this, "line", 0), Y(this, "lineMax", 0), Y(this, "tight", !1), Y(this, "listIndent", -1), Y(this, "parentType", "root"), Y(this, "level", 0), Y(this, "Token", wt), this.src = e, this.md = t, this.env = n, this.tokens = r;
 		let i = this.src;
 		for (let e = 0, t = 0, n = 0, r = 0, a = i.length, o = !1; t < a; t++) {
 			let s = i.charCodeAt(t);
 			if (!o) {
-				if (K(s)) {
+				if (J(s)) {
 					n++, s === 9 ? r += 4 - r % 4 : r++;
 					continue;
 				}
@@ -1605,7 +1605,7 @@ var an = [
 		this.bMarks.push(i.length), this.eMarks.push(i.length), this.tShift.push(0), this.sCount.push(0), this.bsCount.push(0), this.lineMax = this.bMarks.length - 1;
 	}
 	push(e, t, n) {
-		let r = new Et(e, t, n);
+		let r = new wt(e, t, n);
 		return r.block = !0, n < 0 && this.level--, r.level = this.level, n > 0 && this.level++, this.tokens.push(r), r;
 	}
 	isEmpty(e) {
@@ -1616,12 +1616,12 @@ var an = [
 		return e;
 	}
 	skipSpaces(e) {
-		for (let t = this.src.length; e < t && K(this.src.charCodeAt(e)); e++);
+		for (let t = this.src.length; e < t && J(this.src.charCodeAt(e)); e++);
 		return e;
 	}
 	skipSpacesBack(e, t) {
 		if (e <= t) return e;
-		for (; e > t;) if (!K(this.src.charCodeAt(--e))) return e + 1;
+		for (; e > t;) if (!J(this.src.charCodeAt(--e))) return e + 1;
 		return e;
 	}
 	skipChars(e, t) {
@@ -1640,7 +1640,7 @@ var an = [
 			let e = 0, s = this.bMarks[o], c = s, l;
 			for (l = o + 1 < t || r ? this.eMarks[o] + 1 : this.eMarks[o]; c < l && e < n;) {
 				let t = this.src.charCodeAt(c);
-				if (K(t)) t === 9 ? e += 4 - (e + this.bsCount[o]) % 4 : e++;
+				if (J(t)) t === 9 ? e += 4 - (e + this.bsCount[o]) % 4 : e++;
 				else if (c - s < this.tShift[o]) e++;
 				else break;
 				c++;
@@ -1649,17 +1649,17 @@ var an = [
 		}
 		return i.join("");
 	}
-}, cn = 65536;
-function ln(e, t) {
+}, on = 65536;
+function sn(e, t) {
 	let n = e.bMarks[t] + e.tShift[t], r = e.eMarks[t];
 	return e.src.slice(n, r);
 }
-function un(e) {
+function cn(e) {
 	let t = [], n = e.length, r = 0, i = e.charCodeAt(r), a = !1, o = 0, s = "";
 	for (; r < n;) i === 124 && (a ? (s += e.substring(o, r - 1), o = r) : (t.push(s + e.substring(o, r)), s = "", o = r + 1)), a = i === 92, r++, i = e.charCodeAt(r);
 	return t.push(s + e.substring(o)), t;
 }
-function dn(e, t, n, r) {
+function ln(e, t, n, r) {
 	if (t + 2 > n) return !1;
 	let i = t + 1;
 	if (e.sCount[i] < e.blkIndent || e.sCount[i] - e.blkIndent >= 4) return !1;
@@ -1668,13 +1668,13 @@ function dn(e, t, n, r) {
 	let o = e.src.charCodeAt(a++);
 	if (o !== 124 && o !== 45 && o !== 58 || a >= e.eMarks[i]) return !1;
 	let s = e.src.charCodeAt(a++);
-	if (s !== 124 && s !== 45 && s !== 58 && !K(s) || o === 45 && K(s)) return !1;
+	if (s !== 124 && s !== 45 && s !== 58 && !J(s) || o === 45 && J(s)) return !1;
 	for (; a < e.eMarks[i];) {
 		let t = e.src.charCodeAt(a);
-		if (t !== 124 && t !== 45 && t !== 58 && !K(t)) return !1;
+		if (t !== 124 && t !== 45 && t !== 58 && !J(t)) return !1;
 		a++;
 	}
-	let c = ln(e, t + 1), l = c.split("|"), u = [];
+	let c = sn(e, t + 1), l = c.split("|"), u = [];
 	for (let e = 0; e < l.length; e++) {
 		let t = l[e].trim();
 		if (!t) {
@@ -1684,8 +1684,8 @@ function dn(e, t, n, r) {
 		if (!/^:?-+:?$/.test(t)) return !1;
 		t.charCodeAt(t.length - 1) === 58 ? u.push(t.charCodeAt(0) === 58 ? "center" : "right") : t.charCodeAt(0) === 58 ? u.push("left") : u.push("");
 	}
-	if (c = ln(e, t).trim(), c.indexOf("|") === -1 || e.sCount[t] - e.blkIndent >= 4) return !1;
-	l = un(c), l.length && l[0] === "" && l.shift(), l.length && l[l.length - 1] === "" && l.pop();
+	if (c = sn(e, t).trim(), c.indexOf("|") === -1 || e.sCount[t] - e.blkIndent >= 4) return !1;
+	l = cn(c), l.length && l[0] === "" && l.shift(), l.length && l[l.length - 1] === "" && l.pop();
 	let d = l.length;
 	if (d === 0 || d !== u.length) return !1;
 	if (r) return !0;
@@ -1711,7 +1711,7 @@ function dn(e, t, n, r) {
 			r = !0;
 			break;
 		}
-		if (r || (c = ln(e, i).trim(), !c) || e.sCount[i] - e.blkIndent >= 4 || (l = un(c), l.length && l[0] === "" && l.shift(), l.length && l[l.length - 1] === "" && l.pop(), y += d - l.length, y > cn)) break;
+		if (r || (c = sn(e, i).trim(), !c) || e.sCount[i] - e.blkIndent >= 4 || (l = cn(c), l.length && l[0] === "" && l.shift(), l.length && l[l.length - 1] === "" && l.pop(), y += d - l.length, y > on)) break;
 		if (i === t + 2) {
 			let n = e.push("tbody_open", "tbody", 1);
 			n.map = v = [t + 2, 0];
@@ -1728,7 +1728,7 @@ function dn(e, t, n, r) {
 	}
 	return v && (e.push("tbody_close", "tbody", -1), v[1] = i), e.push("table_close", "table", -1), h[1] = i, e.parentType = f, e.line = i, !0;
 }
-function fn(e, t, n) {
+function un(e, t, n) {
 	if (e.sCount[t] - e.blkIndent < 4) return !1;
 	let r = t + 1, i = r;
 	for (; r < n;) if (e.isEmpty(r)) r++;
@@ -1738,7 +1738,7 @@ function fn(e, t, n) {
 	let a = e.push("code_block", "code", 0);
 	return a.content = e.getLines(t, i, 4 + e.blkIndent, !1) + "\n", a.map = [t, e.line], !0;
 }
-function pn(e, t, n, r) {
+function dn(e, t, n, r) {
 	let i = e.bMarks[t] + e.tShift[t], a = e.eMarks[t];
 	if (e.sCount[t] - e.blkIndent >= 4 || i + 3 > a) return !1;
 	let o = e.src.charCodeAt(i);
@@ -1759,7 +1759,7 @@ function pn(e, t, n, r) {
 	let p = e.push("fence", "code", 0);
 	return p.info = u, p.content = e.getLines(t + 1, d, c, !0), p.markup = l, p.map = [t, e.line], !0;
 }
-function mn(e, t, n, r) {
+function fn(e, t, n, r) {
 	let i = e.bMarks[t] + e.tShift[t], a = e.eMarks[t], o = e.lineMax;
 	if (e.sCount[t] - e.blkIndent >= 4 || e.src.charCodeAt(i) !== 62) return !1;
 	if (r) return !0;
@@ -1775,7 +1775,7 @@ function mn(e, t, n, r) {
 			let o = t;
 			for (s.push(e.bMarks[m]), e.bMarks[m] = i; i < a;) {
 				let t = e.src.charCodeAt(i);
-				if (K(t)) t === 9 ? o += 4 - (o + e.bsCount[m] + +!!r) % 4 : o++;
+				if (J(t)) t === 9 ? o += 4 - (o + e.bsCount[m] + +!!r) % 4 : o++;
 				else break;
 				i++;
 			}
@@ -1805,7 +1805,7 @@ function mn(e, t, n, r) {
 	for (let n = 0; n < u.length; n++) e.bMarks[n + t] = s[n], e.tShift[n + t] = u[n], e.sCount[n + t] = l[n], e.bsCount[n + t] = c[n];
 	return e.blkIndent = h, !0;
 }
-function hn(e, t, n, r) {
+function pn(e, t, n, r) {
 	let i = e.eMarks[t];
 	if (e.sCount[t] - e.blkIndent >= 4) return !1;
 	let a = e.bMarks[t] + e.tShift[t], o = e.src.charCodeAt(a++);
@@ -1813,7 +1813,7 @@ function hn(e, t, n, r) {
 	let s = 1;
 	for (; a < i;) {
 		let t = e.src.charCodeAt(a++);
-		if (t !== o && !K(t)) return !1;
+		if (t !== o && !J(t)) return !1;
 		t === o && s++;
 	}
 	if (s < 3) return !1;
@@ -1822,11 +1822,11 @@ function hn(e, t, n, r) {
 	let c = e.push("hr", "hr", 0);
 	return c.map = [t, e.line], c.markup = Array(s + 1).join(String.fromCharCode(o)), !0;
 }
-function gn(e, t) {
+function mn(e, t) {
 	let n = e.eMarks[t], r = e.bMarks[t] + e.tShift[t], i = e.src.charCodeAt(r++);
-	return i !== 42 && i !== 45 && i !== 43 || r < n && !K(e.src.charCodeAt(r)) ? -1 : r;
+	return i !== 42 && i !== 45 && i !== 43 || r < n && !J(e.src.charCodeAt(r)) ? -1 : r;
 }
-function _n(e, t) {
+function hn(e, t) {
 	let n = e.bMarks[t] + e.tShift[t], r = e.eMarks[t], i = n;
 	if (i + 1 >= r) return -1;
 	let a = e.src.charCodeAt(i++);
@@ -1840,21 +1840,21 @@ function _n(e, t) {
 			return -1;
 		}
 	}
-	return i < r && (a = e.src.charCodeAt(i), !K(a)) ? -1 : i;
+	return i < r && (a = e.src.charCodeAt(i), !J(a)) ? -1 : i;
 }
-function vn(e, t) {
+function gn(e, t) {
 	let n = e.level + 2;
 	for (let r = t + 2, i = e.tokens.length - 2; r < i; r++) e.tokens[r].level === n && e.tokens[r].type === "paragraph_open" && (e.tokens[r + 2].hidden = !0, e.tokens[r].hidden = !0, r += 2);
 }
-function yn(e, t, n, r) {
+function _n(e, t, n, r) {
 	let i, a, o, s, c = t, l = !0;
 	if (e.sCount[c] - e.blkIndent >= 4 || e.listIndent >= 0 && e.sCount[c] - e.listIndent >= 4 && e.sCount[c] < e.blkIndent) return !1;
 	let u = !1;
 	r && e.parentType === "paragraph" && e.sCount[c] >= e.blkIndent && (u = !0);
 	let d, f, p;
-	if ((p = _n(e, c)) >= 0) {
+	if ((p = hn(e, c)) >= 0) {
 		if (d = !0, o = e.bMarks[c] + e.tShift[c], f = Number(e.src.slice(o, p - 1)), u && f !== 1) return !1;
-	} else if ((p = gn(e, c)) >= 0) d = !1;
+	} else if ((p = mn(e, c)) >= 0) d = !1;
 	else return !1;
 	if (u && e.skipSpaces(p) >= e.eMarks[c]) return !1;
 	if (r) return !0;
@@ -1888,15 +1888,15 @@ function yn(e, t, n, r) {
 		}
 		if (C) break;
 		if (d) {
-			if (p = _n(e, c), p < 0) break;
+			if (p = hn(e, c), p < 0) break;
 			o = e.bMarks[c] + e.tShift[c];
-		} else if (p = gn(e, c), p < 0) break;
+		} else if (p = mn(e, c), p < 0) break;
 		if (m !== e.src.charCodeAt(p - 1)) break;
 	}
-	return s = d ? e.push("ordered_list_close", "ol", -1) : e.push("bullet_list_close", "ul", -1), s.markup = String.fromCharCode(m), g[1] = c, e.line = c, e.parentType = y, l && vn(e, h), !0;
+	return s = d ? e.push("ordered_list_close", "ol", -1) : e.push("bullet_list_close", "ul", -1), s.markup = String.fromCharCode(m), g[1] = c, e.line = c, e.parentType = y, l && gn(e, h), !0;
 }
-var bn = 999;
-function xn(e) {
+var vn = 999;
+function yn(e) {
 	let t = e.length;
 	for (let n = 0; n < e.length - 1; n++) {
 		let r = e.charCodeAt(n);
@@ -1906,10 +1906,10 @@ function xn(e) {
 	}
 	return t;
 }
-function Sn(e, t) {
+function bn(e, t) {
 	return Math.min(e.eMarks[t] + 1, e.src.length);
 }
-function Cn(e, t) {
+function xn(e, t) {
 	let n = e.lineMax;
 	if (t >= n || e.isEmpty(t)) return -1;
 	let r = !1;
@@ -1925,12 +1925,12 @@ function Cn(e, t) {
 	}
 	return e.bMarks[t] + e.tShift[t];
 }
-function wn(e, t, n, r) {
+function Sn(e, t, n, r) {
 	let i = e.src, a = e.bMarks[t] + e.tShift[t], o = t + 1;
 	if (e.sCount[t] - e.blkIndent >= 4 || i.charCodeAt(a) !== 91) return !1;
-	let s = Sn(e, t), c = "", l = -1, u = ++a;
+	let s = bn(e, t), c = "", l = -1, u = ++a;
 	for (; a < s;) {
-		if (c.length + a - u > bn * 2) return !1;
+		if (c.length + a - u > vn * 2) return !1;
 		let t = i.charCodeAt(a);
 		if (t === 91) return !1;
 		if (t === 93) {
@@ -1938,19 +1938,19 @@ function wn(e, t, n, r) {
 			break;
 		}
 		if (t === 92 && (t = i.charCodeAt(++a)), t === 10 && a < s) {
-			let t = Cn(e, o);
+			let t = xn(e, o);
 			if (t < 0) return !1;
-			c += i.slice(u, s), a = u = t, s = Sn(e, o++);
+			c += i.slice(u, s), a = u = t, s = bn(e, o++);
 		} else a++;
 	}
-	if (l < 0 || i.charCodeAt(l + 1) !== 58 || (c += i.slice(u, l), c.length > bn && xn(c) > bn)) return !1;
+	if (l < 0 || i.charCodeAt(l + 1) !== 58 || (c += i.slice(u, l), c.length > vn && yn(c) > vn)) return !1;
 	for (a = l + 2; a < s;) {
 		let t = i.charCodeAt(a);
 		if (t === 10) {
-			let t = Cn(e, o);
+			let t = xn(e, o);
 			if (t < 0) break;
-			a = t, s = Sn(e, o++);
-		} else if (K(t)) a++;
+			a = t, s = bn(e, o++);
+		} else if (J(t)) a++;
 		else break;
 	}
 	let d = e.md.helpers.parseLinkDestination(i, a, s);
@@ -1962,23 +1962,23 @@ function wn(e, t, n, r) {
 	for (; a < s;) {
 		let t = i.charCodeAt(a);
 		if (t === 10) {
-			let t = Cn(e, o);
+			let t = xn(e, o);
 			if (t < 0) break;
-			a = t, s = Sn(e, o++);
-		} else if (K(t)) a++;
+			a = t, s = bn(e, o++);
+		} else if (J(t)) a++;
 		else break;
 	}
 	let g = a, _ = e.md.helpers.parseLinkTitle(i, a, s);
 	for (; _.can_continue;) {
-		let t = Cn(e, o);
+		let t = xn(e, o);
 		if (t < 0) break;
-		a = t, s = Sn(e, o++), _ = e.md.helpers.parseLinkTitle(i, a, s, _);
+		a = t, s = bn(e, o++), _ = e.md.helpers.parseLinkTitle(i, a, s, _);
 	}
 	let v;
-	for (g !== p && _.ok ? (v = _.str, a = _.pos) : (v = "", a = p, s = m, o = h); a < s && K(i.charCodeAt(a));) a++;
-	if (a < s && i.charCodeAt(a) !== 10 && v) for (v = "", a = p, s = m, o = h; a < s && K(i.charCodeAt(a));) a++;
+	for (g !== p && _.ok ? (v = _.str, a = _.pos) : (v = "", a = p, s = m, o = h); a < s && J(i.charCodeAt(a));) a++;
+	if (a < s && i.charCodeAt(a) !== 10 && v) for (v = "", a = p, s = m, o = h; a < s && J(i.charCodeAt(a));) a++;
 	if (a < s && i.charCodeAt(a) !== 10) return !1;
-	let y = ht(c);
+	let y = pt(c);
 	if (!y) return !1;
 	/* istanbul ignore if */
 	if (r) return !0;
@@ -1991,9 +1991,9 @@ function wn(e, t, n, r) {
 	let x = Object.create(null);
 	return x.label = y, b.meta = x, e.line = o, !0;
 }
-var Tn = /* @__PURE__ */ "address.article.aside.base.basefont.blockquote.body.caption.center.col.colgroup.dd.details.dialog.dir.div.dl.dt.fieldset.figcaption.figure.footer.form.frame.frameset.h1.h2.h3.h4.h5.h6.head.header.hr.html.iframe.legend.li.link.main.menu.menuitem.nav.noframes.ol.optgroup.option.p.param.search.section.summary.table.tbody.td.tfoot.th.thead.title.tr.track.ul".split("."), En = "<[A-Za-z][A-Za-z0-9\\-]*(?:\\s+[a-zA-Z_:][a-zA-Z0-9:._-]*(?:\\s*=\\s*(?:[^\"'=<>`\\x00-\\x20]+|'[^']*'|\"[^\"]*\"))?)*\\s*\\/?>", Dn = "<\\/[A-Za-z][A-Za-z0-9\\-]*\\s*>";
-RegExp(`^(?:${En}|${Dn}|<!---?>|<!--(?:[^-]|-[^-]|--[^>])*-->|<[?][\\s\\S]*?[?]>|<![A-Za-z][^>]*>|<!\\[CDATA\\[[\\s\\S]*?\\]\\]>)`);
-var On = RegExp(`^(?:${En}|${Dn})`), Y = [
+var Cn = /* @__PURE__ */ "address.article.aside.base.basefont.blockquote.body.caption.center.col.colgroup.dd.details.dialog.dir.div.dl.dt.fieldset.figcaption.figure.footer.form.frame.frameset.h1.h2.h3.h4.h5.h6.head.header.hr.html.iframe.legend.li.link.main.menu.menuitem.nav.noframes.ol.optgroup.option.p.param.search.section.summary.table.tbody.td.tfoot.th.thead.title.tr.track.ul".split("."), wn = "<[A-Za-z][A-Za-z0-9\\-]*(?:\\s+[a-zA-Z_:][a-zA-Z0-9:._-]*(?:\\s*=\\s*(?:[^\"'=<>`\\x00-\\x20]+|'[^']*'|\"[^\"]*\"))?)*\\s*\\/?>", Tn = "<\\/[A-Za-z][A-Za-z0-9\\-]*\\s*>";
+RegExp(`^(?:${wn}|${Tn}|<!---?>|<!--(?:[^-]|-[^-]|--[^>])*-->|<[?][\\s\\S]*?[?]>|<![A-Za-z][^>]*>|<!\\[CDATA\\[[\\s\\S]*?\\]\\]>)`);
+var En = RegExp(`^(?:${wn}|${Tn})`), Dn = [
 	[
 		/^<(script|pre|style|textarea)(?=(\s|>|$))/i,
 		/<\/(script|pre|style|textarea)>/i,
@@ -2020,26 +2020,26 @@ var On = RegExp(`^(?:${En}|${Dn})`), Y = [
 		!0
 	],
 	[
-		RegExp(`^</?(${Tn.join("|")})(?=(\\s|/?>|$))`, "i"),
+		RegExp(`^</?(${Cn.join("|")})(?=(\\s|/?>|$))`, "i"),
 		/^$/,
 		!0
 	],
 	[
-		RegExp(`${On.source}\\s*$`),
+		RegExp(`${En.source}\\s*$`),
 		/^$/,
 		!1
 	]
 ];
-function kn(e, t, n, r) {
+function On(e, t, n, r) {
 	let i = e.bMarks[t] + e.tShift[t], a = e.eMarks[t];
 	if (e.sCount[t] - e.blkIndent >= 4 || !e.md.options.html || e.src.charCodeAt(i) !== 60) return !1;
 	let o = e.src.slice(i, a), s = 0;
-	for (; s < Y.length && !Y[s][0].test(o); s++);
-	if (s === Y.length) return !1;
-	if (r) return Y[s][2];
-	let c = t + 1, l = Y[s][1].test("");
-	if (!Y[s][1].test(o)) {
-		for (; c < n && !(e.sCount[c] < e.blkIndent && (l || !e.isEmpty(c))); c++) if (i = e.bMarks[c] + e.tShift[c], a = e.eMarks[c], o = e.src.slice(i, a), Y[s][1].test(o)) {
+	for (; s < Dn.length && !Dn[s][0].test(o); s++);
+	if (s === Dn.length) return !1;
+	if (r) return Dn[s][2];
+	let c = t + 1, l = Dn[s][1].test("");
+	if (!Dn[s][1].test(o)) {
+		for (; c < n && !(e.sCount[c] < e.blkIndent && (l || !e.isEmpty(c))); c++) if (i = e.bMarks[c] + e.tShift[c], a = e.eMarks[c], o = e.src.slice(i, a), Dn[s][1].test(o)) {
 			o.length !== 0 && c++;
 			break;
 		}
@@ -2048,26 +2048,26 @@ function kn(e, t, n, r) {
 	let u = e.push("html_block", "", 0);
 	return u.map = [t, c], u.content = e.getLines(t, c, e.blkIndent, !0), !0;
 }
-function An(e, t, n, r) {
+function kn(e, t, n, r) {
 	let i = e.bMarks[t] + e.tShift[t], a = e.eMarks[t];
 	if (e.sCount[t] - e.blkIndent >= 4) return !1;
 	let o = e.src.charCodeAt(i);
 	if (o !== 35 || i >= a) return !1;
 	let s = 1;
 	for (o = e.src.charCodeAt(++i); o === 35 && i < a && s <= 6;) s++, o = e.src.charCodeAt(++i);
-	if (s > 6 || i < a && !K(o)) return !1;
+	if (s > 6 || i < a && !J(o)) return !1;
 	if (r) return !0;
 	a = e.skipSpacesBack(a, i);
 	let c = e.skipCharsBack(a, 35, i);
-	c > i && K(e.src.charCodeAt(c - 1)) && (a = c), e.line = t + 1;
+	c > i && J(e.src.charCodeAt(c - 1)) && (a = c), e.line = t + 1;
 	let l = e.push("heading_open", `h${s}`, 1);
 	l.markup = "########".slice(0, s), l.map = [t, e.line];
 	let u = e.push("inline", "", 0);
-	u.content = _t(e.src.slice(i, a)), u.map = [t, e.line], u.children = [];
+	u.content = ht(e.src.slice(i, a)), u.map = [t, e.line], u.children = [];
 	let d = e.push("heading_close", `h${s}`, -1);
 	return d.markup = "########".slice(0, s), !0;
 }
-function jn(e, t, n) {
+function An(e, t, n) {
 	let r = e.md.block.ruler.getRules("paragraph");
 	if (e.sCount[t] - e.blkIndent >= 4) return !1;
 	let i = e.parentType;
@@ -2091,7 +2091,7 @@ function jn(e, t, n) {
 		if (t) break;
 	}
 	if (!a) return e.parentType = i, !1;
-	let c = _t(e.getLines(t, s, e.blkIndent, !1));
+	let c = ht(e.getLines(t, s, e.blkIndent, !1));
 	e.line = s + 1;
 	let l = e.push("heading_open", `h${a}`, 1);
 	l.markup = String.fromCharCode(o), l.map = [t, e.line];
@@ -2100,7 +2100,7 @@ function jn(e, t, n) {
 	let d = e.push("heading_close", `h${a}`, -1);
 	return d.markup = String.fromCharCode(o), e.parentType = i, !0;
 }
-function Mn(e, t, n) {
+function jn(e, t, n) {
 	let r = e.md.block.ruler.getRules("paragraph"), i = e.parentType, a = t + 1;
 	for (e.parentType = "paragraph"; a < n && !e.isEmpty(a); a++) {
 		if (e.sCount[a] - e.blkIndent > 3 || e.sCount[a] < 0) continue;
@@ -2111,23 +2111,23 @@ function Mn(e, t, n) {
 		}
 		if (t) break;
 	}
-	let o = _t(e.getLines(t, a, e.blkIndent, !1));
+	let o = ht(e.getLines(t, a, e.blkIndent, !1));
 	e.line = a;
 	let s = e.push("paragraph_open", "p", 1);
 	s.map = [t, e.line];
 	let c = e.push("inline", "", 0);
 	return c.content = o, c.map = [t, e.line], c.children = [], e.push("paragraph_close", "p", -1), e.parentType = i, !0;
 }
-var Nn = [
+var Mn = [
 	[
 		"table",
-		dn,
+		ln,
 		["paragraph", "reference"]
 	],
-	["code", fn],
+	["code", un],
 	[
 		"fence",
-		pn,
+		dn,
 		[
 			"paragraph",
 			"reference",
@@ -2137,7 +2137,7 @@ var Nn = [
 	],
 	[
 		"blockquote",
-		mn,
+		fn,
 		[
 			"paragraph",
 			"reference",
@@ -2147,7 +2147,7 @@ var Nn = [
 	],
 	[
 		"hr",
-		hn,
+		pn,
 		[
 			"paragraph",
 			"reference",
@@ -2157,17 +2157,17 @@ var Nn = [
 	],
 	[
 		"list",
-		yn,
+		_n,
 		[
 			"paragraph",
 			"reference",
 			"blockquote"
 		]
 	],
-	["reference", wn],
+	["reference", Sn],
 	[
 		"html_block",
-		kn,
+		On,
 		[
 			"paragraph",
 			"reference",
@@ -2176,19 +2176,19 @@ var Nn = [
 	],
 	[
 		"heading",
-		An,
+		kn,
 		[
 			"paragraph",
 			"reference",
 			"blockquote"
 		]
 	],
-	["lheading", jn],
-	["paragraph", Mn]
-], Pn = class {
+	["lheading", An],
+	["paragraph", jn]
+], Nn = class {
 	constructor() {
-		q(this, "ruler", new Dt()), q(this, "State", sn);
-		for (let e = 0; e < Nn.length; e++) this.ruler.push(Nn[e][0], Nn[e][1], { alt: (Nn[e][2] || []).slice() });
+		Y(this, "ruler", new Tt()), Y(this, "State", an);
+		for (let e = 0; e < Mn.length; e++) this.ruler.push(Mn[e][0], Mn[e][1], { alt: (Mn[e][2] || []).slice() });
 	}
 	tokenize(e, t, n) {
 		let r = this.ruler.getRules(""), i = r.length, a = e.md.options.maxNesting, o = t, s = !1;
@@ -2211,17 +2211,17 @@ var Nn = [
 		let i = new this.State(e, t, n, r);
 		this.tokenize(i, i.line, i.lineMax);
 	}
-}, Fn = class {
+}, Pn = class {
 	constructor(e, t, n, r) {
-		q(this, "pos", 0), q(this, "level", 0), q(this, "pending", ""), q(this, "pendingLevel", 0), q(this, "cache", {}), q(this, "backticks", {}), q(this, "backticksScanned", !1), q(this, "skipHtmlSpecial", !1), q(this, "linkLevel", 0), q(this, "delimiters", []), q(this, "_prev_delimiters", []), q(this, "Token", Et), this.src = e, this.env = n, this.md = t, this.tokens = r, this.tokens_meta = Array(r.length), this.posMax = this.src.length;
+		Y(this, "pos", 0), Y(this, "level", 0), Y(this, "pending", ""), Y(this, "pendingLevel", 0), Y(this, "cache", {}), Y(this, "backticks", {}), Y(this, "backticksScanned", !1), Y(this, "skipHtmlSpecial", !1), Y(this, "linkLevel", 0), Y(this, "delimiters", []), Y(this, "_prev_delimiters", []), Y(this, "Token", wt), this.src = e, this.env = n, this.md = t, this.tokens = r, this.tokens_meta = Array(r.length), this.posMax = this.src.length;
 	}
 	pushPending() {
-		let e = new Et("text", "", 0);
+		let e = new wt("text", "", 0);
 		return e.content = this.pending, e.level = this.pendingLevel, this.tokens.push(e), this.pending = "", e;
 	}
 	push(e, t, n) {
 		this.pending && this.pushPending();
-		let r = new Et(e, t, n), i;
+		let r = new wt(e, t, n), i;
 		return n < 0 && (this.level--, this.delimiters = this._prev_delimiters.pop()), r.level = this.level, n > 0 && (this.level++, this._prev_delimiters.push(this.delimiters), this.delimiters = [], i = { delimiters: this.delimiters }), this.pendingLevel = this.level, this.tokens.push(r), this.tokens_meta.push(i), r;
 	}
 	scanDelims(e, t) {
@@ -2239,7 +2239,7 @@ var Nn = [
 			let e = this.src.charCodeAt(a + 1);
 			s = (e & 64512) == 56320 ? 65536 + (s - 55296 << 10) + (e - 56320) : 65533;
 		} else (s & 64512) == 56320 && (s = 65533);
-		let c = mt(i) || pt(i), l = mt(s) || pt(s), u = dt(i), d = dt(s), f = !d && (!l || u || c), p = !u && (!c || d || l);
+		let c = ft(i) || dt(i), l = ft(s) || dt(s), u = lt(i), d = lt(s), f = !d && (!l || u || c), p = !u && (!c || d || l);
 		return {
 			can_open: f && (t || !p || c),
 			can_close: p && (t || !f || l),
@@ -2247,7 +2247,7 @@ var Nn = [
 		};
 	}
 };
-function In(e) {
+function Fn(e) {
 	switch (e) {
 		case 10:
 		case 33:
@@ -2275,24 +2275,24 @@ function In(e) {
 		default: return !1;
 	}
 }
-function Ln(e, t) {
+function In(e, t) {
 	let n = e.pos;
-	for (; n < e.posMax && !In(e.src.charCodeAt(n));) n++;
+	for (; n < e.posMax && !Fn(e.src.charCodeAt(n));) n++;
 	return n !== e.pos && (t || (e.pending += e.src.slice(e.pos, n)), e.pos = n, !0);
 }
-function Rn(e) {
+function Ln(e) {
 	return e >= 65 && e <= 90 || e >= 97 && e <= 122;
 }
-function zn(e) {
+function Rn(e) {
 	return e >= 65 && e <= 90 || e >= 97 && e <= 122 || e >= 48 && e <= 57 || e === 43 || e === 45 || e === 46;
 }
-function Bn(e, t) {
+function zn(e, t) {
 	if (!e.md.options.linkify || e.linkLevel > 0) return !1;
 	let n = e.pos, r = e.posMax;
 	if (n + 3 > r || e.src.charCodeAt(n) !== 58 || e.src.charCodeAt(n + 1) !== 47 || e.src.charCodeAt(n + 2) !== 47) return !1;
 	let i = n - Math.min(10, e.pending.length, n), a = n;
-	for (; a > i && zn(e.src.charCodeAt(a - 1));) a--;
-	if (a === n || !Rn(e.src.charCodeAt(a))) return !1;
+	for (; a > i && Rn(e.src.charCodeAt(a - 1));) a--;
+	if (a === n || !Ln(e.src.charCodeAt(a))) return !1;
 	let o = n - a, s = e.md.linkify.matchAtStart(e.src.slice(a));
 	if (!s) return !1;
 	let c = s.url;
@@ -2313,7 +2313,7 @@ function Bn(e, t) {
 	}
 	return e.pos += c.length - o, !0;
 }
-function Vn(e, t) {
+function Bn(e, t) {
 	let n = e.pos;
 	if (e.src.charCodeAt(n) !== 10) return !1;
 	let r = e.pending.length - 1, i = e.posMax;
@@ -2326,20 +2326,20 @@ function Vn(e, t) {
 			} else e.pending = e.pending.slice(0, -1), e.push("softbreak", "br", 0);
 		} else e.push("softbreak", "br", 0);
 	}
-	for (n++; n < i && K(e.src.charCodeAt(n));) n++;
+	for (n++; n < i && J(e.src.charCodeAt(n));) n++;
 	return e.pos = n, !0;
 }
-var Hn = [];
-for (let e = 0; e < 256; e++) Hn.push(0);
+var Vn = [];
+for (let e = 0; e < 256; e++) Vn.push(0);
 "\\!\"#$%&'()*+,./:;<=>?@[]^_`{|}~-".split("").forEach(function(e) {
-	Hn[e.charCodeAt(0)] = 1;
+	Vn[e.charCodeAt(0)] = 1;
 });
-function Un(e, t) {
+function Hn(e, t) {
 	let n = e.pos, r = e.posMax;
 	if (e.src.charCodeAt(n) !== 92 || (n++, n >= r)) return !1;
 	let i = e.src.charCodeAt(n);
 	if (i === 10) {
-		for (t || e.push("hardbreak", "br", 0), n++; n < r && (i = e.src.charCodeAt(n), K(i));) n++;
+		for (t || e.push("hardbreak", "br", 0), n++; n < r && (i = e.src.charCodeAt(n), J(i));) n++;
 		return e.pos = n, !0;
 	}
 	if (i === 32) {
@@ -2357,11 +2357,11 @@ function Un(e, t) {
 	let o = "\\" + a;
 	if (!t) {
 		let t = e.push("text_special", "", 0);
-		t.content = i < 256 && Hn[i] !== 0 ? a : o, t.markup = o, t.info = "escape";
+		t.content = i < 256 && Vn[i] !== 0 ? a : o, t.markup = o, t.info = "escape";
 	}
 	return e.pos = n + 1, !0;
 }
-function Wn(e) {
+function Un(e) {
 	let t = {}, n = 0;
 	for (; (n = e.indexOf("`", n)) !== -1;) {
 		let r = n;
@@ -2370,13 +2370,13 @@ function Wn(e) {
 	}
 	return t;
 }
-function Gn(e, t) {
+function Wn(e, t) {
 	let n = e.pos;
 	if (e.src.charCodeAt(n) !== 96) return !1;
 	let r = e.posMax, i = n + 1;
 	for (; i < r && e.src.charCodeAt(i) === 96;) i++;
 	let a = e.src.slice(n, i), o = a.length;
-	if (e.backticksScanned ||= (e.backticks = Wn(e.src), !0), (e.backticks[o] ?? -1) >= i) {
+	if (e.backticksScanned ||= (e.backticks = Un(e.src), !0), (e.backticks[o] ?? -1) >= i) {
 		let n = i, s;
 		for (; (s = e.src.indexOf("`", n)) !== -1 && s < r;) {
 			for (n = s + 1; e.src.charCodeAt(n) === 96;) n++;
@@ -2394,7 +2394,7 @@ function Gn(e, t) {
 	}
 	return t || (e.pending += a), e.pos = i, !0;
 }
-function Kn(e, t) {
+function Gn(e, t) {
 	let n = e.pos, r = e.src.charCodeAt(n);
 	if (t || r !== 126) return !1;
 	let i = e.scanDelims(e.pos, !0), a = i.length, o = String.fromCharCode(r);
@@ -2411,7 +2411,7 @@ function Kn(e, t) {
 	});
 	return e.pos += i.length, !0;
 }
-function qn(e, t) {
+function Kn(e, t) {
 	let n, r = [], i = t.length;
 	for (let a = 0; a < i; a++) {
 		let i = t[a];
@@ -2425,19 +2425,19 @@ function qn(e, t) {
 		i--, t !== i && (n = e.tokens[i], e.tokens[i] = e.tokens[t], e.tokens[t] = n);
 	}
 }
-function Jn(e) {
+function qn(e) {
 	let t = e.tokens_meta, n = e.tokens_meta.length;
-	qn(e, e.delimiters);
+	Kn(e, e.delimiters);
 	for (let r = 0; r < n; r++) {
 		let n = t[r]?.delimiters;
-		n && qn(e, n);
+		n && Kn(e, n);
 	}
 }
-var Yn = {
-	tokenize: Kn,
-	postProcess: Jn
+var Jn = {
+	tokenize: Gn,
+	postProcess: qn
 };
-function Xn(e, t) {
+function Yn(e, t) {
 	let n = e.pos, r = e.src.charCodeAt(n);
 	if (t || r !== 95 && r !== 42) return !1;
 	let i = e.scanDelims(e.pos, r === 42);
@@ -2454,7 +2454,7 @@ function Xn(e, t) {
 	}
 	return e.pos += i.length, !0;
 }
-function Zn(e, t) {
+function Xn(e, t) {
 	let n = t.length;
 	for (let r = n - 1; r >= 0; r--) {
 		let n = t[r];
@@ -2465,36 +2465,36 @@ function Zn(e, t) {
 		c.type = a ? "strong_close" : "em_close", c.tag = a ? "strong" : "em", c.nesting = -1, c.markup = a ? o + o : o, c.content = "", a && (e.tokens[t[r - 1].token].content = "", e.tokens[t[n.end + 1].token].content = "", r--);
 	}
 }
-function Qn(e) {
+function Zn(e) {
 	let t = e.tokens_meta, n = e.tokens_meta.length;
-	Zn(e, e.delimiters);
+	Xn(e, e.delimiters);
 	for (let r = 0; r < n; r++) {
 		let n = t[r]?.delimiters;
-		n && Zn(e, n);
+		n && Xn(e, n);
 	}
 }
-var $n = {
-	tokenize: Xn,
-	postProcess: Qn
+var Qn = {
+	tokenize: Yn,
+	postProcess: Zn
 };
-function er(e, t) {
+function $n(e, t) {
 	let n, r, i, a, o = "", s = "", c = e.pos, l = !0;
 	if (e.src.charCodeAt(e.pos) !== 91) return !1;
 	let u = e.pos, d = e.posMax, f = e.pos + 1, p = e.md.helpers.parseLinkLabel(e, e.pos, !0);
 	if (p < 0) return !1;
 	let m = p + 1;
 	if (m < d && e.src.charCodeAt(m) === 40) {
-		for (l = !1, m++; m < d && (n = e.src.charCodeAt(m), K(n) || n === 10); m++);
+		for (l = !1, m++; m < d && (n = e.src.charCodeAt(m), J(n) || n === 10); m++);
 		if (m >= d) return !1;
 		if (c = m, i = e.md.helpers.parseLinkDestination(e.src, m, e.posMax), i.ok) {
-			for (o = e.md.normalizeLink(i.str), e.md.validateLink(o) ? m = i.pos : o = "", c = m; m < d && (n = e.src.charCodeAt(m), K(n) || n === 10); m++);
-			if (i = e.md.helpers.parseLinkTitle(e.src, m, e.posMax), m < d && c !== m && i.ok) for (s = i.str, m = i.pos; m < d && (n = e.src.charCodeAt(m), K(n) || n === 10); m++);
+			for (o = e.md.normalizeLink(i.str), e.md.validateLink(o) ? m = i.pos : o = "", c = m; m < d && (n = e.src.charCodeAt(m), J(n) || n === 10); m++);
+			if (i = e.md.helpers.parseLinkTitle(e.src, m, e.posMax), m < d && c !== m && i.ok) for (s = i.str, m = i.pos; m < d && (n = e.src.charCodeAt(m), J(n) || n === 10); m++);
 		}
 		(m >= d || e.src.charCodeAt(m) !== 41) && (l = !0), m++;
 	}
 	if (l) {
 		if (e.env.references === void 0) return !1;
-		if (m < d && e.src.charCodeAt(m) === 91 ? (c = m + 1, m = e.md.helpers.parseLinkLabel(e, m), m >= 0 ? r = e.src.slice(c, m++) : m = p + 1) : m = p + 1, r ||= e.src.slice(f, p), r = ht(r), a = e.env.references[r], !a) return e.pos = u, !1;
+		if (m < d && e.src.charCodeAt(m) === 91 ? (c = m + 1, m = e.md.helpers.parseLinkLabel(e, m), m >= 0 ? r = e.src.slice(c, m++) : m = p + 1) : m = p + 1, r ||= e.src.slice(f, p), r = pt(r), a = e.env.references[r], !a) return e.pos = u, !1;
 		o = a.href, s = a.title;
 	}
 	if (!t) {
@@ -2508,22 +2508,22 @@ function er(e, t) {
 	}
 	return e.pos = m, e.posMax = d, !0;
 }
-function tr(e, t) {
+function er(e, t) {
 	let n, r, i, a, o, s, c, l, u = "", d = e.pos, f = e.posMax;
 	if (e.src.charCodeAt(e.pos) !== 33 || e.src.charCodeAt(e.pos + 1) !== 91) return !1;
 	let p = e.pos + 2, m = e.md.helpers.parseLinkLabel(e, e.pos + 1, !1);
 	if (m < 0) return !1;
 	if (a = m + 1, a < f && e.src.charCodeAt(a) === 40) {
-		for (a++; a < f && (n = e.src.charCodeAt(a), K(n) || n === 10); a++);
+		for (a++; a < f && (n = e.src.charCodeAt(a), J(n) || n === 10); a++);
 		if (a >= f) return !1;
-		for (l = a, s = e.md.helpers.parseLinkDestination(e.src, a, e.posMax), s.ok && (u = e.md.normalizeLink(s.str), e.md.validateLink(u) ? a = s.pos : u = ""), l = a; a < f && (n = e.src.charCodeAt(a), K(n) || n === 10); a++);
-		if (s = e.md.helpers.parseLinkTitle(e.src, a, e.posMax), a < f && l !== a && s.ok) for (c = s.str, a = s.pos; a < f && (n = e.src.charCodeAt(a), K(n) || n === 10); a++);
+		for (l = a, s = e.md.helpers.parseLinkDestination(e.src, a, e.posMax), s.ok && (u = e.md.normalizeLink(s.str), e.md.validateLink(u) ? a = s.pos : u = ""), l = a; a < f && (n = e.src.charCodeAt(a), J(n) || n === 10); a++);
+		if (s = e.md.helpers.parseLinkTitle(e.src, a, e.posMax), a < f && l !== a && s.ok) for (c = s.str, a = s.pos; a < f && (n = e.src.charCodeAt(a), J(n) || n === 10); a++);
 		else c = "";
 		if (a >= f || e.src.charCodeAt(a) !== 41) return e.pos = d, !1;
 		a++;
 	} else {
 		if (e.env.references === void 0) return !1;
-		if (a < f && e.src.charCodeAt(a) === 91 ? (l = a + 1, a = e.md.helpers.parseLinkLabel(e, a), a >= 0 ? i = e.src.slice(l, a++) : a = m + 1) : a = m + 1, i ||= e.src.slice(p, m), i = ht(i), o = e.env.references[i], !o) return e.pos = d, !1;
+		if (a < f && e.src.charCodeAt(a) === 91 ? (l = a + 1, a = e.md.helpers.parseLinkLabel(e, a), a >= 0 ? i = e.src.slice(l, a++) : a = m + 1) : a = m + 1, i ||= e.src.slice(p, m), i = pt(i), o = e.env.references[i], !o) return e.pos = d, !1;
 		u = o.href, c = o.title;
 	}
 	if (!t) {
@@ -2538,8 +2538,8 @@ function tr(e, t) {
 	}
 	return e.pos = a, e.posMax = f, !0;
 }
-var nr = /^([a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*)$/, rr = /^([a-zA-Z][a-zA-Z0-9+.-]{1,31}):([^<>\x00-\x20]*)$/;
-function ir(e, t) {
+var tr = /^([a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*)$/, nr = /^([a-zA-Z][a-zA-Z0-9+.-]{1,31}):([^<>\x00-\x20]*)$/;
+function rr(e, t) {
 	let n = e.pos;
 	if (e.src.charCodeAt(n) !== 60) return !1;
 	let r = e.pos, i = e.posMax;
@@ -2550,7 +2550,7 @@ function ir(e, t) {
 		if (t === 62) break;
 	}
 	let a = e.src.slice(r + 1, n);
-	if (rr.test(a)) {
+	if (nr.test(a)) {
 		let n = e.md.normalizeLink(a);
 		if (!e.md.validateLink(n)) return !1;
 		if (!t) {
@@ -2563,7 +2563,7 @@ function ir(e, t) {
 		}
 		return e.pos += a.length + 2, !0;
 	}
-	if (nr.test(a)) {
+	if (tr.test(a)) {
 		let n = e.md.normalizeLink(`mailto:${a}`);
 		if (!e.md.validateLink(n)) return !1;
 		if (!t) {
@@ -2578,17 +2578,17 @@ function ir(e, t) {
 	}
 	return !1;
 }
-function ar(e) {
+function ir(e) {
 	return /^<a[>\s]/i.test(e);
 }
-function or(e) {
+function ar(e) {
 	return /^<\/a\s*>/i.test(e);
 }
-function sr(e) {
+function or(e) {
 	let t = e | 32;
 	return t >= 97 && t <= 122;
 }
-function cr(e, t) {
+function sr(e, t) {
 	let n = e.src, r, i;
 	if (n.startsWith("<!--", t)) {
 		if (n.startsWith(">", t + 4)) return t + 5;
@@ -2596,46 +2596,46 @@ function cr(e, t) {
 		r = t + 4, i = "-->";
 	} else if (n.startsWith("<![CDATA[", t)) r = t + 9, i = "]]>";
 	else if (n.charCodeAt(t + 1) === 63) r = t + 2, i = "?>";
-	else if (sr(n.charCodeAt(t + 2))) r = t + 3, i = ">";
+	else if (or(n.charCodeAt(t + 2))) r = t + 3, i = ">";
 	else return -1;
 	if (e.skipHtmlSpecial) return -1;
 	let a = n.indexOf(i, r);
 	return a < 0 ? (e.skipHtmlSpecial = !0, -1) : a + i.length;
 }
-function lr(e, t) {
+function cr(e, t) {
 	if (!e.md.options.html) return !1;
 	let n = e.posMax, r = e.pos;
 	if (e.src.charCodeAt(r) !== 60 || r + 2 >= n) return !1;
 	let i, a = e.src.charCodeAt(r + 1);
-	if (a === 33 || a === 63) i = cr(e, r);
-	else if (a === 47 || sr(a)) {
-		let t = e.src.slice(r).match(On);
+	if (a === 33 || a === 63) i = sr(e, r);
+	else if (a === 47 || or(a)) {
+		let t = e.src.slice(r).match(En);
 		i = t ? r + t[0].length : -1;
 	} else return !1;
 	if (i < 0) return !1;
 	if (!t) {
 		let t = e.push("html_inline", "", 0);
-		t.content = e.src.slice(r, i), ar(t.content) && e.linkLevel++, or(t.content) && e.linkLevel--;
+		t.content = e.src.slice(r, i), ir(t.content) && e.linkLevel++, ar(t.content) && e.linkLevel--;
 	}
 	return e.pos = i, !0;
 }
-var ur = /^&#((?:x[a-f0-9]{1,6}|[0-9]{1,7}));/i, dr = /^&([a-z][a-z0-9]{1,31});/i;
-function fr(e, t) {
+var lr = /^&#((?:x[a-f0-9]{1,6}|[0-9]{1,7}));/i, ur = /^&([a-z][a-z0-9]{1,31});/i;
+function dr(e, t) {
 	let n = e.pos, r = e.posMax;
 	if (e.src.charCodeAt(n) !== 38 || n + 1 >= r) return !1;
 	if (e.src.charCodeAt(n + 1) === 35) {
-		let r = e.src.slice(n).match(ur);
+		let r = e.src.slice(n).match(lr);
 		if (r) {
 			if (!t) {
 				let t = r[1][0].toLowerCase() === "x" ? parseInt(r[1].slice(1), 16) : parseInt(r[1], 10), n = e.push("text_special", "", 0);
-				n.content = $e(t) ? U(t) : U(65533), n.markup = r[0], n.info = "entity";
+				n.content = Ze(t) ? Qe(t) : Qe(65533), n.markup = r[0], n.info = "entity";
 			}
 			return e.pos += r[0].length, !0;
 		}
 	} else {
-		let r = e.src.slice(n).match(dr);
+		let r = e.src.slice(n).match(ur);
 		if (r) {
-			let n = xe(r[0]);
+			let n = be(r[0]);
 			if (n !== r[0]) {
 				if (!t) {
 					let t = e.push("text_special", "", 0);
@@ -2647,7 +2647,7 @@ function fr(e, t) {
 	}
 	return !1;
 }
-function pr(e) {
+function fr(e) {
 	let t = {}, n = e.length;
 	if (!n) return;
 	let r = 0, i = -2, a = [];
@@ -2677,42 +2677,42 @@ function pr(e) {
 		l !== -1 && (t[n.marker][(n.open ? 3 : 0) + (n.length || 0) % 3] = l);
 	}
 }
-function mr(e) {
+function pr(e) {
 	let t = e.tokens_meta, n = e.tokens_meta.length;
-	pr(e.delimiters);
+	fr(e.delimiters);
 	for (let e = 0; e < n; e++) {
 		let n = t[e]?.delimiters;
-		n && pr(n);
+		n && fr(n);
 	}
 }
-function hr(e) {
+function mr(e) {
 	let t, n, r = 0, i = e.tokens, a = e.tokens.length;
 	for (t = n = 0; t < a; t++) i[t].nesting < 0 && r--, i[t].level = r, i[t].nesting > 0 && r++, i[t].type === "text" && t + 1 < a && i[t + 1].type === "text" ? i[t + 1].content = i[t].content + i[t + 1].content : (t !== n && (i[n] = i[t]), n++);
 	t !== n && (i.length = n);
 }
-var gr = [
-	["text", Ln],
-	["linkify", Bn],
-	["newline", Vn],
-	["escape", Un],
-	["backticks", Gn],
-	["strikethrough", Yn.tokenize],
-	["emphasis", $n.tokenize],
-	["link", er],
-	["image", tr],
-	["autolink", ir],
-	["html_inline", lr],
-	["entity", fr]
-], _r = [
-	["balance_pairs", mr],
-	["strikethrough", Yn.postProcess],
-	["emphasis", $n.postProcess],
-	["fragments_join", hr]
-], vr = class {
+var hr = [
+	["text", In],
+	["linkify", zn],
+	["newline", Bn],
+	["escape", Hn],
+	["backticks", Wn],
+	["strikethrough", Jn.tokenize],
+	["emphasis", Qn.tokenize],
+	["link", $n],
+	["image", er],
+	["autolink", rr],
+	["html_inline", cr],
+	["entity", dr]
+], gr = [
+	["balance_pairs", pr],
+	["strikethrough", Jn.postProcess],
+	["emphasis", Qn.postProcess],
+	["fragments_join", mr]
+], _r = class {
 	constructor() {
-		q(this, "ruler", new Dt()), q(this, "ruler2", new Dt()), q(this, "State", Fn);
-		for (let e = 0; e < gr.length; e++) this.ruler.push(gr[e][0], gr[e][1]);
-		for (let e = 0; e < _r.length; e++) this.ruler2.push(_r[e][0], _r[e][1]);
+		Y(this, "ruler", new Tt()), Y(this, "ruler2", new Tt()), Y(this, "State", Pn);
+		for (let e = 0; e < hr.length; e++) this.ruler.push(hr[e][0], hr[e][1]);
+		for (let e = 0; e < gr.length; e++) this.ruler2.push(gr[e][0], gr[e][1]);
 	}
 	skipToken(e) {
 		let t = e.pos, n = this.ruler.getRules(""), r = n.length, i = e.md.options.maxNesting, a = e.cache;
@@ -2751,7 +2751,7 @@ var gr = [
 		let a = this.ruler2.getRules(""), o = a.length;
 		for (let e = 0; e < o; e++) a[e](i);
 	}
-}, yr = {
+}, vr = {
 	default: {
 		options: {
 			html: !1,
@@ -2850,31 +2850,31 @@ var gr = [
 			}
 		}
 	}
-}, br = /^(vbscript|javascript|file|data):/, xr = /^data:image\/(gif|png|jpeg|webp);/, Sr = [
+}, yr = /^(vbscript|javascript|file|data):/, br = /^data:image\/(gif|png|jpeg|webp);/, xr = [
 	"http:",
 	"https:",
 	"mailto:"
-], X = class {
+], Z = class {
 	validateLink(e) {
 		let t = e.trim().toLowerCase();
-		return !br.test(t) || xr.test(t);
+		return !yr.test(t) || br.test(t);
 	}
 	normalizeLink(e) {
 		let t = b(e, !0);
-		if (t.hostname && (!t.protocol || Sr.indexOf(t.protocol) >= 0)) try {
-			t.hostname = Je.toASCII(t.hostname);
+		if (t.hostname && (!t.protocol || xr.indexOf(t.protocol) >= 0)) try {
+			t.hostname = Ke.toASCII(t.hostname);
 		} catch {}
 		return t.auth &&= s(t.auth), t.hostname &&= s(t.hostname), t.pathname &&= s(t.pathname), t.search &&= s(t.search), t.hash &&= s(t.hash), c(t);
 	}
 	normalizeLinkText(e) {
 		let t = b(e, !0);
-		if (t.hostname && (!t.protocol || Sr.indexOf(t.protocol) >= 0)) try {
-			t.hostname = Je.toUnicode(t.hostname);
+		if (t.hostname && (!t.protocol || xr.indexOf(t.protocol) >= 0)) try {
+			t.hostname = Ke.toUnicode(t.hostname);
 		} catch {}
 		return i(c(t), i.defaultChars + "%");
 	}
 	constructor(...e) {
-		q(this, "inline", new vr()), q(this, "block", new Pn()), q(this, "core", new on()), q(this, "renderer", new Ot()), q(this, "linkify", new ke()), q(this, "utils", Xe), q(this, "helpers", Object.assign({}, St));
+		Y(this, "inline", new _r()), Y(this, "block", new Nn()), Y(this, "core", new rn()), Y(this, "renderer", new Et()), Y(this, "linkify", new Oe()), Y(this, "utils", Ye), Y(this, "helpers", Object.assign({}, bt));
 		let [t, n] = e;
 		typeof t == "string" ? (this.configure(t), n && this.set(n)) : (this.configure("default"), this.set(t || {}));
 	}
@@ -2885,7 +2885,7 @@ var gr = [
 		let t;
 		if (typeof e == "string") {
 			let n = e;
-			if (t = yr[n], !t) throw Error(`Wrong 'markdown-it' preset "${n}", check name`);
+			if (t = vr[n], !t) throw Error(`Wrong 'markdown-it' preset "${n}", check name`);
 		} else t = e;
 		if (!t) throw Error("Wrong `markdown-it` preset, can't be empty");
 		t.options && (this.options = { ...t.options });
@@ -2949,10 +2949,10 @@ var gr = [
 		return this.renderer.render(this.parseInline(e, t), this.options, t);
 	}
 };
-q(X, "Token", Et), q(X, "Ruler", Dt), q(X, "Renderer", Ot), q(X, "ParserCore", on), q(X, "StateCore", kt), q(X, "ParserBlock", Pn), q(X, "StateBlock", sn), q(X, "ParserInline", vr), q(X, "StateInline", Fn);
-var Cr = Ze(X);
+Y(Z, "Token", wt), Y(Z, "Ruler", Tt), Y(Z, "Renderer", Et), Y(Z, "ParserCore", rn), Y(Z, "StateCore", Dt), Y(Z, "ParserBlock", Nn), Y(Z, "StateBlock", an), Y(Z, "ParserInline", _r), Y(Z, "StateInline", Pn);
+var Sr = W(Z);
 // ui/src/lib/agent-chat/md.ts
-function wr(e, t) {
+function Cr(e, t) {
 	let n = e.src, r = e.pos;
 	for (let [i, a, o] of [
 		[
@@ -2989,7 +2989,7 @@ function wr(e, t) {
 	}
 	return !1;
 }
-function Tr(e, t, n, r) {
+function wr(e, t, n, r) {
 	let i = (t) => e.src.slice(e.bMarks[t] + e.tShift[t], e.eMarks[t]), a = i(t), o = a.startsWith("$$") ? "$$" : a.startsWith("\\[") ? "\\]" : null;
 	if (!o) return !1;
 	let s = a.slice(2), c, l = t;
@@ -3009,7 +3009,7 @@ function Tr(e, t, n, r) {
 	let u = e.push("math_display", "", 0);
 	return u.content = c.join("\n").trim(), u.map = [t, l + 1], e.line = l + 1, !0;
 }
-function Er(e, t) {
+function Tr(e, t) {
 	let n = e.src, r = e.pos, i = n.startsWith("![[", r);
 	if (!i && !n.startsWith("[[", r)) return !1;
 	let a = r + (i ? 3 : 2), o = n.indexOf("]]", a);
@@ -3023,13 +3023,13 @@ function Er(e, t) {
 	}
 	return e.pos = o + 2, !0;
 }
-function Dr() {
-	let e = new Cr({
+function Er() {
+	let e = new Sr({
 		html: !1,
 		linkify: !0,
 		breaks: !1
 	});
-	e.inline.ruler.before("escape", "math", wr), e.inline.ruler.before("link", "wikilink", Er), e.block.ruler.before("fence", "math", Tr, { alt: [
+	e.inline.ruler.before("escape", "math", Cr), e.inline.ruler.before("link", "wikilink", Tr), e.block.ruler.before("fence", "math", wr, { alt: [
 		"paragraph",
 		"reference",
 		"blockquote",
@@ -3045,19 +3045,19 @@ function Dr() {
 	}, e;
 }
 // ui/src/lib/agent-chat/tools.ts
-function Or(e) {
+function Dr(e) {
 	return e.replace(/\x1b\][^\x07\x1b]*(?:\x07|\x1b\\)/g, "").replace(/\x1b\[[0-?]*[ -/]*[@-~]/g, "").replace(/\x1b[@-Z\\-_]/g, "").replace(/[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/g, "");
 }
-var Z = (e, t = "", n) => {
+var Q = (e, t = "", n) => {
 	let r = document.createElement(e);
 	return t && (r.className = t), n !== void 0 && (r.textContent = n), r;
-}, Q = (e) => typeof e == "string" ? e : e == null ? "" : JSON.stringify(e, null, 2), $ = (e) => Q(e.file_path ?? e.notebook_path ?? e.path ?? e.file), kr = (e) => e.replace(/^\/(?:home|Users)\/[^/]+\//, "~/");
+}, $ = (e) => typeof e == "string" ? e : e == null ? "" : JSON.stringify(e, null, 2), Or = (e) => $(e.file_path ?? e.notebook_path ?? e.path ?? e.file), kr = (e) => e.replace(/^\/(?:home|Users)\/[^/]+\//, "~/");
 function Ar(e) {
 	if (Array.isArray(e)) {
 		let t = e.map(String), n = t.findIndex((e) => e === "-lc" || e === "-c");
 		return n >= 0 && t[n + 1] !== void 0 ? t.slice(n + 1).join(" ") : t.join(" ");
 	}
-	return Q(e);
+	return $(e);
 }
 var jr = (e) => typeof e == "string" && e.trimStart().startsWith("*** Begin Patch");
 function Mr(e, t) {
@@ -3066,7 +3066,7 @@ function Mr(e, t) {
 		let e = Ar(t.command ?? t.cmd);
 		return /^\s*(ls|cat|rg|grep|find|head|tail|wc|sed -n|nl|tree|fd|git (status|log|diff|show))\b/.test(e) ? "read" : "command";
 	}
-	return jr(t.patch) || jr(t.input) ? "patch" : t.old_string !== void 0 || Array.isArray(t.edits) ? "edit" : typeof t.content == "string" && $(t) ? "write" : Array.isArray(t.questions) && t.questions.some((e) => Array.isArray(e?.options)) ? "ask" : Array.isArray(t.todos) || Array.isArray(t.plan) ? "plan" : typeof t.plan == "string" ? "doc" : typeof t.prompt == "string" && (t.subagent_type !== void 0 || /^(task|agent)$/i.test(e)) ? "agent" : typeof t.url == "string" || /web/i.test(e) ? "web" : t.pattern !== void 0 || t.query !== void 0 && !/web/i.test(e) ? "search" : $(t) ? "read" : "other";
+	return jr(t.patch) || jr(t.input) ? "patch" : t.old_string !== void 0 || Array.isArray(t.edits) ? "edit" : typeof t.content == "string" && Or(t) ? "write" : Array.isArray(t.questions) && t.questions.some((e) => Array.isArray(e?.options)) ? "ask" : Array.isArray(t.todos) || Array.isArray(t.plan) ? "plan" : typeof t.plan == "string" ? "doc" : typeof t.prompt == "string" && (t.subagent_type !== void 0 || /^(task|agent)$/i.test(e)) ? "agent" : typeof t.url == "string" || /web/i.test(e) ? "web" : t.pattern !== void 0 || t.query !== void 0 && !/web/i.test(e) ? "search" : Or(t) ? "read" : "other";
 }
 function Nr(e) {
 	let t = [];
@@ -3101,38 +3101,38 @@ function Pr(e) {
 			added: r,
 			removed: i
 		};
-	}, n = jr(e.patch) ? Q(e.patch) : jr(e.input) ? Q(e.input) : "";
+	}, n = jr(e.patch) ? $(e.patch) : jr(e.input) ? $(e.input) : "";
 	if (n) return Nr(n).map((e) => ({
 		path: e.path,
 		added: e.lines.filter((e) => e.startsWith("+")).length,
 		removed: e.lines.filter((e) => e.startsWith("-")).length
 	}));
 	if (Array.isArray(e.edits)) {
-		let n = e.edits.map((e) => t(Q(e.old_string), Q(e.new_string)));
+		let n = e.edits.map((e) => t($(e.old_string), $(e.new_string)));
 		return [{
-			path: $(e),
+			path: Or(e),
 			added: n.reduce((e, t) => e + t.added, 0),
 			removed: n.reduce((e, t) => e + t.removed, 0)
 		}];
 	}
-	return e.old_string === void 0 ? typeof e.content == "string" && $(e) ? [{
-		path: $(e),
+	return e.old_string === void 0 ? typeof e.content == "string" && Or(e) ? [{
+		path: Or(e),
 		added: t("", e.content.replace(/\n$/, "")).added,
 		removed: 0
 	}] : [] : [{
-		path: $(e),
-		...t(Q(e.old_string), Q(e.new_string))
+		path: Or(e),
+		...t($(e.old_string), $(e.new_string))
 	}];
 }
 function Fr(e, t, n = !0) {
-	let r = Z("div", "ac-field");
-	return r.append(Z("span", "ac-key", e), Z(n ? "code" : "span", "ac-val", t)), r;
+	let r = Q("div", "ac-field");
+	return r.append(Q("span", "ac-key", e), Q(n ? "code" : "span", "ac-val", t)), r;
 }
 function Ir(e, t = "", n = 30) {
-	let r = Z("div", `ac-io ${t}`), i = e.replace(/\n$/, "").split("\n"), a = Z("pre", "", i.slice(0, n).join("\n"));
+	let r = Q("div", `ac-io ${t}`), i = e.replace(/\n$/, "").split("\n"), a = Q("pre", "", i.slice(0, n).join("\n"));
 	if (r.append(a), i.length > n) {
 		r.classList.add("folded");
-		let e = Z("button", "ac-more", `Show all ${i.length} lines`);
+		let e = Q("button", "ac-more", `Show all ${i.length} lines`);
 		e.addEventListener("click", () => {
 			a.textContent = i.join("\n"), r.classList.remove("folded"), e.remove();
 		}), r.append(e);
@@ -3152,12 +3152,12 @@ function Lr(e, t) {
 	]);
 }
 function Rr(e) {
-	let t = Z("div", "ac-io ac-diff"), n = Z("pre"), r = (t) => {
+	let t = Q("div", "ac-io ac-diff"), n = Q("pre"), r = (t) => {
 		n.replaceChildren();
-		for (let [r, i] of t ? e : e.slice(0, 40)) n.append(Z("span", r, `${i}\n`));
+		for (let [r, i] of t ? e : e.slice(0, 40)) n.append(Q("span", r, `${i}\n`));
 	};
 	if (r(!1), t.append(n), e.length > 40) {
-		let n = Z("button", "ac-more", `Show all ${e.length} lines`);
+		let n = Q("button", "ac-more", `Show all ${e.length} lines`);
 		n.addEventListener("click", () => {
 			r(!0), n.remove();
 		}), t.append(n);
@@ -3165,7 +3165,7 @@ function Rr(e) {
 	return t;
 }
 function zr(e, t, n, r) {
-	let i = n ? kr($(n)) : "";
+	let i = n ? kr(Or(n)) : "";
 	switch (t) {
 		case "command": return {
 			verb: "Ran",
@@ -3188,15 +3188,15 @@ function zr(e, t, n, r) {
 		};
 		case "patch": return {
 			verb: "Changed",
-			object: Nr(Q(n?.patch ?? n?.input)).map((e) => kr(e.path)).join(", ") || r
+			object: Nr($(n?.patch ?? n?.input)).map((e) => kr(e.path)).join(", ") || r
 		};
 		case "search": return {
 			verb: "Searched",
-			object: Q(n?.pattern ?? n?.query) || r
+			object: $(n?.pattern ?? n?.query) || r
 		};
 		case "web": return {
 			verb: n?.url ? "Fetched" : "Searched the web",
-			object: Q(n?.url ?? n?.query) || r
+			object: $(n?.url ?? n?.query) || r
 		};
 		case "plan": return {
 			verb: "Planned",
@@ -3204,15 +3204,15 @@ function zr(e, t, n, r) {
 		};
 		case "agent": return {
 			verb: "Asked a sub-agent",
-			object: Q(n?.description) || r
+			object: $(n?.description) || r
 		};
 		case "ask": return {
 			verb: "Asked you",
-			object: (n?.questions ?? []).map((e) => Q(e.header) || Q(e.question)).join(" · ") || r
+			object: (n?.questions ?? []).map((e) => $(e.header) || $(e.question)).join(" · ") || r
 		};
 		case "doc": return {
 			verb: "Proposed a plan",
-			object: (Q(n?.plan).split("\n").find((e) => e.trim()) ?? "").replace(/^#+\s*/, "") || r
+			object: ($(n?.plan).split("\n").find((e) => e.trim()) ?? "").replace(/^#+\s*/, "") || r
 		};
 		default: return {
 			verb: e.replace(/^mcp__([^_]+)__/, "$1 · "),
@@ -3222,43 +3222,43 @@ function zr(e, t, n, r) {
 }
 function Br(e, t) {
 	if (!t || typeof t != "object") return null;
-	let n = Z("div", "ac-input");
+	let n = Q("div", "ac-input");
 	switch (e) {
 		case "command": {
 			let e = Ar(t.command ?? t.cmd);
-			return !e.includes("\n") && e.length < 90 && !t.description ? null : (n.append(Ir(`$ ${e}`, "ac-cmd", 14)), t.description && n.prepend(Z("div", "ac-note", Q(t.description))), n);
+			return !e.includes("\n") && e.length < 90 && !t.description ? null : (n.append(Ir(`$ ${e}`, "ac-cmd", 14)), t.description && n.prepend(Q("div", "ac-note", $(t.description))), n);
 		}
 		case "read": return null;
 		case "edit":
-			if (Array.isArray(t.edits)) for (let e of t.edits) n.append(Lr(Q(e.old_string), Q(e.new_string)));
-			else n.append(Lr(Q(t.old_string), Q(t.new_string)));
+			if (Array.isArray(t.edits)) for (let e of t.edits) n.append(Lr($(e.old_string), $(e.new_string)));
+			else n.append(Lr($(t.old_string), $(t.new_string)));
 			return t.replace_all && n.append(Fr("", "every occurrence", !1)), n;
-		case "write": return n.append(Ir(Q(t.content), "", 16)), n;
+		case "write": return n.append(Ir($(t.content), "", 16)), n;
 		case "patch":
-			for (let e of Nr(Q(t.patch ?? t.input))) n.append(Z("div", "ac-file", `${e.verb === "Update" ? "" : `${e.verb} `}${e.path}`)), n.append(Rr(e.lines.map((e) => [e.startsWith("+") ? "add" : e.startsWith("-") ? "del" : e.startsWith("@@") ? "hunk" : "ctx", e])));
+			for (let e of Nr($(t.patch ?? t.input))) n.append(Q("div", "ac-file", `${e.verb === "Update" ? "" : `${e.verb} `}${e.path}`)), n.append(Rr(e.lines.map((e) => [e.startsWith("+") ? "add" : e.startsWith("-") ? "del" : e.startsWith("@@") ? "hunk" : "ctx", e])));
 			return n;
-		case "search": return t.path && n.append(Fr("in", Q(t.path))), (t.glob || t.type) && n.append(Fr("files", Q(t.glob ?? t.type))), n.childElementCount ? n : null;
-		case "web": return t.prompt && n.append(Fr("asks", Q(t.prompt), !1)), n.childElementCount ? n : null;
+		case "search": return t.path && n.append(Fr("in", $(t.path))), (t.glob || t.type) && n.append(Fr("files", $(t.glob ?? t.type))), n.childElementCount ? n : null;
+		case "web": return t.prompt && n.append(Fr("asks", $(t.prompt), !1)), n.childElementCount ? n : null;
 		case "plan": return n.append(Vr(t)), n;
-		case "agent": return n.append(Ir(Q(t.prompt), "ac-prompt", 10)), n;
+		case "agent": return n.append(Ir($(t.prompt), "ac-prompt", 10)), n;
 		case "ask":
 		case "doc": return null;
 		default: {
 			let e = Object.keys(t);
 			if (!e.length) return null;
 			for (let r of e) {
-				let e = t[r], i = Q(e);
-				i.includes("\n") || i.length > 120 || typeof e == "object" && e ? n.append(Z("div", "ac-key ac-key-block", r), Ir(i, "", 16)) : n.append(Fr(r, i, typeof e != "string"));
+				let e = t[r], i = $(e);
+				i.includes("\n") || i.length > 120 || typeof e == "object" && e ? n.append(Q("div", "ac-key ac-key-block", r), Ir(i, "", 16)) : n.append(Fr(r, i, typeof e != "string"));
 			}
 			return n;
 		}
 	}
 }
 function Vr(e) {
-	let t = Z("ul", "ac-plan");
+	let t = Q("ul", "ac-plan");
 	for (let n of e.todos ?? e.plan ?? []) {
-		let e = Q(n.status), r = Z("li", e.replace(/[^a-z_]/g, ""));
-		r.append(Z("span", "ac-box", e === "completed" ? "✓" : e === "in_progress" ? "◐" : ""), Z("span", "", Q(n.content ?? n.step))), t.append(r);
+		let e = $(n.status), r = Q("li", e.replace(/[^a-z_]/g, ""));
+		r.append(Q("span", "ac-box", e === "completed" ? "✓" : e === "in_progress" ? "◐" : ""), Q("span", "", $(n.content ?? n.step))), t.append(r);
 	}
 	return t;
 }
@@ -3270,7 +3270,7 @@ function Hr(e, t) {
 	return Ir(n, t ? "ac-out failed" : "ac-out", 18);
 }
 function Ur(e) {
-	let t = (e, t) => Or(RegExp(`<${t}>([\\s\\S]*?)</${t}>`).exec(e)?.[1] ?? "").trim();
+	let t = (e, t) => Dr(RegExp(`<${t}>([\\s\\S]*?)</${t}>`).exec(e)?.[1] ?? "").trim();
 	return [...e.matchAll(/<task-notification>([\s\S]*?)<\/task-notification>/g)].map((e) => ({
 		summary: t(e[1], "summary") || "A background task reported back",
 		status: t(e[1], "status"),
@@ -3281,13 +3281,13 @@ function Wr(e) {
 	let t = (e) => RegExp(`<${e}>([\\s\\S]*?)</${e}>`, "g"), n = e.replace(t("task-notification"), "").replace(t("system-reminder"), "").replace(t("local-command-caveat"), "").replace(t("environment_context"), "").replace(t("user_instructions"), "").replace(/<command-message>[\s\S]*?<\/command-message>/g, ""), r = /<command-name>([\s\S]*?)<\/command-name>/.exec(n)?.[1]?.trim(), i = /<command-args>([\s\S]*?)<\/command-args>/.exec(n)?.[1]?.trim();
 	n = n.replace(/<command-name>[\s\S]*?<\/command-name>/g, "").replace(/<command-args>[\s\S]*?<\/command-args>/g, "");
 	let a = (e, t) => {
-		let n = Or(t).trim();
+		let n = Dr(t).trim();
 		return n ? "\n```\n" + n + "\n```\n" : "";
 	};
 	return n = n.replace(t("local-command-stdout"), a).replace(t("bash-stdout"), a).replace(t("bash-stderr"), a), n = n.replace(t("bash-input"), (e, t) => "\n```\n$ " + t.trim() + "\n```\n"), r && (n = `\`${r}${i ? ` ${i}` : ""}\`\n\n${n}`), n.replace(/\n{3,}/g, "\n\n").trim();
 }
 function Gr(e) {
-	let t = e.map((e) => Or(e).replace(/[│┃╭╮╰╯]/g, " ").replace(/\s+$/, "")), n = t.findIndex((e) => /enter to (select|confirm)|esc to cancel|to navigate/i.test(e)), r = (e) => /^[─━—-]{3,}$/.test(e), i = [], a = -1;
+	let t = e.map((e) => Dr(e).replace(/[│┃╭╮╰╯]/g, " ").replace(/\s+$/, "")), n = t.findIndex((e) => /enter to (select|confirm)|esc to cancel|to navigate/i.test(e)), r = (e) => /^[─━—-]{3,}$/.test(e), i = [], a = -1;
 	for (let e = 0; e < t.length && (n < 0 || e < n); e++) {
 		let n = /^\s*([❯›>]\s*)?(\d{1,2})\.\s+(.+)$/.exec(t[e]), o = t[e].trim();
 		if (n) a < 0 && (a = e), i.push({
@@ -3325,7 +3325,7 @@ function Gr(e) {
 	};
 }
 function Kr(e) {
-	let t = e.map((e) => Or(e).replace(/[│┃]/g, " ").replace(/\s+$/, "")), n = t.findLastIndex((e) => /\bto send now\s*$/i.test(e));
+	let t = e.map((e) => Dr(e).replace(/[│┃]/g, " ").replace(/\s+$/, "")), n = t.findLastIndex((e) => /\bto send now\s*$/i.test(e));
 	if (n < 0) return null;
 	let r = [], i = [];
 	for (let e = n - 1; e >= 0; e--) {
@@ -3374,51 +3374,51 @@ function qr(e, t, n = []) {
 	}), r;
 }
 // ui/src/lib/agent-chat/style.ts
-var Jr = "\n.ac { --ac-w: 62em; position: relative; display: flex; flex-direction: column; height: 100%; min-height: 0; background: var(--bg); color: var(--text);\n  font-family: var(--font-ui); font-size: calc(14px * var(--ui-scale, 1)); line-height: 1.6; outline: none; }\n.ac-head { display: flex; align-items: center; gap: .8em; padding: .5em 1.1em; padding-right: 9em; /* the tab's switch sits at the top centre */\n  border-bottom: 1px solid var(--border); min-height: 2.6em; box-sizing: border-box; }\n.ac-title { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: .6em; }\n.ac-title b { font-weight: 600; }\n.ac-title small { color: var(--text-faint); font-size: .82em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }\n.ac-title small.error { color: var(--red); }\n.ac-mode { font: inherit; font-size: .78em; padding: .05em .6em; border-radius: 1em; border: 1px solid var(--border); background: none; color: var(--text-muted); cursor: pointer; white-space: nowrap; }\n.ac-mode:hover:not(:disabled) { color: var(--text); border-color: var(--text-faint); }\n.ac-mode:disabled { cursor: default; }\n.ac-mode.danger { color: var(--red); border-color: color-mix(in srgb, var(--red) 45%, transparent); }\n.ac-meter { display: flex; align-items: center; gap: .45em; font-size: .78em; color: var(--text-muted); font-variant-numeric: tabular-nums; }\n.ac-meter i { width: 4.5em; height: .42em; border-radius: 1em; background: var(--border); overflow: hidden; position: relative; }\n.ac-meter i::after { content: \"\"; position: absolute; inset: 0 auto 0 0; width: var(--w); background: var(--accent); border-radius: inherit; }\n.ac-meter.high i::after { background: var(--orange, #d97757); }\n.ac-scroll { flex: 1; min-height: 0; overflow: auto; }\n.ac-list { max-width: var(--ac-w); margin: 0 auto; padding: 1.4em clamp(1em, 5%, 3em) 2em; display: flex; flex-direction: column; gap: 1.6em; }\n.ac-turn { display: flex; flex-direction: column; gap: .7em; min-width: 0; content-visibility: auto; contain-intrinsic-size: auto 200px; }\n.ac-empty { color: var(--text-faint); text-align: center; padding: 3em 0; }\n.ac-earlier { align-self: center; }\n\n/* you */\n.ac-you { align-self: flex-end; max-width: 85%; background: var(--bg-elev, var(--bg-alt)); border: 1px solid var(--border); border-radius: .9em .9em .25em .9em;\n  padding: .45em .85em; }\n.ac-you .ac-text > :first-child { margin-top: 0; } .ac-you .ac-text > :last-child { margin-bottom: 0; }\n.ac-pics { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: .4em; }\n.ac-pic { max-width: 160px; max-height: 120px; border-radius: 6px; border: 1px solid var(--border); cursor: zoom-in; object-fit: cover; }\n.ac-pic.big { max-width: 100%; max-height: none; cursor: zoom-out; }\n.ac-pic-gone { font-size: .85em; color: var(--text-muted); font-style: italic; }\n\n/* the agent's text */\n.ac-text { min-width: 0; overflow-wrap: anywhere; }\n.ac-text p { margin: .45em 0; }\n.ac-text h1, .ac-text h2, .ac-text h3 { font-size: 1.05em; margin: .9em 0 .3em; }\n.ac-text ul, .ac-text ol { margin: .35em 0; padding-left: 1.4em; }\n.ac-text code { font-family: var(--font-mono); font-size: .88em; background: var(--code-bg, var(--bg-alt)); padding: .05em .3em; border-radius: .3em; }\n.ac-text code.ac-path { cursor: pointer; text-decoration: underline dotted; }\n.ac-text table { border-collapse: collapse; font-size: .92em; }\n.ac-text th, .ac-text td { border: 1px solid var(--border); padding: .2em .55em; }\n.ac-text a { color: var(--accent); } .ac-text a.is-unresolved { color: var(--red); opacity: .85; }\n.ac-text blockquote { margin: .4em 0; padding-left: .8em; border-left: 3px solid var(--border); color: var(--text-muted); }\n.ac-code { border: 1px solid var(--border); border-radius: .5em; overflow: hidden; margin: .5em 0; }\n.ac-code-head { display: flex; justify-content: space-between; align-items: center; padding: .15em .7em; font-size: .78em; color: var(--text-faint); background: var(--bg-alt, var(--bg)); }\n.ac-code pre { margin: 0; padding: .6em .8em; overflow: auto; font-size: .85em; background: var(--code-bg, var(--bg)); }\n.ac-code pre code { background: none; padding: 0; }\n.ac-copy { border: 0; background: none; color: var(--text-muted); font: inherit; cursor: pointer; }\n.ac-display { display: block; text-align: center; margin: .5em 0; overflow-x: auto; }\n\n/* thinking, compaction */\n.ac-think, .ac-compact { color: var(--text-muted); font-size: .92em; }\n.ac-think summary, .ac-compact summary { cursor: pointer; font-style: italic; color: var(--text-faint); list-style: none; }\n.ac-think summary::before, .ac-compact summary::before { content: \"› \"; }\n.ac-think[open] summary::before, .ac-compact[open] summary::before { content: \"⌄ \"; }\n.ac-think-text { border-left: 2px solid var(--border); padding-left: .8em; margin-top: .3em; }\n\n/* the steps: a rail of dots */\n.ac-rail { display: flex; flex-direction: column; position: relative; margin-left: .3em; }\n.ac-rail::before { content: \"\"; position: absolute; left: .32em; top: .9em; bottom: .9em; width: 1px; background: var(--border); }\n.ac-step { position: relative; min-width: 0; }\n.ac-step-line { display: flex; align-items: baseline; gap: .5em; width: 100%; border: 0; background: none; color: var(--text-muted); font: inherit; font-size: .92em;\n  text-align: left; padding: .18em 0; cursor: pointer; min-width: 0; }\n.ac-step-line:hover { color: var(--text); }\n.ac-step-line b { font-weight: 600; color: var(--text); white-space: nowrap; }\n.ac-obj { font-family: var(--font-mono); font-size: .9em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }\n.ac-obj-plain { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }\n.ac-dot { flex: none; width: .66em; height: .66em; border-radius: 50%; background: var(--text-faint); position: relative; top: .05em; box-shadow: 0 0 0 .22em var(--bg); }\n.ac-step.failed > .ac-step-line .ac-dot { background: var(--red); }\n.ac-step.running > .ac-step-line .ac-dot { background: var(--accent); animation: ac-pulse 1.2s ease-in-out infinite; }\n.ac-step.edit > .ac-step-line .ac-dot, .ac-step.patch > .ac-step-line .ac-dot, .ac-step.write > .ac-step-line .ac-dot { background: var(--green, #4a9); }\n@keyframes ac-pulse { 50% { opacity: .35; } }\n.ac-step-body { display: none; margin: .2em 0 .5em 1.2em; }\n/* an opened step (an edit's diff, a tool's in/out) scrolls within itself past this height, so a very long one does not\n   bury the conversation — click the step line again to hide it */\n.ac-step.open > .ac-step-body { display: block; max-height: 22em; overflow: auto; overscroll-behavior: contain; }\n.ac-group-body .ac-step-line { font-size: .95em; }\n.ac-group-body .ac-dot { width: .5em; height: .5em; }\n.ac-input, .ac-out { margin: .25em 0; }\n/* a harness notice (a background task or monitor reporting back): one muted line, its detail a click away */\n.ac-event { font-size: .86em; color: var(--text-muted); border-left: .18em solid var(--border); padding: .1em .6em; }\n.ac-event > summary { cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; list-style: none; }\n.ac-event > summary::before { content: \"⚙ \"; color: var(--text-faint); }\n.ac-event.bare > summary { cursor: default; }\n.ac-event.failed { border-left-color: var(--red); }\n.ac-event > :not(summary) { margin-top: .3em; }\n.ac-note { color: var(--text-muted); font-size: .9em; margin-bottom: .2em; }\n.ac-field { display: flex; gap: .6em; font-size: .88em; } .ac-key { color: var(--text-faint); min-width: 3.5em; } .ac-key-block { margin-top: .3em; }\n.ac-val { font-family: var(--font-mono); overflow-wrap: anywhere; }\n.ac-file { font-family: var(--font-mono); font-size: .85em; color: var(--text-muted); margin-top: .4em; }\n.ac-io { border: 1px solid var(--border); border-radius: .45em; background: var(--code-bg, var(--bg-alt)); overflow: hidden; }\n.ac-io pre { margin: 0; padding: .5em .75em; font-family: var(--font-mono); font-size: .82em; line-height: 1.45; overflow: auto; max-height: 32em; white-space: pre-wrap; overflow-wrap: anywhere; }\n.ac-io.failed { border-color: color-mix(in srgb, var(--red) 50%, var(--border)); }\n.ac-io.failed pre { color: var(--red); }\n.ac-io.folded pre { mask-image: linear-gradient(to bottom, #000 70%, transparent); }\n.ac-diff .add { background: color-mix(in srgb, var(--green, #4a9) 16%, transparent); color: var(--text); display: block; }\n.ac-diff .del { background: color-mix(in srgb, var(--red) 14%, transparent); color: var(--text); display: block; }\n.ac-diff .hunk { color: var(--text-faint); display: block; } .ac-diff .ctx { color: var(--text-muted); display: block; }\n.ac-more { display: block; width: 100%; border: 0; border-top: 1px solid var(--border); background: none; color: var(--accent); font: inherit; font-size: .82em; padding: .25em; cursor: pointer; }\n.ac-plan { list-style: none; margin: .2em 0; padding: 0; font-size: .92em; }\n.ac-plan li { display: flex; gap: .55em; align-items: baseline; padding: .08em 0; }\n.ac-plan li.completed { color: var(--text-faint); text-decoration: line-through; }\n.ac-plan li.in_progress { font-weight: 600; }\n.ac-box { flex: none; width: 1em; height: 1em; border: 1px solid var(--border-strong, var(--border)); border-radius: .25em; font-size: .8em; display: inline-grid; place-items: center; }\n\n/* the turn's changes */\n.ac-changes { display: flex; flex-wrap: wrap; align-items: center; gap: .4em .5em; font-size: .85em; padding: .45em .7em; border: 1px solid var(--border); border-radius: .6em; background: var(--bg-alt, var(--bg)); }\n.ac-changes-sum { font-weight: 600; }\n.ac-changes .add { color: var(--green, #4a9); font-variant-numeric: tabular-nums; } .ac-changes .del { color: var(--red); font-variant-numeric: tabular-nums; }\n.ac-chip { border: 1px solid var(--border); background: var(--bg); color: var(--text); border-radius: 1em; padding: 0 .6em; font: inherit; font-size: .95em; font-family: var(--font-mono); cursor: pointer; }\n.ac-chip:hover { border-color: var(--accent); }\n\n/* the foot: a question, the plan, the working bar, waiting messages, the prompt */\n.ac-foot { flex: none; max-width: var(--ac-w); width: 100%; margin: 0 auto; padding: 0 clamp(1em, 5%, 3em) .8em; box-sizing: border-box; display: flex; flex-direction: column; gap: .45em; }\n.ac-jump { position: absolute; left: 50%; transform: translateX(-50%); bottom: 7.5em; border: 1px solid var(--border); background: var(--bg-elev, var(--bg)); color: var(--text); border-radius: 1em;\n  padding: .15em .9em; font: inherit; font-size: .85em; cursor: pointer; box-shadow: var(--shadow-sm, none); display: none; z-index: 2; }\n.ac-jump.on { display: block; }\n/* an author display rule beats the hidden attribute: hidden always hides inside the chat */\n.ac [hidden] { display: none !important; }\n.ac-status { display: flex; align-items: center; gap: .6em; font-size: .88em; color: var(--text-muted); }\n.ac-status-text { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }\n.ac-status-time { font-variant-numeric: tabular-nums; color: var(--text-faint); }\n.ac-spin { width: .8em; height: .8em; border: .16em solid var(--border); border-top-color: var(--accent); border-radius: 50%; animation: ac-turn 0.9s linear infinite; flex: none; }\n@keyframes ac-turn { to { transform: rotate(360deg); } }\n.ac-stop, .ac-btn { border: 1px solid var(--border); background: var(--bg); color: var(--text); border-radius: .45em; padding: .1em .75em; font: inherit; font-size: .9em; cursor: pointer; white-space: nowrap; }\n.ac-stop:hover, .ac-btn:hover { background: var(--bg-hover, var(--bg-alt)); }\n.ac-ask { display: flex; flex-wrap: wrap; align-items: center; gap: .4em .55em; padding: .45em .7em; border: 1px solid color-mix(in srgb, var(--orange, #d97757) 55%, var(--border)); border-radius: .6em;\n  background: color-mix(in srgb, var(--orange, #d97757) 9%, var(--bg)); font-size: .9em; }\n/* the question takes the first line and truncates; its buttons wrap below it when the pane is too narrow for one row */\n.ac-ask-q { flex: 1 1 60%; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }\n.ac-ask .ac-btn { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }\n.ac-ask-dot { width: .6em; height: .6em; border-radius: 50%; background: var(--orange, #d97757); flex: none; animation: ac-pulse 1.2s ease-in-out infinite; }\n.ac-plan-card { border: 1px solid var(--border); border-radius: .6em; padding: .4em .75em; background: var(--bg-alt, var(--bg)); max-height: 10em; overflow: auto; }\n.ac-plan-head { font-size: .8em; color: var(--text-faint); margin-bottom: .15em; }\n.ac-queue { display: flex; flex-direction: column; gap: .3em; }\n.ac-given { display: flex; flex-wrap: wrap; gap: .3em; }\n.ac-given-pic { display: inline-flex; align-items: center; height: 3em; padding: 0 .4em; border: 1px dashed var(--border-strong, var(--border)); border-radius: .4em; font-size: .85em; color: var(--text-faint); }\n.ac-given-pic img { height: 2.6em; max-width: 6em; object-fit: cover; border-radius: .25em; }\n.ac-queue:empty { display: none; }\n.ac-queued { display: flex; align-items: center; gap: .5em; font-size: .88em; border: 1px dashed var(--border-strong, var(--border)); border-radius: .5em; padding: .2em .3em .2em .6em; }\n.ac-queued-label { color: var(--text-faint); font-size: .85em; white-space: nowrap; }\n.ac-queued-text { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }\n.ac-queued button { border: 0; background: none; color: var(--text-muted); cursor: pointer; font: inherit; padding: 0 .3em; }\n.ac-hints { border: 1px solid var(--border); border-radius: .5em; background: var(--bg-elev, var(--bg)); overflow: hidden; }\n.ac-hints button { display: flex; gap: .8em; width: 100%; border: 0; background: none; color: var(--text); font: inherit; font-size: .9em; padding: .25em .7em; text-align: left; cursor: pointer; }\n.ac-hints button.on, .ac-hints button:hover { background: var(--accent-soft, var(--bg-hover)); }\n.ac-hints span { color: var(--text-faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }\n.ac-prompt { display: flex; align-items: flex-end; gap: .4em; border: 1px solid var(--border-strong, var(--border)); border-radius: .8em; padding: .35em .4em .35em .8em; background: var(--bg-elev, var(--bg)); }\n.ac-prompt:focus-within { border-color: var(--accent); box-shadow: 0 0 0 .2em color-mix(in srgb, var(--accent) 14%, transparent); }\n.ac.working .ac-prompt { border-style: dashed; }\n.ac-input-box { flex: 1; border: 0; outline: none; resize: none; background: none; color: var(--text); font: inherit; line-height: 1.45; max-height: 15em; padding: .25em 0; }\n.ac-send { flex: none; width: 2em; height: 2em; border: 0; border-radius: .55em; background: var(--accent); color: var(--accent-text, #fff); font-weight: 700; cursor: pointer; }\n.ac-controls { display: flex; align-items: center; gap: .35em; flex-wrap: wrap; justify-content: flex-end; }\n.ac-ctl { font: inherit; font-size: .78em; padding: .1em .65em; border-radius: 1em; border: 1px solid var(--border); background: none; color: var(--text-muted); cursor: pointer; white-space: nowrap; max-width: 16em; overflow: hidden; text-overflow: ellipsis; }\n.ac-ctl.menu::after { content: \" ▾\"; color: var(--text-faint); }\n.ac-ctl:hover:not(:disabled) { color: var(--text); border-color: var(--text-faint); }\n.ac-ctl:disabled { opacity: .55; cursor: progress; }\n.ac-menu { position: absolute; z-index: 20; min-width: 15em; max-width: 26em; max-height: 22em; overflow: auto; display: flex; flex-direction: column; padding: .3em; border: 1px solid var(--border); border-radius: .6em; background: var(--bg); box-shadow: 0 .5em 1.6em rgb(0 0 0 / .22); }\n.ac-menu button { display: flex; flex-direction: column; align-items: flex-start; gap: .05em; text-align: left; font: inherit; font-size: .86em; padding: .35em .6em; border: 0; border-radius: .4em; background: none; color: var(--text); cursor: pointer; }\n.ac-menu button span { color: var(--text-faint); font-size: .88em; }\n.ac-menu button.on b::before { content: \"✓ \"; color: var(--accent); }\n.ac-menu button:hover, .ac-menu button.on { background: color-mix(in srgb, var(--accent) 14%, transparent); }\n.ac-spend { font-size: .78em; color: var(--text-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }\n.ac-note { color: var(--text-faint); font-size: .9em; margin-left: .5em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }\n.ac-turn-cost { align-self: flex-end; font-size: .76em; color: var(--text-faint); font-variant-numeric: tabular-nums; }\n.ac-ask.menu { flex-direction: column; align-items: stretch; gap: .5em; }\n.ac-ask-head { display: flex; align-items: baseline; gap: .55em; flex-wrap: wrap; }\n.ac-ask.menu .ac-ask-q { white-space: normal; font-weight: 600; flex: 1 1 20em; }\n.ac-ask-tabs { font-size: .8em; color: var(--text-faint); }\n.ac-ask-opts { display: flex; flex-direction: column; gap: .3em; }\n.ac-ask-opt { display: flex; flex-direction: column; align-items: flex-start; gap: .1em; text-align: left; font: inherit; padding: .4em .7em; border: 1px solid var(--border); border-radius: .5em; background: var(--bg); color: var(--text); cursor: pointer; }\n.ac-ask-opt span { color: var(--text-muted); font-size: .88em; }\n.ac-ask-opt:hover:not(:disabled), .ac-ask-opt.on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, var(--bg)); }\n.ac-ask.menu > .ac-btn { align-self: flex-end; }\n.ac-asked { display: flex; flex-direction: column; gap: .6em; }\n.ac-q { border: 1px solid var(--border); border-radius: .6em; padding: .55em .75em; display: flex; flex-direction: column; gap: .35em; }\n.ac-q-head { font-size: .78em; color: var(--text-faint); text-transform: uppercase; letter-spacing: .04em; }\n.ac-q-text p { margin: 0; }\n.ac-q-opts { display: flex; flex-direction: column; gap: .3em; }\n.ac-q-opt { padding: .3em .6em; border-radius: .45em; border: 1px solid transparent; }\n.ac-q-opt .ac-q-desc { color: var(--text-muted); font-size: .9em; }\n.ac-q-opt .ac-q-desc p { margin: .1em 0 0; }\n.ac-q.answered .ac-q-opt:not(.chosen) { opacity: .55; }\n.ac-q-opt.chosen { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, transparent); }\n.ac-q-opt.chosen > b::before { content: \"✓ \"; color: var(--accent); }\n.ac-q-rec { margin-left: .5em; font-size: .75em; color: var(--accent-strong, var(--accent)); text-transform: uppercase; letter-spacing: .04em; }\n.ac-q-bar { display: flex; gap: .5em; flex-wrap: wrap; align-items: center; margin-top: .45em; }\n.ac-q-own { border-left: 3px solid var(--accent); padding: .2em 0 .2em .7em; }\n.ac-report { border-left: 2px solid var(--border); padding-left: .8em; }\n.ac { container: ac / inline-size; }\n.ac-head { display: grid; grid-template-columns: minmax(0, 1fr) 15em minmax(0, 1fr); padding-right: 1.1em; }\n.ac-head > .ac-title { grid-column: 1; }\n.ac-right { grid-column: 3; display: flex; align-items: center; justify-content: flex-end; gap: .6em; flex-wrap: wrap; min-width: 0; }\n.ac-head > .ac-title b { flex: 0 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }\n.ac-head > .ac-title small { flex: 1 1 0; min-width: 3em; }\n@container ac (max-width: 46em) {\n  /* too narrow to keep the middle free: below the switch, the title on a row of its own and the controls under it */\n  .ac-head { grid-template-columns: minmax(0, 1fr); padding-top: 2.4em; row-gap: .35em; }\n  .ac-right { grid-column: 1; justify-content: flex-start; }\n}\n.ac .ac-input-box:focus, .ac .ac-input-box:focus-visible { outline: none; box-shadow: none; }\n", Yr = 6 << 20, Xr = 800, Zr = 6e5, Qr = 2e3, $r = (e) => !Or(e).trim();
-function ei(e, t, n, r) {
-	let i = Dr(), a = Z("div", "ac");
+var Jr = "\n.ac { --ac-w: 62em; position: relative; display: flex; flex-direction: column; height: 100%; min-height: 0; background: var(--bg); color: var(--text);\n  font-family: var(--font-ui); font-size: calc(14px * var(--ui-scale, 1)); line-height: 1.6; outline: none; }\n.ac-head { display: flex; align-items: center; gap: .8em; padding: .5em 1.1em; padding-right: 9em; /* the tab's switch sits at the top centre */\n  border-bottom: 1px solid var(--border); min-height: 2.6em; box-sizing: border-box; }\n.ac-title { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: .6em; }\n.ac-title b { font-weight: 600; }\n.ac-title small { color: var(--text-faint); font-size: .82em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }\n.ac-title small.error { color: var(--red); }\n.ac-mode { font: inherit; font-size: .78em; padding: .05em .6em; border-radius: 1em; border: 1px solid var(--border); background: none; color: var(--text-muted); cursor: pointer; white-space: nowrap; }\n.ac-mode:hover:not(:disabled) { color: var(--text); border-color: var(--text-faint); }\n.ac-mode:disabled { cursor: default; }\n.ac-mode.danger { color: var(--red); border-color: color-mix(in srgb, var(--red) 45%, transparent); }\n.ac-meter { display: flex; align-items: center; gap: .45em; font-size: .78em; color: var(--text-muted); font-variant-numeric: tabular-nums; }\n.ac-meter i { width: 4.5em; height: .42em; border-radius: 1em; background: var(--border); overflow: hidden; position: relative; }\n.ac-meter i::after { content: \"\"; position: absolute; inset: 0 auto 0 0; width: var(--w); background: var(--accent); border-radius: inherit; }\n.ac-meter.high i::after { background: var(--orange, #d97757); }\n.ac-scroll { flex: 1; min-height: 0; overflow: auto; }\n.ac-list { max-width: var(--ac-w); margin: 0 auto; padding: 1.4em clamp(1em, 5%, 3em) 2em; display: flex; flex-direction: column; gap: 1.6em; }\n.ac-turn { display: flex; flex-direction: column; gap: .7em; min-width: 0; content-visibility: auto; contain-intrinsic-size: auto 200px; }\n.ac-empty { color: var(--text-faint); text-align: center; padding: 3em 0; }\n.ac-earlier { align-self: center; }\n\n/* you */\n.ac-you { align-self: flex-end; max-width: 85%; background: var(--bg-elev, var(--bg-alt)); border: 1px solid var(--border); border-radius: .9em .9em .25em .9em;\n  padding: .45em .85em; }\n.ac-sending-box { max-width: var(--ac-w); margin: -1em auto 0; padding: 0 clamp(1em, 5%, 3em) 2em; display: flex; flex-direction: column; gap: .6em; }\n.ac-sending-box:empty { display: none; }\n.ac-sending { opacity: .7; border-style: dashed; }\n.ac-sending-note { margin-top: .3em; font-size: .8em; color: var(--text-faint); display: flex; flex-wrap: wrap; align-items: center; gap: .3em .6em; }\n.ac-sending.unseen { opacity: 1; border-color: var(--warning, var(--accent)); }\n.ac-sending.unseen .ac-sending-note { color: var(--text-muted); }\n.ac-sending-note button { border: 1px solid var(--border); background: var(--bg-hover); color: var(--text); border-radius: .4em; padding: .1em .5em; font: inherit; cursor: pointer; }\n.ac-you .ac-text > :first-child { margin-top: 0; } .ac-you .ac-text > :last-child { margin-bottom: 0; }\n.ac-pics { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: .4em; }\n.ac-pic { max-width: 160px; max-height: 120px; border-radius: 6px; border: 1px solid var(--border); cursor: zoom-in; object-fit: cover; }\n.ac-pic.big { max-width: 100%; max-height: none; cursor: zoom-out; }\n.ac-pic-gone { font-size: .85em; color: var(--text-muted); font-style: italic; }\n\n/* the agent's text */\n.ac-text { min-width: 0; overflow-wrap: anywhere; }\n.ac-text p { margin: .45em 0; }\n.ac-text h1, .ac-text h2, .ac-text h3 { font-size: 1.05em; margin: .9em 0 .3em; }\n.ac-text ul, .ac-text ol { margin: .35em 0; padding-left: 1.4em; }\n.ac-text code { font-family: var(--font-mono); font-size: .88em; background: var(--code-bg, var(--bg-alt)); padding: .05em .3em; border-radius: .3em; }\n.ac-text code.ac-path { cursor: pointer; text-decoration: underline dotted; }\n.ac-text table { border-collapse: collapse; font-size: .92em; }\n.ac-text th, .ac-text td { border: 1px solid var(--border); padding: .2em .55em; }\n.ac-text a { color: var(--accent); } .ac-text a.is-unresolved { color: var(--red); opacity: .85; }\n.ac-text blockquote { margin: .4em 0; padding-left: .8em; border-left: 3px solid var(--border); color: var(--text-muted); }\n.ac-code { border: 1px solid var(--border); border-radius: .5em; overflow: hidden; margin: .5em 0; }\n.ac-code-head { display: flex; justify-content: space-between; align-items: center; padding: .15em .7em; font-size: .78em; color: var(--text-faint); background: var(--bg-alt, var(--bg)); }\n.ac-code pre { margin: 0; padding: .6em .8em; overflow: auto; font-size: .85em; background: var(--code-bg, var(--bg)); }\n.ac-code pre code { background: none; padding: 0; }\n.ac-copy { border: 0; background: none; color: var(--text-muted); font: inherit; cursor: pointer; }\n.ac-display { display: block; text-align: center; margin: .5em 0; overflow-x: auto; }\n\n/* thinking, compaction */\n.ac-think, .ac-compact { color: var(--text-muted); font-size: .92em; }\n.ac-think summary, .ac-compact summary { cursor: pointer; font-style: italic; color: var(--text-faint); list-style: none; }\n.ac-think summary::before, .ac-compact summary::before { content: \"› \"; }\n.ac-think[open] summary::before, .ac-compact[open] summary::before { content: \"⌄ \"; }\n.ac-think-text { border-left: 2px solid var(--border); padding-left: .8em; margin-top: .3em; }\n\n/* the steps: a rail of dots */\n.ac-rail { display: flex; flex-direction: column; position: relative; margin-left: .3em; }\n.ac-rail::before { content: \"\"; position: absolute; left: .32em; top: .9em; bottom: .9em; width: 1px; background: var(--border); }\n.ac-step { position: relative; min-width: 0; }\n.ac-step-line { display: flex; align-items: baseline; gap: .5em; width: 100%; border: 0; background: none; color: var(--text-muted); font: inherit; font-size: .92em;\n  text-align: left; padding: .18em 0; cursor: pointer; min-width: 0; }\n.ac-step-line:hover { color: var(--text); }\n.ac-step-line b { font-weight: 600; color: var(--text); white-space: nowrap; }\n.ac-obj { font-family: var(--font-mono); font-size: .9em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }\n.ac-obj-plain { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }\n.ac-dot { flex: none; width: .66em; height: .66em; border-radius: 50%; background: var(--text-faint); position: relative; top: .05em; box-shadow: 0 0 0 .22em var(--bg); }\n.ac-step.failed > .ac-step-line .ac-dot { background: var(--red); }\n.ac-step.running > .ac-step-line .ac-dot { background: var(--accent); animation: ac-pulse 1.2s ease-in-out infinite; }\n.ac-step.edit > .ac-step-line .ac-dot, .ac-step.patch > .ac-step-line .ac-dot, .ac-step.write > .ac-step-line .ac-dot { background: var(--green, #4a9); }\n@keyframes ac-pulse { 50% { opacity: .35; } }\n.ac-step-body { display: none; margin: .2em 0 .5em 1.2em; }\n/* an opened step (an edit's diff, a tool's in/out) scrolls within itself past this height, so a very long one does not\n   bury the conversation — click the step line again to hide it */\n.ac-step.open > .ac-step-body { display: block; max-height: 22em; overflow: auto; overscroll-behavior: contain; }\n.ac-group-body .ac-step-line { font-size: .95em; }\n.ac-group-body .ac-dot { width: .5em; height: .5em; }\n.ac-input, .ac-out { margin: .25em 0; }\n/* a harness notice (a background task or monitor reporting back): one muted line, its detail a click away */\n.ac-event { font-size: .86em; color: var(--text-muted); border-left: .18em solid var(--border); padding: .1em .6em; }\n.ac-event > summary { cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; list-style: none; }\n.ac-event > summary::before { content: \"⚙ \"; color: var(--text-faint); }\n.ac-event.bare > summary { cursor: default; }\n.ac-event.failed { border-left-color: var(--red); }\n.ac-event > :not(summary) { margin-top: .3em; }\n.ac-note { color: var(--text-muted); font-size: .9em; margin-bottom: .2em; }\n.ac-field { display: flex; gap: .6em; font-size: .88em; } .ac-key { color: var(--text-faint); min-width: 3.5em; } .ac-key-block { margin-top: .3em; }\n.ac-val { font-family: var(--font-mono); overflow-wrap: anywhere; }\n.ac-file { font-family: var(--font-mono); font-size: .85em; color: var(--text-muted); margin-top: .4em; }\n.ac-io { border: 1px solid var(--border); border-radius: .45em; background: var(--code-bg, var(--bg-alt)); overflow: hidden; }\n.ac-io pre { margin: 0; padding: .5em .75em; font-family: var(--font-mono); font-size: .82em; line-height: 1.45; overflow: auto; max-height: 32em; white-space: pre-wrap; overflow-wrap: anywhere; }\n.ac-io.failed { border-color: color-mix(in srgb, var(--red) 50%, var(--border)); }\n.ac-io.failed pre { color: var(--red); }\n.ac-io.folded pre { mask-image: linear-gradient(to bottom, #000 70%, transparent); }\n.ac-diff .add { background: color-mix(in srgb, var(--green, #4a9) 16%, transparent); color: var(--text); display: block; }\n.ac-diff .del { background: color-mix(in srgb, var(--red) 14%, transparent); color: var(--text); display: block; }\n.ac-diff .hunk { color: var(--text-faint); display: block; } .ac-diff .ctx { color: var(--text-muted); display: block; }\n.ac-more { display: block; width: 100%; border: 0; border-top: 1px solid var(--border); background: none; color: var(--accent); font: inherit; font-size: .82em; padding: .25em; cursor: pointer; }\n.ac-plan { list-style: none; margin: .2em 0; padding: 0; font-size: .92em; }\n.ac-plan li { display: flex; gap: .55em; align-items: baseline; padding: .08em 0; }\n.ac-plan li.completed { color: var(--text-faint); text-decoration: line-through; }\n.ac-plan li.in_progress { font-weight: 600; }\n.ac-box { flex: none; width: 1em; height: 1em; border: 1px solid var(--border-strong, var(--border)); border-radius: .25em; font-size: .8em; display: inline-grid; place-items: center; }\n\n/* the turn's changes */\n.ac-changes { display: flex; flex-wrap: wrap; align-items: center; gap: .4em .5em; font-size: .85em; padding: .45em .7em; border: 1px solid var(--border); border-radius: .6em; background: var(--bg-alt, var(--bg)); }\n.ac-changes-sum { font-weight: 600; }\n.ac-changes .add { color: var(--green, #4a9); font-variant-numeric: tabular-nums; } .ac-changes .del { color: var(--red); font-variant-numeric: tabular-nums; }\n.ac-chip { border: 1px solid var(--border); background: var(--bg); color: var(--text); border-radius: 1em; padding: 0 .6em; font: inherit; font-size: .95em; font-family: var(--font-mono); cursor: pointer; }\n.ac-chip:hover { border-color: var(--accent); }\n\n/* the foot: a question, the plan, the working bar, waiting messages, the prompt */\n.ac-foot { flex: none; max-width: var(--ac-w); width: 100%; margin: 0 auto; padding: 0 clamp(1em, 5%, 3em) .8em; box-sizing: border-box; display: flex; flex-direction: column; gap: .45em; }\n.ac-jump { position: absolute; left: 50%; transform: translateX(-50%); bottom: 7.5em; border: 1px solid var(--border); background: var(--bg-elev, var(--bg)); color: var(--text); border-radius: 1em;\n  padding: .15em .9em; font: inherit; font-size: .85em; cursor: pointer; box-shadow: var(--shadow-sm, none); display: none; z-index: 2; }\n.ac-jump.on { display: block; }\n/* an author display rule beats the hidden attribute: hidden always hides inside the chat */\n.ac [hidden] { display: none !important; }\n.ac-status { display: flex; align-items: center; gap: .6em; font-size: .88em; color: var(--text-muted); }\n.ac-status-text { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }\n.ac-status-time { font-variant-numeric: tabular-nums; color: var(--text-faint); }\n.ac-spin { width: .8em; height: .8em; border: .16em solid var(--border); border-top-color: var(--accent); border-radius: 50%; animation: ac-turn 0.9s linear infinite; flex: none; }\n@keyframes ac-turn { to { transform: rotate(360deg); } }\n.ac-stop, .ac-btn { border: 1px solid var(--border); background: var(--bg); color: var(--text); border-radius: .45em; padding: .1em .75em; font: inherit; font-size: .9em; cursor: pointer; white-space: nowrap; }\n.ac-stop:hover, .ac-btn:hover { background: var(--bg-hover, var(--bg-alt)); }\n.ac-ask { display: flex; flex-wrap: wrap; align-items: center; gap: .4em .55em; padding: .45em .7em; border: 1px solid color-mix(in srgb, var(--orange, #d97757) 55%, var(--border)); border-radius: .6em;\n  background: color-mix(in srgb, var(--orange, #d97757) 9%, var(--bg)); font-size: .9em; }\n/* the question takes the first line and truncates; its buttons wrap below it when the pane is too narrow for one row */\n.ac-ask-q { flex: 1 1 60%; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }\n.ac-ask .ac-btn { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }\n.ac-ask-dot { width: .6em; height: .6em; border-radius: 50%; background: var(--orange, #d97757); flex: none; animation: ac-pulse 1.2s ease-in-out infinite; }\n.ac-plan-card { border: 1px solid var(--border); border-radius: .6em; padding: .4em .75em; background: var(--bg-alt, var(--bg)); max-height: 10em; overflow: auto; }\n.ac-plan-head { font-size: .8em; color: var(--text-faint); margin-bottom: .15em; }\n.ac-queue { display: flex; flex-direction: column; gap: .3em; }\n.ac-given { display: flex; flex-wrap: wrap; gap: .3em; }\n.ac-given-pic { display: inline-flex; align-items: center; height: 3em; padding: 0 .4em; border: 1px dashed var(--border-strong, var(--border)); border-radius: .4em; font-size: .85em; color: var(--text-faint); }\n.ac-given-pic img { height: 2.6em; max-width: 6em; object-fit: cover; border-radius: .25em; }\n.ac-queue:empty { display: none; }\n.ac-queued { display: flex; align-items: center; gap: .5em; font-size: .88em; border: 1px dashed var(--border-strong, var(--border)); border-radius: .5em; padding: .2em .3em .2em .6em; }\n.ac-queued-label { color: var(--text-faint); font-size: .85em; white-space: nowrap; }\n.ac-queued-text { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }\n.ac-queued button { border: 0; background: none; color: var(--text-muted); cursor: pointer; font: inherit; padding: 0 .3em; }\n.ac-hints { border: 1px solid var(--border); border-radius: .5em; background: var(--bg-elev, var(--bg)); overflow: hidden; }\n.ac-hints button { display: flex; gap: .8em; width: 100%; border: 0; background: none; color: var(--text); font: inherit; font-size: .9em; padding: .25em .7em; text-align: left; cursor: pointer; }\n.ac-hints button.on, .ac-hints button:hover { background: var(--accent-soft, var(--bg-hover)); }\n.ac-hints span { color: var(--text-faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }\n.ac-prompt { display: flex; align-items: flex-end; gap: .4em; border: 1px solid var(--border-strong, var(--border)); border-radius: .8em; padding: .35em .4em .35em .8em; background: var(--bg-elev, var(--bg)); }\n.ac-prompt:focus-within { border-color: var(--accent); box-shadow: 0 0 0 .2em color-mix(in srgb, var(--accent) 14%, transparent); }\n.ac.working .ac-prompt { border-style: dashed; }\n.ac-input-box { flex: 1; border: 0; outline: none; resize: none; background: none; color: var(--text); font: inherit; line-height: 1.45; max-height: 15em; padding: .25em 0; }\n.ac-send { flex: none; width: 2em; height: 2em; border: 0; border-radius: .55em; background: var(--accent); color: var(--accent-text, #fff); font-weight: 700; cursor: pointer; }\n.ac-controls { display: flex; align-items: center; gap: .35em; flex-wrap: wrap; justify-content: flex-end; }\n.ac-ctl { font: inherit; font-size: .78em; padding: .1em .65em; border-radius: 1em; border: 1px solid var(--border); background: none; color: var(--text-muted); cursor: pointer; white-space: nowrap; max-width: 16em; overflow: hidden; text-overflow: ellipsis; }\n.ac-ctl.menu::after { content: \" ▾\"; color: var(--text-faint); }\n.ac-ctl:hover:not(:disabled) { color: var(--text); border-color: var(--text-faint); }\n.ac-ctl:disabled { opacity: .55; cursor: progress; }\n.ac-menu { position: absolute; z-index: 20; min-width: 15em; max-width: 26em; max-height: 22em; overflow: auto; display: flex; flex-direction: column; padding: .3em; border: 1px solid var(--border); border-radius: .6em; background: var(--bg); box-shadow: 0 .5em 1.6em rgb(0 0 0 / .22); }\n.ac-menu button { display: flex; flex-direction: column; align-items: flex-start; gap: .05em; text-align: left; font: inherit; font-size: .86em; padding: .35em .6em; border: 0; border-radius: .4em; background: none; color: var(--text); cursor: pointer; }\n.ac-menu button span { color: var(--text-faint); font-size: .88em; }\n.ac-menu button.on b::before { content: \"✓ \"; color: var(--accent); }\n.ac-menu button:hover, .ac-menu button.on { background: color-mix(in srgb, var(--accent) 14%, transparent); }\n.ac-spend { font-size: .78em; color: var(--text-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }\n.ac-note { color: var(--text-faint); font-size: .9em; margin-left: .5em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }\n.ac-turn-cost { align-self: flex-end; font-size: .76em; color: var(--text-faint); font-variant-numeric: tabular-nums; }\n.ac-ask.menu { flex-direction: column; align-items: stretch; gap: .5em; }\n.ac-ask-head { display: flex; align-items: baseline; gap: .55em; flex-wrap: wrap; }\n.ac-ask.menu .ac-ask-q { white-space: normal; font-weight: 600; flex: 1 1 20em; }\n.ac-ask-tabs { font-size: .8em; color: var(--text-faint); }\n.ac-ask-opts { display: flex; flex-direction: column; gap: .3em; }\n.ac-ask-opt { display: flex; flex-direction: column; align-items: flex-start; gap: .1em; text-align: left; font: inherit; padding: .4em .7em; border: 1px solid var(--border); border-radius: .5em; background: var(--bg); color: var(--text); cursor: pointer; }\n.ac-ask-opt span { color: var(--text-muted); font-size: .88em; }\n.ac-ask-opt:hover:not(:disabled), .ac-ask-opt.on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, var(--bg)); }\n.ac-ask.menu > .ac-btn { align-self: flex-end; }\n.ac-asked { display: flex; flex-direction: column; gap: .6em; }\n.ac-q { border: 1px solid var(--border); border-radius: .6em; padding: .55em .75em; display: flex; flex-direction: column; gap: .35em; }\n.ac-q-head { font-size: .78em; color: var(--text-faint); text-transform: uppercase; letter-spacing: .04em; }\n.ac-q-text p { margin: 0; }\n.ac-q-opts { display: flex; flex-direction: column; gap: .3em; }\n.ac-q-opt { padding: .3em .6em; border-radius: .45em; border: 1px solid transparent; }\n.ac-q-opt .ac-q-desc { color: var(--text-muted); font-size: .9em; }\n.ac-q-opt .ac-q-desc p { margin: .1em 0 0; }\n.ac-q.answered .ac-q-opt:not(.chosen) { opacity: .55; }\n.ac-q-opt.chosen { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, transparent); }\n.ac-q-opt.chosen > b::before { content: \"✓ \"; color: var(--accent); }\n.ac-q-rec { margin-left: .5em; font-size: .75em; color: var(--accent-strong, var(--accent)); text-transform: uppercase; letter-spacing: .04em; }\n.ac-q-bar { display: flex; gap: .5em; flex-wrap: wrap; align-items: center; margin-top: .45em; }\n.ac-q-own { border-left: 3px solid var(--accent); padding: .2em 0 .2em .7em; }\n.ac-report { border-left: 2px solid var(--border); padding-left: .8em; }\n.ac { container: ac / inline-size; }\n.ac-head { display: grid; grid-template-columns: minmax(0, 1fr) 15em minmax(0, 1fr); padding-right: 1.1em; }\n.ac-head > .ac-title { grid-column: 1; }\n.ac-right { grid-column: 3; display: flex; align-items: center; justify-content: flex-end; gap: .6em; flex-wrap: wrap; min-width: 0; }\n.ac-head > .ac-title b { flex: 0 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }\n.ac-head > .ac-title small { flex: 1 1 0; min-width: 3em; }\n@container ac (max-width: 46em) {\n  /* too narrow to keep the middle free: below the switch, the title on a row of its own and the controls under it */\n  .ac-head { grid-template-columns: minmax(0, 1fr); padding-top: 2.4em; row-gap: .35em; }\n  .ac-right { grid-column: 1; justify-content: flex-start; }\n}\n.ac .ac-input-box:focus, .ac .ac-input-box:focus-visible { outline: none; box-shadow: none; }\n", Yr = 6 << 20, Xr = 800, Zr = 6e5, Qr = 8e3, $r = 2e3, ei = (e) => !Dr(e).trim();
+function ti(e, t, n, r) {
+	let i = Er(), a = Q("div", "ac");
 	a.tabIndex = -1;
-	let o = Z("style");
+	let o = Q("style");
 	o.textContent = Jr;
-	let s = Z("b", "", n.name), c = Z("small", "", ""), l = Z("button", "ac-mode", "");
+	let s = Q("b", "", n.name), c = Q("small", "", ""), l = Q("button", "ac-mode", "");
 	l.hidden = !0;
-	let u = Z("div", "ac-meter");
+	let u = Q("div", "ac-meter");
 	u.hidden = !0;
-	let d = Z("div", "ac-controls"), f = Z("span", "ac-spend", "");
+	let d = Q("div", "ac-controls"), f = Q("span", "ac-spend", "");
 	f.hidden = !0;
-	let p = Z("header", "ac-head"), m = Z("div", "ac-title");
+	let p = Q("header", "ac-head"), m = Q("div", "ac-title");
 	m.append(s, c, l);
-	let h = Z("div", "ac-right");
+	let h = Q("div", "ac-right");
 	h.append(d, f, u), p.append(m, h);
-	let g = Z("div", "ac-list"), _ = Z("div", "ac-scroll"), v = Z("button", "ac-jump", "↓ Latest");
-	_.append(g);
-	let y = Z("div", "ac-status");
-	y.hidden = !0;
-	let b = Z("span", "ac-status-text", ""), x = Z("span", "ac-status-time", ""), S = Z("button", "ac-stop", "Stop");
-	S.title = "Stop the agent's turn (its Escape key, in the terminal)", y.append(Z("i", "ac-spin"), b, x, S);
-	let C = Z("div", "ac-ask");
-	C.hidden = !0;
-	let ee = Z("div", "ac-plan-card");
+	let g = Q("div", "ac-list"), _ = Q("div", "ac-scroll"), v = Q("button", "ac-jump", "↓ Latest"), y = Q("div", "ac-sending-box");
+	_.append(g, y);
+	let b = Q("div", "ac-status");
+	b.hidden = !0;
+	let x = Q("span", "ac-status-text", ""), S = Q("span", "ac-status-time", ""), C = Q("button", "ac-stop", "Stop");
+	C.title = "Stop the agent's turn (its Escape key, in the terminal)", b.append(Q("i", "ac-spin"), x, S, C);
+	let w = Q("div", "ac-ask");
+	w.hidden = !0;
+	let ee = Q("div", "ac-plan-card");
 	ee.hidden = !0;
-	let te = Z("footer", "ac-foot");
-	te.append(C, ee, y), a.append(o, p, _, v, te), e.append(a);
-	let ne = typeof t.editor?.drawMath == "function" ? t.editor.drawMath : null, w = t.links;
-	function re(e) {
-		if (!w || !e) return null;
+	let te = Q("footer", "ac-foot");
+	te.append(w, ee, b), a.append(o, p, _, v, te), e.append(a);
+	let ne = typeof t.editor?.drawMath == "function" ? t.editor.drawMath : null, re = t.links;
+	function ie(e) {
+		if (!re || !e) return null;
 		let t = e.replace(/^\.\//, "").split("/").filter(Boolean);
 		for (let e = 0; e < t.length; e++) {
-			let n = w.resolve(t.slice(e).join("/"));
+			let n = re.resolve(t.slice(e).join("/"));
 			if (n) return n;
 		}
 		return null;
 	}
-	function ie(e, n = !1) {
-		let r = re(e);
+	function ae(e, n = !1) {
+		let r = ie(e);
 		r && t.open(r, void 0, n ? { beside: !0 } : void 0);
 	}
 	function T(e, n = "ac-text") {
-		let r = Z("div", n);
-		if (r.innerHTML = i.render(Or(e)), ne) for (let e of r.querySelectorAll(".ac-math")) {
+		let r = Q("div", n);
+		if (r.innerHTML = i.render(Dr(e)), ne) for (let e of r.querySelectorAll(".ac-math")) {
 			let t = e.dataset.tex ?? "";
 			e.textContent = "";
 			try {
@@ -3429,10 +3429,10 @@ function ei(e, t, n, r) {
 		}
 		for (let e of r.querySelectorAll("a.internal-link")) {
 			let t = e.dataset.href ?? "";
-			w && !t.startsWith("#") && !w.resolve(t) && e.classList.add("is-unresolved"), e.addEventListener("click", (e) => {
-				e.preventDefault(), w?.open(t);
+			re && !t.startsWith("#") && !re.resolve(t) && e.classList.add("is-unresolved"), e.addEventListener("click", (e) => {
+				e.preventDefault(), re?.open(t);
 			}), e.addEventListener("auxclick", (e) => {
-				e.button === 1 && (e.preventDefault(), w?.open(t, { beside: !0 }));
+				e.button === 1 && (e.preventDefault(), re?.open(t, { beside: !0 }));
 			});
 		}
 		for (let e of r.querySelectorAll("a[href]:not(.internal-link)")) e.addEventListener("click", (n) => {
@@ -3441,7 +3441,7 @@ function ei(e, t, n, r) {
 		for (let e of r.querySelectorAll(":not(pre) > code")) {
 			let n = (e.textContent ?? "").trim();
 			if (!/^[\w.~/-][^\s`]*\.[A-Za-z0-9]{1,8}(:\d+)?$/.test(n) || /^https?:/.test(n)) continue;
-			let r = re(n.replace(/:\d+$/, ""));
+			let r = ie(n.replace(/:\d+$/, ""));
 			r && (e.classList.add("ac-path"), e.title = `Open ${r}`, e.addEventListener("click", () => t.open(r)), e.addEventListener("auxclick", (e) => {
 				e.button === 1 && (e.preventDefault(), t.open(r, void 0, { beside: !0 }));
 			}));
@@ -3453,51 +3453,51 @@ function ei(e, t, n, r) {
 		});
 		return r;
 	}
-	let ae = (e) => {
+	let oe = (e) => {
 		let t = new Date(e);
 		return isNaN(t.getTime()) ? "" : t.toLocaleTimeString([], {
 			hour: "2-digit",
 			minute: "2-digit"
 		});
-	}, E = null, D = null, O = null, oe = /* @__PURE__ */ new Map(), k = [], A = /* @__PURE__ */ new Map(), se = "", j = null, ce = "", le = "", ue = null, M = null, de = null, fe = (e) => e >= 1e6 ? `${(e / 1e6).toFixed(1)}M` : e >= 1e3 ? `${(e / 1e3).toFixed(1)}k` : String(e), pe = (e) => e >= 1 ? `$${e.toFixed(2)}` : e >= .01 ? `$${e.toFixed(3)}` : `$${e.toFixed(4)}`;
+	}, E = null, D = null, O = null, k = /* @__PURE__ */ new Map(), A = [], j = /* @__PURE__ */ new Map(), se = "", ce = null, M = "", le = "", ue = null, N = null, de = null, fe = (e) => e >= 1e6 ? `${(e / 1e6).toFixed(1)}M` : e >= 1e3 ? `${(e / 1e3).toFixed(1)}k` : String(e), pe = (e) => e >= 1 ? `$${e.toFixed(2)}` : e >= .01 ? `$${e.toFixed(3)}` : `$${e.toFixed(4)}`;
 	function me() {
-		if (!E || !M || !M.requests) return;
-		let e = de ?? Z("div", "ac-turn-cost");
+		if (!E || !N || !N.requests) return;
+		let e = de ?? Q("div", "ac-turn-cost");
 		de = e;
-		let t = M.input + M.cached, n = [`${M.requests} request${M.requests === 1 ? "" : "s"}`, pe(M.cost)];
-		t > 0 && n.push(`${Math.round(M.cached / t * 100)}% from cache`), M.output && n.push(`${fe(M.output)} written`), e.textContent = n.join(" · "), e.title = `This turn: ${fe(M.input)} tokens read fresh, ${fe(M.cached)} from the cache, ${fe(M.output)} written; ${pe(M.cost)}`, E.append(e);
+		let t = N.input + N.cached, n = [`${N.requests} request${N.requests === 1 ? "" : "s"}`, pe(N.cost)];
+		t > 0 && n.push(`${Math.round(N.cached / t * 100)}% from cache`), N.output && n.push(`${fe(N.output)} written`), e.textContent = n.join(" · "), e.title = `This turn: ${fe(N.input)} tokens read fresh, ${fe(N.cached)} from the cache, ${fe(N.output)} written; ${pe(N.cost)}`, E.append(e);
 	}
 	function he() {
-		if (!E || !A.size) return;
-		let e = ue ?? Z("div", "ac-changes");
+		if (!E || !j.size) return;
+		let e = ue ?? Q("div", "ac-changes");
 		ue = e;
 		let t = 0, n = 0;
-		for (let e of A.values()) t += e.added, n += e.removed;
-		e.replaceChildren(Z("span", "ac-changes-sum", `${A.size} file${A.size === 1 ? "" : "s"} changed`), Z("span", "add", `+${t}`), Z("span", "del", `−${n}`));
-		for (let [t, n] of A) {
-			let r = Z("button", "ac-chip", t.split("/").pop() ?? t);
-			r.title = `${t}\n+${n.added} −${n.removed}${re(t) ? "\nClick: open it" : ""}`, r.addEventListener("click", () => ie(t)), e.append(r);
+		for (let e of j.values()) t += e.added, n += e.removed;
+		e.replaceChildren(Q("span", "ac-changes-sum", `${j.size} file${j.size === 1 ? "" : "s"} changed`), Q("span", "add", `+${t}`), Q("span", "del", `−${n}`));
+		for (let [t, n] of j) {
+			let r = Q("button", "ac-chip", t.split("/").pop() ?? t);
+			r.title = `${t}\n+${n.added} −${n.removed}${ie(t) ? "\nClick: open it" : ""}`, r.addEventListener("click", () => ae(t)), e.append(r);
 		}
 		E.append(e);
 	}
 	function ge() {
-		he(), me(), E = null, D = null, O = null, A = /* @__PURE__ */ new Map(), k = [], ue = null, M = null, de = null;
+		he(), me(), E = null, D = null, O = null, j = /* @__PURE__ */ new Map(), A = [], ue = null, N = null, de = null;
 	}
 	function _e() {
-		return ge(), E = Z("section", "ac-turn"), g.append(E), E;
+		return ge(), E = Q("section", "ac-turn"), g.append(E), E;
 	}
 	let ve = () => E ?? _e();
 	function ye() {
 		if (!D) {
 			let e = ve();
-			D = Z("div", "ac-rail"), e.append(D);
+			D = Q("div", "ac-rail"), e.append(D);
 		}
 		return D;
 	}
 	function be(e) {
-		let t = Mr(e.name, e.input), { verb: n, object: i } = zr(e.name, t, e.input, e.what), a = Z("div", `ac-step ${t}`), o = Z("button", "ac-step-line");
-		o.append(Z("i", "ac-dot"), Z("b", "", n), Z("code", "ac-obj", i)), e.note && o.append(Z("span", "ac-note", e.note)), o.title = `${e.name}${e.what && e.what !== i ? ` — ${e.what}` : ""}${e.note ? `\n${e.note}` : ""}`;
-		let s = Z("div", "ac-step-body"), c = t === "ask" ? Ce(e.input) : t === "doc" ? T(Q(e.input?.plan)) : Br(t, e.input);
+		let t = Mr(e.name, e.input), { verb: n, object: i } = zr(e.name, t, e.input, e.what), a = Q("div", `ac-step ${t}`), o = Q("button", "ac-step-line");
+		o.append(Q("i", "ac-dot"), Q("b", "", n), Q("code", "ac-obj", i)), e.note && o.append(Q("span", "ac-note", e.note)), o.title = `${e.name}${e.what && e.what !== i ? ` — ${e.what}` : ""}${e.note ? `\n${e.note}` : ""}`;
+		let s = Q("div", "ac-step-body"), c = t === "ask" ? Ce(e.input) : t === "doc" ? T($(e.input?.plan)) : Br(t, e.input);
 		c && s.append(c), a.append(o, s);
 		let l = {
 			row: a,
@@ -3511,18 +3511,18 @@ function ei(e, t, n, r) {
 			l.open = !l.open, a.classList.toggle("open", l.open);
 		}), a.classList.add("running");
 		for (let t of Pr(e.input)) {
-			let e = A.get(t.path) ?? {
+			let e = j.get(t.path) ?? {
 				added: 0,
 				removed: 0
 			};
-			A.set(t.path, {
+			j.set(t.path, {
 				added: e.added + t.added,
 				removed: e.removed + t.removed
 			});
 		}
-		if (t === "plan" && e.input && (j = e.input, De()), t === "read" || t === "search") {
+		if (t === "plan" && e.input && (ce = e.input, De()), t === "read" || t === "search") {
 			if (!O) {
-				let e = ye(), t = Z("div", "ac-step ac-group"), n = Z("button", "ac-step-line"), r = Z("div", "ac-step-body ac-group-body");
+				let e = ye(), t = Q("div", "ac-step ac-group"), n = Q("button", "ac-step-line"), r = Q("div", "ac-step-body ac-group-body");
 				t.append(n, r), n.addEventListener("click", () => t.classList.toggle("open")), O = {
 					row: t,
 					reads: 0,
@@ -3537,33 +3537,33 @@ function ei(e, t, n, r) {
 				O.searches && `${O.searches} search${O.searches === 1 ? "" : "es"}`,
 				O.looks && `${O.looks} look${O.looks === 1 ? "" : "s"}`
 			].filter(Boolean);
-			O.row.firstElementChild.replaceChildren(Z("i", "ac-dot"), Z("b", "", "Explored"), Z("span", "ac-obj-plain", n.join(", "))), O.inner.append(a);
+			O.row.firstElementChild.replaceChildren(Q("i", "ac-dot"), Q("b", "", "Explored"), Q("span", "ac-obj-plain", n.join(", "))), O.inner.append(a);
 		} else O = null, ye().append(a);
-		e.id && oe.set(e.id, l), k.push(l), t === "ask" && r && xe(l);
+		e.id && k.set(e.id, l), A.push(l), t === "ask" && r && xe(l);
 	}
 	function xe(e) {
 		if (e.done || !r) return;
-		let t = Z("div", "ac-q-bar"), i = Z("button", "ac-btn", `Answer in ${n.name}`);
-		i.title = `Answer in ${n.name}'s own dialog (the terminal)`, i.addEventListener("click", () => r.show()), t.append(Z("span", "ac-note", `Answer in ${n.name}'s dialog`), i), e.body.append(t);
+		let t = Q("div", "ac-q-bar"), i = Q("button", "ac-btn", `Answer in ${n.name}`);
+		i.title = `Answer in ${n.name}'s own dialog (the terminal)`, i.addEventListener("click", () => r.show()), t.append(Q("span", "ac-note", `Answer in ${n.name}'s dialog`), i), e.body.append(t);
 	}
 	function Se(e) {
-		let t = e.for && oe.get(e.for) || k.find((e) => !e.done);
+		let t = e.for && k.get(e.for) || A.find((e) => !e.done);
 		if (!t) return;
-		t.done = !0, k = k.filter((e) => e !== t), t.row.classList.remove("running"), e.error && (t.row.classList.add("failed", "open"), t.open = !0), t.kind === "ask" && t.body.querySelector(".ac-q-bar")?.remove(), t.kind === "ask" && !e.error ? we(t, e.text) : e.text && t.kind === "agent" && !e.error ? t.body.append(T(e.text, "ac-text ac-report")) : e.text && t.kind === "doc" && !e.error ? t.body.append(Z("div", "ac-note", e.text.split("\n")[0])) : e.text && t.kind !== "plan" && t.body.append(Hr(e.text, e.error));
+		t.done = !0, A = A.filter((e) => e !== t), t.row.classList.remove("running"), e.error && (t.row.classList.add("failed", "open"), t.open = !0), t.kind === "ask" && t.body.querySelector(".ac-q-bar")?.remove(), t.kind === "ask" && !e.error ? we(t, e.text) : e.text && t.kind === "agent" && !e.error ? t.body.append(T(e.text, "ac-text ac-report")) : e.text && t.kind === "doc" && !e.error ? t.body.append(Q("div", "ac-note", e.text.split("\n")[0])) : e.text && t.kind !== "plan" && t.body.append(Hr(e.text, e.error));
 		let n = t.row.closest(".ac-group");
 		n && (n.classList.toggle("failed", !!n.querySelector(".ac-step.failed")), n.classList.toggle("running", !!n.querySelector(".ac-step.running")));
 	}
 	function Ce(e) {
-		let t = Z("div", "ac-asked");
+		let t = Q("div", "ac-asked");
 		for (let n of e?.questions ?? []) {
-			let e = Z("div", "ac-q");
-			e.dataset.q = Q(n.question), e.dataset.id = Q(n.id);
+			let e = Q("div", "ac-q");
+			e.dataset.q = $(n.question), e.dataset.id = $(n.id);
 			let r = !!(n.multiSelect ?? n.multi);
-			r && (e.dataset.multi = "1"), n.header && e.append(Z("span", "ac-q-head", Q(n.header) + (r ? " · several" : ""))), e.append(T(Q(n.question), "ac-text ac-q-text"));
-			let i = Z("div", "ac-q-opts");
+			r && (e.dataset.multi = "1"), n.header && e.append(Q("span", "ac-q-head", $(n.header) + (r ? " · several" : ""))), e.append(T($(n.question), "ac-text ac-q-text"));
+			let i = Q("div", "ac-q-opts");
 			for (let [e, t] of (n.options ?? []).entries()) {
-				let r = Z("div", "ac-q-opt");
-				r.dataset.label = Q(t.label), t.value !== void 0 && Q(t.value) !== Q(t.label) && (r.dataset.value = Q(t.value)), r.dataset.k = String(e), r.append(Z("b", "", Q(t.label))), n.recommended === e && r.append(Z("span", "ac-q-rec", "recommended")), t.description && r.append(T(Q(t.description), "ac-text ac-q-desc")), i.append(r);
+				let r = Q("div", "ac-q-opt");
+				r.dataset.label = $(t.label), t.value !== void 0 && $(t.value) !== $(t.label) && (r.dataset.value = $(t.value)), r.dataset.k = String(e), r.append(Q("b", "", $(t.label))), n.recommended === e && r.append(Q("span", "ac-q-rec", "recommended")), t.description && r.append(T($(t.description), "ac-text ac-q-desc")), i.append(r);
 			}
 			e.append(i), t.append(e);
 		}
@@ -3580,8 +3580,8 @@ function ei(e, t, n, r) {
 			});
 			for (let e of a) e.classList.add("chosen");
 			if (e.classList.add("answered"), !a.length) {
-				let n = Z("div", "ac-q-own");
-				n.append(Z("span", "ac-q-head", "Your answer"), T(t.replace(/^"|"$/g, ""), "ac-text")), e.append(n);
+				let n = Q("div", "ac-q-own");
+				n.append(Q("span", "ac-q-head", "Your answer"), T(t.replace(/^"|"$/g, ""), "ac-text")), e.append(n);
 			}
 		}
 		!r.size && t.trim() && e.body.append(Hr(t, !1));
@@ -3590,203 +3590,204 @@ function ei(e, t, n, r) {
 	function Ee(e) {
 		if (e.role === "user") {
 			for (let t of e.blocks) if (t.kind === "text") for (let e of Ur(t.text)) {
-				let t = Z("details", "ac-event" + (/fail|error|kill/i.test(e.status) ? " failed" : ""));
-				t.append(Z("summary", "", e.summary)), e.detail ? t.append(T(e.detail)) : t.classList.add("bare"), O = null, D = null, ve().append(t);
+				let t = Q("details", "ac-event" + (/fail|error|kill/i.test(e.status) ? " failed" : ""));
+				t.append(Q("summary", "", e.summary)), e.detail ? t.append(T(e.detail)) : t.classList.add("bare"), O = null, D = null, ve().append(t);
 			}
 			let t = e.blocks.filter((e) => e.kind === "image"), n = e.blocks.filter((e) => e.kind === "text").map((e) => Wr(e.text)).map((e) => t.length ? e.replace(/\[Image #\d+\]\s?/g, "").trim() : e).filter(Boolean).join("\n\n");
-			if ((!n || $r(n)) && !t.length) return;
+			if ((!n || ei(n)) && !t.length) return;
 			if (e.queued) Te.add(n);
 			else if (Te.delete(n)) return;
-			let r = _e(), i = Z("div", "ac-you");
+			qe(n);
+			let r = _e(), i = Q("div", "ac-you");
 			if (t.length) {
-				let e = Z("div", "ac-pics");
+				let e = Q("div", "ac-pics");
 				for (let n of t) {
 					if (!n.data) {
-						e.append(Z("span", "ac-pic-gone", "a picture (too big to show here)"));
+						e.append(Q("span", "ac-pic-gone", "a picture (too big to show here)"));
 						continue;
 					}
-					let t = Z("img", "ac-pic");
+					let t = Q("img", "ac-pic");
 					t.src = `data:${n.media};base64,${n.data}`, t.alt = "a picture you gave", t.addEventListener("click", () => t.classList.toggle("big")), e.append(t);
 				}
 				i.append(e);
 			}
 			n && i.append(T(n, "ac-text"));
-			let a = ae(e.time);
+			let a = oe(e.time);
 			a && (i.title = a), r.append(i), se = e.time;
 		} else if (e.role === "summary") {
 			ge();
-			let t = Z("details", "ac-compact");
-			t.append(Z("summary", "", "The conversation was compacted to free up context")), t.append(T(e.blocks.map((e) => "text" in e ? e.text : "").join("\n\n"))), g.append(t);
+			let t = Q("details", "ac-compact");
+			t.append(Q("summary", "", "The conversation was compacted to free up context")), t.append(T(e.blocks.map((e) => "text" in e ? e.text : "").join("\n\n"))), g.append(t);
 		} else {
 			if (e.usage) {
 				let t = e.usage;
-				M ??= {
+				N ??= {
 					cost: 0,
 					input: 0,
 					cached: 0,
 					output: 0,
 					requests: 0
-				}, M.cost += t.cost ?? 0, M.input += t.input ?? 0, M.cached += t.cached ?? 0, M.output += t.output ?? 0, M.requests++, ve();
+				}, N.cost += t.cost ?? 0, N.input += t.input ?? 0, N.cached += t.cached ?? 0, N.output += t.output ?? 0, N.requests++, ve();
 			}
 			for (let t of e.blocks) {
 				if (t.kind === "text") {
-					if (!t.text.trim() || $r(t.text)) continue;
+					if (!t.text.trim() || ei(t.text)) continue;
 					O = null, D = null, ve().append(T(t.text));
 				} else if (t.kind === "thinking") {
 					O = null, D = null;
-					let e = Z("details", "ac-think");
-					e.append(Z("summary", "", "Thinking"), T(t.text, "ac-text ac-think-text")), ve().append(e);
+					let e = Q("details", "ac-think");
+					e.append(Q("summary", "", "Thinking"), T(t.text, "ac-text ac-think-text")), ve().append(e);
 				} else t.kind === "tool" ? be(t) : t.kind === "result" && Se(t);
 				le = t.kind;
 			}
 		}
-		ce = e.role;
+		M = e.role;
 	}
 	function De() {
-		let e = j?.todos ?? j?.plan ?? [], t = e.filter((e) => e.status !== "completed").length;
-		if (ee.hidden = !e.length || !t || !N, ee.hidden || !j) return;
-		let n = Z("div", "ac-plan-head", `Plan · ${e.length - t} of ${e.length} done`);
-		ee.replaceChildren(n, Vr(j));
+		let e = ce?.todos ?? ce?.plan ?? [], t = e.filter((e) => e.status !== "completed").length;
+		if (ee.hidden = !e.length || !t || !P, ee.hidden || !ce) return;
+		let n = Q("div", "ac-plan-head", `Plan · ${e.length - t} of ${e.length} done`);
+		ee.replaceChildren(n, Vr(ce));
 	}
-	let N = !1, Oe = 0, ke = null, P = null;
-	function F(e, t = !1) {
-		return e ? !0 : t && ke !== "working" || Date.now() - Oe > Zr ? !1 : ke ? ke === "working" : ce === "user" || ce === "tool" || ce === "assistant" && (le === "tool" || le === "thinking");
+	let P = !1, Oe = 0, F = null, I = null;
+	function ke(e, t = !1) {
+		return e ? !0 : t && F !== "working" || Date.now() - Oe > Zr ? !1 : F ? F === "working" : M === "user" || M === "tool" || M === "assistant" && (le === "tool" || le === "thinking");
 	}
 	let Ae = (e) => e.map((e) => e.trim()).reverse().find((e) => /esc to (interrupt|cancel)/i.test(e)) ?? "", je = (e) => e.replace(/[│╭╮╰╯─]/g, "").replace(/\s*[·(]?\s*esc to (interrupt|cancel)\)?/i, "").replace(/\s+/g, " ").trim();
 	function Me(e, t, r) {
-		if (N && !e && (he(), me()), N = e, y.hidden = !e, a.classList.toggle("working", e), e) {
-			b.textContent = t ? je(t) : `${n.name} is working…`;
+		if (P && !e && (he(), me()), P = e, b.hidden = !e, a.classList.toggle("working", e), e) {
+			x.textContent = t ? je(t) : `${n.name} is working…`;
 			let e = r ?? Date.parse(se);
-			if (isNaN(e)) x.textContent = "";
+			if (isNaN(e)) S.textContent = "";
 			else {
 				let t = Math.max(0, Math.round((Date.now() - e) / 1e3));
-				x.textContent = t < 60 ? `${t}s` : `${Math.floor(t / 60)}m ${t % 60}s`;
+				S.textContent = t < 60 ? `${t}s` : `${Math.floor(t / 60)}m ${t % 60}s`;
 			}
 		}
-		De(), qe();
+		De(), Ze();
 	}
 	let Ne = "", Pe = (e) => !/^\s*[⎿└]/.test(e) && /do you want|allow|approve|proceed|permission/i.test(e) && /\?|\(y\/n\)|\[y\/n\]/i.test(e);
 	function Fe(e) {
 		let t = Gr(e), i = t ? -1 : e.findIndex(Pe), a = t ? JSON.stringify(t) : i >= 0 ? e[i] : "";
-		if (a === Ne || (Ne = a, C.hidden = !t && i < 0, C.classList.toggle("menu", !!t), C.hidden)) return;
+		if (a === Ne || (Ne = a, w.hidden = !t && i < 0, w.classList.toggle("menu", !!t), w.hidden)) return;
 		let o = () => {
-			let e = Z("button", "ac-btn", "Answer in the terminal");
+			let e = Q("button", "ac-btn", "Answer in the terminal");
 			return e.addEventListener("click", () => r?.show()), e;
 		};
 		if (!t) {
-			C.replaceChildren(Z("i", "ac-ask-dot"), Z("span", "ac-ask-q", je(e[i])), ...r ? [o()] : []);
+			w.replaceChildren(Q("i", "ac-ask-dot"), Q("span", "ac-ask-q", je(e[i])), ...r ? [o()] : []);
 			return;
 		}
-		let s = Z("div", "ac-ask-head");
-		s.append(Z("i", "ac-ask-dot"), Z("span", "ac-ask-q", t.question || `${n.name} asks`)), t.tabs && s.append(Z("span", "ac-ask-tabs", t.tabs));
-		let c = Z("div", "ac-ask-opts");
+		let s = Q("div", "ac-ask-head");
+		s.append(Q("i", "ac-ask-dot"), Q("span", "ac-ask-q", t.question || `${n.name} asks`)), t.tabs && s.append(Q("span", "ac-ask-tabs", t.tabs));
+		let c = Q("div", "ac-ask-opts");
 		for (let e of t.options) {
-			let t = Z("button", `ac-ask-opt${e.on ? " on" : ""}`);
-			t.append(Z("b", "", `${e.n}. ${e.label}`), ...e.hint ? [Z("span", "", e.hint)] : []), t.disabled = !r;
+			let t = Q("button", `ac-ask-opt${e.on ? " on" : ""}`);
+			t.append(Q("b", "", `${e.n}. ${e.label}`), ...e.hint ? [Q("span", "", e.hint)] : []), t.disabled = !r;
 			let n = /type something|^other\b|tell .* differently/i.test(e.label);
 			t.title = n ? "Choose it and answer in the terminal" : `Answer ${e.n} (the key ${e.n} in the terminal)`, t.addEventListener("click", () => {
 				r?.keys(e.n), n && r?.show();
 			}), c.append(t);
 		}
-		C.replaceChildren(s, c, ...r ? [o()] : []);
+		w.replaceChildren(s, c, ...r ? [o()] : []);
 	}
-	S.addEventListener("click", () => r?.keys(n.stopKeys ?? "\x1B")), r && n.modeKeys ? l.addEventListener("click", () => r.keys(n.modeKeys)) : l.disabled = !0;
+	C.addEventListener("click", () => r?.keys(n.stopKeys ?? "\x1B")), r && n.modeKeys ? l.addEventListener("click", () => r.keys(n.modeKeys)) : l.disabled = !0;
 	function Ie(e) {
 		let t = e.replace(/([a-z])([A-Z])/g, "$1 $2").replace(/[-_]/g, " ").toLowerCase();
 		l.hidden = !e || e === "default", l.textContent = t, l.classList.toggle("danger", /bypass|never|danger|full/i.test(e)), l.title = `What ${n.name} may do without asking: ${t}${n.modeKeys && r ? "\nClick: the next mode (as Shift+Tab in the terminal)" : ""}`;
 	}
-	S.hidden = !r;
-	let I = [], Le = Z("div", "ac-queue"), Re = Z("div", "ac-queue"), ze = "";
-	function Be(e) {
-		let t = N ? Kr(e) : null, i = t ? JSON.stringify(t) : "";
+	C.hidden = !r;
+	let L = [], Le = Q("div", "ac-queue"), Re = Q("div", "ac-queue"), ze = "";
+	function R(e) {
+		let t = P ? Kr(e) : null, i = t ? JSON.stringify(t) : "";
 		i !== ze && (ze = i, Re.replaceChildren(...(t?.texts ?? []).map((e) => {
-			let i = Z("div", "ac-queued");
-			if (i.title = e, i.append(Z("span", "ac-queued-label", `Waiting in ${n.name}`), Z("span", "ac-queued-text", e)), t.sendNow && r) {
-				let e = Z("button", "", "↑");
+			let i = Q("div", "ac-queued");
+			if (i.title = e, i.append(Q("span", "ac-queued-label", `Waiting in ${n.name}`), Q("span", "ac-queued-text", e)), t.sendNow && r) {
+				let e = Q("button", "", "↑");
 				e.title = "Send it now (into the turn that is running)", e.addEventListener("click", () => r?.keys(t.sendNow)), i.append(e);
 			}
 			return i;
 		})));
 	}
-	let L = [], Ve = Z("div", "ac-given");
-	Ve.hidden = !0;
-	function R() {
-		Ve.hidden = !L.length, Ve.replaceChildren(...L.map((e, t) => {
-			let r = Z("span", "ac-given-pic");
+	let z = [], B = Q("div", "ac-given");
+	B.hidden = !0;
+	function Be() {
+		B.hidden = !z.length, B.replaceChildren(...z.map((e, t) => {
+			let r = Q("span", "ac-given-pic");
 			if (r.title = `In ${n.name}'s prompt as [Image #${t + 1}]: it goes with the next message`, e) {
-				let t = Z("img");
+				let t = Q("img");
 				t.src = e, t.alt = "a picture given", r.append(t);
 			} else r.textContent = `[Image #${t + 1}]`;
 			return r;
 		}));
 	}
-	let z = Z("textarea", "ac-input-box"), He = Z("button", "ac-send", "↑"), B = Z("div", "ac-hints");
-	if (B.hidden = !0, r) {
-		z.rows = 1, z.placeholder = `Message ${n.name}…`, z.title = "Enter sends · Shift+Enter: a new line · / for commands (Tab completes one)", He.title = "Send (Enter)";
-		let e = Z("div", "ac-prompt");
-		e.append(z, He), te.append(Re, Le, Ve, B, e);
+	let V = Q("textarea", "ac-input-box"), Ve = Q("button", "ac-send", "↑"), H = Q("div", "ac-hints");
+	if (H.hidden = !0, r) {
+		V.rows = 1, V.placeholder = `Message ${n.name}…`, V.title = "Enter sends · Shift+Enter: a new line · / for commands (Tab completes one)", Ve.title = "Send (Enter)";
+		let e = Q("div", "ac-prompt");
+		e.append(V, Ve), te.append(Re, Le, B, H, e);
 		let i = () => {
-			z.style.height = "auto", z.style.height = `${Math.min(z.scrollHeight, 220)}px`;
+			V.style.height = "auto", V.style.height = `${Math.min(V.scrollHeight, 220)}px`;
 		};
-		z.addEventListener("input", () => {
-			i(), We();
-		}), z.addEventListener("paste", (e) => {
+		V.addEventListener("input", () => {
+			i(), Ue();
+		}), V.addEventListener("paste", (e) => {
 			let a = [...e.clipboardData?.files ?? []].filter((e) => e.type.startsWith("image/")), o = !a.length && !(e.clipboardData?.getData("text/plain") ?? "");
-			n.imageKeys && (a.length || o) ? (e.preventDefault(), r.keys(n.imageKeys), L.push(a[0] ? URL.createObjectURL(a[0]) : ""), R()) : a.length && (e.preventDefault(), Ge(a).then((e) => {
-				let t = z.selectionStart ?? z.value.length, n = e.map((e) => `${e} `).join("");
-				z.setRangeText(n, t, z.selectionEnd ?? t, "end"), i(), z.focus();
+			n.imageKeys && (a.length || o) ? (e.preventDefault(), r.keys(n.imageKeys), z.push(a[0] ? URL.createObjectURL(a[0]) : ""), Be()) : a.length && (e.preventDefault(), We(a).then((e) => {
+				let t = V.selectionStart ?? V.value.length, n = e.map((e) => `${e} `).join("");
+				V.setRangeText(n, t, V.selectionEnd ?? t, "end"), i(), V.focus();
 			}, (e) => {
 				t.toast("The picture was not pasted", e instanceof Error ? e.message : String(e), "error");
 			}));
-		}), z.addEventListener("keydown", (e) => {
+		}), V.addEventListener("keydown", (e) => {
 			if (e.key === "Enter" && !e.shiftKey && !e.isComposing) {
 				e.preventDefault();
-				let t = B.querySelector(".on");
-				if (!B.hidden && t) {
-					z.value = `${t.dataset.cmd} `, B.hidden = !0, i();
+				let t = H.querySelector(".on");
+				if (!H.hidden && t) {
+					V.value = `${t.dataset.cmd} `, H.hidden = !0, i();
 					return;
 				}
 				a();
-			} else if (e.key === "Tab" && !e.shiftKey && !B.hidden) {
+			} else if (e.key === "Tab" && !e.shiftKey && !H.hidden) {
 				e.preventDefault();
-				let t = B.querySelector(".on") ?? B.querySelector("button");
-				t && (z.value = `${t.dataset.cmd} `, B.hidden = !0, i());
-			} else if (e.key === "Escape") B.hidden ? N && (r.keys(n.stopKeys ?? "\x1B"), e.preventDefault()) : (B.hidden = !0, e.preventDefault());
-			else if ((e.key === "ArrowDown" || e.key === "ArrowUp") && !B.hidden) {
+				let t = H.querySelector(".on") ?? H.querySelector("button");
+				t && (V.value = `${t.dataset.cmd} `, H.hidden = !0, i());
+			} else if (e.key === "Escape") H.hidden ? P && (r.keys(n.stopKeys ?? "\x1B"), e.preventDefault()) : (H.hidden = !0, e.preventDefault());
+			else if ((e.key === "ArrowDown" || e.key === "ArrowUp") && !H.hidden) {
 				e.preventDefault();
-				let t = [...B.querySelectorAll("button")], n = t.findIndex((e) => e.classList.contains("on"));
+				let t = [...H.querySelectorAll("button")], n = t.findIndex((e) => e.classList.contains("on"));
 				t[n]?.classList.remove("on"), t[(n + (e.key === "ArrowDown" ? 1 : t.length - 1)) % t.length]?.classList.add("on");
 			}
-		}), He.addEventListener("click", a);
+		}), Ve.addEventListener("click", a);
 		function a() {
-			let e = z.value.trim(), t = L.length;
+			let e = V.value.trim(), t = z.length;
 			if (t) {
-				for (let e of L) e && URL.revokeObjectURL(e);
-				L.length = 0, R();
+				for (let e of z) e && URL.revokeObjectURL(e);
+				z.length = 0, Be();
 			}
-			e ? (z.value = "", i(), B.hidden = !0, e.startsWith("/") ? N ? (I.push(e), V()) : r.submit(e) : N && !n.send && (!n.queues || !C.hidden) ? (I.push(e), V()) : Ue(e, N)) : t && r.keys("\r");
+			e ? (V.value = "", i(), H.hidden = !0, e.startsWith("/") ? P ? (L.push(e), W()) : r.submit(e) : P && !n.send && (!n.queues || !w.hidden) ? (L.push(e), W()) : He(e, P)) : t && r.keys("\r");
 		}
-	} else He.remove();
-	function Ue(e, t) {
-		n.send ? n.send(e, t).catch(() => !1).then((n) => {
-			n || (t && N ? (I.push(e), V()) : r?.submit(e));
+	} else Ve.remove();
+	function He(e, t) {
+		Ke(e), n.send ? n.send(e, t).catch(() => !1).then((n) => {
+			n || (t && P ? (L.push(e), W()) : r?.submit(e));
 		}) : r?.submit(e);
 	}
-	function We() {
-		let e = /^\/(\S*)$/.exec(z.value), t = n.commands ?? [];
+	function Ue() {
+		let e = /^\/(\S*)$/.exec(V.value), t = n.commands ?? [];
 		if (!e || !t.length) {
-			B.hidden = !0;
+			H.hidden = !0;
 			return;
 		}
 		let r = t.filter((t) => t.name.startsWith(e[1])).slice(0, 8);
-		B.hidden = !r.length, B.replaceChildren(...r.map((e, t) => {
-			let n = Z("button", t === 0 ? "on" : "");
-			return n.dataset.cmd = `/${e.name}`, n.append(Z("b", "", `/${e.name}`), Z("span", "", e.hint ?? "")), n.addEventListener("mousedown", (e) => e.preventDefault()), n.addEventListener("click", () => {
-				z.value = `/${e.name} `, B.hidden = !0, z.focus();
+		H.hidden = !r.length, H.replaceChildren(...r.map((e, t) => {
+			let n = Q("button", t === 0 ? "on" : "");
+			return n.dataset.cmd = `/${e.name}`, n.append(Q("b", "", `/${e.name}`), Q("span", "", e.hint ?? "")), n.addEventListener("mousedown", (e) => e.preventDefault()), n.addEventListener("click", () => {
+				V.value = `/${e.name} `, H.hidden = !0, V.focus();
 			}), n;
 		}));
 	}
-	async function Ge(e) {
+	async function We(e) {
 		let n = t.version >= 40 ? await t.vaultRoot() : "", r = [];
 		for (let [i, a] of e.entries()) {
 			let e = (a.type.split("/")[1] || "png").replace("jpeg", "jpg").replace("svg+xml", "svg"), o = `.atlas/cache/agent-pictures/${(/* @__PURE__ */ new Date()).toISOString().replace(/[:.]/g, "-")}-${i}.${e}`;
@@ -3794,30 +3795,69 @@ function ei(e, t, n, r) {
 		}
 		return r;
 	}
-	function V() {
-		Le.replaceChildren(...I.map((e, t) => {
-			let n = Z("div", "ac-queued");
-			n.append(Z("span", "ac-queued-label", "Waiting to send"), Z("span", "ac-queued-text", e));
-			let i = Z("button", "", "↑");
-			i.title = "Send it now (into the turn that is running)", i.addEventListener("click", () => {
-				I.splice(t, 1), V(), r?.submit(e);
+	let U = [], Ge = (e) => e.replace(/\s+/g, " ").trim();
+	function Ke(e) {
+		let t = Q("div", "ac-you ac-sending"), n = Q("div", "ac-sending-note", "Sending…");
+		t.append(T(e, "ac-text"), n), y.append(t), U.push({
+			key: Ge(e),
+			at: Date.now(),
+			row: t,
+			note: n,
+			warned: !1
+		}), rt = !0, requestAnimationFrame(K);
+	}
+	function qe(e) {
+		let t = Ge(e);
+		if (!t) return;
+		let n = U.findIndex((e) => e.key === t || t.includes(e.key) || e.key.includes(t));
+		if (n >= 0) for (let e of U.splice(0, n + 1)) e.row.remove();
+	}
+	function Je() {
+		for (let e of U.splice(0)) e.row.remove();
+	}
+	function Ye() {
+		if (P) for (let e of U) e.at = Math.max(e.at, Date.now() - Qr / 2);
+		else for (let e of U) {
+			if (e.warned || Date.now() - e.at < Qr || !r) continue;
+			e.warned = !0, e.row.classList.add("unseen");
+			let t = Q("button", "", "Press Enter");
+			t.title = `Send what waits in ${n.name}'s prompt`, t.addEventListener("click", () => {
+				r?.keys("\r"), e.warned = !1, e.at = Date.now(), e.row.classList.remove("unseen"), e.note.textContent = "Sending…";
 			});
-			let a = Z("button", "", "✕");
+			let i = Q("button", "", "Show the terminal");
+			i.addEventListener("click", () => r?.show());
+			let a = Q("button", "", "✕");
+			a.title = "Forget this", a.addEventListener("click", () => {
+				U.splice(U.indexOf(e), 1), e.row.remove();
+			}), e.note.replaceChildren(Q("span", "", `Not in the conversation yet — still in ${n.name}'s prompt?`), t, i, a);
+		}
+	}
+	function W() {
+		Le.replaceChildren(...L.map((e, t) => {
+			let n = Q("div", "ac-queued");
+			n.append(Q("span", "ac-queued-label", "Waiting to send"), Q("span", "ac-queued-text", e));
+			let i = Q("button", "", "↑");
+			i.title = "Send it now (into the turn that is running)", i.addEventListener("click", () => {
+				L.splice(t, 1), W(), r?.submit(e);
+			});
+			let a = Q("button", "", "✕");
 			return a.title = "Take it back into the box", a.addEventListener("click", () => {
-				I.splice(t, 1), V(), z.value = z.value ? `${z.value}\n${e}` : e, z.focus();
+				L.splice(t, 1), W(), V.value = V.value ? `${V.value}\n${e}` : e, V.focus();
 			}), n.append(i, a), n;
 		}));
 	}
-	let Ke = 0;
-	function qe() {
-		N || !I.length || !r ? (clearTimeout(Ke), Ke = 0) : Ke ||= window.setTimeout(() => {
-			Ke = 0, !N && I.length && r && (r.submit(I.splice(0, I.length).join("\n\n")), V());
-		}, Qr);
+	let Xe = 0;
+	function Ze() {
+		P || !L.length || !r ? (clearTimeout(Xe), Xe = 0) : Xe ||= window.setTimeout(() => {
+			if (Xe = 0, P || !L.length || !r) return;
+			let e = L.splice(0, L.length).join("\n\n");
+			Ke(e), r.submit(e), W();
+		}, $r);
 	}
-	let Je = "", H = null, Ye = () => {
-		H?.remove(), H = null;
+	let Qe = "", G = null, $e = () => {
+		G?.remove(), G = null;
 	};
-	function Xe(e) {
+	function et(e) {
 		let t = JSON.stringify(e.map((e) => [
 			e.id,
 			e.label,
@@ -3825,106 +3865,106 @@ function ei(e, t, n, r) {
 			e.title,
 			e.choices?.map((e) => e.value + e.hint)
 		]));
-		t !== Je && (Je = t, Ye(), d.replaceChildren(...e.map((e) => {
-			let t = Z("button", `ac-ctl${e.choices ? " menu" : ""}`, e.label);
+		t !== Qe && (Qe = t, $e(), d.replaceChildren(...e.map((e) => {
+			let t = Q("button", `ac-ctl${e.choices ? " menu" : ""}`, e.label);
 			return t.title = e.title ?? "", t.dataset.id = e.id, t.addEventListener("click", (n) => {
 				if (n.stopPropagation(), !e.choices) {
 					t.disabled = !0, Promise.resolve(e.run()).finally(() => t.disabled = !1);
 					return;
 				}
-				if (H) {
-					Ye();
+				if (G) {
+					$e();
 					return;
 				}
-				let r = Z("div", "ac-menu");
+				let r = Q("div", "ac-menu");
 				r.setAttribute("role", "menu");
 				for (let n of e.choices) {
-					let i = Z("button", n.value === (e.value ?? e.label) || n.label === e.label ? "on" : "");
-					i.setAttribute("role", "menuitem"), i.append(Z("b", "", n.label), ...n.hint ? [Z("span", "", n.hint)] : []), i.addEventListener("click", () => {
-						Ye(), t.textContent = n.label, e.run(n.value);
+					let i = Q("button", n.value === (e.value ?? e.label) || n.label === e.label ? "on" : "");
+					i.setAttribute("role", "menuitem"), i.append(Q("b", "", n.label), ...n.hint ? [Q("span", "", n.hint)] : []), i.addEventListener("click", () => {
+						$e(), t.textContent = n.label, e.run(n.value);
 					}), r.append(i);
 				}
 				let i = t.getBoundingClientRect(), o = a.getBoundingClientRect();
-				r.style.top = `${i.bottom - o.top + 4}px`, a.append(r), r.style.left = `${Math.max(8, Math.min(i.left - o.left, o.width - r.offsetWidth - 8))}px`, H = r;
+				r.style.top = `${i.bottom - o.top + 4}px`, a.append(r), r.style.left = `${Math.max(8, Math.min(i.left - o.left, o.width - r.offsetWidth - 8))}px`, G = r;
 			}), t;
 		})));
 	}
 	a.addEventListener("click", (e) => {
-		H && !H.contains(e.target) && Ye();
+		G && !G.contains(e.target) && $e();
 	}), a.addEventListener("keydown", (e) => {
-		e.key === "Escape" && H && (Ye(), e.stopPropagation());
+		e.key === "Escape" && G && ($e(), e.stopPropagation());
 	});
-	let Ze = 0, Qe = () => _.scrollHeight - _.scrollTop - _.clientHeight < 80, $e = () => {
-		_.scrollTop = _.scrollHeight, Ze = 0, v.classList.remove("on");
-	}, U = !0;
+	let tt = 0, nt = () => _.scrollHeight - _.scrollTop - _.clientHeight < 80, K = () => {
+		_.scrollTop = _.scrollHeight, tt = 0, v.classList.remove("on");
+	}, rt = !0;
 	_.addEventListener("scroll", () => {
-		U = Qe(), U && (Ze = 0, v.classList.remove("on"));
-	}, { passive: !0 }), v.addEventListener("click", $e);
-	let et = new ResizeObserver(() => {
-		U && (_.scrollTop = _.scrollHeight);
+		rt = nt(), rt && (tt = 0, v.classList.remove("on"));
+	}, { passive: !0 }), v.addEventListener("click", K);
+	let it = new ResizeObserver(() => {
+		rt && (_.scrollTop = _.scrollHeight);
 	});
-	et.observe(g);
-	let tt = 0, nt = !1, rt = !1, it = "", W = () => a.isConnected && a.offsetParent !== null;
-	function at() {
-		tt = 0, ge(), g.replaceChildren(), oe.clear(), j = null, ce = "", le = "", ke = null, P = null;
+	it.observe(g);
+	let at = 0, ot = !1, q = !1, st = "", ct = () => a.isConnected && a.offsetParent !== null;
+	function J() {
+		at = 0, ge(), g.replaceChildren(), Je(), k.clear(), ce = null, M = "", le = "", F = null, I = null;
 	}
-	async function ot(e) {
-		let t = tt === 0, i = await n.read(tt, t && !nt ? Yr : 0, t ? 0 : e);
-		if (!rt) {
-			if (it && i.id && i.id !== it) return it = i.id, at(), ot(0);
-			if (it = i.id || it, i.restart && at(), t && i.skipped > 0) {
-				let e = Z("button", "ac-btn ac-earlier", `Show the earlier part (${(i.skipped / 1048576).toFixed(1)} MB)`);
+	async function lt(e) {
+		let t = at === 0, i = await n.read(at, t && !ot ? Yr : 0, t ? 0 : e);
+		if (!q) {
+			if (st && i.id && i.id !== st) return st = i.id, J(), lt(0);
+			if (st = i.id || st, i.restart && J(), t && i.skipped > 0) {
+				let e = Q("button", "ac-btn ac-earlier", `Show the earlier part (${(i.skipped / 1048576).toFixed(1)} MB)`);
 				e.addEventListener("click", () => {
-					nt = !0, at();
+					ot = !0, J();
 				}), g.append(e);
 			}
 			if (i.entries.length) {
-				let e = U;
+				let e = rt;
 				for (let e of i.entries) Ee(e);
-				t || (Oe = Date.now()), e || t ? requestAnimationFrame($e) : (Ze += i.entries.length, v.textContent = `↓ ${Ze} new`, v.classList.add("on"));
+				t || (Oe = Date.now()), e || t ? requestAnimationFrame(K) : (tt += i.entries.length, v.textContent = `↓ ${tt} new`, v.classList.add("on"));
 			} else t && (Oe = i.length ? Date.now() - Zr / 2 : 0);
-			if (t && i.modified && (Oe = i.modified), t && g.querySelector(".ac-empty")?.remove(), g.querySelector(".ac-turn, .ac-compact") ? g.querySelector(".ac-empty")?.remove() : g.append(Z("div", "ac-empty", `Nothing said in this conversation yet.${r ? " Write below to start." : ""}`)), tt = i.size, i.model && (c.textContent = i.model), i.title && (s.textContent = i.title, s.title = n.name), typeof i.cost == "number" && i.cost > 0 && (f.hidden = !1, f.textContent = pe(i.cost), f.title = `What this conversation has cost so far: ${pe(i.cost)}`), i.live && (P = i.live, G()), n.controls && Xe(n.controls(i)), i.turn && (ke = i.turn), i.mode && Ie(i.mode), typeof i.context == "number") {
+			if (t && i.modified && (Oe = i.modified), t && g.querySelector(".ac-empty")?.remove(), g.querySelector(".ac-turn, .ac-compact") ? g.querySelector(".ac-empty")?.remove() : g.append(Q("div", "ac-empty", `Nothing said in this conversation yet.${r ? " Write below to start." : ""}`)), at = i.size, i.model && (c.textContent = i.model), i.title && (s.textContent = i.title, s.title = n.name), typeof i.cost == "number" && i.cost > 0 && (f.hidden = !1, f.textContent = pe(i.cost), f.title = `What this conversation has cost so far: ${pe(i.cost)}`), i.live && (I = i.live, ft()), n.controls && et(n.controls(i)), i.turn && (F = i.turn), i.mode && Ie(i.mode), typeof i.context == "number") {
 				u.hidden = !1;
 				let e = Math.round(i.context * 100);
-				u.replaceChildren(Z("span", "", `${e}%`), Object.assign(Z("i"), { style: `--w:${Math.min(100, e)}%` })), u.title = `Context used: ${e}% of the window${e >= 80 ? " — the agent will compact soon" : ""}`, u.classList.toggle("high", e >= 80);
+				u.replaceChildren(Q("span", "", `${e}%`), Object.assign(Q("i"), { style: `--w:${Math.min(100, e)}%` })), u.title = `Context used: ${e}% of the window${e >= 80 ? " — the agent will compact soon" : ""}`, u.classList.toggle("high", e >= 80);
 			}
-			if (!N && (P ? !P.working : !F(!1)) && (he(), me()), i.more) return ot(0);
+			if (!P && (I ? !I.working : !ke(!1)) && (he(), me()), i.more) return lt(0);
 		}
 	}
-	async function st() {
-		for (; !rt;) if (!W()) await new Promise((e) => setTimeout(e, 500));
+	async function ut() {
+		for (; !q;) if (!ct()) await new Promise((e) => setTimeout(e, 500));
 		else try {
-			await ot(Xr), c.classList.remove("error");
+			await lt(Xr), c.classList.remove("error");
 		} catch (e) {
 			c.textContent = `Not read: ${e.message ?? e}`, c.classList.add("error"), await new Promise((e) => setTimeout(e, 2e3));
 		}
 	}
-	let ct = !1;
-	function G() {
-		if (rt || !W()) return;
+	let dt = !1;
+	function ft() {
+		if (q || !ct()) return;
 		let e = r?.screen(40) ?? [];
-		if (P) Me(P.working, P.text ?? "", P.since);
+		if (I) Me(I.working, I.text ?? "", I.since);
 		else {
 			let t = Ae(e.slice(-14));
-			Me(F(!!t, e.length > 0), t);
+			Me(ke(!!t, e.length > 0), t);
 		}
-		Fe(e), Be(e);
+		Fe(e), R(e), Ye();
 	}
-	let lt = setInterval(() => {
-		if (rt) return;
-		let e = W();
-		e && !ct && U && requestAnimationFrame($e), ct = e, e && G();
+	let pt = setInterval(() => {
+		if (q) return;
+		let e = ct();
+		e && !dt && rt && requestAnimationFrame(K), dt = e, e && ft();
 	}, 300);
-	return st(), queueMicrotask(() => (r ? z : a).focus({ preventScroll: !0 })), () => {
-		rt = !0, clearInterval(lt), clearTimeout(Ke), et.disconnect(), a.remove();
+	return ut(), queueMicrotask(() => (r ? V : a).focus({ preventScroll: !0 })), () => {
+		q = !0, clearInterval(pt), clearTimeout(Xe), it.disconnect(), a.remove();
 	};
 }
 // ui/src/lib/agent-chat/profiles.ts
-function ti(e) {
+function ni(e) {
 	let t = e.indexOf("@");
 	return t < 0 ? [e, ""] : [e.slice(0, t), e.slice(t + 1).trim()];
 }
-function ni(e, t, n) {
+function ri(e, t, n) {
 	let r = t ? e[t] : void 0, i = n && Array.isArray(r) ? r.find((e) => String(e?.name ?? "").trim() === n) : void 0;
 	if (!i) return e;
 	let a = { ...e };
@@ -3935,7 +3975,7 @@ function ni(e, t, n) {
 	return a;
 }
 // plugins/beta/claude/ui/src/view.ts
-var ri = [
+var ii = [
 	["clear", "start a new conversation"],
 	["compact", "summarise the conversation to free context"],
 	["context", "what fills the context"],
@@ -3959,21 +3999,21 @@ var ri = [
 	["doctor", "check the installation"],
 	["help", "every command"]
 ];
-async function ii(e, t) {
+async function ai(e, t) {
 	let n = t.pane?.terminal, r = {};
 	try {
 		r = JSON.parse(t.arg ?? "{}") ?? {};
 	} catch {}
-	let i = r.id ?? "", a = r.tab || "", o = ni(t.plugin.settings, "profiles", ti(n?.agent ?? "")[1]);
+	let i = r.id ?? "", a = r.tab || "", o = ri(t.plugin.settings, "profiles", ni(n?.agent ?? "")[1]);
 	!a && !i && (i = (await t.helper.call("conversations", { settings: o }).catch(() => null))?.list?.[0]?.id ?? "");
 	let s = await t.helper.call("slash_commands", { settings: o }).catch(() => []);
-	return ei(e, t, {
+	return ti(e, t, {
 		name: "Claude",
 		stopKeys: "\x1B",
 		queues: !0,
 		modeKeys: "\x1B[Z",
 		imageKeys: "",
-		commands: [...Array.isArray(s) ? s : [], ...ri.map(([e, t]) => ({
+		commands: [...Array.isArray(s) ? s : [], ...ii.map(([e, t]) => ({
 			name: e,
 			hint: t
 		}))],
@@ -3994,4 +4034,4 @@ async function ii(e, t) {
 		}, { timeout: 30 })
 	}, n);
 }
-export { ii as default };
+export { ai as default };

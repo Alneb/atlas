@@ -31,6 +31,8 @@ const TAIL_BYTES = 6 << 20;
 const WAIT_MS = 800;
 /** Past this long without the file growing, a turn that looks unfinished is taken as over (the program stopped). */
 const STALE_MS = 10 * 60_000;
+/** How long a sent message may stay out of the transcript, the agent idle, before its echo offers to press Enter. */
+const UNSEEN_MS = 8000;
 /** How long the agent must stay idle before what waits is sent (sendQueued). */
 const IDLE_HOLD_MS = 2000;
 
@@ -69,7 +71,9 @@ export function mountChat(host: HTMLElement, atlas: PluginApi, source: ChatSourc
   const list = el("div", "ac-list");
   const scroller = el("div", "ac-scroll");
   const jump = el("button", "ac-jump", "↓ Latest");
-  scroller.append(list);
+  // what was just sent, drawn at once under the conversation until the transcript has it (sendingEcho)
+  const sendingBox = el("div", "ac-sending-box");
+  scroller.append(list, sendingBox);
   const status = el("div", "ac-status");
   status.hidden = true;
   const statusText = el("span", "ac-status-text", "");
@@ -343,6 +347,7 @@ export function mountChat(host: HTMLElement, atlas: PluginApi, source: ChatSourc
       // a message sent while a turn ran, drawn when it was handed over: its plain line later is the same words
       if (e.queued) queuedSaid.add(said);
       else if (queuedSaid.delete(said)) return;
+      seen(said);
       const t = newTurn();
       const bubble = el("div", "ac-you");
       if (pics.length) {
@@ -614,6 +619,7 @@ export function mountChat(host: HTMLElement, atlas: PluginApi, source: ChatSourc
   /** Into the agent: through its own channel when the source has one (it queues a prompt sent mid-turn itself), else
    *  typed into its terminal. */
   function deliver(t: string, busy: boolean): void {
+    echo(t);
     if (!source.send) { link?.submit(t); return; }
     void source.send(t, busy).catch(() => false).then((ok) => {
       if (ok) return;
@@ -649,6 +655,51 @@ export function mountChat(host: HTMLElement, atlas: PluginApi, source: ChatSourc
     }
     return out;
   }
+  // --- the echo of a sent message ----------------------------------------------------------------------------------
+  // A sent message reaches the conversation only once the agent writes it to its transcript — after its own
+  // prompt hooks ran, which can take seconds — so it is drawn here at once, dimmed, and dropped when the transcript
+  // has the same words. Left unseen while the agent sits idle, it says so and offers Enter: the Enter after a paste can
+  // be read as part of the paste (a new line), leaving the message in the program's prompt.
+  type Echo = { key: string; at: number; row: HTMLElement; note: HTMLElement; warned: boolean };
+  const echoes: Echo[] = [];
+  const sameWords = (t: string) => t.replace(/\s+/g, " ").trim();
+  function echo(t: string): void {
+    const row = el("div", "ac-you ac-sending");
+    const note = el("div", "ac-sending-note", "Sending…");
+    row.append(text(t, "ac-text"), note);
+    sendingBox.append(row);
+    echoes.push({ key: sameWords(t), at: Date.now(), row, note, warned: false });
+    stuck = true;
+    requestAnimationFrame(toEnd);
+  }
+  /** The transcript has the person's words: their echo goes, and any older one with it (sent before, so taken). The
+   *  program may add to the words (a picture's placeholder) or a queue may be joined: containment counts too. */
+  function seen(said: string): void {
+    const w = sameWords(said);
+    if (!w) return;
+    const i = echoes.findIndex((x) => x.key === w || w.includes(x.key) || x.key.includes(w));
+    if (i >= 0) for (const x of echoes.splice(0, i + 1)) x.row.remove();
+  }
+  /** Another conversation (a /clear, a resume): what was sent into the last one is no longer looked for. */
+  function dropEchoes(): void { for (const x of echoes.splice(0)) x.row.remove(); }
+  /** On each screen read: an echo the agent has not taken while idle says so, with its two ways out. */
+  function checkEchoes(): void {
+    if (working) { for (const x of echoes) x.at = Math.max(x.at, Date.now() - UNSEEN_MS / 2); return; }
+    for (const x of echoes) {
+      if (x.warned || Date.now() - x.at < UNSEEN_MS || !link) continue;
+      x.warned = true;
+      x.row.classList.add("unseen");
+      const enter = el("button", "", "Press Enter");
+      enter.title = `Send what waits in ${source.name}'s prompt`;
+      enter.addEventListener("click", () => { link?.keys("\r"); x.warned = false; x.at = Date.now(); x.row.classList.remove("unseen"); x.note.textContent = "Sending…"; });
+      const show = el("button", "", "Show the terminal");
+      show.addEventListener("click", () => link?.show());
+      const drop = el("button", "", "✕");
+      drop.title = "Forget this";
+      drop.addEventListener("click", () => { echoes.splice(echoes.indexOf(x), 1); x.row.remove(); });
+      x.note.replaceChildren(el("span", "", `Not in the conversation yet — still in ${source.name}'s prompt?`), enter, show, drop);
+    }
+  }
   function drawQueue(): void {
     chips.replaceChildren(...queue.map((t, i) => {
       const chip = el("div", "ac-queued");
@@ -673,7 +724,9 @@ export function mountChat(host: HTMLElement, atlas: PluginApi, source: ChatSourc
     idleTimer = window.setTimeout(() => {
       idleTimer = 0;
       if (working || !queue.length || !link) return;
-      link.submit(queue.splice(0, queue.length).join("\n\n"));
+      const all = queue.splice(0, queue.length).join("\n\n");
+      echo(all);
+      link.submit(all);
       drawQueue();
     }, IDLE_HOLD_MS);
   }
@@ -729,7 +782,7 @@ export function mountChat(host: HTMLElement, atlas: PluginApi, source: ChatSourc
   // --- reading -----------------------------------------------------------------------------------------------------
   let size = 0, whole = false, gone = false, id = "";
   const visible = () => root.isConnected && root.offsetParent !== null;
-  function reset(): void { size = 0; closeTurn(); list.replaceChildren(); steps.clear(); lastPlan = null; lastRole = ""; lastBlock = ""; turnSaid = null; liveSaid = null; }
+  function reset(): void { size = 0; closeTurn(); list.replaceChildren(); dropEchoes(); steps.clear(); lastPlan = null; lastRole = ""; lastBlock = ""; turnSaid = null; liveSaid = null; }
   async function readOnce(wait: number): Promise<void> {
     const first = size === 0;
     const p: Piece = await source.read(size, first && !whole ? TAIL_BYTES : 0, first ? 0 : wait);
@@ -797,6 +850,7 @@ export function mountChat(host: HTMLElement, atlas: PluginApi, source: ChatSourc
     }
     drawAsk(lines);
     drawHeld(lines);
+    checkEchoes();
   }
   const live = setInterval(() => {
     if (gone) return;
