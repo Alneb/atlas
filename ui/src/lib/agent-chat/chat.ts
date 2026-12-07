@@ -300,7 +300,8 @@ export function mountChat(host: HTMLElement, atlas: PluginApi, source: ChatSourc
     if (step.kind === "ask" && !b.error) markAnswers(step, b.text);
     else if (b.text && step.kind === "agent" && !b.error) step.body.append(text(b.text, "ac-text ac-report"));
     else if (b.text && step.kind === "doc" && !b.error) step.body.append(el("div", "ac-note", b.text.split("\n")[0]));
-    else if (b.text && step.kind !== "plan") step.body.append(toolResult(b.text, b.error));
+    // a change that went through says so in its diff (and the turn's changes): its "edited" answer is not drawn
+    else if (b.text && step.kind !== "plan" && !(!b.error && (step.kind === "edit" || step.kind === "patch" || step.kind === "write"))) step.body.append(toolResult(b.text, b.error));
     // the group's dot follows its worst step
     const g = step.row.closest(".ac-group");
     if (g) { g.classList.toggle("failed", !!g.querySelector(".ac-step.failed")); g.classList.toggle("running", !!g.querySelector(".ac-step.running")); }

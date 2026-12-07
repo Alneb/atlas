@@ -53,9 +53,9 @@ when a look fails, the last numbers are shown with their age.
   folders found are offered. Empty: Claude Code's own.
 - **A new tab opens on** (terminal): the terminal, or the rendered conversation with its prompt. Each tab keeps the
   face last chosen in it.
-- **The rendered conversation looks like** (terminal): as the agent's own terminal draws it — monospace, `>` before
+- **The rendered conversation looks like** (terminal): as the agent's own terminal draws it — `>` before
   what you said, `⏺` before each reply and each tool as `Tool(what)` with the first lines of its result under it (`⎿`;
-  a click shows the whole) — with Markdown, formulas and tables drawn; or **chat**: bubbles and a rail of steps. The
+  a click shows the whole) in monospace, the prose in the app's reading font, with Markdown, formulas and tables drawn; or **chat**: bubbles and a rail of steps. The
   prompt keeps its own undo (Ctrl+Z, Ctrl+Shift+Z), which also brings back a message just sent.
 - **Sessions** (each becomes Claude Code's own option when set, `options` in plugin.toml; empty: Claude Code's
   default):

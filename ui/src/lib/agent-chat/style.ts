@@ -226,17 +226,24 @@ export const STYLE = `
 .ac.term .ac-sending.unseen { opacity: 1; box-shadow: inset .2em 0 0 var(--warning, var(--orange, #d97757)); }
 .ac.term .ac-said { position: relative; padding-left: 2ch; }
 .ac.term .ac-said::before { content: "⏺"; position: absolute; left: 0; top: .45em; line-height: 1.5; color: var(--text); }
+/* prose (what the agent says, what you said, its thinking, the prompt) in the app's reading font; the terminal's
+   structure (the ⏺ tool lines, the ⎿ results, code) stays monospace */
+.ac.term .ac-text, .ac.term .ac-input-box, .ac.term .ac-sending-note, .ac.term .ac-status-text { font-family: var(--font-ui); font-size: calc(14px * var(--ui-scale, 1)); line-height: 1.6; }
+.ac.term .ac-text code, .ac.term .ac-text pre, .ac.term .ac-text .ac-cmd-out { font-family: var(--font-mono); font-size: .9em; }
+.ac.term .ac-said::before { font-family: var(--font-mono); font-size: calc(13px * var(--ui-scale, 1)); top: .15em; }
+.ac.term .ac-you::before { top: .3em; font-size: calc(14px * var(--ui-scale, 1)); line-height: 1.6; }
+.ac.term .ac-said > :first-child { margin-top: 0; }
 .ac.term .ac-text p { margin: .3em 0; }
 .ac.term .ac-text h1, .ac.term .ac-text h2, .ac.term .ac-text h3 { font-size: 1em; margin: .8em 0 .2em; }
 .ac.term .ac-text h1 { text-decoration: underline; text-underline-offset: .25em; }
-.ac.term .ac-text code { font-size: 1em; background: none; padding: 0; color: var(--accent-strong, var(--accent)); }
+.ac.term .ac-text code { background: none; padding: 0; color: var(--accent-strong, var(--accent)); }
 .ac.term .ac-text code.ac-path { text-decoration: underline dotted; }
-.ac.term .ac-text table { font-size: 1em; margin: .3em 0; }
+.ac.term .ac-text table { font-size: .95em; margin: .3em 0; }
 .ac.term .ac-text th { text-align: left; }
 .ac.term .ac-text blockquote { border-left-width: 1px; }
 .ac.term .ac-code { border: 0; border-left: 1px solid var(--border); border-radius: 0; }
 .ac.term .ac-code-head { background: none; padding: 0 .7em; }
-.ac.term .ac-code pre { font-size: 1em; background: none; padding: .2em .7em .4em; }
+.ac.term .ac-code pre { background: none; padding: .2em .7em .4em; }
 /* thinking: Claude Code's ✻ */
 .ac.term .ac-think, .ac.term .ac-compact { font-size: 1em; }
 .ac.term .ac-think summary::before, .ac.term .ac-compact summary::before { content: "✻ "; font-style: normal; }

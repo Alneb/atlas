@@ -4,7 +4,7 @@
 title = "Claude"
 description = "Claude Code sessions in the terminal, their conversation rendered with its formulas (Super+Alt+K), and the plan's usage (5-hour session, week) in the status bar"
 icon = "claude"
-version = "0.11.10"
+version = "0.11.11"
 api = 16
 
 [[agent]]
@@ -57,7 +57,7 @@ label = "The rendered conversation looks like"
 kind = "choice"
 choices = ["terminal", "chat"]
 default = "terminal"
-hint = "terminal: as the agent's own terminal draws it (monospace, `>` before what you said, `⏺` before each reply and tool, the tool's result under it), with Markdown, formulas and tables drawn; chat: message bubbles and a rail of steps"
+hint = "terminal: as the agent's own terminal draws it (`>` before what you said, `⏺` before each reply and tool, the tool's result under it, the tools in monospace), the prose in the reading font with Markdown, formulas and tables drawn; chat: message bubbles and a rail of steps"
 
 [[setting]]
 key = "model"

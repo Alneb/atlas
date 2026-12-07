@@ -5,7 +5,7 @@
 title = "Codex"
 description = "OpenAI Codex CLI sessions in the terminal with Atlas's tools, their conversation rendered (Super+Alt+K), and the plan's limits in the status bar"
 icon = "terminal"
-version = "0.3.9"
+version = "0.3.10"
 api = 16
 
 [[agent]]
@@ -64,7 +64,7 @@ label = "The rendered conversation looks like"
 kind = "choice"
 choices = ["terminal", "chat"]
 default = "terminal"
-hint = "terminal: as the agent's own terminal draws it (monospace, `>` before what you said, `⏺` before each reply and tool, the tool's result under it), with Markdown, formulas and tables drawn; chat: message bubbles and a rail of steps"
+hint = "terminal: as the agent's own terminal draws it (`>` before what you said, `⏺` before each reply and tool, the tool's result under it, the tools in monospace), the prose in the reading font with Markdown, formulas and tables drawn; chat: message bubbles and a rail of steps"
 
 [[setting]]
 key = "model"
