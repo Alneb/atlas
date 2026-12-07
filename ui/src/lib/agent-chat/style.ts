@@ -55,6 +55,9 @@ export const STYLE = `
 .ac-code pre { margin: 0; padding: .6em .8em; overflow: auto; font-size: .85em; background: var(--code-bg, var(--bg)); }
 .ac-code pre code { background: none; padding: 0; }
 .ac-copy { border: 0; background: none; color: var(--text-muted); font: inherit; cursor: pointer; }
+.ac-cmd-out { margin: .2em 0 0; font-family: var(--font-mono); font-size: .85em; color: var(--text-muted); white-space: pre-wrap; overflow-wrap: anywhere; }
+.ac.term .ac-cmd-out { font-size: 1em; position: relative; padding-left: 4ch; }
+.ac.term .ac-cmd-out::before { content: "⎿"; position: absolute; left: .5ch; color: var(--text-faint); }
 .ac-display { display: block; text-align: center; margin: .5em 0; overflow-x: auto; }
 
 /* thinking, compaction */
@@ -208,4 +211,74 @@ export const STYLE = `
   .ac-right { grid-column: 1; justify-content: flex-start; }
 }
 .ac .ac-input-box:focus, .ac .ac-input-box:focus-visible { outline: none; box-shadow: none; }
+
+/* ---- the terminal look (.ac.term): as the agent's own terminal draws its conversation — one monospace column, no
+   bubbles; \`>\` before what you said, \`⏺\` before what the agent says and before each tool (green done, red failed,
+   blinking while it runs), \`Tool(what)\` lines and their \`⎿\` result — with Markdown, formulas and tables drawn ---- */
+.ac.term { --ac-w: 100ch; font-family: var(--font-mono); font-size: calc(13px * var(--ui-scale, 1)); line-height: 1.5; }
+.ac.term .ac-list { gap: 1.1em; padding-left: clamp(.8em, 3%, 2em); padding-right: clamp(.8em, 3%, 2em); }
+.ac.term .ac-turn { gap: .55em; }
+.ac.term .ac-you { align-self: stretch; max-width: none; border: 0; border-radius: .25em; padding: .3em .7em .3em 2.6ch; position: relative;
+  background: color-mix(in srgb, var(--text) 7%, transparent); color: var(--text); }
+.ac.term .ac-you .ac-text > :first-child { margin-top: 0; } .ac.term .ac-you .ac-text > :last-child { margin-bottom: 0; }
+.ac.term .ac-you::before { content: ">"; position: absolute; left: .7em; top: .3em; color: var(--text-faint); }
+.ac.term .ac-sending { opacity: .6; border: 0; }
+.ac.term .ac-sending.unseen { opacity: 1; box-shadow: inset .2em 0 0 var(--warning, var(--orange, #d97757)); }
+.ac.term .ac-said { position: relative; padding-left: 2ch; }
+.ac.term .ac-said::before { content: "⏺"; position: absolute; left: 0; top: .45em; line-height: 1.5; color: var(--text); }
+.ac.term .ac-text p { margin: .3em 0; }
+.ac.term .ac-text h1, .ac.term .ac-text h2, .ac.term .ac-text h3 { font-size: 1em; margin: .8em 0 .2em; }
+.ac.term .ac-text h1 { text-decoration: underline; text-underline-offset: .25em; }
+.ac.term .ac-text code { font-size: 1em; background: none; padding: 0; color: var(--accent-strong, var(--accent)); }
+.ac.term .ac-text code.ac-path { text-decoration: underline dotted; }
+.ac.term .ac-text table { font-size: 1em; margin: .3em 0; }
+.ac.term .ac-text th { text-align: left; }
+.ac.term .ac-text blockquote { border-left-width: 1px; }
+.ac.term .ac-code { border: 0; border-left: 1px solid var(--border); border-radius: 0; }
+.ac.term .ac-code-head { background: none; padding: 0 .7em; }
+.ac.term .ac-code pre { font-size: 1em; background: none; padding: .2em .7em .4em; }
+/* thinking: Claude Code's ✻ */
+.ac.term .ac-think, .ac.term .ac-compact { font-size: 1em; }
+.ac.term .ac-think summary::before, .ac.term .ac-compact summary::before { content: "✻ "; font-style: normal; }
+.ac.term .ac-think-text { border-left: 0; padding-left: 2ch; font-style: italic; }
+/* the steps: no rail; each a ⏺ line */
+.ac.term .ac-rail { margin-left: 0; gap: .35em; }
+.ac.term .ac-rail::before { display: none; }
+.ac.term .ac-step-line { font-size: 1em; padding: 0; color: var(--text); align-items: baseline; gap: 0; }
+.ac.term .ac-step-line b { font-weight: 700; }
+.ac.term .ac-obj { font-size: 1em; color: var(--text); }
+.ac.term .ac-obj::before { content: "("; } .ac.term .ac-obj::after { content: ")"; }
+.ac.term .ac-note { margin-left: 1ch; }
+.ac.term .ac-dot { width: 2ch; height: auto; background: none !important; box-shadow: none; top: 0; border-radius: 0; animation: none; }
+.ac.term .ac-dot::before { content: "⏺"; color: var(--text-faint); }
+.ac.term .ac-step.done > .ac-step-line .ac-dot::before, .ac.term .ac-group:not(.running) > .ac-step-line .ac-dot::before { color: var(--green, #4a9); }
+.ac.term .ac-step.failed > .ac-step-line .ac-dot::before, .ac.term .ac-group.failed > .ac-step-line .ac-dot::before { color: var(--red); }
+.ac.term .ac-step.running > .ac-step-line .ac-dot::before, .ac.term .ac-group.running > .ac-step-line .ac-dot::before { animation: ac-pulse 1s steps(2, jump-none) infinite; }
+.ac.term .ac-group-body { margin-left: 2ch; }
+.ac.term .ac-group-body .ac-step-line { font-size: 1em; color: var(--text-muted); }
+.ac.term .ac-group-body .ac-dot::before { content: "⎿"; color: var(--text-faint) !important; animation: none !important; }
+.ac.term .ac-peek { position: relative; margin-left: 2ch; padding-left: 4ch; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--text-muted); cursor: pointer; }
+.ac.term .ac-peek::before { content: "⎿"; position: absolute; left: .5ch; color: var(--text-faint); }
+.ac.term .ac-peek.failed { color: var(--red); }
+.ac.term .ac-peek-more { color: var(--text-faint); }
+.ac.term .ac-peek:hover { color: var(--text); }
+.ac.term .ac-step-body { margin: .25em 0 .4em 4ch; }
+.ac.term .ac-io { border-radius: .2em; }
+.ac.term .ac-io pre { font-size: .95em; }
+.ac.term .ac-plan { font-size: 1em; }
+.ac.term .ac-plan li { color: var(--text-muted); }
+.ac.term .ac-plan li.in_progress { color: var(--text); }
+.ac.term .ac-event { font-size: 1em; }
+.ac.term .ac-event > summary::before { content: "⏺ "; color: var(--text-faint); }
+.ac.term .ac-changes { border-radius: .25em; font-size: 1em; background: none; }
+.ac.term .ac-chip { font-size: 1em; border-radius: .25em; }
+/* the foot: Claude Code's spinner and prompt box */
+.ac.term .ac-status { font-size: 1em; }
+.ac.term .ac-spin { border: 0; width: auto; height: auto; animation: ac-pulse 1.2s ease-in-out infinite; }
+.ac.term .ac-spin::before { content: "✻"; color: var(--orange, #d97757); }
+.ac.term .ac-prompt { border-radius: .35em; border-color: var(--border-strong, var(--border)); padding-left: .7em; align-items: flex-start; }
+.ac.term .ac-prompt::before { content: ">"; color: var(--text-muted); padding: .25em 1ch 0 0; }
+.ac.term .ac-prompt:focus-within { box-shadow: none; }
+.ac.term .ac-send { width: 1.8em; height: 1.8em; border-radius: .3em; }
+.ac.term .ac-plan-card, .ac.term .ac-ask, .ac.term .ac-q, .ac.term .ac-ask-opt, .ac.term .ac-hints, .ac.term .ac-queued { border-radius: .25em; }
 `;

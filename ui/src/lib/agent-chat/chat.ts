@@ -22,8 +22,9 @@
 import type { PluginApi, TerminalLink } from "../plugin-api";
 import type { Block, ChatSource, Control, Entry, Live, Piece, Usage } from "./types";
 import { markdown } from "./md";
-import { askAnswers, changesOf, cleanUser, el, harnessEvents, headline, kindOf, planList, screenMenu, screenQueue, str, stripAnsi, toolBody, toolResult, type Input, type ToolKind } from "./tools";
+import { askAnswers, changesOf, cleanUser, el, harnessEvents, headline, kindOf, peek, planList, screenMenu, screenQueue, str, stripAnsi, toolBody, toolResult, type Input, type ToolKind } from "./tools";
 import { STYLE } from "./style";
+import { PromptUndo } from "./undo";
 
 /** A long conversation opens on its last part (a day's session is tens of MB); the start is a click away. */
 const TAIL_BYTES = 6 << 20;
@@ -46,6 +47,11 @@ export function mountChat(host: HTMLElement, atlas: PluginApi, source: ChatSourc
   const md = markdown();
   const root = el("div", "ac");
   root.tabIndex = -1;
+  // the look (the agent plugin's `look` setting): "terminal", as the agent's own terminal draws its conversation —
+  // monospace, `>` before what you said, `⏺` before what it says and each tool it ran as `Tool(what)` with its `⎿`
+  // result — but with Markdown, formulas and tables drawn; or "chat": bubbles and a rail of steps
+  const term = String((atlas.plugin?.settings as Record<string, unknown> | undefined)?.look ?? "terminal") !== "chat";
+  root.classList.toggle("term", term);
   const style = el("style");
   style.textContent = STYLE;
 
@@ -205,17 +211,19 @@ export function mountChat(host: HTMLElement, atlas: PluginApi, source: ChatSourc
 
   function addStep(b: Extract<Block, { kind: "tool" }>): void {
     const kind = kindOf(b.name, b.input);
-    const { verb, object } = headline(b.name, kind, b.input, b.what);
+    const { verb, object } = headline(b.name, kind, b.input, b.what, term);
     const row = el("div", `ac-step ${kind}`);
     const line = el("button", "ac-step-line");
-    line.append(el("i", "ac-dot"), el("b", "", verb), el("code", "ac-obj", object));
+    line.append(el("i", "ac-dot"), el("b", "", verb));
+    if (object) line.append(el("code", "ac-obj", object));
     if (b.note) line.append(el("span", "ac-note", b.note));
     line.title = `${b.name}${b.what && b.what !== object ? ` — ${b.what}` : ""}${b.note ? `\n${b.note}` : ""}`;
     const body = el("div", "ac-step-body");
     const input = kind === "ask" ? askCards(b.input) : kind === "doc" ? text(str(b.input?.plan)) : toolBody(kind, b.input);
     if (input) body.append(input);
     row.append(line, body);
-    const step: Step = { row, body, kind, done: false, open: kind === "edit" || kind === "patch" || kind === "write" || kind === "ask" || kind === "doc", input: b.input };
+    // open at once: what changed and what was asked; in the terminal look also the plan, which the terminal lists
+    const step: Step = { row, body, kind, done: false, open: kind === "edit" || kind === "patch" || kind === "write" || kind === "ask" || kind === "doc" || (term && kind === "plan"), input: b.input };
     row.classList.toggle("open", step.open);
     line.addEventListener("click", () => { step.open = !step.open; row.classList.toggle("open", step.open); });
     row.classList.add("running");
@@ -237,9 +245,16 @@ export function mountChat(host: HTMLElement, atlas: PluginApi, source: ChatSourc
         into.append(g);
       }
       if (kind === "search") group.searches++; else if (b.input?.command !== undefined) group.looks++; else group.reads++;
-      const parts = [group.reads && `${group.reads} file${group.reads === 1 ? "" : "s"}`, group.searches && `${group.searches} search${group.searches === 1 ? "" : "es"}`, group.looks && `${group.looks} look${group.looks === 1 ? "" : "s"}`].filter(Boolean);
+      const n = (k: number, one: string, many: string) => k && `${k} ${k === 1 ? one : many}`;
       const gl = group.row.firstElementChild as HTMLElement;
-      gl.replaceChildren(el("i", "ac-dot"), el("b", "", "Explored"), el("span", "ac-obj-plain", parts.join(", ")));
+      // the terminal look says it as Claude Code does ("Read 2 files, searched for 1 pattern, ran 1 command")
+      if (term) {
+        const said = [n(group.reads, "file", "files") && `read ${n(group.reads, "file", "files")}`, n(group.searches, "pattern", "patterns") && `searched for ${n(group.searches, "pattern", "patterns")}`, n(group.looks, "command", "commands") && `ran ${n(group.looks, "command", "commands")}`].filter(Boolean).join(", ");
+        gl.replaceChildren(el("i", "ac-dot"), el("b", "", said[0].toUpperCase() + said.slice(1)));
+      } else {
+        const parts = [n(group.reads, "file", "files"), n(group.searches, "search", "searches"), n(group.looks, "command", "commands")].filter(Boolean);
+        gl.replaceChildren(el("i", "ac-dot"), el("b", "", "Explored"), el("span", "ac-obj-plain", parts.join(", ")));
+      }
       group.inner.append(row);
     } else {
       group = null;
@@ -269,7 +284,18 @@ export function mountChat(host: HTMLElement, atlas: PluginApi, source: ChatSourc
     step.done = true;
     pending = pending.filter((s) => s !== step);
     step.row.classList.remove("running");
-    if (b.error) { step.row.classList.add("failed", "open"); step.open = true; }
+    step.row.classList.add("done");
+    if (b.error) { step.row.classList.add("failed"); if (!term) { step.row.classList.add("open"); step.open = true; } }
+    // the terminal look: what the step came to in a few lines under it (its `⎿`), the whole a click away
+    if (term && !step.row.closest(".ac-group")) {
+      const { lines, more } = peek(step.kind, step.input, b.text, b.error);
+      if (lines.length) {
+        const p = el("div", `ac-peek${b.error ? " failed" : ""}`, lines.join("\n"));
+        if (more) p.append(el("span", "ac-peek-more", `\n… +${more} line${more === 1 ? "" : "s"}`));
+        p.addEventListener("click", () => { step.open = !step.open; step.row.classList.toggle("open", step.open); });
+        step.row.insertBefore(p, step.body);
+      }
+    }
     if (step.kind === "ask") step.body.querySelector(".ac-q-bar")?.remove(); // answered (or not) in the program: no more picking
     if (step.kind === "ask" && !b.error) markAnswers(step, b.text);
     else if (b.text && step.kind === "agent" && !b.error) step.body.append(text(b.text, "ac-text ac-report"));
@@ -384,7 +410,7 @@ export function mountChat(host: HTMLElement, atlas: PluginApi, source: ChatSourc
         if (b.kind === "text") {
           if (!b.text.trim() || isNoise(b.text)) continue;
           group = null; rail = null;
-          ensureTurn().append(text(b.text));
+          ensureTurn().append(text(b.text, "ac-text ac-said"));
         } else if (b.kind === "thinking") {
           group = null; rail = null;
           const d = el("details", "ac-think");
@@ -536,6 +562,7 @@ export function mountChat(host: HTMLElement, atlas: PluginApi, source: ChatSourc
     }));
   }
   const box = el("textarea", "ac-input-box");
+  let undo: PromptUndo | null = null; // the box's undo history (undo.ts), once the prompt is set up
   const send = el("button", "ac-send", "↑");
   const hints = el("div", "ac-hints");
   hints.hidden = true;
@@ -549,7 +576,8 @@ export function mountChat(host: HTMLElement, atlas: PluginApi, source: ChatSourc
     prompt.append(box, send);
     foot.append(held, chips, givenRow, hints, prompt);
     const grow = () => { box.style.height = "auto"; box.style.height = `${Math.min(box.scrollHeight, 220)}px`; };
-    box.addEventListener("input", () => { grow(); suggest(); });
+    undo = new PromptUndo(box, grow);
+    box.addEventListener("input", (e) => { undo!.record((e as InputEvent).data); grow(); suggest(); });
     // a picture pasted (a screenshot). With `imageKeys` the program takes it itself, from the clipboard, as a paste in
     // its own terminal does (Claude Code's Ctrl+V: "[Image #1]" waits in its prompt, the text typed after it) — also
     // when the paste carries nothing (WebKitGTK hands some pictures over empty, lib/attach.ts). Else it is saved in the
@@ -569,21 +597,23 @@ export function mountChat(host: HTMLElement, atlas: PluginApi, source: ChatSourc
       void pastePictures(pics).then((paths) => {
         const at = box.selectionStart ?? box.value.length, text = paths.map((p) => `${p} `).join("");
         box.setRangeText(text, at, box.selectionEnd ?? at, "end");
+        undo!.record();
         grow();
         box.focus();
       }, (err) => { atlas.toast("The picture was not pasted", err instanceof Error ? err.message : String(err), "error"); });
     });
     box.addEventListener("keydown", (e) => {
+      if (undo!.key(e)) return;
       if (e.key === "Enter" && !e.shiftKey && !e.isComposing) {
         e.preventDefault();
         const pick = hints.querySelector<HTMLElement>(".on");
-        if (!hints.hidden && pick) { box.value = `${pick.dataset.cmd} `; hints.hidden = true; grow(); return; }
+        if (!hints.hidden && pick) { undo!.set(`${pick.dataset.cmd} `); hints.hidden = true; return; }
         submit();
       } else if (e.key === "Tab" && !e.shiftKey && !hints.hidden) {
         // Tab completes the chosen command, as in the terminal (`/compac` Tab → `/compact `)
         e.preventDefault();
         const pick = hints.querySelector<HTMLElement>(".on") ?? hints.querySelector<HTMLElement>("button");
-        if (pick) { box.value = `${pick.dataset.cmd} `; hints.hidden = true; grow(); }
+        if (pick) { undo!.set(`${pick.dataset.cmd} `); hints.hidden = true; }
       } else if (e.key === "Escape") {
         if (!hints.hidden) { hints.hidden = true; e.preventDefault(); }
         else if (working) { link.keys(source.stopKeys ?? "\x1b"); e.preventDefault(); }
@@ -601,8 +631,7 @@ export function mountChat(host: HTMLElement, atlas: PluginApi, source: ChatSourc
       if (pictures) { for (const u of given) if (u) URL.revokeObjectURL(u); given.length = 0; drawGiven(); }
       // pictures alone: they wait in the program's prompt already, Enter sends them
       if (!t) { if (pictures) link!.keys("\r"); return; }
-      box.value = "";
-      grow();
+      undo!.set(""); // a step: Ctrl+Z brings back what was sent
       hints.hidden = true;
       // a command (`/…`) always goes through the terminal: it is the TUI's to run
       if (t.startsWith("/")) { if (working) { queue.push(t); drawQueue(); } else link!.submit(t); }
@@ -638,7 +667,7 @@ export function mountChat(host: HTMLElement, atlas: PluginApi, source: ChatSourc
       b.dataset.cmd = `/${c.name}`;
       b.append(el("b", "", `/${c.name}`), el("span", "", c.hint ?? ""));
       b.addEventListener("mousedown", (e) => e.preventDefault());
-      b.addEventListener("click", () => { box.value = `/${c.name} `; hints.hidden = true; box.focus(); });
+      b.addEventListener("click", () => { undo?.set(`/${c.name} `); hints.hidden = true; box.focus(); });
       return b;
     }));
   }
@@ -709,7 +738,7 @@ export function mountChat(host: HTMLElement, atlas: PluginApi, source: ChatSourc
       now.addEventListener("click", () => { queue.splice(i, 1); drawQueue(); link?.submit(t); });
       const x = el("button", "", "✕");
       x.title = "Take it back into the box";
-      x.addEventListener("click", () => { queue.splice(i, 1); drawQueue(); box.value = box.value ? `${box.value}\n${t}` : t; box.focus(); });
+      x.addEventListener("click", () => { queue.splice(i, 1); drawQueue(); undo?.set(box.value ? `${box.value}\n${t}` : t); box.focus(); });
       chip.append(now, x);
       return chip;
     }));

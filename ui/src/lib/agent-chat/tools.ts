@@ -166,12 +166,20 @@ function diffLines(lines: [string, string][]): HTMLElement {
   return box;
 }
 
-/** The one line a step is shown by in the timeline: a verb and its object. */
-export function headline(name: string, kind: ToolKind, i: Input | undefined, what: string): { verb: string; object: string } {
+/** A command as shown on its step's line: without a leading `cd <dir> &&` (or `;`), which agents put before most
+ *  commands and which would fill the line with the same folder each time. */
+export const shownCommand = (line: string): string => line.replace(/^\s*cd\s+("[^"]*"|'[^']*'|\S+)\s*(&&|;)\s*/, "");
+
+/** The one line a step is shown by in the timeline: a verb and its object. `term`: as the agent's own terminal names
+ *  it — the tool and what it was given, `Bash(git status)`, `Read(src/a.ts)` — the "terminal" look (chat.ts). */
+export function headline(name: string, kind: ToolKind, i: Input | undefined, what: string, term = false): { verb: string; object: string } {
   const p = i ? shortPath(path(i)) : "";
+  const cmd = shownCommand(commandLine(i?.command ?? i?.cmd));
+  if (term) return { verb: termName(name, kind), object: kind === "plan" ? "" : kind === "command" || (kind === "read" && i?.command !== undefined) ? cmd || what : headline(name, kind, i, what).object };
   switch (kind) {
-    case "command": return { verb: "Ran", object: commandLine(i?.command ?? i?.cmd) || what };
-    case "read": return i?.command !== undefined ? { verb: "Looked", object: commandLine(i.command) } : { verb: "Read", object: p || what };
+    // the agent's own few words on a command (Claude's Bash `description`) say more than the command; it is in the body
+    case "command": return { verb: "Ran", object: str(i?.description) || cmd || what };
+    case "read": return i?.command !== undefined ? { verb: "Looked", object: str(i.description) || cmd } : { verb: "Read", object: p || what };
     case "edit": return { verb: "Edited", object: p || what };
     case "write": return { verb: "Wrote", object: p || what };
     case "patch": {
@@ -188,6 +196,44 @@ export function headline(name: string, kind: ToolKind, i: Input | undefined, wha
     }
     case "doc": return { verb: "Proposed a plan", object: (str(i?.plan).split("\n").find((l) => l.trim()) ?? "").replace(/^#+\s*/, "") || what };
     default: return { verb: name.replace(/^mcp__([^_]+)__/, "$1 · "), object: what };
+  }
+}
+
+/** A tool's name as a terminal agent shows it: Claude Code's own (`Edit` shows as `Update`, `TodoWrite` as
+ *  `Update Todos`), an MCP tool as `server - tool`, another agent's lower-case names capitalised (Codex's `shell`). */
+export function termName(name: string, kind: ToolKind): string {
+  const mcp = /^mcp__(.+?)__(.+)$/.exec(name);
+  if (mcp) return `${mcp[1]} - ${mcp[2]}`;
+  if (kind === "plan") return "Update Todos";
+  if (/^(Edit|MultiEdit)$/.test(name)) return "Update";
+  if (kind === "command" && /^(shell|exec_command|local_shell|bash)$/i.test(name)) return "Bash";
+  return name ? name[0].toUpperCase() + name.slice(1) : "Tool";
+}
+
+const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
+/** The few lines a terminal agent shows under a finished step (its `⎿`): what the step came to, the rest a click away.
+ *  Empty: nothing worth a line (a plan is drawn as its list). */
+export function peek(kind: ToolKind, i: Input | undefined, text: string, error: boolean): { lines: string[]; more: number } {
+  const all = stripAnsi(text).replace(/\n+$/, "").split("\n");
+  const first = (n: number) => {
+    const shown = all.filter((l, k) => l.trim() || k > 0).slice(0, n);
+    return { lines: shown.length && shown.some((l) => l.trim()) ? shown : ["(No content)"], more: Math.max(0, all.length - shown.length) };
+  };
+  if (error) return first(3);
+  switch (kind) {
+    case "read": return i?.command !== undefined ? first(3) : { lines: [`Read ${plural(all.length, "line")}`], more: 0 };
+    case "search": {
+      const n = all.filter((l) => l.trim()).length;
+      return { lines: [n ? `Found ${plural(n, "result")}` : "Nothing found"], more: 0 };
+    }
+    case "edit": case "patch": case "write": {
+      const c = changesOf(i);
+      if (!c.length) return first(1);
+      return { lines: c.map((f) => kind === "write" && !f.removed ? `Wrote ${plural(f.added, "line")} to ${shortPath(f.path)}` : `Updated ${shortPath(f.path)} with ${plural(f.added, "addition")} and ${plural(f.removed, "removal")}`), more: 0 };
+    }
+    case "plan": case "ask": return { lines: [], more: 0 };
+    case "agent": case "doc": return first(1);
+    default: return first(3);
   }
 }
 
@@ -289,7 +335,8 @@ export function cleanUser(text: string): string {
   t = t.replace(/<command-name>[\s\S]*?<\/command-name>/g, "").replace(/<command-args>[\s\S]*?<\/command-args>/g, "");
   // a captured stdout/stderr block is terminal output: its control bytes (a `/compact` notice, a hook's status line,
   // a program's own frame) are dropped, and a block left with nothing to show is omitted rather than fenced empty
-  const fence = (_m: string, out: string) => { const o = stripAnsi(out).trim(); return o ? "\n```\n" + o + "\n```\n" : ""; };
+  // fenced as `output`: drawn as the program's answer under the command (md.ts), not as a code block
+  const fence = (_m: string, out: string) => { const o = stripAnsi(out).trim(); return o ? "\n```output\n" + o + "\n```\n" : ""; };
   t = t.replace(tag("local-command-stdout"), fence).replace(tag("bash-stdout"), fence).replace(tag("bash-stderr"), fence);
   t = t.replace(tag("bash-input"), (_m, cmd: string) => "\n```\n$ " + cmd.trim() + "\n```\n");
   if (name) t = `\`${name}${args ? ` ${args}` : ""}\`\n\n${t}`;

@@ -4,9 +4,9 @@ import { readFileSync } from "node:fs";
 // The rendered face of an agent's terminal tab (atlas.terminal.face, the shared agent chat ui/src/lib/agent-chat): the
 // Claude plugin's page side as it is, its helper a stand-in serving a conversation scripted by the test (a file in the
 // vault it reads at each call), the agent `sh -c cat`, so what the face's prompt sends comes back on the terminal.
-// Checked: the conversation drawn (bubbles, an "Explored" group, a failed step, the files changed, the plan), the
+// Checked: the conversation drawn (bubbles, a read and a search folded into one line, a failed step, the files changed, the plan), the
 // working bar and the mode as the transcript says them, a prompt sent while working handed to the program at once (it
-// queues it itself), a sent prompt echoed at once until the transcript has it, a prompt typed into the program, a question with options answered marked once the answer comes, a
+// queues it itself), a sent prompt echoed at once until the transcript has it, a prompt typed into the program, Ctrl+Z in the prompt, a question with options answered marked once the answer comes, a
 // conversation moved to another id redrawn from its start, and profiles in the + menu.
 const H = { "x-atlas": "1" };
 const DIR = ".atlas/plugins/claude"; // the test vault's agent manifest lives here: put back after
@@ -96,9 +96,13 @@ test("a Claude tab's rendered face draws the conversation, says the turn, and ty
   const chat = page.locator(".ac").last();
   await expect(chat.locator(".ac-you")).toContainText("Fix the scroll in the list", { timeout: 15_000 });
   await expect(chat.locator(".ac-text").filter({ hasText: "Found it" })).toBeVisible();
-  // a read and a search in a row: one line; the failed command opened; the edit's file in the turn's changes
-  await expect(chat.locator(".ac-group")).toContainText("Explored");
-  await expect(chat.locator(".ac-step.failed")).toContainText("cargo test -p list");
+  // the terminal look (the default): tools named as the terminal names them, each result's first lines under it (⎿)
+  await expect(chat).toHaveClass(/\bterm\b/);
+  // a read and a search in a row: one line, said as the terminal says it; the failed command's error under it
+  await expect(chat.locator(".ac-group")).toContainText("Read 1 file, searched for 1 pattern");
+  await expect(chat.locator(".ac-step.failed")).toContainText("Bash(cargo test -p list)");
+  await expect(chat.locator(".ac-step.failed .ac-peek.failed")).toContainText("1 test failed");
+  await expect(chat.locator(".ac-step.done").filter({ hasText: "Update(src/list.ts)" }).locator(".ac-peek")).toContainText("Updated src/list.ts with 2 additions and 1 removal");
   await expect(chat.locator(".ac-changes")).toHaveCount(0); // drawn when the turn ends
   // the transcript says the turn is going: the working bar, the plan, the mode, the model and context
   await expect(chat.locator(".ac-status")).toBeVisible();
@@ -129,6 +133,11 @@ test("a Claude tab's rendered face draws the conversation, says the turn, and ty
   // idle: sent at once
   await box.fill("and now this");
   await box.press("Enter");
+  await expect(box).toHaveValue("");
+  // the box keeps its own undo history: Ctrl+Z brings back what was just sent, Ctrl+Shift+Z clears it again
+  await box.press("Control+z");
+  await expect(box).toHaveValue("and now this");
+  await box.press("Control+Shift+z");
   await expect(box).toHaveValue("");
   // drawn at once, before the program writes it to its transcript; gone when the transcript has it (the older one too)
   await expect(chat.locator(".ac-sending")).toHaveCount(2);
@@ -182,7 +191,7 @@ test("a step right after a compaction is drawn in a new turn (no 'null', no erro
   await page.locator(".term-faces").getByRole("tab", { name: "Rendered" }).click();
   const chat = page.locator(".ac").last();
   await expect(chat.locator(".ac-compact")).toBeVisible({ timeout: 15_000 });
-  await expect(chat.locator(".ac-group")).toContainText("Explored");
+  await expect(chat.locator(".ac-group")).toContainText("Read 1 file");
   // a command that does not fold into the Explored group (unlike `ls`): its own step, on the rail of the new turn —
   // the path where a step after a compaction was lost and its rail appended as the text "null"
   await expect(chat.locator(".ac-step").filter({ hasText: "make build" })).toBeVisible();

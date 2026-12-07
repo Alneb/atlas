@@ -33,6 +33,10 @@ OpenAI's Codex CLI as one of Atlas's AI agents, at parity with the Claude plugin
   as another account. Empty: `~/.codex`.
 - **Give Codex Atlas's tools** (on): the MCP server on each session's command line.
 - **A new tab opens on** (terminal): the terminal, or the rendered conversation with its prompt.
+- **The rendered conversation looks like** (terminal): as the agent's own terminal draws it — monospace, `>` before
+  what you said, `⏺` before each reply and each tool as `Tool(what)` with the first lines of its result under it (`⎿`;
+  a click shows the whole) — with Markdown, formulas and tables drawn; or **chat**: bubbles and a rail of steps. The
+  prompt keeps its own undo (Ctrl+Z, Ctrl+Shift+Z), which also brings back a message just sent.
 - **Sessions** (each becomes Codex's own option when set, `options` in plugin.toml, given before `resume`; empty:
   config.toml's): **Model** (`-m`), **Reasoning effort** (`-c model_reasoning_effort=…`: minimal … xhigh), **Asks before
   acting** (`-a`: on-request, never), **Sandbox** (`-s`: read-only, workspace-write, danger-full-access), **Web search**

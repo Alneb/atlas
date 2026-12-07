@@ -74,6 +74,8 @@ export function markdown(): InstanceType<typeof MarkdownIt> {
   // a code block: its language and a copy button over it (chat.ts wires the button)
   md.renderer.rules.fence = (t, i) => {
     const lang = t[i].info.trim().split(/\s+/)[0] ?? "";
+    // a command's own output (tools.ts cleanUser): a quiet answer line, no frame
+    if (lang === "output") return `<pre class="ac-cmd-out">${esc(t[i].content.replace(/\n$/, ""))}</pre>`;
     return `<div class="ac-code"><div class="ac-code-head"><span>${esc(lang || "text")}</span><button class="ac-copy" type="button">Copy</button></div><pre><code>${esc(t[i].content)}</code></pre></div>`;
   };
   return md;
