@@ -112,6 +112,20 @@ pub struct Scope {
 /// one from years ago, a much better old one still above a poor new one. Smaller is better (bm25 is negative).
 const RANK: &str = "h.r / (1.0 + max(0, strftime('%s','now') - m.date) / 157680000.0)";
 
+/// The newest message of each conversation among `msgs`, in the order the conversations first appear: what starring
+/// conversations stars (Gmail's way) — one per conversation, never one for the whole selection.
+pub fn newest_per_thread(msgs: &[Msg]) -> Vec<i64> {
+    let mut newest: Vec<(i64, i64, i64)> = vec![]; // (thread, date, id)
+    for x in msgs {
+        match newest.iter_mut().find(|n| n.0 == x.thread) {
+            Some(n) if (x.date, x.id) > (n.1, n.2) => *n = (x.thread, x.date, x.id),
+            Some(_) => {}
+            None => newest.push((x.thread, x.date, x.id)),
+        }
+    }
+    newest.into_iter().map(|n| n.2).collect()
+}
+
 /// A conversation as the list shows it.
 #[derive(Debug, Clone, Serialize)]
 pub struct Conversation {
@@ -801,7 +815,13 @@ impl Index {
         let (cond, mut args) = self.scope_sql(scope);
         let db = self.db();
         let group = if scope.flat { "m.id" } else { "m.thread" };
-        let pin = if scope.pin { "max(m.flagged)" } else { "0" };
+        // starred = a star anywhere in the conversation, as its row shows it (`conversation`'s `flagged`): a star on a
+        // message outside the scope (the thread's newest is often my reply, in Sent) must still pin the Inbox row
+        let pin = match (scope.pin, scope.flat) {
+            (false, _) => "0",
+            (true, true) => "max(m.flagged)",
+            (true, false) => "EXISTS (SELECT 1 FROM messages x WHERE x.thread = m.thread AND x.flagged = 1)",
+        };
         // words searched: each conversation scored by its best message ([`RANK`]), unless the date order is asked for
         let ranked = scope.text.as_ref().filter(|t| !t.trim().is_empty() && !scope.by_date);
         let sql = match ranked {
@@ -1349,6 +1369,21 @@ mod tests {
         assert_eq!(c.subject, "Plan", "the subject it started with");
         assert_eq!(c.from.iter().map(|p| p.short()).collect::<Vec<_>>(), vec!["Bo", "Ana", "me"]);
         assert_eq!(ix.thread(c.thread, false).iter().map(|m| m.uid).collect::<Vec<_>>(), vec![1, 2, 7]);
+    }
+
+    #[test]
+    fn a_star_anywhere_in_the_conversation_pins_it_and_each_conversation_gets_its_own() {
+        let ix = setup();
+        let a = ix.add("a", "INBOX", OWN, &[inc(1, &mail("a@x", "Plan", "", "", "Bo <bo@x.example>", "Tue, 15 Sep 2026 10:00:00 +0000"), &[])]).unwrap();
+        // my reply, in Sent, is the conversation's newest message: the one a star goes to
+        let mine = ix.add("a", "Sent", OWN, &[inc(7, &mail("c@x", "Re: Plan", "<a@x>", "<a@x>", "me@x.example", "Tue, 15 Sep 2026 12:00:00 +0000"), &[])]).unwrap();
+        let other = ix.add("a", "INBOX", OWN, &[inc(2, &mail("d@x", "Lunch", "", "", "Ana <ana@x.example>", "Wed, 16 Sep 2026 10:00:00 +0000"), &[])]).unwrap();
+        let both: Vec<Msg> = [a[0], mine[0], other[0]].iter().filter_map(|i| ix.msg(*i)).collect();
+        assert_eq!(newest_per_thread(&both), vec![mine[0], other[0]], "one star per conversation, its newest message");
+        ix.flag(&mine, "\\Flagged", true).unwrap();
+        let inbox = ix.list(&Scope { folders: vec![("a".into(), "INBOX".into())], pin: true, ..Default::default() }, 50, 0);
+        assert_eq!(inbox.iter().map(|c| (c.subject.as_str(), c.flagged)).collect::<Vec<_>>(), vec![("Plan", true), ("Lunch", false)],
+            "the starred conversation is pinned on top though its star is on the Sent copy");
     }
 
     #[test]

@@ -430,9 +430,10 @@ fn mark(m: &Arc<Mail>, p: &Value) -> Result<Value, String> {
     if flag.is_empty() {
         return Err("mark what? read, starred or flag".into());
     }
-    // starring a conversation stars its newest message only (as Gmail): unstarring clears them all
+    // starring a conversation stars its newest message only (as Gmail), each selected conversation its own: unstarring
+    // clears them all
     let ids = if flag == "\\Flagged" && on && p.get("conversation").and_then(Value::as_bool).unwrap_or(true) {
-        ids.iter().filter_map(|i| m.index.msg(*i)).max_by_key(|x| x.date).map(|x| vec![x.id]).unwrap_or_default()
+        crate::index::newest_per_thread(&ids.iter().filter_map(|i| m.index.msg(*i)).collect::<Vec<_>>())
     } else {
         ids
     };
