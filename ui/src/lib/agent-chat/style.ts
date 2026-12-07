@@ -160,7 +160,8 @@ export const STYLE = `
 .ac-prompt { display: flex; align-items: flex-end; gap: .4em; border: 1px solid var(--border-strong, var(--border)); border-radius: .8em; padding: .35em .4em .35em .8em; background: var(--bg-elev, var(--bg)); }
 .ac-prompt:focus-within { border-color: var(--accent); box-shadow: 0 0 0 .2em color-mix(in srgb, var(--accent) 14%, transparent); }
 .ac.working .ac-prompt { border-style: dashed; }
-.ac-input-box { flex: 1; border: 0; outline: none; resize: none; background: none; color: var(--text); font: inherit; line-height: 1.45; max-height: 15em; padding: .25em 0; }
+/* border-box: the height grow() sets is the scroll height, padding included (else a line stood 7 px too tall) */
+.ac-input-box { box-sizing: border-box; flex: 1; border: 0; outline: none; resize: none; background: none; color: var(--text); font: inherit; line-height: 1.45; max-height: 15em; padding: .25em 0; }
 .ac-send { flex: none; width: 2em; height: 2em; border: 0; border-radius: .55em; background: var(--accent); color: var(--accent-text, #fff); font-weight: 700; cursor: pointer; }
 .ac-controls { display: flex; align-items: center; gap: .35em; flex-wrap: wrap; justify-content: flex-end; }
 .ac-ctl { font: inherit; font-size: .78em; padding: .1em .65em; border-radius: 1em; border: 1px solid var(--border); background: none; color: var(--text-muted); cursor: pointer; white-space: nowrap; max-width: 16em; overflow: hidden; text-overflow: ellipsis; }
@@ -292,8 +293,10 @@ export const STYLE = `
 .ac.term .ac-status { font-size: 1em; }
 .ac.term .ac-spin { border: 0; width: auto; height: auto; animation: ac-pulse 1.2s ease-in-out infinite; }
 .ac.term .ac-spin::before { content: "✻"; color: var(--orange, #d97757); }
-.ac.term .ac-prompt { border-radius: .35em; border-color: var(--border-strong, var(--border)); padding-left: .7em; align-items: flex-start; }
-.ac.term .ac-prompt::before { content: ">"; color: var(--text-muted); padding: .25em 1ch 0 0; }
+.ac.term .ac-prompt { border-radius: .35em; border-color: var(--border-strong, var(--border)); padding-left: .7em; align-items: center; }
+/* the > on the first line of the text: the same size and line height as the box's text, its top padding too */
+.ac.term .ac-prompt::before { content: ">"; color: var(--text-muted); align-self: flex-start; padding: .25em 1ch .25em 0; font-size: calc(14px * var(--ui-scale, 1)); line-height: 1.6; }
+.ac.term .ac-send { align-self: flex-end; margin-bottom: .1em; }
 .ac.term .ac-prompt:focus-within { box-shadow: none; }
 .ac.term .ac-send { width: 1.8em; height: 1.8em; border-radius: .3em; }
 .ac.term .ac-plan-card, .ac.term .ac-ask, .ac.term .ac-q, .ac.term .ac-ask-opt, .ac.term .ac-hints, .ac.term .ac-queued { border-radius: .25em; }
