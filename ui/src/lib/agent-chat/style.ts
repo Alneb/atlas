@@ -258,6 +258,15 @@ export const STYLE = `
 .ac.term .ac-note { margin-left: 1ch; }
 .ac.term .ac-dot { width: 2ch; height: auto; background: none !important; box-shadow: none; top: 0; border-radius: 0; animation: none; }
 .ac.term .ac-dot::before { content: "⏺"; color: var(--text-faint); }
+/* one ⏺ everywhere: the dot is an <i>, and an italic ⏺ fell back to another font's, smaller glyph; same size as a reply's */
+.ac.term .ac-dot, .ac.term .ac-said::before { font-style: normal; font-family: var(--font-mono); font-size: calc(13px * var(--ui-scale, 1)); }
+/* a diff as the terminal shows one: lines never wrap (they scroll sideways), a few rows high, the tint light and the
+   +/- lines told apart by colour */
+.ac.term .ac-diff { border: 0; border-left: 1px solid var(--border); border-radius: 0; background: none; }
+.ac.term .ac-diff pre { white-space: pre; overflow-wrap: normal; max-height: 14em; padding: .2em .7em; font-size: .92em; }
+.ac.term .ac-diff .del { background: color-mix(in srgb, var(--red) 9%, transparent); color: color-mix(in srgb, var(--red) 70%, var(--text)); }
+.ac.term .ac-diff .add { background: color-mix(in srgb, var(--green, #4a9) 10%, transparent); color: color-mix(in srgb, var(--green, #4a9) 70%, var(--text)); }
+.ac.term .ac-diff .del, .ac.term .ac-diff .add, .ac.term .ac-diff .ctx, .ac.term .ac-diff .hunk { min-width: max-content; }
 .ac.term .ac-step.done > .ac-step-line .ac-dot::before, .ac.term .ac-group:not(.running) > .ac-step-line .ac-dot::before { color: var(--green, #4a9); }
 .ac.term .ac-step.failed > .ac-step-line .ac-dot::before, .ac.term .ac-group.failed > .ac-step-line .ac-dot::before { color: var(--red); }
 .ac.term .ac-step.running > .ac-step-line .ac-dot::before, .ac.term .ac-group.running > .ac-step-line .ac-dot::before { animation: ac-pulse 1s steps(2, jump-none) infinite; }

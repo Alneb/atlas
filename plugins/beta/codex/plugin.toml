@@ -5,7 +5,7 @@
 title = "Codex"
 description = "OpenAI Codex CLI sessions in the terminal with Atlas's tools, their conversation rendered (Super+Alt+K), and the plan's limits in the status bar"
 icon = "terminal"
-version = "0.3.10"
+version = "0.3.11"
 api = 16
 
 [[agent]]
