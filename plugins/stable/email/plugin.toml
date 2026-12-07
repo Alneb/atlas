@@ -7,7 +7,7 @@
 title = "Email"
 description = "mail: conversations, search, fast triage, a composer, rules; saved notes; IMAP/SMTP or Outlook (OAuth2), several accounts"
 icon = "mail"
-version = "1.13.3"
+version = "1.13.4"
 rail = true          # a button for the Email pane (view.js)
 provides = ["mail"]  # the role other plugins call it by (the Calendar's Exchange sign-in: `@mail/helper` calendar_token)
 api = 12
@@ -77,6 +77,15 @@ kind = "choice"
 choices = ["comfortable", "compact"]
 default = "comfortable"
 hint = "comfortable: two lines with a preview; compact: one line each"
+
+[[setting]]
+key = "search_order"
+group = "Reading"
+label = "Search results"
+kind = "choice"
+choices = ["newest first", "best match"]
+default = "newest first"
+hint = "newest first: by date, like a folder; best match: the words in the subject or the people weigh most, newer above older. The toggle beside a search changes it too"
 
 [[setting]]
 key = "split_inbox"

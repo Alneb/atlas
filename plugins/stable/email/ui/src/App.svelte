@@ -28,6 +28,14 @@
   let layout = $state<Layout>(stored("layout", String(atlas.plugin.settings.layout ?? "three")) as Layout);
   // svelte-ignore state_referenced_locally
   let compact = $state(stored("density", String(atlas.plugin.settings.density ?? "comfortable")) === "compact");
+  // a search's order: the toggle beside a search is remembered; until it is used, the `search_order` setting decides
+  // svelte-ignore state_referenced_locally
+  mail.byDate = stored("search-order", String(atlas.plugin.settings.search_order ?? "newest first")) !== "best match";
+  function toggleOrder() {
+    mail.byDate = !mail.byDate;
+    store("search-order", mail.byDate ? "newest first" : "best match");
+    mail.load();
+  }
   let sideW = $state(Number(stored("side-w", "232")));
   let listW = $state(Number(stored("list-w", "420")));
   let listH = $state(Number(stored("list-h", "320")));
@@ -341,7 +349,7 @@
               <button class="tool" onclick={palette} title="All commands (Ctrl+K)"><Icon name="keyboard" /></button>
             </div>
             {#if mail.chips.length || mail.query}
-              <div class="chips">{#each mail.chips as [op, v] (op + v)}<span class="chip"><b>{op}:</b>{v}</span>{/each}{#if mail.query}<button class="link" onclick={() => { mail.byDate = !mail.byDate; mail.load(); }} title="Best matches first (the words in the subject or the people weigh most, newer above older), or the newest first">{mail.byDate ? "Newest first" : "Best match"}</button><button class="link" onclick={searchServer}>Search the servers too ↵</button>{/if}</div>
+              <div class="chips">{#each mail.chips as [op, v] (op + v)}<span class="chip"><b>{op}:</b>{v}</span>{/each}{#if mail.query}<button class="link" onclick={toggleOrder} title="The newest first, or the best matches first (the words in the subject or the people weigh most, newer above older)">{mail.byDate ? "Newest first" : "Best match"}</button><button class="link" onclick={searchServer}>Search the servers too ↵</button>{/if}</div>
             {/if}
             {#if mail.checked.length}
               <div class="selbar" role="toolbar" aria-label="Checked conversations">

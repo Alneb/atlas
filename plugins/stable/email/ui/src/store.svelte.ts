@@ -29,8 +29,9 @@ export class Mail {
   total = $state(0);
   unread = $state(0);
   chips = $state<[string, string][]>([]);
-  /** a search's order: the best matches first (relevance with recency, the engine's), or the newest first */
-  byDate = $state(false);
+  /** a search's order: the newest first (the default, as a folder lists), or the best matches first (relevance with
+   *  recency, the engine's); the pane sets it from the `search_order` setting / the remembered toggle */
+  byDate = $state(true);
   loading = $state(false);
   error = $state("");
   /** the row the keyboard is on (its message id) */

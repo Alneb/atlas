@@ -38,9 +38,10 @@ own IMAP/SMTP accounts (a password) or Outlook / Microsoft 365 (OAuth2), several
   disk or the vault, drafts saved to the server, Undo send, Send later, templates (notes in `mail/templates/`), a
   forgotten-attachment check.
 - **Search** with operators: `from: to: cc: subject: has:attachment is:unread|starred|snoozed list: label: in:
-  account: before: after: older_than: newer_than: larger: smaller:`, phrases and `-word`. The best matches come
-  first — the words in the subject weigh most, then the people, then the body, a newer message above an equally good
-  older one — or the newest first (the switch beside the search's chips). The word being typed is answered as a
+  account: before: after: older_than: newer_than: larger: smaller:`, phrases and `-word`. Matches are listed
+  newest first, as a folder is; the switch beside the search's chips (remembered) or the **Search results** setting
+  gives the best matches first instead — the words in the subject weigh most, then the people, then the body, a newer
+  message above an equally good older one. The word being typed is answered as a
   prefix from the index; when the words match nothing, parts of words in subjects and names are looked for (`attice`
   finds "Lattice"). **The vault's search lists mail too**, in its own group under the files; a hit opens the
   conversation here.
