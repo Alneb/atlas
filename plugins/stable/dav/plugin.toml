@@ -7,7 +7,7 @@
 title = "Calendar"
 description = "your calendars in a pane: month, week, day, agenda; local calendars kept as .ics files in the vault, several CalDAV, Google Calendar or Outlook / Microsoft 365 (Exchange) accounts and ICS subscriptions; meetings; invitations from Email; contacts"
 icon = "calendar"
-version = "1.19.0"
+version = "1.19.1"
 rail = true          # a button for the Calendar pane (view.js)
 provides = ["calendar"]  # the role other plugins call it by (Email: `@calendar/tools/import_invite`, contacts, agenda)
 api = 12             # Settings v2: account cards (status, Test, presets), hidden / advanced fields, a drawn section
@@ -107,11 +107,11 @@ group = "View"
 
 [[setting]]
 key = "show_notes"
-label = "Show important notes"
+label = "Show event notes"
+hint = "notes with event: (or type: event and date:), and important notes' due: and event:, as a calendar of their own (mail is never read)"
 kind = "toggle"
 default = false
 group = "Notes"
-hint = "notes with important: true and a due: or event: date, as a calendar of their own (mail is never read)"
 
 [[setting]]
 key = "deadline_calendars"
@@ -243,6 +243,11 @@ secrets = ["*"]
 name = "deadlines"
 description = "The events of the calendars Settings marks as deadline calendars, between two days (default: today to 90 days on), from the local cache (no server asked): uid, summary, start, end, all_day, calendar, calendar_name, source. Empty when no calendar is marked. The core's `from: deadlines` view reads it."
 input = { from = { type = "string", description = "first day, YYYY-MM-DD (default today)", optional = true }, to = { type = "string", description = "last day, YYYY-MM-DD (default from + 90 days)", optional = true } }
+
+[[tool]]
+name = "export_calendar"
+description = "Writes one whole calendar (every event as cached: repeats, their exceptions and time zones kept) as a single .ics file in the vault, exports/calendars/<name>.ics, for another calendar app or to send to someone. Answers the vault path, the number of entries and of unreadable objects left out."
+input = { source = { type = "string", description = "the calendar's id from dav_calendars" } }
 
 [[tool]]
 name = "agenda"

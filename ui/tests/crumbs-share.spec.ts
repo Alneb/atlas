@@ -20,3 +20,21 @@ test("path header: Share copies a link, ⋯ is the tab's menu", async ({ page, r
   await expect(more).toContainText("Rename file…");
   await expect(more).toContainText("Move to Trash…");
 });
+
+// The bookmark toggle: one click lists the file in the vault's bookmarks (.atlas/bookmarks.yaml, the sidebar's list),
+// the filled mark says so, a second click takes it out again.
+test("path header: the bookmark toggle adds and removes the file", async ({ page, request }) => {
+  await request.put("/api/file", { headers: H, data: { path: "notes/marked note.md", text: "# Marked\n" } });
+  await page.goto("/");
+  await page.getByText("Finish the GW notes.").waitFor();
+  await openFile(page, "marked note.md");
+  const mark = page.getByTestId("crumbs-bookmark");
+  await expect(mark).toHaveAttribute("aria-pressed", "false");
+  await mark.click();
+  await expect(mark).toHaveAttribute("aria-pressed", "true");
+  const file = async () => (await (await request.get("/api/file?path=.atlas/bookmarks.yaml", { headers: H })).json()).text as string;
+  await expect.poll(file).toContain("notes/marked note.md");
+  await mark.click();
+  await expect(mark).toHaveAttribute("aria-pressed", "false");
+  await expect.poll(file).not.toContain("notes/marked note.md");
+});

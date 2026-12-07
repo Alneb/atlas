@@ -160,6 +160,63 @@ pub fn dated_events(path: &str, text: &str) -> (Vec<Event>, Vec<Skip>) {
     (out, bad)
 }
 
+/// The events the calendar's Notes layer shows for a note (never pushed to a server: that stays [`dated_events`],
+/// important notes only): an important note's `due:` and `event:`; else the event a note *is* — `event:` (with
+/// `event_end:`), or the shape other vault calendars write, `type: event` with `date:`, optional `start:` / `end:`
+/// times and `end_date:` (the last day, inclusive). A mail kept as a note is never one.
+pub fn shown_events(path: &str, text: &str) -> Vec<Event> {
+    let m = frontmatter(text);
+    if is_mail(&m) {
+        return Vec::new();
+    }
+    if truthy(&m, "important") {
+        return dated_events(path, text).0;
+    }
+    page_event(path, text, &m).into_iter().collect()
+}
+
+/// An event note's own event ([`shown_events`]); none when its dates do not read.
+fn page_event(path: &str, text: &str, m: &serde_yaml::Mapping) -> Option<Event> {
+    let (start, end) = if let Some(raw) = prop(m, "event") {
+        let start = When::parse(&raw).ok()?;
+        let end = prop(m, "event_end").and_then(|r| When::parse(&r).ok()).and_then(|w| match w {
+            // an all-day end is the last day, inclusive; DTEND is the day after
+            When::Day(d) if start.is_day() => Some(When::Day(d + Duration::days(1))),
+            w if w.naive() > start.naive() => Some(w),
+            _ => None,
+        });
+        (start, end)
+    } else if prop(m, "type").is_some_and(|t| t.eq_ignore_ascii_case("event")) {
+        let date = prop(m, "date")?;
+        let day = date.get(..10)?;
+        let last = prop(m, "end_date").and_then(|d| d.get(..10).map(str::to_string)).unwrap_or_else(|| day.to_string());
+        let time = |k: &str| prop(m, k).filter(|t| t.contains(':'));
+        match time("start") {
+            Some(at) => {
+                let start = When::parse(&format!("{day} {at}")).ok()?;
+                let end = time("end").and_then(|t| When::parse(&format!("{last} {t}")).ok()).filter(|w| w.naive() > start.naive());
+                (start, end)
+            }
+            None => {
+                let start = When::parse(day).ok()?;
+                let end = When::parse(&last).ok().filter(|w| w.date() > start.date()).map(|w| When::Day(w.date() + Duration::days(1)));
+                (start, end)
+            }
+        }
+    } else {
+        return None;
+    };
+    Some(Event {
+        uid: uid::derive(path, "event"),
+        summary: title_of(path, text, m),
+        start,
+        end,
+        description: Some(format!("From the note {path} in Atlas")),
+        location: prop(m, "location"),
+        source: Some(path.to_string()),
+    })
+}
+
 /// A path's vault-relative form, when it is a file inside the vault (no `..` or link out of it).
 fn inside(root: &Path, p: &Path) -> Option<String> {
     let (r, f) = (root.canonicalize().ok()?, p.canonicalize().ok()?);
@@ -273,6 +330,29 @@ mod tests {
 
     fn day(s: &str) -> NaiveDate {
         NaiveDate::parse_from_str(s, "%Y-%m-%d").unwrap()
+    }
+
+    #[test]
+    fn event_notes_show_without_being_important() {
+        // the shape other vault calendars write: type: event, date, start / end times
+        let timed = shown_events("events/talk.md", "---\ntype: event\ndate: 2026-12-03\nstart: \"14:00\"\nend: \"15:30\"\nlocation: Room 2\n---\n# Group talk\n");
+        assert_eq!(timed.len(), 1);
+        assert_eq!(timed[0].summary, "Group talk");
+        assert_eq!(timed[0].start.ical().1, "20261203T140000");
+        assert_eq!(timed[0].end.as_ref().map(|e| e.ical().1), Some("20261203T153000".into()));
+        assert_eq!(timed[0].location.as_deref(), Some("Room 2"));
+        // all day over three days: the end is the day after the last
+        let days = shown_events("trip.md", "---\ntype: Event\ndate: 2026-12-03\nend_date: 2026-12-05\n---\n");
+        assert_eq!((days[0].start.clone(), days[0].end.clone()), (When::Day(day("2026-12-03")), Some(When::Day(day("2026-12-06")))));
+        // Atlas's own event: / event_end:, no important needed
+        let own = shown_events("a.md", "---\nevent: 2026-12-03 10:00\nevent_end: 2026-12-03 09:00\n---\n");
+        assert_eq!((own.len(), own[0].end.is_none()), (1, true), "an end before the start is dropped");
+        // not an event: a plain note, a mail, a date that does not read
+        assert!(shown_events("b.md", "---\ndate: 2026-12-03\n---\n").is_empty());
+        assert!(shown_events("m.md", "---\ntype: email\nevent: 2026-12-03\n---\n").is_empty());
+        assert!(shown_events("c.md", "---\ntype: event\ndate: soon\n---\n").is_empty());
+        // an important note keeps its due: and event: both
+        assert_eq!(shown_events("d.md", "---\nimportant: true\ndue: 2026-12-04\nevent: 2026-12-03\n---\n").len(), 2);
     }
 
     fn vault(files: &[(&str, &str)]) -> tempdir::Dir {

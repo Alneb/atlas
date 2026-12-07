@@ -311,6 +311,11 @@ impl Store {
         out
     }
 
+    /// Every object of one source, in a stable order (the `.ics` export).
+    pub fn of_source(&self, source: &str) -> Vec<Object> {
+        self.rows("SELECT source, href, etag, uid, ics FROM objects WHERE source = ?1 ORDER BY href", &[&source])
+    }
+
     pub fn by_uid(&self, uid: &str) -> Vec<Object> {
         self.rows("SELECT source, href, etag, uid, ics FROM objects WHERE uid = ?1", &[&uid])
     }

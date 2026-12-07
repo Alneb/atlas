@@ -1,7 +1,7 @@
 <script lang="ts">
   // The side panel (Google's and Apple's): Create, a mini month to jump anywhere (the range on screen marked), and
   // the calendars under their account (one heading each, its sync error beside it), each with a colour box — a click
-  // shows or hides one, the box's menu picks its colour.
+  // shows or hides one, the box's menu picks its colour, the arrow beside it exports it as one .ics file.
   import { addDays, addMonths, DAYS, sameDay, startOfWeek, TASKS, type Source } from "./api";
   import { NOTES, type Cal } from "./store.svelte";
   import Icon from "./Icon.svelte";
@@ -74,6 +74,7 @@
               {#if s.error}<span class="err" title={s.error}>!</span>{/if}
               {#if s.kind === "ics"}<span class="ro" title="A subscription: read-only"><Icon name="rss" size={12} /></span>{:else if !s.writable}<span class="ro" title="Read-only">ro</span>{/if}
             </button>
+            <button class="tool small" onclick={() => void cal.exportCalendar(s.id, s.name)} aria-label="Export {s.name} as .ics" title="Export as a .ics file (exports/calendars/ in the vault), for another calendar app"><Icon name="download" size={12} /></button>
             <button class="tool small" onclick={() => (colorFor = colorFor === s.id ? null : s.id)} aria-label="Colour of {s.name}" title="Colour"><span class="swatch" style:--c={cal.colorOf(s.id)}></span></button>
             {#if colorFor === s.id}
               <div class="palette" role="listbox" aria-label="Colours">
@@ -106,9 +107,9 @@
     {/if}
     {#if notesOn}
       <li>
-        <button class="cal" role="checkbox" aria-checked={!cal.isHidden(NOTES, "Notes")} onclick={() => cal.toggle(NOTES, "Notes")} title="Notes marked important: true with due: / event:">
+        <button class="cal" role="checkbox" aria-checked={!cal.isHidden(NOTES, "Notes")} onclick={() => cal.toggle(NOTES, "Notes")} title="Event notes (event:, or type: event with date: and start: / end:) and notes marked important: true with due: / event:">
           <span class="box" class:off={cal.isHidden(NOTES, "Notes")} style:--c={cal.colorOf(NOTES)}>{#if !cal.isHidden(NOTES, "Notes")}<svg viewBox="0 0 12 12" width="10" height="10" aria-hidden="true"><path d="M2.5 6.5l2.2 2.2L9.5 3.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg>{/if}</span>
-          <span class="name">Important notes</span>
+          <span class="name">Event notes</span>
         </button>
       </li>
     {/if}

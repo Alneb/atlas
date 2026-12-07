@@ -422,9 +422,59 @@ pub fn split_invite(text: &str) -> Result<Vec<Invite>, String> {
     Ok(out)
 }
 
+/// One calendar's objects as a single `.ics` file any calendar app imports: one VCALENDAR named `name`, each time
+/// zone once (by TZID, the first copy kept), then every event, task and journal entry of every object as it was
+/// cached — a recurrence's overrides included, nothing rewritten. Objects that do not parse are skipped and counted.
+/// Returns the text, the number of entries (VEVENT/VTODO/VJOURNAL) and the number skipped.
+pub fn merge<'a>(name: &str, texts: impl IntoIterator<Item = &'a str>) -> (String, usize, usize) {
+    let mut cal = Component { name: "VCALENDAR".into(), ..Component::default() };
+    cal.set("VERSION", vec![], "2.0");
+    cal.set("PRODID", vec![], PRODID);
+    cal.set_text("X-WR-CALNAME", Some(name));
+    let (mut zones, mut entries, mut zone_ids) = (Vec::new(), Vec::new(), std::collections::HashSet::new());
+    let mut skipped = 0;
+    for text in texts {
+        let Ok(top) = parse(text) else {
+            skipped += 1;
+            continue;
+        };
+        for sub in top.into_iter().filter(|c| c.name == "VCALENDAR").flat_map(|c| c.subs) {
+            if sub.name == "VTIMEZONE" {
+                let id = sub.prop("TZID").map(|l| l.value.clone()).unwrap_or_default();
+                if zone_ids.insert(id) {
+                    zones.push(sub);
+                }
+            } else {
+                entries.push(sub);
+            }
+        }
+    }
+    let count = entries.iter().filter(|c| matches!(c.name.as_str(), "VEVENT" | "VTODO" | "VJOURNAL")).count();
+    cal.subs = zones.into_iter().chain(entries).collect();
+    (cal.write(), count, skipped)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_calendar_exports_as_one_file_with_each_zone_once() {
+        let zone = "BEGIN:VTIMEZONE\r\nTZID:Europe/Madrid\r\nEND:VTIMEZONE\r\n";
+        let a = format!("BEGIN:VCALENDAR\r\nVERSION:2.0\r\n{zone}BEGIN:VEVENT\r\nUID:a\r\nSUMMARY:One\r\nDTSTART;TZID=Europe/Madrid:20261103T100000\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n");
+        let b = format!("BEGIN:VCALENDAR\r\nVERSION:2.0\r\n{zone}BEGIN:VEVENT\r\nUID:b\r\nRRULE:FREQ=WEEKLY\r\nEND:VEVENT\r\nBEGIN:VEVENT\r\nUID:b\r\nRECURRENCE-ID:20261110T100000\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n");
+        let c = "BEGIN:VCALENDAR\r\nBEGIN:VTODO\r\nUID:c\r\nEND:VTODO\r\nEND:VCALENDAR\r\n";
+        let (text, n, skipped) = merge("Work, home", [a.as_str(), b.as_str(), c, "not a calendar"]);
+        assert_eq!((n, skipped), (4, 1));
+        assert_eq!(text.matches("BEGIN:VCALENDAR").count(), 1);
+        assert_eq!(text.matches("BEGIN:VTIMEZONE").count(), 1);
+        assert!(text.contains("X-WR-CALNAME:Work\\, home\r\n"), "{text}");
+        assert!(text.contains("RECURRENCE-ID:20261110T100000"), "an override stays");
+        assert!(text.find("BEGIN:VTIMEZONE").unwrap() < text.find("BEGIN:VEVENT").unwrap(), "zones first");
+        let back = parse(&text).unwrap();
+        assert_eq!(back.len(), 1);
+        assert_eq!(back[0].subs.len(), 5);
+    }
 
     fn stamp() -> DateTime<Utc> {
         DateTime::parse_from_rfc3339("2026-10-21T10:00:00Z").unwrap().with_timezone(&Utc)

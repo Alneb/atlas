@@ -23,7 +23,12 @@ subscriptions; invitations answered from the Email plugin; and tools for agents.
   key sheet.
 - **Quick add** (`q`): a line in English, Spanish or French ("lunch with Ana tomorrow 13:00"), previewed as you type.
 - **The side panel**: a mini month, one heading per account with its calendars (show / hide, colour), the
-  subscriptions, and — when switched on — your important notes as a calendar.
+  subscriptions, and — when switched on — your event notes as a calendar.
+- **Export as `.ics`**: the arrow beside a calendar in the side panel (on hover) writes the whole calendar — every
+  event of a server calendar, a subscription or a vault file, repeats and their exceptions as they are — into one
+  `exports/calendars/<name>.ics` in the vault, to import into any other calendar app or send to someone. The file is
+  the export's own and is written over on the next export; a file of that name that is not an earlier export is left
+  alone (the next free name is taken). Agents: `dav_export_calendar`.
 - **Your calendars** (first on its Settings page): every calendar in one list — the vault's own, each account's,
   the subscriptions — with shown / hidden, its colour, where new events go and which hold deadlines; and three
   buttons: **New calendar in the vault**, **Connect an account** (Google, Outlook / Microsoft 365, or a CalDAV
@@ -102,9 +107,11 @@ subscriptions; invitations answered from the Email plugin; and tools for agents.
 - **Tools for agents** (`atlas mcp`): `dav_calendars`, `dav_events`, `dav_agenda`, `dav_add_event`,
   `dav_remove_event`, `dav_import_invite`, `dav_invite_status`, `dav_contacts`, `dav_sync`, `dav_reminders`. The plugin never reads
   mail or guesses dates from text: an agent reads them and calls `dav_add_event` with the source.
-- **Important notes** (opt-in): a note with `important: true` and `due:` or `event:` (+ `event_end:`) shows as an
-  event in the pane and, when "Put important notes on the server" is on, is written to the calendar new events go to.
-  Mail notes are never read. Nothing is ever deleted by itself.
+- **Event notes** (opt-in, "Show event notes"): a note that is an event shows on the pane's **Event notes** layer —
+  `event:` (+ `event_end:`), or the shape other vault calendars write, `type: event` with `date:`, optional `start:` /
+  `end:` times and `end_date:` (the last day). A note with `important: true` shows its `due:` and `event:` too, and
+  only those important notes are written to the calendar new events go to when "Put important notes on the server"
+  is on. Mail notes are never read. Nothing is ever deleted by itself.
 - **Instant updates** (WebDAV Push, CalDAV only; an Exchange account is checked on the regular round): a calendar server that offers it (RustiCal does) tells an ntfy server of each
   change and the calendar syncs at once.
 - **A cache**, `calendar.sqlite` in the plugin's cache folder: only a cache, deleting it loses nothing. Sync uses
@@ -129,7 +136,7 @@ subscriptions; invitations answered from the Email plugin; and tools for agents.
 - **Subscriptions** (cards): **Name**, **Address** (`https://` or `webcal://`), **Colour**, **Fetch every (minutes)**
   (60), and Test.
 - *The pane*: **Opens on** (week), **Weeks start on** (locale), **Clock** (24h / 12h), **Day view starts at (hour)**
-  (8), **Show important notes** (off), **Deadline calendars** (none: calendar ids or names whose events are
+  (8), **Show event notes** (off), **Deadline calendars** (none: calendar ids or names whose events are
   deadlines; they join dated tasks and notes in Home's deadlines box and on the Deadlines page, through the
   `deadlines` tool, which reads the local cache only).
 - *Reminders*: **Event reminders** (on); **Alert for events that have none** (off; at start, 5, 10, 15, 30 minutes, 1

@@ -55,6 +55,7 @@ pub fn table() -> Vec<(&'static str, Method)> {
         ("range", range),
         ("refresh", refresh),
         ("new_calendar", new_calendar),
+        ("export_calendar", export_calendar),
         ("create", create),
         ("update", update),
         ("delete", delete),
@@ -91,7 +92,7 @@ struct Engine {
     undo: Mutex<Vec<(u64, Vec<Step>)>>,
     next_undo: AtomicU64,
     watching: AtomicBool,
-    /// the vault's important notes, by path: (mtime, events)
+    /// the vault's dated notes (sync::shown_events), by path: (mtime, events)
     notes: Mutex<HashMap<String, (SystemTime, Vec<Event>)>>,
 }
 
@@ -329,6 +330,33 @@ fn new_calendar(p: Value) -> Res {
     Ok(json!({ "id": id, "path": format!("{folder}/{}.ics", stem.trim()), "errors": errors }))
 }
 
+/// One calendar as a `.ics` file in the vault, `exports/calendars/<name>.ics`, for another calendar app or a person
+/// (the same `exports/` folder the Export plugin writes to): every event as cached from its server, subscription or
+/// vault file, merged into one VCALENDAR (`ics::merge`). The file is this feature's own output, written whole each
+/// time; a file of that name that is not an earlier export (no Atlas PRODID) is left alone and the next free name taken.
+fn export_calendar(p: Value) -> Res {
+    let id = param(&p, "source").ok_or_else(|| error("say which calendar to export (source)"))?;
+    let src = engine().store.source(id).ok_or_else(|| error(format!("no calendar {id}: refresh the calendar list")))?;
+    let objects = engine().store.of_source(&src.id);
+    let (text, events, skipped) = ics::merge(&src.name, objects.iter().map(|o| o.ics.as_str()));
+    let stem: String = src.name.chars().map(|c| if c.is_alphanumeric() || "-_ ".contains(c) { c } else { '-' }).collect();
+    let stem = match stem.trim() {
+        "" => "calendar".to_string(),
+        s => s.to_string(),
+    };
+    let folder = conf::vault_root().join("exports").join("calendars");
+    std::fs::create_dir_all(&folder).map_err(fail)?;
+    let ours = |path: &Path| std::fs::read_to_string(path).map(|t| t.contains(ics::PRODID)).unwrap_or(false);
+    let name = (1..)
+        .map(|n: u32| if n == 1 { format!("{stem}.ics") } else { format!("{stem} {n}.ics") })
+        .find(|n| !folder.join(n).exists() || ours(&folder.join(n)))
+        .unwrap_or_else(|| format!("{stem}.ics"));
+    std::fs::write(folder.join(&name), &text).map_err(fail)?;
+    let path = format!("exports/calendars/{name}");
+    eprintln!("dav: exported {} ({events} entries, {skipped} unreadable) to {path}", src.id);
+    Ok(json!({ "path": path, "events": events, "skipped": skipped }))
+}
+
 /// Refreshes when the cache is older than a few minutes (for a tool called with no pane open).
 fn fresh_enough(p: &Value) {
     let e = engine();
@@ -510,7 +538,7 @@ fn range(p: Value) -> Res {
     Ok(json!({ "from": from.to_string(), "to": to.to_string(), "tz": user.name(), "events": evs }))
 }
 
-// ----- the vault's important notes, as a calendar of their own
+// ----- the vault's dated notes (event notes, important notes), as a calendar of their own
 
 /// Every Markdown note of the vault (hidden folders skipped).
 fn md_files(root: &Path) -> Vec<(String, SystemTime)> {
@@ -553,7 +581,11 @@ fn note_events(r: Range, user: &Zone) -> Vec<Value> {
                 let _ = std::io::Read::read_to_end(&mut std::io::Read::take(f, 16 * 1024), &mut buf);
                 String::from_utf8_lossy(&buf).into_owned()
             });
-            let evs = text.filter(|t| atlas_text::frontmatter::yaml_head(t).is_some_and(|y| y.contains("important"))).map(|t| sync::dated_events(&path, &t).0).unwrap_or_default();
+            // a cheap look first: only a head that names `important`, `event` or `type: event` is parsed
+            let evs = text
+                .filter(|t| atlas_text::frontmatter::yaml_head(t).is_some_and(|y| y.contains("important") || y.contains("event")))
+                .map(|t| sync::shown_events(&path, &t))
+                .unwrap_or_default();
             cache.insert(path.clone(), (mtime, evs));
         }
         for ev in &cache[&path].1 {

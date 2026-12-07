@@ -357,7 +357,6 @@ export class Cal {
 
   // ----- changes
 
-  /** A new calendar of a local account: a `.ics` file in its folder (the engine's `new_calendar`), then listed. */
   /** A new `.ics` calendar in a local account (`account`; none: the local account, made first when there is none). */
   async addLocalCalendar(account: string | null, name: string): Promise<void> {
     try {
@@ -367,6 +366,15 @@ export class Cal {
       await this.load(true);
       this.toast(`New calendar “${name}” · ${r.path}`, "success", undefined, { label: "Open the file", run: () => this.atlas.open(r.path) });
     } catch (e) { this.toast(`No new calendar: ${(e as Error).message}`, "error"); }
+  }
+
+  /** One calendar as a `.ics` file in the vault (`exports/calendars/<name>.ics`, the engine's `export_calendar`). */
+  async exportCalendar(id: string, name: string): Promise<void> {
+    try {
+      const r = await call<{ path: string; events: number; skipped: number }>(this.atlas, "export_calendar", { source: id });
+      const what = `${r.events} ${r.events === 1 ? "entry" : "entries"}${r.skipped ? `, ${r.skipped} unreadable left out` : ""}`;
+      this.toast(`“${name}” exported (${what}) · ${r.path}`, "success", undefined, { label: "Open the file", run: () => this.atlas.open(r.path) });
+    } catch (e) { this.toast(`Not exported: ${(e as Error).message}`, "error"); }
   }
 
   toast(text: string, kind?: Toast["kind"], undo?: () => Promise<void>, action?: Toast["action"]) {

@@ -2,7 +2,8 @@
   // A pane's path as breadcrumbs — one header for notes, pages and bases (`[editor] breadcrumbs`): each folder opens
   // the explorer there with the next step selected; the file itself last, with its icon. `children`: what the pane
   // adds at the right (a note's date and its Properties toggle, a base's "Edit YAML"). With `tab` (the pane's panel id):
-  // Share (the copy rows, then the plugins' rows for a tab: Export…, Print) and ⋯, the tab's own menu (one menu per tab).
+  // the bookmark toggle (the file in the vault's bookmarks, `.atlas/bookmarks.yaml`: filled when it is there), Share
+  // (the copy rows, then the plugins' rows for a tab: Export…, Print) and ⋯, the tab's own menu (one menu per tab).
   import type { Snippet } from "svelte";
   import Icon from "./Icon.svelte";
   import { open } from "../lib/dock";
@@ -14,6 +15,7 @@
   import { pluginMenu } from "../lib/plugin-menus";
   import { tabMenu } from "../lib/sidebar.svelte";
   import { wikilinkFor } from "../lib/paths";
+  import { addBookmark, bookmarks, removeBookmark } from "../lib/bookmarks.svelte";
 
   let { path, tab, kind, children }: { path: string; tab?: string; kind?: string; children?: Snippet } = $props();
 
@@ -31,6 +33,12 @@
   function noteMenu(e: MouseEvent, id: string): void {
     const m = tabMenu({ id, path, kind });
     popMenu(below(e, m.items, 2, m.head));
+  }
+  // the file's own bookmark (a heading's is another one); the toggle adds or removes it
+  const marked = $derived(bookmarks.list.find((b) => b.target.kind === "file" && b.target.path === path && !b.target.heading));
+  function toggleMark(): void {
+    if (marked) void removeBookmark(marked);
+    else addBookmark({ target: { kind: "file", path } });
   }
   const segs = $derived(path.split("/"));
   const upTo = (i: number) => segs.slice(0, i + 1).join("/");
@@ -51,6 +59,9 @@
     </span>
     {@render children?.()}
     {#if tab}
+      <button class="crumb-act mark" class:on={!!marked} aria-pressed={!!marked} data-testid="crumbs-bookmark"
+        title={marked ? "Bookmarked: click to remove it from the bookmarks" : "Bookmark: list it in the sidebar's bookmarks and the palette"}
+        aria-label={marked ? "Remove the bookmark" : "Bookmark"} onclick={toggleMark}><Icon name="bookmark" size={14} /></button>
       <button class="crumb-act" title="Share: copy a link, export, print" aria-label="Share" data-testid="crumbs-share" onclick={share}><Icon name="share" size={14} /></button>
       <button class="crumb-act" title="The tab's menu" aria-label="More" data-testid="crumbs-more" onclick={(e) => noteMenu(e, tab)}><Icon name="more" size={14} /></button>
     {/if}
@@ -66,5 +77,7 @@
   .sep { opacity: .6; }
   .crumb-act { flex: none; display: grid; place-items: center; width: calc(24px * var(--ui-scale, 1)); height: calc(22px * var(--ui-scale, 1)); padding: 0; border-radius: var(--radius-sm); color: var(--text-faint); }
   .crumb-act:hover { background: var(--bg-hover); color: var(--text); }
+  .mark.on { color: var(--accent); }
+  .mark.on :global(svg path) { fill: currentColor; }
   .trail { flex: 1; min-width: 0; display: flex; align-items: center; gap: 2px; overflow: hidden; }
 </style>
