@@ -5,6 +5,27 @@ and versions follow [Semantic Versioning](https://semver.org/) once 1.0 is out.
 
 ## [Unreleased]
 
+## [0.6.3] - 2026-12-08
+
+### Added
+- **The rendered agent view has a terminal look**, Claude Code's own and now the default: monospace structure, `>` before what you said, `⏺` before each reply and each tool as `Tool(what)`, the first lines of its result under `⎿`, thinking as `✻`. The replies and your messages are set in the reading font, and Markdown, formulas and tables are still drawn. Diffs scroll sideways in a few rows instead of wrapping. The chat look stays as a setting (`look = terminal | chat`) (Claude 0.11.13, Codex 0.3.12).
+- **Blocks get a `+` and Turn into**: with block handles on (Settings → Writing), a `+` beside `⋮⋮` adds a block below and opens the `/` menu (the next item in a list; Alt+click adds above). The handle's menu turns a block into text, a heading, a list, a to-do, a quote or a callout in one undoable step.
+- **The `/` menu** finds blocks by their other names (`/hr` → Divider, `/todo` → To-do), puts the best match first, accepts a space (`/heading 2`), and with nothing typed shows the blocks in labelled groups.
+- **A Workspaces menu** in the sidebar's header: open a saved layout, update the open one, save the tabs as a new one, rename or delete (to the trash).
+- **The graph** has tag and folder pickers in its header that narrow it to one tag (nested tags included) or one folder.
+- **Pages** have an "Add block" button that does not need Arrange first.
+- **The format bar's heading button** opens a menu (Normal text, Heading 1–6); superscript and subscript buttons can be added.
+- **A bookmark toggle** beside Share in the path header of notes, pages and bases.
+- **Export a calendar as one `.ics` file** from the arrow beside it in the calendar's side panel (or the `dav_export_calendar` tool), into `exports/calendars/` (Calendar 1.19.1).
+- **Event notes** on the calendar: any note with `event:` (and `event_end:`), or the shape other vault calendars write (`type: event`, `date:`, `start:`/`end:`), shows on the "Event notes" layer; only important ones go to a server (Calendar 1.19.1).
+- Email search lists matches newest first by default; the Best match / Newest first switch is remembered, and a setting picks the default (Email 1.13.4).
+
+### Fixed
+- **Ctrl+Z works in the agent view's prompt** (and brings back a message just sent); a sent message shows at once, dimmed, until the transcript has it; the Enter after a paste waits for the paste to land instead of a fixed 80 ms. The prompt's text, `>` and send button sit on one line (Claude 0.11.13, Codex 0.3.12).
+- Starring several email conversations starred only one of them; a conversation whose star sat on a reply in Sent was not pinned with the starred ones (Email 1.13.5).
+- The capture key can be set from the Flatpak, on KDE and GNOME: Settings now runs the host desktop's own tools and binds the Flatpak's exported entry.
+- Jellyfin's stream and subtitle addresses were undefined; Audiobookshelf's sign-in button opened nothing; an Immich photo with no date broke the sort — all found by type-checking every plugin's JavaScript, which CI now does.
+
 ## [0.6.2] - 2026-12-03
 
 ### Added
