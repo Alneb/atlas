@@ -59,6 +59,9 @@
 .cm-tooltip { background: var(--bg-elev); border: 1px solid var(--border-strong); border-radius: var(--radius); box-shadow: var(--shadow-pop); color: var(--text); overflow: hidden; }
 .cm-tooltip-autocomplete > ul { font-family: var(--font-mono); font-size: calc(12.5px * var(--ui-scale, 1)); max-height: 16em; }
 .cm-tooltip-autocomplete > ul > li { padding: 3px 10px !important; }
+/* a group's name in a list (the `/` menu's Text, Callouts…, while nothing is typed after the slash) */
+.cm-tooltip.cm-tooltip-autocomplete > ul > completion-section { display: list-item; padding: 6px 10px 2px; border: none; font-family: var(--font-ui); font-size: calc(11px * var(--ui-scale, 1)); font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--text-faint); opacity: 1; }
+.cm-tooltip.cm-tooltip-autocomplete > ul > completion-section:first-child { padding-top: 3px; }
 .cm-tooltip-autocomplete > ul > li[aria-selected] { background: var(--accent-soft); color: var(--heading); }
 .cm-completionMatchedText { color: var(--accent-strong); text-decoration: none; font-weight: 600; }
 /* task fields (lib/task-complete.ts): icon · name · hint in its own column, in the interface font */

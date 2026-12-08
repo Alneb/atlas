@@ -32,6 +32,35 @@ test("markdown: [[ link completion, / slash menu, foldable headings", async ({ p
   await expect(page.locator(".cm-foldPlaceholder")).toBeVisible();
 });
 
+// The `/` menu ranks its own list (md-complete.ts `blockRank`): an alias finds a block (`/hr` → Divider), the best
+// match comes first, a query at the start of a line may hold a space (`/heading 2`), and with nothing typed the
+// blocks show in their groups.
+test("/ menu: aliases, ranking, a spaced query, and groups", async ({ page, request }) => {
+  const H = { "x-atlas": "1" };
+  await request.put("/api/file", { headers: H, data: { path: "notes/slash-rank.md", text: "# Slash\n\n" } });
+  await page.goto("/");
+  await page.getByText("Finish the GW notes.").waitFor();
+  await page.request.post("/api/cmd/open", { headers: H, data: { args: { path: "notes/slash-rank.md" } } });
+  await page.locator(".dv-active-group .cm-content").click();
+  await page.keyboard.press("Escape");
+  await page.keyboard.type("Go"); // vim: a new last line, insert mode
+  const list = page.locator(".cm-tooltip-autocomplete");
+  await page.keyboard.type("/");
+  await expect(list.locator("completion-section").first()).toHaveText(/text/i);
+  await expect(list.locator("completion-section", { hasText: /callouts/i })).toHaveCount(1);
+  await page.keyboard.type("hr");
+  await expect(list.locator("li[aria-selected] .cm-completionLabel")).toHaveText("Divider");
+  await expect(list.locator("completion-section")).toHaveCount(0); // a query: one ranked list
+  for (let i = 0; i < 2; i++) await page.keyboard.press("Backspace");
+  await page.keyboard.type("heading 2");
+  await expect(list.locator("li[aria-selected] .cm-completionLabel")).toHaveText("Heading 2");
+  await page.waitForTimeout(120); // interactionDelay
+  await page.keyboard.press("Enter");
+  await page.keyboard.type("Ranked");
+  await expect.poll(async () => (await (await request.get("/api/file?path=notes/slash-rank.md", { headers: H })).json()).text).toContain("## Ranked");
+  await request.post(`/api/fs/trash?path=${encodeURIComponent("notes/slash-rank.md")}`, { headers: H });
+});
+
 // "the [[ autocompletion was a bit lackluster": the core's list (GET /api/link-targets) — an alias
 // links as [[name|alias]], the selected note is previewed, a name nothing has is offered as a new note, and
 // after #^ come the target's block ids.

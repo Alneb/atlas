@@ -144,41 +144,62 @@ async function preview(path: string): Promise<Node> {
   return el;
 }
 
-type Block = { label: string; detail: string; template: string };
+/** One row of the `/` menu: what it is called, its markup, what it inserts (`${}` fields, CodeMirror's snippet), its
+ *  group in the menu, and other words it is found by (`h2`, `todo`, `hr`: what other editors call it). */
+type Block = { label: string; detail: string; template: string; group: Group; keys?: string[] };
+/** The menu's groups, in their order on screen (shown while nothing is typed after the slash). */
+const GROUPS = ["Text", "Callouts", "Math and code", "Links and embeds", "Insert", "Atlas blocks"] as const;
+type Group = (typeof GROUPS)[number];
 const today = () => localDay();
+const CALLOUTS = ["note", "tip", "important", "warning", "question", "example", "abstract", "quote", "theorem", "lemma", "proposition", "corollary", "definition", "proof", "remark"];
 const BLOCKS: Block[] = [
-  { label: "Heading 1", detail: "#", template: "# ${}" },
-  { label: "Heading 2", detail: "##", template: "## ${}" },
-  { label: "Heading 3", detail: "###", template: "### ${}" },
-  { label: "To-do", detail: "- [ ]", template: "- [ ] ${}" },
-  { label: "Bulleted list", detail: "-", template: "- ${}" },
-  { label: "Numbered list", detail: "1.", template: "1. ${}" },
-  { label: "Quote", detail: ">", template: "> ${}" },
-  ...["note", "tip", "important", "warning", "question", "example", "abstract", "quote", "theorem", "lemma", "proposition", "corollary", "definition", "proof", "remark"].map((k) => ({
-    label: `Callout: ${k}`, detail: `> [!${k}]`, template: `> [!${k}] \${title}\n> \${}`,
+  { label: "Heading 1", detail: "#", template: "# ${}", group: "Text", keys: ["h1", "title"] },
+  { label: "Heading 2", detail: "##", template: "## ${}", group: "Text", keys: ["h2", "section"] },
+  { label: "Heading 3", detail: "###", template: "### ${}", group: "Text", keys: ["h3", "subsection"] },
+  { label: "To-do", detail: "- [ ]", template: "- [ ] ${}", group: "Text", keys: ["todo", "task", "checkbox", "check"] },
+  { label: "Bulleted list", detail: "-", template: "- ${}", group: "Text", keys: ["bullet", "ul", "unordered"] },
+  { label: "Numbered list", detail: "1.", template: "1. ${}", group: "Text", keys: ["ol", "ordered", "number"] },
+  { label: "Quote", detail: ">", template: "> ${}", group: "Text", keys: ["blockquote", "citation"] },
+  { label: "Highlight", detail: "==text==", template: "==${}==", group: "Text", keys: ["mark", "marker"] },
+  { label: "Divider", detail: "---", template: "\n---\n${}", group: "Text", keys: ["hr", "rule", "line", "separator"] },
+  { label: "Table", detail: "| a | b |", template: "| ${Column} | ${Column} |\n| --- | --- |\n| ${} |  |", group: "Text", keys: ["grid", "columns"] },
+  ...CALLOUTS.map((k): Block => ({
+    label: `Callout: ${k}`, detail: `> [!${k}]`, template: `> [!${k}] \${title}\n> \${}`, group: "Callouts", keys: [k, "callout", "admonition"],
   })),
   // Obsidian's foldable callout stands for a toggle (no `<details>`: Obsidian shows that as raw HTML)
-  { label: "Toggle (folded callout)", detail: "> [!note]-", template: "> [!note]- ${title}\n> ${}" },
-  { label: "Highlight", detail: "==text==", template: "==${}==" },
-  { label: "Properties", detail: "--- at the top", template: "" },
-  { label: "Math block", detail: "$$ … $$", template: "$$\n${}\n$$" },
-  { label: "Aligned equations", detail: "\\begin{aligned}", template: "$$\\begin{aligned}\n${} &= ${} \\\\\n\\end{aligned}$$" },
-  { label: "Inline math", detail: "$ … $", template: "$${}$" },
-  { label: "Code block", detail: "```", template: "```${lang}\n${}\n```" },
-  { label: "Table", detail: "| a | b |", template: "| ${Column} | ${Column} |\n| --- | --- |\n| ${} |  |" },
-  { label: "Divider", detail: "---", template: "\n---\n${}" },
-  { label: "Footnote", detail: "[^1]", template: "[^${1}]" },
-  { label: "Link to note", detail: "[[ ]]", template: "[[${}]]" },
-  { label: "Embed", detail: "![[ ]]", template: "![[${}]]" },
-  { label: "Base", detail: "![[….base]]", template: "![[${}.base]]" },
-  { label: "Date", detail: "today", template: "" },
-  { label: "Time", detail: "now", template: "" },
+  { label: "Toggle (folded callout)", detail: "> [!note]-", template: "> [!note]- ${title}\n> ${}", group: "Callouts", keys: ["toggle", "fold", "collapse", "details"] },
+  { label: "Math block", detail: "$$ … $$", template: "$$\n${}\n$$", group: "Math and code", keys: ["equation", "latex", "tex", "display"] },
+  { label: "Aligned equations", detail: "\\begin{aligned}", template: "$$\\begin{aligned}\n${} &= ${} \\\\\n\\end{aligned}$$", group: "Math and code", keys: ["align", "equations", "latex"] },
+  { label: "Inline math", detail: "$ … $", template: "$${}$", group: "Math and code", keys: ["latex", "tex", "formula"] },
+  { label: "Code block", detail: "```", template: "```${lang}\n${}\n```", group: "Math and code", keys: ["code", "fence", "snippet", "pre"] },
+  { label: "Link to note", detail: "[[ ]]", template: "[[${}]]", group: "Links and embeds", keys: ["link", "wikilink", "page"] },
+  { label: "Embed", detail: "![[ ]]", template: "![[${}]]", group: "Links and embeds", keys: ["transclude", "image", "picture", "pdf"] },
+  { label: "Base", detail: "![[….base]]", template: "![[${}.base]]", group: "Links and embeds", keys: ["database", "view", "query"] },
+  { label: "Footnote", detail: "[^1]", template: "[^${1}]", group: "Insert", keys: ["fn", "reference"] },
+  { label: "Properties", detail: "--- at the top", template: "", group: "Insert", keys: ["frontmatter", "yaml", "metadata"] },
+  { label: "Date", detail: "today", template: "", group: "Insert", keys: ["today", "day"] },
+  { label: "Time", detail: "now", template: "", group: "Insert", keys: ["now", "clock"] },
 ];
+
+/** How well `q` (lower case, words) finds `b`: 0 a name or an alias is `q`, 1 one starts with it, 2 a word of one
+ *  starts with it, 3 one holds it, 4 its letters come in order in the label; null when none. Lower is better. */
+function blockRank(b: Block, q: string): number | null {
+  const names = [b.label.toLowerCase(), ...(b.keys ?? [])];
+  if (names.includes(q)) return 0;
+  if (names.some((n) => n.startsWith(q))) return 1;
+  if (names.some((n) => n.split(/[\s:()-]+/).some((w) => w.startsWith(q)))) return 2;
+  if (names.some((n) => n.includes(q)) || b.detail.toLowerCase().startsWith(q)) return 3;
+  let i = 0;
+  for (const c of b.label.toLowerCase()) if (c === q[i]) i++;
+  return i === q.length && !q.includes(" ") ? 4 : null;
+}
 
 /** Atlas's blocks (the registry: views, Captures, Trash…), each as the `view` fence a note embeds it with: a block
  *  type added later is offered with no list to keep. Shell parts (`bare`) are not things to put in a note. */
 function vaultBlocks(): Block[] {
-  return allBlocks().filter((b) => !b.bare).map((b) => ({ label: `Block: ${b.title}`, detail: `view · ${b.type}`, template: "```view\ntype: " + b.type + "\n```\n${}" }));
+  return allBlocks().filter((b) => !b.bare).map((b) => ({
+    label: `Block: ${b.title}`, detail: `view · ${b.type}`, template: "```view\ntype: " + b.type + "\n```\n${}", group: "Atlas blocks", keys: [b.type],
+  }));
 }
 
 /** The note's properties: the caret into its frontmatter, made first (`---` lines at the top) when it has none. The
@@ -202,22 +223,38 @@ function properties(view: EditorView, from: number, to: number): void {
   view.dispatch({ changes: [{ from, to, insert: "" }, { from: 0, insert: "---\n\n---\n" }], selection: { anchor: 4 }, effects });
 }
 
-/** `/` at the start of a line or after a space (outside math and code) opens the block menu. */
+/** `/` at the start of a line or after a space (outside math and code) opens the block menu. At the start of a line
+ *  (after an indent or a quote's `>`) what follows may hold spaces, `/heading 2`, as in Notion; after a word it is one
+ *  word (`a/b c` is not a query). Nothing typed: the menu in its groups; a query: the best matches first, names and
+ *  aliases before letters in order (`blockRank`). The list is ranked here, not by CodeMirror's fuzzy filter, which
+ *  knows only the labels. */
 export const slashSource = (ctx: CompletionContext): CompletionResult | null => {
   if (!(settings.config?.editor.slash_menu ?? true)) return null;
-  const m = ctx.matchBefore(/(?:^|\s)\/[\w-]*$/);
-  if (!m) return null;
-  const slash = m.text.lastIndexOf("/") + m.from;
+  const line = ctx.state.doc.lineAt(ctx.pos);
+  const before = line.text.slice(0, ctx.pos - line.from);
+  const lead = /^(\s*(?:>\s*)?)\/([\w-]+(?: [\w-]*)*|)$/.exec(before);
+  const word = lead ? null : /(?:^|\s)\/([\w-]*)$/.exec(before);
+  if (!lead && !word) return null;
+  const query = (lead ? lead[2] : word![1]).toLowerCase();
+  const slash = ctx.pos - query.length - 1;
   // text only: not in math, nor in code (a path typed in a shell fence, `/usr`, is not a block)
   if (notePlaceAt(ctx.state, slash).kind !== "text") return null;
+  const all = [...BLOCKS, ...vaultBlocks()];
+  const shown = query.trim()
+    ? all.map((b) => ({ b, r: blockRank(b, query.trim()) })).filter((x) => x.r != null).sort((x, y) => x.r! - y.r!)
+    : all.map((b) => ({ b, r: 0 }));
+  if (!shown.length) return null;
   return {
-    from: slash + 1, // filter on what follows the slash; apply() removes the slash too
-    options: [...BLOCKS, ...vaultBlocks()].map((b) => ({
+    from: slash + 1, // what follows the slash is replaced; apply() removes the slash too
+    filter: false,
+    options: shown.map(({ b }, i) => ({
       label: b.label,
       detail: b.detail,
       type: "keyword",
-      boost: b.label.startsWith("Heading") || b.label === "To-do" ? 2 : 0,
-      apply: (view, _c, afterSlash, to) => {
+      // in the order ranked (CodeMirror sorts by boost); the groups only while nothing is typed
+      boost: 99 - Math.min(i, 198),
+      section: query.trim() ? undefined : { name: b.group, rank: GROUPS.indexOf(b.group) },
+      apply: (view: EditorView, _c: Completion, afterSlash: number, to: number) => {
         const from = afterSlash - 1;
         if (b.label === "Properties") return properties(view, from, to);
         if (b.label === "Date") return view.dispatch({ changes: { from, to, insert: today() }, selection: { anchor: from + 10 } });
@@ -228,7 +265,6 @@ export const slashSource = (ctx: CompletionContext): CompletionResult | null => 
         snippet(b.template)(view, _c, from, to);
       },
     })),
-    validFor: /^[\w-]*$/,
   };
 };
 

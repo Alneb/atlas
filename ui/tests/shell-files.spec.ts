@@ -52,6 +52,37 @@ test("a workspace saves the open tabs to a file, and switching to it brings them
   await expect(tabs(page).filter({ hasText: "related" })).toBeVisible();
 });
 
+test("the sidebar's workspaces menu saves, marks, renames and deletes a workspace", async ({ page, request }) => {
+  await page.goto("/");
+  await page.getByText("Finish the GW notes.").waitFor();
+  await openFile(page, "aids.md");
+  const menu = async () => { await page.getByTestId("sidebar-workspaces").click(); };
+  await menu();
+  await page.getByRole("menuitem", { name: /Save the tabs as a workspace/ }).click();
+  await expect(page.getByTestId("palette").getByRole("textbox")).toBeFocused();
+  await page.keyboard.type("Menu one");
+  await page.keyboard.press("Enter");
+  await expect.poll(() => request.get("/api/file?path=.atlas/workspaces/Menu%20one.json", { headers: H }).then((r) => r.status())).toBe(200);
+  // listed and marked as this window's, with its update offered
+  await menu();
+  await expect(page.getByRole("menuitem", { name: /Menu one.*open/ })).toBeVisible();
+  await expect(page.getByRole("menuitem", { name: /Update “Menu one”/ })).toBeVisible();
+  // rename through Manage
+  await page.getByRole("menuitem", { name: /Manage/ }).hover();
+  await page.getByRole("menuitem", { name: /^Menu one/ }).last().hover();
+  await page.getByRole("menuitem", { name: /Rename/ }).click();
+  await expect(page.getByTestId("palette").getByRole("textbox")).toBeFocused();
+  await page.keyboard.type("Menu two");
+  await page.keyboard.press("Enter");
+  await expect.poll(() => request.get("/api/file?path=.atlas/workspaces/Menu%20two.json", { headers: H }).then((r) => r.status())).toBe(200);
+  // delete: the file goes to the trash
+  await menu();
+  await page.getByRole("menuitem", { name: /Manage/ }).hover();
+  await page.getByRole("menuitem", { name: /^Menu two/ }).last().hover();
+  await page.getByRole("menuitem", { name: /Delete/ }).click();
+  await expect.poll(() => request.get("/api/file?path=.atlas/workspaces/Menu%20two.json", { headers: H }).then((r) => r.status())).not.toBe(200);
+});
+
 test("the vault chooser lists vaults, opens a typed folder and creates it only when asked", async ({ page, request }) => {
   const root: string = (await (await request.get("/api/workspace", { headers: H })).json()).root;
   const personal = `${root}-personal`;

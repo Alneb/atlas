@@ -157,11 +157,11 @@ export function toggleCallout(view: EditorView, type = "note"): void {
   view.dispatch({ changes: { from: first.from, to: last.to, insert }, selection: { anchor }, userEvent: "input.format", scrollIntoView: true });
 }
 
-/** The selection's inline marks taken off (bold, italic, highlight, strikethrough, code, underline tags). */
+/** The selection's inline marks taken off (bold, italic, highlight, strikethrough, code, underline, sup and sub tags). */
 function clearMarks(view: EditorView): void {
   view.dispatch(view.state.changeByRange((r) => {
     const text = view.state.sliceDoc(r.from, r.to);
-    const plain = text.replace(/(\*\*|__|==|~~|`)(.+?)\1/g, "$2").replace(/(\*|_)(.+?)\1/g, "$2").replace(/<\/?u>/g, "");
+    const plain = text.replace(/(\*\*|__|==|~~|`)(.+?)\1/g, "$2").replace(/(\*|_)(.+?)\1/g, "$2").replace(/<\/?(?:u|sup|sub)>/g, "");
     return { changes: { from: r.from, to: r.to, insert: plain }, range: EditorSelection.range(r.from, r.from + plain.length) };
   }), { userEvent: "input.format" });
 }
@@ -194,6 +194,8 @@ export function formatNote(view: EditorView, kind: MdFormat, arg?: string): void
   if (kind === "highlight") toggleWrap(view, "==");
   else if (kind === "strike") toggleWrap(view, "~~");
   else if (kind === "underline") toggleWrap(view, "<u>", "</u>");
+  else if (kind === "sup") toggleWrap(view, "<sup>", "</sup>");
+  else if (kind === "sub") toggleWrap(view, "<sub>", "</sub>");
   else if (kind === "math") toggleWrap(view, "$");
   else if (kind === "comment") toggleWrap(view, "%%");
   else if (kind === "mathBlock") insertBlock(view, "$$\n", "\n$$");
@@ -215,6 +217,8 @@ export function formatNote(view: EditorView, kind: MdFormat, arg?: string): void
   else if (kind === "cycle") cycleLine(view);
   else if (kind === "code") toggleCode(view);
   else if (kind === "table") insertTable(view);
+  // a heading of one level (the format bar's heading menu: "0" is normal text); without one the key's cycle
+  else if (kind === "heading" && arg && /^[0-6]$/.test(arg)) restart(view, () => (arg === "0" ? "" : `${"#".repeat(Number(arg))} `));
   else if (kind === "heading" || kind === "bullet" || kind === "number" || kind === "quote") restart(view, LINE[kind]);
   else toggleMark(view, kind);
 }

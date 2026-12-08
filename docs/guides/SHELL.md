@@ -39,9 +39,10 @@ How the app binary is found when opening a vault: `$ATLAS_APP`, else the running
 - **The current layout** is restored when Atlas starts and saved as it changes. Setting **Appearance → Reopen the tabs of the last session** (`[ui] restore_layout`, on by default) turns the restore off for fresh starts; a *reload* of the same window keeps its tabs either way (a per-window marker in `sessionStorage`).
 - The old `localStorage` layout is read once (so nothing is lost on the first start after this change), then dropped.
 - **A workspace** is a named copy of the layout. **Workspace: save the current tabs as…** writes it; **Workspace: switch to…** (Ctrl+Alt+W) lists them; each saved workspace is also its own command (**Workspace: Read paper**), so it can be given a shortcut in Settings → Keyboard. Switching saves unsaved text first, then replaces what is open.
+- **The workspaces button** (the columns icon in the sidebar's header, beside the collapse button) lists the saved workspaces; the one this window last opened or saved is marked *open* and can be **updated** with the tabs as they are; **Save the tabs as a workspace…** makes a new one; **Manage** opens, overwrites, renames or deletes each (a deleted one goes to `.atlas/trash/`).
 - Because workspaces are plain JSON files in the vault, they can be versioned, copied to another vault, or written by a script.
 
-Code: `ui/src/lib/workspaces.ts` (`restoreLayout`, `autosaveLayout`, `saveWorkspace`, `switchWorkspace`, the commands); `ui/src/lib/dock.ts` exposes the layout as data (`currentLayout`, `applyLayout`, `onLayoutChange`) and no longer touches storage.
+Code: `ui/src/lib/workspaces.ts` (`restoreLayout`, `autosaveLayout`, `saveWorkspace`, `switchWorkspace`, `renameWorkspace`, `deleteWorkspace`, `openWorkspacesMenu`, the commands); `ui/src/lib/dock.ts` exposes the layout as data (`currentLayout`, `applyLayout`, `onLayoutChange`) and no longer touches storage.
 
 ## Bookmarks and pins
 

@@ -9,6 +9,7 @@
   import { blockSrc, type PageBlock } from "../lib/page-doc";
   import { sidebar, side, sideCollapsed, sideWide, takeKeyboard, SIDEBAR_FILE } from "../lib/sidebar.svelte";
   import { tabs, setSidebarWidth, toggleSidebar } from "../lib/tabs.svelte";
+  import { openWorkspacesMenu } from "../lib/workspaces";
   import { chooseVault } from "../lib/vaults";
   import Icon from "./Icon.svelte";
   import ContextMenu from "./ContextMenu.svelte";
@@ -124,6 +125,12 @@
     <header class="head">
       <VaultBadge />
       {#if wide}<button class="ws" onclick={() => void chooseVault()} title="{app.workspace?.root ?? ""} — switch vault ({keysOf("ui.vault") ?? "Ctrl+Alt+V"})">{app.workspace?.name ?? "Atlas"}<Icon name="chevron-down" size={12} /></button>{/if}
+      <!-- the saved workspaces (arrangements of tabs): open, update, save, rename, delete (lib/workspaces.ts) -->
+      {#if wide}<button class="icon-btn layouts tipped" aria-haspopup="menu" aria-label="Workspaces" data-testid="sidebar-workspaces"
+        data-tip={tipFor("Workspaces: saved arrangements of tabs", "ui.workspace.switch")}
+        onclick={(e) => { e.stopPropagation(); const r = e.currentTarget.getBoundingClientRect(); void openWorkspacesMenu(r.left, r.bottom + 4); }}>
+        <Icon name="columns" size={15} />
+      </button>{/if}
       <!-- in fullscreen the bar stays icons, so the button opens it over the page and closes it again (it used to do
            nothing there) -->
       <button class="icon-btn collapse tipped" onclick={(e) => { e.stopPropagation(); if (fullscreen.on) { if (side.held) release(); else hold(); return; } toggleSidebar(); side.peek = false; }} aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}

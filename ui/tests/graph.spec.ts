@@ -17,6 +17,13 @@ test("graph of notes: counts, local neighbourhood of the active note, hover show
   await expect(pane.locator(".meta")).toHaveText(new RegExp(` notes · ${links} links`));
   expect(Number((await pane.locator(".meta").textContent())!.match(/(\d+) notes/)![1])).toBeLessThan(all);
   await pane.getByLabel("Orphans").check();
+  // the folder picker: only notes/ (journal.md, at the root, goes), then all again
+  const notesOnly = (t: string) => Number(t.match(/(\d+) notes/)![1]);
+  await pane.getByTestId("graph-folder-filter").selectOption("notes");
+  await expect.poll(async () => notesOnly((await pane.locator(".meta").textContent())!)).toBeLessThan(all);
+  expect(notesOnly((await pane.locator(".meta").textContent())!)).toBeGreaterThan(0);
+  await pane.getByTestId("graph-folder-filter").selectOption("");
+  await expect.poll(async () => notesOnly((await pane.locator(".meta").textContent())!)).toBeGreaterThanOrEqual(all);
   // Local: hubbard.md and the two notes that link to it
   await pane.getByLabel("Local (active note)").check();
   await expect(pane.locator(".meta")).toHaveText("3 notes · 2 links");

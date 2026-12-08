@@ -253,6 +253,8 @@
         <button class="tool" onclick={undoLast} disabled={!undo.length} title="Undo the last change (Ctrl+Z)"><Icon name="undo" size={13} /> Undo</button>
         <button class="tool primary" onclick={() => (arranging = false)} title="Finish arranging (Esc)"><Icon name="check" size={13} /> Done</button>
       {:else}
+        <!-- one click to a new block at the end, without arranging first (the fork's "Add block") -->
+        <button class="tool" onclick={() => addBlock(place({ kind: "row", row: page.rows.length }))} title="Add a block at the end of the page" data-testid="page-add-block"><Icon name="plus" size={13} /> Add block</button>
         <button class="tool" onclick={() => (arranging = true)} title="Move, add, resize and remove blocks by hand"><Icon name="edit" size={13} /> Arrange</button>
         <button class="tool" onclick={() => open({ kind: "editor", path })} title="This screen is the file {path}: edit it as text"><Icon name="file-code" size={13} /> Edit as text</button>
       {/if}

@@ -1,5 +1,5 @@
 // The format bar's buttons (components/FormatBar.svelte), in the spirit of Obsidian's Editing Toolbar plugin but not all
-// of it: a default set of the most used — marks, headings, lists, tasks, callouts (and a Note and a Question callout of
+// of it (as there, the heading button opens a menu of the levels, and superscript / subscript are among the extras): a default set of the most used — marks, headings, lists, tasks, callouts (and a Note and a Question callout of
 // their own), links, a table, math, undo — and the rest to switch on in Settings → Writing → Format bar buttons
 // (`[editor] format_bar_buttons`: the ids shown, in order; empty means the default set). Every button runs the same
 // function as its key or `/` entry (md-format.ts `formatNote`): one formatter.
@@ -29,8 +29,10 @@ export const FORMAT_BUTTONS: FormatButton[] = [
   { id: "strike", kind: "strike", icon: "strike", title: "Strikethrough (~~text~~)", group: "marks", on: true },
   { id: "code", kind: "code", icon: "code", title: "Code", group: "marks", on: true },
   { id: "underline", kind: "underline", icon: "underline", title: "Underline (<u>text</u>)", group: "marks" },
+  { id: "sup", kind: "sup", icon: "superscript", title: "Superscript (<sup>text</sup>)", group: "marks" },
+  { id: "sub", kind: "sub", icon: "subscript", title: "Subscript (<sub>text</sub>)", group: "marks" },
   { id: "clear", kind: "clear", icon: "eraser", title: "Clear formatting", group: "marks" },
-  { id: "heading", kind: "heading", icon: "heading", title: "Heading (again: a smaller one, then none)", group: "lines", on: true },
+  { id: "heading", kind: "heading", icon: "heading", title: "Heading: a level, or normal text", group: "lines", on: true },
   { id: "bullet", kind: "bullet", icon: "list", title: "List", group: "lines", on: true },
   { id: "number", kind: "number", icon: "list-ordered", title: "Numbered list", group: "lines", on: true },
   { id: "quote", kind: "quote", icon: "quote", title: "Quote", group: "lines", on: true },

@@ -30,9 +30,13 @@ test("the formatting bar: heading, list, numbered, quote, to-do, bold, code and 
   const bar = page.getByTestId("format-bar");
   await page.keyboard.type("Gosome words"); // vim: a new last line, insert mode
   const press = (name: string) => bar.getByRole("button", { name, exact: true }).click();
-  await press("Heading (again: a smaller one, then none)");
-  await expect.poll(() => lastLine(page)).toBe("# some words");
-  await press("Heading (again: a smaller one, then none)");
+  // the heading button opens the levels (Editing Toolbar's menu); the key still cycles
+  const heading = async (level: string) => { await press("Heading: a level, or normal text"); await page.getByRole("menuitem", { name: level }).click(); };
+  await heading("Heading 4");
+  await expect.poll(() => lastLine(page)).toBe("#### some words");
+  await heading("Normal text");
+  await expect.poll(() => lastLine(page)).toBe("some words");
+  await heading("Heading 2");
   await expect.poll(() => lastLine(page)).toBe("## some words");
   await press("List");
   await expect.poll(() => lastLine(page)).toBe("- some words");

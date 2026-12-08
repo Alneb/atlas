@@ -145,7 +145,7 @@ export type IconName =
   | "folder-tree" | "move-out" | "move-in" | "external-link" | "user" | "key" | "film"
   | "bold" | "italic" | "code" | "heading" | "list" | "list-ordered" | "list-todo" | "quote"
   | "contents" | "pages" | "bookmark" | "notes" | "text" | "underline" | "strike" | "sticky" | "crop" | "stamp" | "share"
-  | "mic" | "camera" | "indent" | "outdent" | "brackets" | "keyboard-down" | "help";
+  | "superscript" | "subscript" | "mic" | "camera" | "indent" | "outdent" | "brackets" | "keyboard-down" | "help";
 
 export function paneIcon(s: PaneSpec): IconName {
   switch (s.kind) {

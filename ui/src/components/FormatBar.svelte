@@ -21,6 +21,13 @@
       popMenu({ x: r.left, y: r.bottom + 2, items: CALLOUT_TYPES.map((t) => ({ label: t[0].toUpperCase() + t.slice(1), run: () => { formatNote(v, "callout", t); v.focus(); } })) }, () => v.focus());
       return;
     }
+    if (b.kind === "heading" && !b.arg) {
+      // Editing Toolbar's heading menu: a level, or back to normal text (the key, Ctrl+…, still cycles # → ## → ###)
+      const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
+      const levels = [{ label: "Normal text", hint: "", arg: "0" }, ...[1, 2, 3, 4, 5, 6].map((n) => ({ label: `Heading ${n}`, hint: "#".repeat(n), arg: String(n) }))];
+      popMenu({ x: r.left, y: r.bottom + 2, items: levels.map((l) => ({ label: l.label, hint: l.hint || undefined, run: () => { formatNote(v, "heading", l.arg); v.focus(); } })) }, () => v.focus());
+      return;
+    }
     formatNote(v, b.kind, b.arg);
     v.focus();
   }

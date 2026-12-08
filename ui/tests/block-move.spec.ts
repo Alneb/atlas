@@ -3,6 +3,7 @@ import { shownName } from "../src/lib/paths";
 
 // Movable blocks (editor/block-handles.ts): Alt+Shift+↑/↓ move the caret's block past its neighbour, a list item with
 // the lines under it; with `[editor] block_handles` a handle beside the block under the pointer drags it elsewhere.
+// The `+` beside it starts a block under it with the `/` menu open; the handle's menu turns a block into another kind.
 // And the `/` menu's Properties entry makes the frontmatter. Every move is one undo.
 const H = { "x-atlas": "1" };
 const NOTE = "# Moves\n\nFirst paragraph.\n\n- one\n  - under one\n- two\n\nLast paragraph.\n";
@@ -28,7 +29,7 @@ async function open(page: Page, path: string, handles: boolean) {
 }
 
 test.afterAll(async ({ request }) => {
-  for (const p of ["keys", "drag", "props"]) await request.post(`/api/fs/trash?path=${encodeURIComponent(`moves/${p}.md`)}`, { headers: H });
+  for (const p of ["keys", "drag", "props", "turn"]) await request.post(`/api/fs/trash?path=${encodeURIComponent(`moves/${p}.md`)}`, { headers: H });
 });
 
 test("Alt+Shift+arrows move the caret's block, a list item with what is under it, one undo each", async ({ page, request }) => {
@@ -64,6 +65,31 @@ test("the handle drags a block to where the line shows, and its click opens the 
   await ed.locator(".cm-block-handle.shown").click();
   await expect(page.getByRole("menuitem", { name: /Copy link to block/ })).toBeVisible();
   await page.keyboard.press("Escape");
+});
+
+test("the + adds a block under it with the / menu open, and Turn into changes the block's kind", async ({ page, request }) => {
+  await request.put("/api/file", { headers: H, data: { path: "moves/turn.md", text: NOTE } });
+  const ed = await open(page, "moves/turn.md", true);
+  await ed.locator(".cm-line", { hasText: "First paragraph." }).hover();
+  await ed.locator(".cm-block-plus.shown").click();
+  await expect(page.locator(".cm-tooltip-autocomplete")).toBeVisible(); // the `/` menu, on the new block
+  await page.keyboard.type("to-do");
+  await page.keyboard.press("Enter");
+  await page.keyboard.type("Added");
+  await expect.poll(() => read(page, "moves/turn.md")).toContain("First paragraph.\n\n- [ ] Added\n\n- one");
+  // under a list item the + makes the next item, no menu
+  await ed.locator(".cm-line", { hasText: "two" }).hover();
+  await ed.locator(".cm-block-plus.shown").click();
+  await page.keyboard.type("three");
+  await expect.poll(() => read(page, "moves/turn.md")).toContain("- two\n- three\n");
+  // Turn into: the paragraph becomes a callout, its words kept, one undo
+  await ed.locator(".cm-line", { hasText: "Last paragraph." }).hover();
+  await ed.locator(".cm-block-handle.shown").click();
+  await page.getByRole("menuitem", { name: /Turn into/ }).hover();
+  await page.getByRole("menuitem", { name: /Callout: tip/ }).click();
+  await expect.poll(() => read(page, "moves/turn.md")).toContain("> [!tip]\n> Last paragraph.\n");
+  await page.keyboard.press("Control+z");
+  await expect.poll(() => read(page, "moves/turn.md")).toMatch(/\n\nLast paragraph\.\n$/);
 });
 
 test("/ Properties makes the frontmatter and puts the caret in it", async ({ page, request }) => {

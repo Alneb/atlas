@@ -2,6 +2,8 @@
 import type { IconName } from "./panes";
 
 const P: Record<IconName, string> = {
+  superscript: '<path d="m4 7 9 11M13 7l-9 11"/><path d="M20 10h-4c0-1.5 4-2.2 4-4.2a1.9 1.9 0 0 0-3.6-.6"/>',
+  subscript: '<path d="m4 5 9 11M13 5 4 16"/><path d="M20 20h-4c0-1.5 4-2.2 4-4.2a1.9 1.9 0 0 0-3.6-.6"/>',
   mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/>',
   camera: '<path d="M4 8.5A2 2 0 0 1 6 6.5h2l1.5-2h5l1.5 2h2a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="3.5"/>',
   indent: '<path d="M11 6h9M11 12h9M11 18h9"/><path d="m4 9 3 3-3 3"/>',

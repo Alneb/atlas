@@ -1,13 +1,17 @@
 // Movable blocks in a note (Notion's, and the fork's `block-gutter.ts`, redone on Atlas's readers): Alt+Shift+↑/↓ move
-// the block the caret is in past its neighbour, always; with `[editor] block_handles` a `⋮⋮` handle shows left of the
-// block under the pointer — drag it to move the block (a line shows where it lands), click it for its menu (move,
+// the block the caret is in past its neighbour, always; with `[editor] block_handles` a `+` and a `⋮⋮` handle show left
+// of the block under the pointer. `+` starts a new block under it (above with Alt) and opens the `/` menu there; drag
+// `⋮⋮` to move the block (a line shows where it lands), click it for its menu (turn into another kind, move,
 // duplicate, copy a link to it, delete). Blocks are block-spans.ts's; every move is one change (`move.block`, one
 // undo), the text otherwise untouched. A block id (`^id`, Obsidian's) is written only by "Copy link to block".
 import { EditorView, ViewPlugin, keymap, type Command } from "@codemirror/view";
+import { startCompletion } from "@codemirror/autocomplete";
 import { Prec, type Extension, type Text } from "@codemirror/state";
 import { blockSpans, moveBlock, moveBlockTo, type Span } from "./block-spans";
 import { popMenu, type MenuItem } from "../menu";
 import { toast } from "../state.svelte";
+import { settings } from "../settings.svelte";
+import type { IconName } from "../panes";
 
 type Moved = { lines: string[]; moved: Span };
 /** Where the caret was inside the block: its line (from the block's first) and column. */
@@ -117,10 +121,110 @@ async function copyLink(view: EditorView, s: Span): Promise<void> {
   catch { toast("Could not copy the link", link, "error"); }
 }
 
+// --- Turn into: the block's markup changed, its words kept ---------------------------------------
+/** What a block can be turned into. A callout carries its kind (`[!note]`…). */
+type Kind = { to: "text" | "h1" | "h2" | "h3" | "bullet" | "numbered" | "todo" | "quote" } | { to: "callout"; callout: string };
+
+const QUOTE = /^\s*>\s?/;
+const CALLOUT_HEAD = /^\[!([\w-]+)\][+-]?\s*(.*)$/;
+/** A first line's own markup: a heading's `#`s, a list marker (with a task box), a number. */
+const LEAD = /^(\s*)(?:#{1,6}\s+|[-*+]\s+(?:\[.\]\s+)?|\d+[.)]\s+)/;
+/** Blocks whose lines are not prose (code, math, a table, an embedded view): never turned into anything. */
+const RAW = /^\s*(?:```|~~~|\$\$|\|)/;
+
+/** The block's words without its markup: a quote's `>`s gone (a callout's head line kept as text when it has a title),
+ *  the first line's marker gone and the lines under it unindented by as much. */
+function bare(lines: string[]): string[] {
+  let out = lines;
+  if (out.every((l) => QUOTE.test(l) || !l.trim())) {
+    out = out.map((l) => l.replace(QUOTE, ""));
+    const head = CALLOUT_HEAD.exec(out[0]);
+    if (head) out = head[2] ? [head[2], ...out.slice(1)] : out.slice(1);
+  }
+  if (!out.length) return [""];
+  const m = LEAD.exec(out[0]);
+  if (!m) return out;
+  const width = m[0].length;
+  const indent = new RegExp(`^ {0,${width}}`);
+  const under = out.slice(1).map((l) => l.replace(indent, ""));
+  return [m[1] + out[0].slice(width), ...under];
+}
+
+/** `bare` lines dressed as `k`: a heading or a list marker on the first line (the lines under a list item indented
+ *  to stay in it), `> ` before every line of a quote or a callout. */
+function dress(lines: string[], k: Kind): string[] {
+  const first = (mark: string) => [mark + lines[0].trimStart(), ...lines.slice(1).map((l) => (l.trim() ? " ".repeat(mark.length) + l : l))];
+  switch (k.to) {
+    case "text": return lines;
+    case "h1": return ["# " + lines[0].trimStart(), ...lines.slice(1)];
+    case "h2": return ["## " + lines[0].trimStart(), ...lines.slice(1)];
+    case "h3": return ["### " + lines[0].trimStart(), ...lines.slice(1)];
+    case "bullet": return first("- ");
+    case "numbered": return first("1. ");
+    case "todo": return first("- [ ] ");
+    case "quote": return lines.map((l) => "> " + l);
+    case "callout": return [`> [!${k.callout}]`, ...lines.map((l) => "> " + l)];
+  }
+}
+
+/** The block as kind `k`: one change (one undo), the caret at the end of its first line. */
+function turnInto(view: EditorView, s: Span, k: Kind): void {
+  const doc = view.state.doc;
+  const from = doc.line(s.from).from, to = doc.line(s.to).to;
+  const lines = dress(bare(doc.sliceString(from, to).split("\n")), k);
+  const insert = lines.join("\n");
+  view.dispatch({ changes: { from, to, insert }, selection: { anchor: from + lines[0].length }, userEvent: "input.turn", scrollIntoView: true });
+  view.focus();
+}
+
+/** The "Turn into" rows (none for code, math, tables: their lines are not prose). */
+function turnRows(view: EditorView, s: Span): MenuItem[] {
+  const row = (label: string, hint: string, k: Kind, icon?: IconName): MenuItem =>
+    ({ label, hint, icon, run: () => turnInto(view, s, k) });
+  return [
+    row("Text", "", { to: "text" }),
+    row("Heading 1", "#", { to: "h1" }, "heading"),
+    row("Heading 2", "##", { to: "h2" }, "heading"),
+    row("Heading 3", "###", { to: "h3" }, "heading"),
+    row("Bulleted list", "-", { to: "bullet" }, "list"),
+    row("Numbered list", "1.", { to: "numbered" }, "list-ordered"),
+    row("To-do", "- [ ]", { to: "todo" }, "list-todo"),
+    row("Quote", ">", { to: "quote" }, "quote"),
+    "sep",
+    ...["note", "tip", "warning", "theorem", "definition", "proof"].map((c) => row(`Callout: ${c}`, `[!${c}]`, { to: "callout", callout: c })),
+  ];
+}
+
+/** A new block beside `s` (under it; above it with `above`), the caret in it and the `/` menu open there. Under a
+ *  list item it is the next item of the list (same indent and marker, a task box empty), elsewhere a paragraph set
+ *  apart by a blank line. With `[editor] slash_menu` off no `/` is typed. */
+function addBlock(view: EditorView, s: Span, above: boolean): void {
+  if (view.state.readOnly) return;
+  const doc = view.state.doc;
+  const first = doc.line(s.from).text;
+  const list = /^(\s*)([-*+]|\d+[.)])(\s+)(\[.\]\s+)?/.exec(first);
+  const slash = (settings.config?.editor.slash_menu ?? true) ? "/" : "";
+  const lead = list ? list[1] + (/\d/.test(list[2]) ? "1." : list[2]) + list[3] + (list[4] ? "[ ] " : "") : slash;
+  let at: number, insert: string;
+  if (above) {
+    at = doc.line(s.from).from;
+    insert = lead + (list ? "\n" : "\n\n");
+  } else {
+    at = doc.line(s.to).to;
+    insert = (list ? "\n" : "\n\n") + lead;
+  }
+  const caret = above ? at + lead.length : at + insert.length;
+  view.dispatch({ changes: { from: at, insert }, selection: { anchor: caret }, userEvent: "input.block", scrollIntoView: true });
+  view.focus();
+  if (!list && slash) startCompletion(view);
+}
+
 function menuItems(view: EditorView, s: Span): MenuItem[] {
   const { spans } = blocksOf(view.state.doc);
   const i = spans.findIndex((x) => x.from === s.from);
+  const prose = !RAW.test(view.state.doc.line(s.from).text);
   return [
+    ...(prose ? [{ label: "Turn into", icon: "edit", items: turnRows(view, s) } as MenuItem, "sep" as const] : []),
     { label: "Move up", hint: "Alt+Shift+↑", icon: "arrow-up", disabled: i <= 0, run: () => move(view, s, -1) },
     { label: "Move down", hint: "Alt+Shift+↓", icon: "arrow-down", disabled: i < 0 || i >= spans.length - 1, run: () => move(view, s, 1) },
     { label: "Duplicate", icon: "copy", run: () => duplicate(view, s) },
@@ -133,6 +237,7 @@ function menuItems(view: EditorView, s: Span): MenuItem[] {
 /** The handle beside the block under the pointer, its drag and its menu. */
 const handles = ViewPlugin.fromClass(class {
   handle = document.createElement("div");
+  plus = document.createElement("div");
   dropLine = document.createElement("div");
   span: Span | null = null;
   drag: { span: Span; y: number; moved: boolean; to: number } | null = null;
@@ -143,15 +248,22 @@ const handles = ViewPlugin.fromClass(class {
     this.handle.textContent = "⋮⋮";
     this.handle.title = "Drag to move this block; click for its menu";
     this.handle.setAttribute("aria-hidden", "true");
+    this.plus.className = "cm-block-plus";
+    this.plus.textContent = "+";
+    this.plus.title = "Add a block below (Alt: above)";
+    this.plus.setAttribute("aria-hidden", "true");
     this.dropLine.className = "cm-block-drop";
-    view.dom.append(this.handle, this.dropLine);
+    view.dom.append(this.plus, this.handle, this.dropLine);
     const on = <K extends keyof HTMLElementEventMap>(el: HTMLElement, k: K, f: (e: HTMLElementEventMap[K]) => void) => {
       el.addEventListener(k, f);
       this.off.push(() => el.removeEventListener(k, f));
     };
     on(view.contentDOM, "mousemove", (e) => this.hover(e));
-    on(view.dom, "mouseleave", (e) => { if (!this.drag && e.relatedTarget !== this.handle) this.hide(); });
+    on(view.dom, "mouseleave", (e) => { if (!this.drag && e.relatedTarget !== this.handle && e.relatedTarget !== this.plus) this.hide(); });
     on(view.scrollDOM, "scroll", () => { if (!this.drag) this.hide(); });
+    // mousedown kept from the editor: the caret stays where it is until the new block takes it
+    on(this.plus, "mousedown", (e) => e.preventDefault());
+    on(this.plus, "click", (e) => { const s = this.span; this.hide(); if (s) addBlock(this.view, s, e.altKey); });
     on(this.handle, "pointerdown", (e) => this.start(e));
     on(this.handle, "pointermove", (e) => this.moving(e));
     on(this.handle, "pointerup", () => this.end());
@@ -172,8 +284,13 @@ const handles = ViewPlugin.fromClass(class {
     if (top == null) return this.hide();
     const box = this.view.dom.getBoundingClientRect(), content = this.view.contentDOM.getBoundingClientRect();
     this.handle.style.top = `${top}px`;
-    this.handle.style.left = `${Math.max(0, content.left - box.left - 22)}px`;
+    const left = content.left - box.left - 22;
+    this.handle.style.left = `${Math.max(0, left)}px`;
     this.handle.classList.add("shown");
+    // the `+` beside the handle when there is room for it in the margin
+    this.plus.style.top = `${top}px`;
+    this.plus.style.left = `${left - 20}px`;
+    this.plus.classList.toggle("shown", left - 20 >= 0);
   }
 
   /** The top of line `n` in the editor's box (null when it is not drawn). */
@@ -186,6 +303,7 @@ const handles = ViewPlugin.fromClass(class {
 
   hide(): void {
     this.handle.classList.remove("shown");
+    this.plus.classList.remove("shown");
     this.dropLine.classList.remove("shown");
   }
 
@@ -243,18 +361,20 @@ const handles = ViewPlugin.fromClass(class {
   destroy(): void {
     this.off.forEach((f) => f());
     this.handle.remove();
+    this.plus.remove();
     this.dropLine.remove();
   }
 });
 
 const handleTheme = EditorView.theme({
-  ".cm-block-handle": {
+  ".cm-block-handle, .cm-block-plus": {
     position: "absolute", zIndex: "5", width: "18px", height: "1.5em", display: "none", alignItems: "center", justifyContent: "center",
     borderRadius: "var(--radius-sm, 4px)", color: "var(--text-faint)", fontSize: "12px", letterSpacing: "-2px", cursor: "grab", userSelect: "none",
   },
-  ".cm-block-handle.shown": { display: "flex" },
-  ".cm-block-handle:hover": { background: "var(--bg-hover)", color: "var(--text-muted)" },
+  ".cm-block-handle.shown, .cm-block-plus.shown": { display: "flex" },
+  ".cm-block-handle:hover, .cm-block-plus:hover": { background: "var(--bg-hover)", color: "var(--text-muted)" },
   ".cm-block-handle:active": { cursor: "grabbing" },
+  ".cm-block-plus": { fontSize: "16px", height: "18px", lineHeight: "18px", letterSpacing: "0", cursor: "pointer" },
   ".cm-block-drop": { position: "absolute", zIndex: "5", height: "2px", background: "var(--accent)", borderRadius: "1px", display: "none", pointerEvents: "none" },
   ".cm-block-drop.shown": { display: "block" },
 });

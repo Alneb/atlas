@@ -712,8 +712,10 @@ pub struct EditorConfig {
     pub citation_completion: bool,
     /// `/` menu of blocks (headings, to-do, callouts, math, table…) in markdown.
     pub slash_menu: bool,
-    /// A handle beside the block under the pointer (a paragraph, a list item, a table, a code block…): drag it to move
-    /// the block, click it for its menu. Alt+Shift+↑/↓ move the caret's block either way.
+    /// A `+` and a handle beside the block under the pointer (a paragraph, a list item, a table, a code block…): `+`
+    /// adds a block under it with the `/` menu open; drag the handle to move the block, click it for its menu (turn
+    /// into a heading, list, quote or callout; move; duplicate; link; delete). Alt+Shift+↑/↓ move the caret's block
+    /// either way.
     pub block_handles: bool,
     /// A rich paste (a web page, Google Docs, Word) becomes Markdown — headings, lists, links, emphasis, tables — as
     /// in Obsidian. Off: the plain text only.

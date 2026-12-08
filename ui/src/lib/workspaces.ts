@@ -3,7 +3,9 @@
 //                                   per machine, deletable; the browser and the desktop app share it
 //   .atlas/workspaces/<name>.json   a named arrangement the user saved ("Read paper", "Write"):
 //                                   switching to it restores all the context of a task at once
-// Every workspace is also a command (`workspace.<name>`), so it can have a shortcut.
+// Every workspace is also a command (`workspace.<name>`), so it can have a shortcut. The sidebar's layouts button
+// (`openWorkspacesMenu`) lists them with the one this window last opened or saved marked, and updates, renames and
+// deletes them (a deleted one goes to `.atlas/trash/`).
 import { errText } from "./text";
 import type { Action } from "./actions";
 import { api, apiBase, vaultScoped } from "./api";
@@ -12,6 +14,7 @@ import { applyLayout, currentLayout, onLayoutChange } from "./dock";
 import { fullscreen } from "./fullscreen.svelte";
 import { addCommands, setCommands } from "./keymap.svelte";
 import { pick } from "./palette.svelte";
+import { popMenu, type MenuItem } from "./menu";
 import { load, drop, KEYS } from "./prefs";
 import { parkAll } from "./registry";
 import { toast } from "./state.svelte";
@@ -25,6 +28,12 @@ const OWN = vaultScoped("atlas.layout.window");
 const ownLayout = (): unknown | null => { try { const t = sessionStorage.getItem(OWN); return t ? JSON.parse(t) : null; } catch { return null; } };
 const DIR = ".atlas/workspaces";
 const fileOf = (name: string) => `${DIR}/${name}.json`;
+const cleanName = (raw: string) => raw.trim().replace(/[\\/:*?"<>|]/g, "-");
+// the workspace this window last opened or saved (per window and vault, like its own layout): the menu marks it and
+// offers to update it
+const ACTIVE = vaultScoped("atlas.workspace.active");
+const activeName = (): string => { try { return sessionStorage.getItem(ACTIVE) ?? ""; } catch { return ""; } };
+const setActive = (name: string) => { try { if (name) sessionStorage.setItem(ACTIVE, name); else sessionStorage.removeItem(ACTIVE); } catch { /* unmarked */ } };
 
 /** A file's JSON, or null when it is missing or unreadable. */
 async function readJson(path: string): Promise<unknown | null> {
@@ -85,13 +94,36 @@ export async function listWorkspaces(): Promise<string[]> {
   return entries.filter((e) => e.kind === "file" && e.name.endsWith(".json")).map((e) => e.name.replace(/\.json$/, "")).sort((a, b) => a.localeCompare(b));
 }
 
-export async function saveWorkspace(name: string): Promise<void> {
-  const clean = name.trim().replace(/[\\/:*?"<>|]/g, "-");
+/** The current tabs written as workspace `name` (a new one, or over the one of that name). */
+export async function saveWorkspace(name: string, updated = false): Promise<void> {
+  const clean = cleanName(name);
   if (!clean) return;
   try {
     await api.putFile(fileOf(clean), JSON.stringify(currentLayout(), null, 1));
-    toast(`Workspace “${clean}” saved`, `Switch to it from the palette, or give it a shortcut (${fileOf(clean)})`, "success");
+    setActive(clean);
+    if (updated) toast(`Workspace “${clean}” updated`, "It now opens the tabs as they are.", "success");
+    else toast(`Workspace “${clean}” saved`, `Switch to it from the sidebar's layouts button or the palette, or give it a shortcut (${fileOf(clean)})`, "success");
   } catch (e) { toast("Workspace not saved", errText(e), "error"); }
+}
+
+/** Workspace `from` called `to` (its file moved; refused when `to` is taken). */
+export async function renameWorkspace(from: string, to: string): Promise<void> {
+  const clean = cleanName(to);
+  if (!clean || clean === from) return;
+  if ((await listWorkspaces()).includes(clean)) { toast(`A workspace is already called “${clean}”`, "Pick another name.", "error"); return; }
+  try {
+    await api.move(fileOf(from), fileOf(clean));
+    if (activeName() === from) setActive(clean);
+  } catch (e) { toast("Workspace not renamed", errText(e), "error"); }
+}
+
+/** Workspace `name` gone, its file to the vault's trash (restorable from there). */
+export async function deleteWorkspace(name: string): Promise<void> {
+  try {
+    await api.trash(fileOf(name));
+    if (activeName() === name) setActive("");
+    toast(`Workspace “${name}” deleted`, "Its file is in .atlas/trash/.", "success");
+  } catch (e) { toast("Workspace not deleted", errText(e), "error"); }
 }
 
 export async function switchWorkspace(name: string): Promise<void> {
@@ -99,7 +131,8 @@ export async function switchWorkspace(name: string): Promise<void> {
   if (!layout) { toast(`No workspace “${name}”`, `${fileOf(name)} is missing or not valid JSON.`, "error"); return; }
   // unsaved text first: the tabs about to close must not take edits with them
   await Promise.race([Promise.allSettled(parkAll()), new Promise((r) => setTimeout(r, 2000))]);
-  if (!applyLayout(layout)) toast(`Workspace “${name}” could not be opened`, "Its file does not describe a layout.", "error");
+  if (applyLayout(layout)) setActive(name);
+  else toast(`Workspace “${name}” could not be opened`, "Its file does not describe a layout.", "error");
 }
 
 function askSave(): void {
@@ -120,6 +153,38 @@ function askSwitch(): void {
     },
     onpick: (v) => { if (v) void switchWorkspace(v); },
   });
+}
+
+function askRename(name: string): void {
+  pick({
+    placeholder: `A new name for “${name}”…`, tag: "Rename workspace", icon: "edit", items: [],
+    typed: (t) => `Rename to “${t}”`, typedAs: { section: "", icon: "edit" },
+    onpick: (v) => void renameWorkspace(name, v),
+  });
+}
+
+/** The layouts menu (the sidebar's button), at `x`, `y`: each saved workspace (the active one marked), updating the
+ *  active one, saving the tabs as a new one, and a submenu per workspace to overwrite, rename or delete it. */
+export async function openWorkspacesMenu(x: number, y: number, onclose?: () => void): Promise<void> {
+  const names = await listWorkspaces().catch(() => [] as string[]);
+  const active = names.includes(activeName()) ? activeName() : "";
+  const items: MenuItem[] = names.length
+    ? names.map((n): MenuItem => ({ label: n, detail: n === active ? "open" : undefined, icon: n === active ? "check" : "panel-left", run: () => void switchWorkspace(n) }))
+    : [{ info: "No saved workspaces yet", detail: "Arrange your tabs, then save them here" }];
+  items.push("sep");
+  if (active) items.push({ label: `Update “${active}”`, detail: "with the tabs as they are", icon: "refresh", run: () => void saveWorkspace(active, true) });
+  items.push({ label: "Save the tabs as a workspace…", icon: "plus", run: () => setTimeout(askSave, 0) });
+  if (names.length) items.push({
+    label: "Manage", icon: "sliders",
+    items: names.map((n): MenuItem => ({ label: n, items: [
+      { label: "Open", icon: "arrow-right", run: () => void switchWorkspace(n) },
+      { label: "Overwrite with the tabs as they are", icon: "refresh", run: () => void saveWorkspace(n, true) },
+      { label: "Rename…", icon: "edit", run: () => setTimeout(() => askRename(n), 0) },
+      "sep",
+      { label: "Delete", icon: "trash", danger: true, run: () => void deleteWorkspace(n) },
+    ] })),
+  });
+  popMenu({ x, y, items, head: { title: "Workspaces", detail: "saved arrangements of tabs", icon: "columns" } }, onclose);
 }
 
 const PREFIX = "workspace.";

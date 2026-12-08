@@ -22,7 +22,7 @@ Three content blocks exist for pages: `note` (a note rendered; "open as a tab" e
 
 ## Arranging
 
-**Arrange** (top right of a page) turns every block into an object with a bar:
+**Add block** (top right of a page) asks which block and puts it in a new row at the end, without arranging first. **Arrange** (top right of a page) turns every block into an object with a bar:
 
 | gesture | what it does |
 |---|---|

@@ -5,7 +5,8 @@
   // vault's `.obsidian/graph.json` (lib/graph/settings.ts); its search and colour groups speak Obsidian's search
   // language (lib/graph/query.ts); the layout is a Barnes–Hut force simulation with Obsidian's four forces
   // (lib/graph/sim.ts). The notes come from one Bases query (lib/graph/data.ts). Hover lights a note; click opens it
-  // (Ctrl/Cmd+click beside); drag moves a note; wheel zooms; dragging the background pans; "Local" shows the active
+  // (Ctrl/Cmd+click beside); drag moves a note; wheel zooms; dragging the background pans; the header's tag and folder
+  // pickers keep only the notes with that tag / in that folder (before Local and the search); "Local" shows the active
   // note's neighbourhood; the highlight filter dims what does not match and Enter opens the best match.
   import { onMount } from "svelte";
   import Icon from "../components/Icon.svelte";
@@ -33,6 +34,8 @@
   let failed = $state("");
   let local = $state(false);
   let depth = $state(1);
+  let tagPick = $state(""); // the header's quick filters: only notes with this tag / in this folder ("" = all)
+  let folderPick = $state("");
   let noActive = $state(false); // Local is on but no note is open: the whole graph is shown, and the header says why
   let count = $state({ nodes: 0, edges: 0 });
   let tip = $state("");
@@ -56,6 +59,21 @@
   const subjectOf = (n: NoteData): Subject => ({ path: n.path, name: n.path.split("/").pop() ?? n.path, tags: n.tags, props: n.props });
   const fileSubject = (p: string): Subject => ({ path: p, name: p.split("/").pop() ?? p, tags: [], props: {} });
 
+  /** The quick filters' choices: the tags most used first, the top folders by name (each with its count of notes). */
+  const tagChoices = $derived.by(() => {
+    const n = new Map<string, number>();
+    for (const x of notes ?? []) for (const t of new Set(x.tags)) n.set(t, (n.get(t) ?? 0) + 1);
+    return [...n].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 80);
+  });
+  const folderChoices = $derived.by(() => {
+    const n = new Map<string, number>();
+    for (const x of notes ?? []) { const i = x.path.indexOf("/"); if (i > 0) { const f = x.path.slice(0, i); n.set(f, (n.get(f) ?? 0) + 1); } }
+    return [...n].sort((a, b) => a[0].localeCompare(b[0]));
+  });
+  /** A note the quick filters let through (a tag counts with its nested tags: `physics` takes `physics/qft`). */
+  const picked = (n: NoteData) =>
+    (!tagPick || n.tags.some((t) => t === tagPick || t.startsWith(tagPick + "/"))) && (!folderPick || n.path.startsWith(folderPick + "/"));
+
   /** The properties the search and the groups read: asked for in the notes' query. */
   const wanted = $derived([...new Set([s.search, ...s.colorGroups.map((g) => g.query)].flatMap(propertiesIn))].sort().join("\n"));
 
@@ -69,7 +87,7 @@
     if (!notes) return;
     const keepIt = compile(s.search);
     const groups = s.colorGroups.filter((g) => g.query.trim()).map((g) => ({ test: compile(g.query), colour: hexOf(g.color.rgb) }));
-    const shown = notes.filter((n) => keepIt(subjectOf(n)));
+    const shown = notes.filter((n) => picked(n) && keepIt(subjectOf(n)));
     const list: { key: string; kind: Kind; path: string; subject: Subject }[] = shown.map((n) => ({ key: n.path, kind: "note", path: n.path, subject: subjectOf(n) }));
     const index = new Map(list.map((n, i) => [n.key, i]));
     const add = (key: string, kind: Kind, path: string, subject: Subject) => {
@@ -317,7 +335,7 @@
   // ---- what follows what
   $effect(() => { if (ready) { void wanted; void load(); } });
   $effect(() => {
-    void notes; void s.search; void s.showTags; void s.showAttachments; void s.showOrphans; void local; void depth;
+    void notes; void s.search; void s.showTags; void s.showAttachments; void s.showOrphans; void local; void depth; void tagPick; void folderPick;
     void JSON.stringify(s.colorGroups);
     if (ready) build();
   });
@@ -355,6 +373,14 @@
     <span class="meta">{count.nodes} note{count.nodes === 1 ? "" : "s"} · {count.edges} link{count.edges === 1 ? "" : "s"}</span>
     <input class="filter" placeholder="Highlight notes by name or folder… (Enter opens)" bind:value={filter} spellcheck="false" aria-label="Filter notes"
       onkeydown={(e) => { if (e.key === "Enter") { e.preventDefault(); openMatch(); } else if (e.key === "Escape" && filter) { e.preventDefault(); e.stopPropagation(); filter = ""; } }} />
+    <select class="pick" bind:value={tagPick} aria-label="Only notes with this tag" title="Only notes with this tag" data-testid="graph-tag-filter">
+      <option value="">All tags</option>
+      {#each tagChoices as [t, n] (t)}<option value={t}>#{t} ({n})</option>{/each}
+    </select>
+    <select class="pick" bind:value={folderPick} aria-label="Only notes in this folder" title="Only notes in this folder" data-testid="graph-folder-filter">
+      <option value="">All folders</option>
+      {#each folderChoices as [f, n] (f)}<option value={f}>{f}/ ({n})</option>{/each}
+    </select>
     <label class="toggle" title="Notes that link nowhere and that nothing links to"><input type="checkbox" bind:checked={s.showOrphans} /> Orphans</label>
     <label class="toggle"><input type="checkbox" bind:checked={local} /> Local (active note)</label>
     {#if local && noActive}<span class="hint">no note open: showing all</span>{/if}
@@ -369,7 +395,7 @@
     {#if ready && !s.close}<GraphControls bind:s {from} onanimate={animate} onclose={() => (s.close = true)} />{/if}
     {#if tip}<div class="tip">{tip}</div>{/if}
     {#if failed}<p class="empty">The graph could not be read: {failed}</p>
-    {:else if notes && !count.nodes}<p class="empty">{notes.length ? "Nothing to show here: turn on Orphans, clear the search in the graph settings, or open a note with links for Local." : "No notes yet: write a note, and link it to another with [[its name]]."}</p>{/if}
+    {:else if notes && !count.nodes}<p class="empty">{notes.length ? "Nothing to show here: choose all tags and folders, turn on Orphans, clear the search in the graph settings, or open a note with links for Local." : "No notes yet: write a note, and link it to another with [[its name]]."}</p>{/if}
   </div>
 </div>
 
@@ -380,6 +406,8 @@
   .meta, .hint { color: var(--text-muted); }
   .filter { flex: 1; min-width: 180px; font: inherit; color: var(--text); background: var(--bg-elev); border: 1px solid var(--border-strong); border-radius: var(--radius-sm); padding: 4px 8px; }
   .filter:focus { outline: none; border-color: var(--accent); }
+  .pick { font: inherit; color: var(--text); background: var(--bg-elev); border: 1px solid var(--border-strong); border-radius: var(--radius-sm); height: 26px; padding: 0 4px; max-width: 12em; }
+  .pick:focus { outline: none; border-color: var(--accent); }
   .toggle { display: inline-flex; gap: 5px; align-items: center; color: var(--text-muted); }
   .toggle input[type="number"] { width: 46px; font: inherit; color: var(--text); background: var(--bg-elev); border: 1px solid var(--border-strong); border-radius: 4px; padding: 1px 4px; }
   .btn { border: 1px solid var(--border-strong); padding: 3px 10px; border-radius: var(--radius-sm); }

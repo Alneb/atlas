@@ -67,3 +67,19 @@ test("a block that shows a file asks which one; older shorthands still read", as
   await expect.poll(text).toContain("{view: base, path: db/all.base}");
   await expect(pane.locator('[data-block="base"]')).toContainText("l1");
 });
+
+test("Add block puts a block at the end of the page without arranging first", async ({ page, request }) => {
+  await request.put("/api/file", { headers: H, data: { path: "Add.page", text: "title: Add\nrows:\n  - [greeting]\n" } });
+  const text = () => request.get("/api/file?path=Add.page", { headers: H }).then((r) => r.json()).then((j) => j.text as string);
+  await page.goto("/");
+  await openFile(page, "Add.page");
+  const pane = page.locator(".atlas-pane-page .page");
+  await expect(pane.locator('[data-block="greeting"]')).toBeVisible();
+  await pane.getByTestId("page-add-block").click();
+  await page.keyboard.type("Open tasks");
+  await expect(page.getByTestId("palette").getByText("Open tasks").first()).toBeVisible();
+  await page.keyboard.press("Enter");
+  await expect.poll(text).toContain("  - [greeting]\n  - [tasks]");
+  await expect(pane.getByRole("button", { name: "Arrange" })).toBeVisible(); // still reading, not arranging
+  await request.post(`/api/fs/trash?path=${encodeURIComponent("Add.page")}`, { headers: H });
+});
