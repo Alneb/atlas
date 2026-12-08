@@ -127,7 +127,7 @@ test("cleanUser unwraps a slash command and keeps captured output as a fence", (
   const u = "<command-name>/compact</command-name>\n<command-message>compact</command-message>\n<command-args></command-args>\n<local-command-stdout>done</local-command-stdout>";
   const out = cleanUser(u);
   assert.match(out, /^`\/compact`/);
-  assert.match(out, /```\ndone\n```/);
+  assert.match(out, /```output\ndone\n```/); // an `output` fence: the view draws it as a quiet line, not a code box
   // a system-reminder the person never typed is dropped
   assert.equal(cleanUser("<system-reminder>ignore me</system-reminder>hi"), "hi");
 });

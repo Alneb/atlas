@@ -74,6 +74,8 @@ test("the + adds a block under it with the / menu open, and Turn into changes th
   await ed.locator(".cm-block-plus.shown").click();
   await expect(page.locator(".cm-tooltip-autocomplete")).toBeVisible(); // the `/` menu, on the new block
   await page.keyboard.type("to-do");
+  await expect(page.locator(".cm-tooltip-autocomplete li[aria-selected]")).toContainText("To-do");
+  await page.waitForTimeout(120); // CodeMirror ignores Enter for 75 ms after a list opens
   await page.keyboard.press("Enter");
   await page.keyboard.type("Added");
   await expect.poll(() => read(page, "moves/turn.md")).toContain("First paragraph.\n\n- [ ] Added\n\n- one");

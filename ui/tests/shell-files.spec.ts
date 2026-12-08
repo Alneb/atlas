@@ -69,6 +69,8 @@ test("the sidebar's workspaces menu saves, marks, renames and deletes a workspac
   await expect(page.getByRole("menuitem", { name: /Update “Menu one”/ })).toBeVisible();
   // rename through Manage
   await page.getByRole("menuitem", { name: /Manage/ }).hover();
+  // the submenu opens after a moment: wait for its row, or .last() would be the top list's own row (which closes it)
+  await expect(page.getByRole("menuitem", { name: /^Menu one/ })).toHaveCount(2);
   await page.getByRole("menuitem", { name: /^Menu one/ }).last().hover();
   await page.getByRole("menuitem", { name: /Rename/ }).click();
   await expect(page.getByTestId("palette").getByRole("textbox")).toBeFocused();
@@ -78,6 +80,8 @@ test("the sidebar's workspaces menu saves, marks, renames and deletes a workspac
   // delete: the file goes to the trash
   await menu();
   await page.getByRole("menuitem", { name: /Manage/ }).hover();
+  // the submenu opens after a moment: wait for its row, or .last() would be the top list's own row (which closes it)
+  await expect(page.getByRole("menuitem", { name: /^Menu two/ })).toHaveCount(2);
   await page.getByRole("menuitem", { name: /^Menu two/ }).last().hover();
   await page.getByRole("menuitem", { name: /Delete/ }).click();
   await expect.poll(() => request.get("/api/file?path=.atlas/workspaces/Menu%20two.json", { headers: H }).then((r) => r.status())).not.toBe(200);

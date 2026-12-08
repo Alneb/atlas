@@ -234,7 +234,10 @@ fn remembered(name: &str) -> Option<(String, Settings)> {
 /// (logging in if the host asks).
 fn get(p: &Value) -> Result<Arc<Session>, String> {
     let name = p["session"].as_str().unwrap_or_default();
-    let (settings, host) = match lock(&SESSIONS).get(name).cloned() {
+    // the lock is taken and dropped in its own statement: a guard in the `match` head would live through every arm,
+    // and the "no session" arm locks again (a deadlock that hung the whole helper)
+    let known = lock(&SESSIONS).get(name).cloned();
+    let (settings, host) = match known {
         Some(sess) if sess.alive() => return Ok(sess),
         Some(sess) => (sess.settings.clone(), sess.host.clone()),
         None => match remembered(name) {
@@ -291,7 +294,10 @@ pub fn run(p: &Value) -> Answer {
 
 pub fn read(p: &Value) -> Answer {
     let sess = get(p)?;
-    let mut answer = match lock(&PENDING).get(&sess.name).cloned() {
+    // taken in its own statement, as in `get`: held through the match it would deadlock on the `remove` below and
+    // block every other call for the whole wait
+    let pending = lock(&PENDING).get(&sess.name).cloned();
+    let mut answer = match pending {
         None => json!({ "output": "", "running": false }),
         Some(m) => match sess.until(&m, seconds(&p["wait"], 10.0)) {
             (output, None) => json!({ "output": output, "running": true }),
@@ -371,6 +377,18 @@ pub fn end_host(host: &str) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// A call naming a session nobody opened answers "no session" — it once deadlocked on the sessions' lock, held
+    /// through the `match` that looked the name up, and hung the helper for every later call.
+    #[test]
+    fn a_session_never_opened_is_an_error_not_a_hang() {
+        let (tx, rx) = std::sync::mpsc::channel();
+        std::thread::spawn(move || {
+            let _ = tx.send(read(&json!({ "session": "never-opened" })).unwrap_err());
+        });
+        let why = rx.recv_timeout(Duration::from_secs(5)).expect("answered, not hung");
+        assert!(why.contains("no session"), "{why}");
+    }
 
     #[test]
     fn an_open_session_is_remembered_by_the_next_helper_until_closed() {

@@ -127,14 +127,17 @@ test("the vault's search lists the mail in its own group, and a hit opens the me
   await expect(hit).toHaveClass(/sel/);
   await box.press("Enter");
   await expect(page.locator(".mail .reader .subject")).toContainText("Cluster time on iq", { timeout: 15_000 });
-  // the pane's own search: the best matches first, the newest first one click away
+  // the pane's own search: the newest first (the default), the best matches one click away; the switch is
+  // remembered, so it is clicked back for the tests after this one
   await mail.getByPlaceholder("Search mail…").fill("cluster");
   const order = mail.locator(".chips button", { hasText: /Best match|Newest first/ });
+  await expect(order).toHaveText("Newest first");
+  await expect(mail.locator(".list .row", { hasText: "Cluster time on iq" })).toBeVisible();
+  await order.click();
   await expect(order).toHaveText("Best match");
   await expect(mail.locator(".list .row", { hasText: "Cluster time on iq" })).toBeVisible();
   await order.click();
   await expect(order).toHaveText("Newest first");
-  await expect(mail.locator(".list .row", { hasText: "Cluster time on iq" })).toBeVisible();
 });
 
 test("a reply leaves threaded, quoted under the signature, Bcc never shown; a sent copy is kept", async ({ page }) => {

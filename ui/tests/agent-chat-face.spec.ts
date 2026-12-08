@@ -100,9 +100,11 @@ test("a Claude tab's rendered face draws the conversation, says the turn, and ty
   await expect(chat).toHaveClass(/\bterm\b/);
   // a read and a search in a row: one line, said as the terminal says it; the failed command's error under it
   await expect(chat.locator(".ac-group")).toContainText("Read 1 file, searched for 1 pattern");
-  await expect(chat.locator(".ac-step.failed")).toContainText("Bash(cargo test -p list)");
+  // the parentheses of Tool(what) are drawn by CSS (around .ac-obj), so the text has the name and the object apart
+  await expect(chat.locator(".ac-step.failed .ac-step-line b")).toHaveText("Bash");
+  await expect(chat.locator(".ac-step.failed .ac-obj")).toHaveText("cargo test -p list");
   await expect(chat.locator(".ac-step.failed .ac-peek.failed")).toContainText("1 test failed");
-  await expect(chat.locator(".ac-step.done").filter({ hasText: "Update(src/list.ts)" }).locator(".ac-peek")).toContainText("Updated src/list.ts with 2 additions and 1 removal");
+  await expect(chat.locator(".ac-step.done").filter({ has: page.locator(".ac-obj", { hasText: "src/list.ts" }) }).filter({ hasText: /^Update/ }).locator(".ac-peek")).toContainText("Updated src/list.ts with 2 additions and 1 removal");
   await expect(chat.locator(".ac-changes")).toHaveCount(0); // drawn when the turn ends
   // the transcript says the turn is going: the working bar, the plan, the mode, the model and context
   await expect(chat.locator(".ac-status")).toBeVisible();
