@@ -110,7 +110,13 @@ this machine). KDE: the same rules as `kde-shortcut.sh`: it is written to `kglob
 a key any other shortcut uses or has as its default is refused with that shortcut's name, and `plasma-kglobalaccel`
 is restarted so the key works at once; it needs the `atlas-capture.desktop` entry the packages install. GNOME: a
 custom keybinding (`…/custom-keybindings/atlas-capture/`) running `atlas-capture`. Windows and macOS show their fixed
-key (the installer's, the app's); another Linux desktop and the Flatpak say to bind `atlas-capture` by hand.
+key (the installer's, the app's); another Linux desktop says to bind `atlas-capture` by hand. **From the Flatpak**
+the same is done on the host: the tools (`kreadconfig6`, `kwriteconfig6`, `systemctl`, `gsettings`) run through
+`flatpak-spawn --host` (the manifest lets the sandbox talk to Flatpak), KDE's key goes on the entry the Flatpak exports
+(`io.github.alneb.Atlas.Capture.desktop`, found inside the sandbox under `/app/share/applications/`), GNOME's runs
+`flatpak run --command=atlas-app io.github.alneb.Atlas --capture`, and the key-in-use check reads the host's
+`~/.config/kglobalshortcutsrc` (the sandbox's own config folder is a private copy). A key bound to the system entry
+`atlas-capture.desktop` (an older install) counts as taken, with that entry's name, so two bindings never fight.
 
 ## How it works, and what to watch
 

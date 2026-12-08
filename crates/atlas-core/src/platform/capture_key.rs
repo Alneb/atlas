@@ -2,12 +2,17 @@
 //! it from Settings → Desktop app, which a package (unlike install.sh) cannot do itself. KDE Plasma keeps it in
 //! `kglobalshortcutsrc` (the same rules as packaging/kde-shortcut.sh: a key the user chose is kept, a key another
 //! shortcut uses is not taken); GNOME in its custom keybindings; Windows' installer puts it on the Start-menu shortcut
-//! and macOS's app registers it while it runs, so those two are only reported.
+//! and macOS's app registers it while it runs, so those two are only reported. From a Flatpak the same tools run on the
+//! host (`flatpak-spawn --host`, the sandbox may talk to Flatpak): the key goes on the entry the Flatpak exports
+//! (`<app id>.Capture.desktop`) or on `flatpak run … --capture`, and the desktop's files are the host's, not the
+//! sandbox's own config folder (`Install`).
+use std::path::PathBuf;
 use std::process::Command;
 
 /// The key offered when there is none (KDE's spelling; Super on screen).
 pub const DEFAULT_KEY: &str = "Meta+Shift+C";
 const KDE_FILE: &str = "kglobalshortcutsrc";
+/// The menu entry of Atlas installed on the system (packages, install.sh); a Flatpak's is named by its app id.
 const KDE_ENTRY: &str = "atlas-capture.desktop";
 const GNOME_SCHEMA: &str = "org.gnome.settings-daemon.plugins.media-keys";
 const GNOME_PATH: &str = "/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/atlas-capture/";
@@ -22,6 +27,63 @@ pub enum KeyDesktop {
     Macos,
     /// Another Linux desktop: its own shortcut settings, by hand.
     Other,
+}
+
+/// How Atlas Capture is started here, which decides what the desktop binds the key to and where its settings are.
+enum Install {
+    /// On the system: `atlas-capture.desktop` among the applications, the program `atlas-capture` on the PATH.
+    System,
+    /// A Flatpak: the entry it exports and `flatpak run`; the desktop's tools and files are the host's.
+    Flatpak { app_id: String },
+}
+
+impl Install {
+    fn here() -> Install {
+        if super::host::sandboxed() {
+            // Flatpak sets FLATPAK_ID in every sandbox; the manifest's id when it is somehow missing
+            Install::Flatpak { app_id: std::env::var("FLATPAK_ID").ok().filter(|s| !s.is_empty()).unwrap_or_else(|| "io.github.alneb.Atlas".into()) }
+        } else {
+            Install::System
+        }
+    }
+
+    /// The menu entry KDE binds the key to.
+    fn kde_entry(&self) -> String {
+        match self {
+            Install::System => KDE_ENTRY.into(),
+            Install::Flatpak { app_id } => format!("{app_id}.Capture.desktop"),
+        }
+    }
+
+    /// Whether that entry is installed (a Flatpak carries its own: exported to the desktop with the app).
+    fn entry_installed(&self) -> bool {
+        match self {
+            Install::System => {
+                let mut dirs = vec![super::dirs::base(super::dirs::Base::Data)];
+                let system = std::env::var("XDG_DATA_DIRS").unwrap_or_else(|_| "/usr/local/share:/usr/share".into());
+                dirs.extend(system.split(':').filter(|d| !d.is_empty()).map(Into::into));
+                dirs.iter().any(|d| d.join("applications").join(KDE_ENTRY).is_file())
+            }
+            Install::Flatpak { .. } => std::path::Path::new("/app/share/applications").join(self.kde_entry()).is_file(),
+        }
+    }
+
+    /// The command line GNOME runs for the key; None when there is nothing to run.
+    fn capture_command(&self) -> Option<String> {
+        match self {
+            Install::System => which_capture().map(|p| p.display().to_string()),
+            Install::Flatpak { app_id } => Some(format!("flatpak run --command=atlas-app {app_id} --capture")),
+        }
+    }
+
+    /// The desktop's config folder (KDE's `kglobalshortcutsrc`): the host's `~/.config` from a Flatpak, whose own
+    /// XDG_CONFIG_HOME is its private copy (a host that moved its config folder elsewhere is not seen from there).
+    fn desktop_config(&self) -> PathBuf {
+        match self {
+            Install::System => super::dirs::base(super::dirs::Base::Config),
+            Install::Flatpak { .. } => std::env::var_os("HOME").map(PathBuf::from).unwrap_or_default().join(".config"),
+        }
+    }
 }
 
 /// What Settings shows: the key now (KDE's spelling), whether Atlas can set one here, and what to do otherwise.
@@ -70,10 +132,7 @@ fn desktop() -> KeyDesktop {
     if cfg!(target_os = "macos") {
         return KeyDesktop::Macos;
     }
-    // a Flatpak's entries are named by its id and its config is its own: the desktop's settings, by hand
-    if super::host::sandboxed() {
-        return KeyDesktop::Other;
-    }
+    // a Flatpak sees the session's XDG_CURRENT_DESKTOP too; its tools then run on the host (`run`)
     let names = std::env::var("XDG_CURRENT_DESKTOP").unwrap_or_default().to_ascii_lowercase();
     if names.split(':').any(|n| n == "kde") {
         KeyDesktop::Kde
@@ -94,9 +153,11 @@ fn plausible_key(key: &str) -> bool {
         && last.chars().all(|c| c.is_ascii_alphanumeric())
 }
 
-/// Runs a desktop tool; its trimmed output, or why it failed.
+/// Runs a desktop tool (on the host when Atlas is a Flatpak); its trimmed output, or why it failed.
 fn run(program: &str, args: &[&str]) -> Result<String, String> {
-    let out = Command::new(program).args(args).output().map_err(|e| format!("{program}: {e}"))?;
+    let mut cmd = Command::new(program);
+    cmd.args(args);
+    let out = super::host::std_command(cmd).and_then(|mut c| c.output()).map_err(|e| format!("{program}: {e}"))?;
     if !out.status.success() {
         return Err(format!("{program}: {}", String::from_utf8_lossy(&out.stderr).trim()));
     }
@@ -105,52 +166,51 @@ fn run(program: &str, args: &[&str]) -> Result<String, String> {
 
 // ---- KDE Plasma ----
 
-fn kde_read() -> Result<Option<String>, String> {
-    let v = run("kreadconfig6", &["--file", KDE_FILE, "--group", "services", "--group", KDE_ENTRY, "--key", "_launch"])?;
+fn kde_read(entry: &str) -> Result<Option<String>, String> {
+    let v = run("kreadconfig6", &["--file", KDE_FILE, "--group", "services", "--group", entry, "--key", "_launch"])?;
     // a value is "keys,default,name"; several keys are separated by a tab, spelt \t
     let first = v.split(',').next().unwrap_or("").split("\\t").next().unwrap_or("").trim().to_string();
     Ok((!first.is_empty() && first != "none").then_some(first))
 }
 
 fn kde_state() -> CaptureKey {
-    match kde_read() {
+    let install = Install::here();
+    let installed = install.entry_installed();
+    match kde_read(&install.kde_entry()) {
         Ok(key) => CaptureKey {
             desktop: KeyDesktop::Kde,
-            can_set: kde_entry_installed(),
-            note: if kde_entry_installed() { "Kept by KDE (System Settings → Shortcuts → Atlas Capture).".into() } else { "Atlas Capture's menu entry (atlas-capture.desktop) is not installed, so KDE has nothing to bind it to.".into() },
+            can_set: installed,
+            note: if installed {
+                "Kept by KDE (System Settings → Shortcuts → Atlas Capture).".into()
+            } else {
+                format!("Atlas Capture's menu entry ({}) is not installed, so KDE has nothing to bind it to.", install.kde_entry())
+            },
             key,
         },
         Err(e) => CaptureKey { desktop: KeyDesktop::Kde, key: None, can_set: false, note: format!("KDE's shortcuts could not be read ({e}).") },
     }
 }
 
-/// KDE binds a key to a menu entry: the packages and install.sh put `atlas-capture.desktop` among the applications.
-fn kde_entry_installed() -> bool {
-    let mut dirs = vec![super::dirs::base(super::dirs::Base::Data)];
-    let system = std::env::var("XDG_DATA_DIRS").unwrap_or_else(|_| "/usr/local/share:/usr/share".into());
-    dirs.extend(system.split(':').filter(|d| !d.is_empty()).map(Into::into));
-    dirs.iter().any(|d| d.join("applications").join(KDE_ENTRY).is_file())
-}
-
 fn kde_set(key: &str) -> Result<(), String> {
-    if !kde_entry_installed() {
-        return Err("atlas-capture.desktop is not installed: reinstall Atlas's package".into());
+    let install = Install::here();
+    let entry = install.kde_entry();
+    if !install.entry_installed() {
+        return Err(format!("{entry} is not installed: reinstall Atlas's package"));
     }
-    let path = super::dirs::base(super::dirs::Base::Config).join(KDE_FILE);
-    let text = std::fs::read_to_string(&path).unwrap_or_default();
-    if let Some(by) = kde_taken_by(&text, key) {
+    let text = std::fs::read_to_string(install.desktop_config().join(KDE_FILE)).unwrap_or_default();
+    if let Some(by) = kde_taken_by(&text, key, &entry) {
         return Err(format!("{key} is already used by {by}: pick another"));
     }
     for (k, v) in [("_k_friendly_name", "Atlas Capture"), ("_launch", &format!("{key},none,Atlas Capture"))] {
-        run("kwriteconfig6", &["--file", KDE_FILE, "--group", "services", "--group", KDE_ENTRY, "--key", k, v])?;
+        run("kwriteconfig6", &["--file", KDE_FILE, "--group", "services", "--group", &entry, "--key", k, v])?;
     }
     // kglobalaccel reads the file when it starts; a restart takes the new key at once (a missing unit is no error)
     let _ = run("systemctl", &["--user", "try-restart", "plasma-kglobalaccel.service"]);
     Ok(())
 }
 
-/// The group whose shortcut (or default) is `key` already, Atlas Capture's own aside.
-fn kde_taken_by(text: &str, key: &str) -> Option<String> {
+/// The group whose shortcut (or default) is `key` already, Atlas Capture's own (`own`: its menu entry) aside.
+fn kde_taken_by(text: &str, key: &str, own: &str) -> Option<String> {
     let mut group = String::new();
     for line in text.lines() {
         let line = line.trim();
@@ -158,7 +218,7 @@ fn kde_taken_by(text: &str, key: &str) -> Option<String> {
             group = line.to_string();
             continue;
         }
-        if group.contains(KDE_ENTRY) || line.starts_with('#') {
+        if group.contains(own) || line.starts_with('#') {
             continue;
         }
         let Some((_, value)) = line.split_once('=') else { continue };
@@ -181,7 +241,7 @@ fn gnome_state() -> CaptureKey {
     } else {
         None
     };
-    let found = which_capture().is_some();
+    let found = Install::here().capture_command().is_some();
     CaptureKey {
         desktop: KeyDesktop::Gnome,
         key,
@@ -191,9 +251,9 @@ fn gnome_state() -> CaptureKey {
 }
 
 fn gnome_set(key: &str) -> Result<(), String> {
-    let program = which_capture().ok_or("atlas-capture is not on the PATH")?;
+    let command = Install::here().capture_command().ok_or("atlas-capture is not on the PATH")?;
     let at = format!("{GNOME_SCHEMA}.custom-keybinding:{GNOME_PATH}");
-    for (k, v) in [("name", "'Atlas Capture'".to_string()), ("command", format!("'{}'", program.display())), ("binding", format!("'{}'", to_gnome(key)))] {
+    for (k, v) in [("name", "'Atlas Capture'".to_string()), ("command", format!("'{command}'")), ("binding", format!("'{}'", to_gnome(key)))] {
         run("gsettings", &["set", &at, k, &v])?;
     }
     let listed = run("gsettings", &["get", GNOME_SCHEMA, "custom-keybindings"])?;
@@ -247,10 +307,14 @@ mod tests {
     #[test]
     fn a_kde_key_another_shortcut_uses_is_not_taken() {
         let file = "[services][atlas-capture.desktop]\n_launch=Meta+Shift+C,none,Atlas Capture\n\n[kwin]\nExpose=Ctrl+F9\\tMeta+Shift+X,Ctrl+F9,Toggle Present Windows\nOther=none,Meta+Shift+D,Defaults count\n";
-        assert_eq!(kde_taken_by(file, "Meta+Shift+C"), None); // its own entry
-        assert_eq!(kde_taken_by(file, "meta+shift+x").as_deref(), Some("kwin"));
-        assert_eq!(kde_taken_by(file, "Meta+Shift+D").as_deref(), Some("kwin"));
-        assert_eq!(kde_taken_by(file, "Toggle Present Windows"), None); // a name is not a key
+        assert_eq!(kde_taken_by(file, "Meta+Shift+C", KDE_ENTRY), None); // its own entry
+        assert_eq!(kde_taken_by(file, "meta+shift+x", KDE_ENTRY).as_deref(), Some("kwin"));
+        assert_eq!(kde_taken_by(file, "Meta+Shift+D", KDE_ENTRY).as_deref(), Some("kwin"));
+        assert_eq!(kde_taken_by(file, "Toggle Present Windows", KDE_ENTRY), None); // a name is not a key
+        // a Flatpak's entry is its own too; the system entry's key then counts as taken (two bindings would fight)
+        let flatpak = "io.example.App.Capture.desktop";
+        assert_eq!(kde_taken_by(&file.replace(KDE_ENTRY, flatpak), "Meta+Shift+C", flatpak), None);
+        assert!(kde_taken_by(file, "Meta+Shift+C", flatpak).is_some());
     }
 
     #[test]
@@ -261,6 +325,14 @@ mod tests {
         assert_eq!(from_gnome(""), None);
         assert_eq!(with_path("@as []", "/x/"), "['/x/']");
         assert_eq!(with_path("['/a/']", "/x/"), "['/a/', '/x/']");
+    }
+
+    #[test]
+    fn a_flatpak_binds_its_exported_entry_and_flatpak_run() {
+        let f = Install::Flatpak { app_id: "io.example.App".into() };
+        assert_eq!(f.kde_entry(), "io.example.App.Capture.desktop");
+        assert_eq!(f.capture_command().as_deref(), Some("flatpak run --command=atlas-app io.example.App --capture"));
+        assert_eq!(Install::System.kde_entry(), KDE_ENTRY);
     }
 
     #[test]
