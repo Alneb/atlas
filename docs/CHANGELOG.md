@@ -5,6 +5,8 @@ and versions follow [Semantic Versioning](https://semver.org/) once 1.0 is out.
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-15
+
 ### Fixed
 - **An agent's ssh call on a session it never opened (or had closed) hung the SSH helper**, and with it every later ssh call, instead of answering "no session": the sessions' lock was held through the lookup and taken again to list the open ones. Reading a long command's output to its end had the same flaw (SSH 0.9.6).
 - **Plugin tools failed under `atlas mcp` with a panic** ("can call blocking only when running on the multi-threaded runtime"): starting a helper now runs on the blocking pool instead of `block_in_place`, which is forbidden inside the session's `LocalSet` (and on a current-thread runtime).
