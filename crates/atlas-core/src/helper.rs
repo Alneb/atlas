@@ -394,12 +394,16 @@ impl Helpers {
     pub async fn call(&self, id: &str, method: &str, params: Value, timeout: Duration) -> Result<Value> {
         let r = match self.current(id, manifest_stamp(&self.root, id)) {
             Some(r) => r,
-            // starting one spawns a program and may wait on another call starting the same helper: not on an async
-            // thread the rest of the core needs meanwhile (a current-thread runtime, as in tests, has no other)
-            None => match tokio::runtime::Handle::try_current().map(|h| h.runtime_flavor()) {
-                Ok(tokio::runtime::RuntimeFlavor::MultiThread) => tokio::task::block_in_place(|| self.running(id))?,
-                _ => self.running(id)?,
-            },
+            // starting one spawns a program and may wait on another call starting the same helper: keep that work
+            // off async workers on the blocking pool. (Not `block_in_place`: it panics in a `LocalSet`, on a
+            // current-thread runtime, and anywhere else that forbids blocking; this path works on every runtime.)
+            None => {
+                let (helpers, plugin) = (self.clone(), id.to_string());
+                tokio::task::spawn_blocking(move || helpers.running(&plugin))
+                    .await
+                    .map_err(|e| Error::Other(anyhow::anyhow!("plugin {id}: helper start: {e}")))?
+                    ?
+            }
         };
         *r.used.lock().unwrap() = Instant::now();
         let n = r.next.fetch_add(1, Ordering::Relaxed);
@@ -534,6 +538,22 @@ for line in sys.stdin:
     elif m["method"] == "silent":
         pass
 "#;
+
+    /// `atlas mcp` runs tools in a `LocalSet` on the multi-threaded runtime: starting a helper must not depend on the
+    /// scheduler context (block_in_place panics there).
+    #[tokio::test(flavor = "multi_thread")]
+    async fn a_helper_starts_inside_a_local_set_on_the_multi_threaded_runtime() {
+        let t = vault();
+        let h = Helpers::new(t.path(), EventBus::default());
+        let local = tokio::task::LocalSet::new();
+        let h2 = h.clone();
+        let got = local
+            .run_until(async move { tokio::task::spawn_local(async move { h2.call("h", "echo", json!(1), CALL_TIMEOUT).await }).await.unwrap() })
+            .await
+            .unwrap();
+        assert_eq!(got, json!({ "got": 1, "calls": 1 }));
+        h.stop("h");
+    }
 
     #[test]
     fn a_missing_program_is_named_not_an_os_error() {

@@ -2,6 +2,11 @@
 (function(exports) {
 	Object.defineProperty(exports, Symbol.toStringTag, { value: "Module" });
 	// plugins/beta/downloader/helper/helper.ts
+	const PRESETS = [
+		"MeTube",
+		"TubeArchivist",
+		"tubekeep"
+	];
 	/** `{name}` in a template replaced by each value, put through `quote` (JSON-escaped in a body, URL-escaped in an address). */
 	function fill(template, values, quote) {
 		return Object.entries(values).reduce((out, [k, v]) => out.replaceAll(`{${k}}`, quote(String(v ?? ""))), template);
@@ -15,17 +20,54 @@
 		Accept: "application/json"
 	};
 	function presetOf(s) {
-		return s.preset === "MeTube" || s.preset === "TubeArchivist" ? s.preset : "custom";
+		return PRESETS.find((p) => p === s.preset) ?? "custom";
 	}
 	/** The note property the answer goes in: the setting, else the preset's own. */
 	function answerOf(s) {
-		return String(s.answer ?? "").trim() || (presetOf(s) === "TubeArchivist" ? "tubearchivist" : "downloaded");
+		return String(s.answer ?? "").trim() || {
+			TubeArchivist: "tubearchivist",
+			tubekeep: "tubekeep"
+		}[presetOf(s)] || "downloaded";
 	}
-	/** The request a preset makes for `t` (null: it cannot take this thing), and the value the note keeps. */
-	async function requestFor(s, t) {
-		const address = String(s.address ?? "").trim(), base = address.replace(/\/+$/, "");
+	const baseOf = (v) => String(v ?? "").trim().replace(/\/+$/, "");
+	/** tubekeep's answer to `POST /api/v1/queue`: null when the video is queued or already kept, else why not. */
+	function tubekeepRefusal(text) {
+		const a = JSON.parse(text || "{}");
+		if ((a.queued ?? []).length) return null;
+		const reason = a.skipped?.[0]?.reason ?? "nothing queued";
+		return reason === "already in the library" ? null : reason;
+	}
+	/** The requests a preset makes for `t`, in the order to try them (the next one only when the first is unreachable). */
+	async function requestsFor(s, t) {
+		const address = String(s.address ?? "").trim(), base = baseOf(address);
 		const hasToken = Boolean(await atlas.secret("token"));
 		switch (presetOf(s)) {
+			case "tubekeep": {
+				if (!t.youtube) return { skipped: "tubekeep takes only YouTube videos" };
+				const headers = {
+					...JSON_HEADERS,
+					...hasToken ? { Authorization: {
+						secret: "token",
+						prefix: "Bearer "
+					} } : {}
+				};
+				const body = JSON.stringify({
+					targets: [t.youtube],
+					keep: s.keep === "Watch later" ? "watch-later" : "archive"
+				});
+				const page = `${base || baseOf(s.internal)}/watch/${t.youtube}`;
+				const at = (b) => ({
+					req: {
+						url: `${b}/api/v1/queue`,
+						method: "POST",
+						headers,
+						body
+					},
+					value: page,
+					check: tubekeepRefusal
+				});
+				return [baseOf(s.internal), base].filter(Boolean).map(at);
+			}
 			case "TubeArchivist": {
 				if (!t.youtube) return { skipped: "TubeArchivist takes only YouTube videos" };
 				const headers = {
@@ -39,7 +81,7 @@
 					youtube_id: t.youtube,
 					status: "pending"
 				}] });
-				return {
+				return [{
 					req: {
 						url: `${base}/api/download/`,
 						method: "POST",
@@ -47,7 +89,7 @@
 						body
 					},
 					value: `${base}/video/${t.youtube}/`
-				};
+				}];
 			}
 			case "MeTube": {
 				const body = JSON.stringify({
@@ -55,7 +97,7 @@
 					quality: "best",
 					format: t.kind === "song" ? "mp3" : "any"
 				});
-				return {
+				return [{
 					req: {
 						url: `${base}/add`,
 						method: "POST",
@@ -63,7 +105,7 @@
 						body
 					},
 					value: "requested"
-				};
+				}];
 			}
 			case "custom": {
 				const values = {
@@ -86,10 +128,10 @@
 					req.body = fill(String(s.body || "{\"url\": \"{url}\"}"), values, jsonInner);
 					JSON.parse(req.body);
 				}
-				return {
+				return [{
 					req,
 					value: "requested"
-				};
+				}];
 			}
 		}
 	}
@@ -110,11 +152,12 @@
 		};
 		const ids = params.ids ?? {}, props = params.props ?? {};
 		const url = ids.url || props.source;
-		if (!url || !String(s.address ?? "").trim()) return {
+		const where = String(s.address ?? "").trim() || (presetOf(s) === "tubekeep" ? String(s.internal ?? "").trim() : "");
+		if (!url || !where) return {
 			fields: {},
 			skipped: "no address to send, or no download service set"
 		};
-		const made = await requestFor(s, {
+		const made = await requestsFor(s, {
 			url,
 			kind,
 			title: props.title,
@@ -125,13 +168,35 @@
 			fields: {},
 			skipped: made.skipped
 		};
-		const res = await atlas.fetchResponse(made.req);
-		if (res.signin) return { signin: res.signin };
-		if (!res.ok) throw new Error(`the download service answered ${res.status}: ${String(res.text ?? "").slice(0, 200)}`);
-		return { fields: { [answer]: made.value } };
+		for (const [i, t] of made.entries()) {
+			const last = i === made.length - 1;
+			let res;
+			try {
+				res = await atlas.fetchResponse(last ? t.req : {
+					...t.req,
+					timeout_secs: 5
+				});
+			} catch (e) {
+				if (last) throw e;
+				continue;
+			}
+			if (res.signin) return { signin: res.signin };
+			if (!res.ok) throw new Error(`the download service answered ${res.status}: ${String(res.text ?? "").slice(0, 200)}`);
+			const refused = t.check?.(String(res.text ?? ""));
+			if (refused) return {
+				fields: {},
+				skipped: refused
+			};
+			return { fields: { [answer]: t.value } };
+		}
+		return {
+			fields: {},
+			skipped: "no address to send to"
+		};
 	}
 	atlas.methods({ send });
 	exports.answerOf = answerOf;
 	exports.presetOf = presetOf;
+	exports.tubekeepRefusal = tubekeepRefusal;
 	return exports;
 })({});

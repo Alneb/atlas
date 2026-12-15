@@ -20,6 +20,15 @@ public final class OnscreenTest {
     private static Onscreen.Node web(String title, String url) { return new Onscreen.Node(title, null, "android.webkit.WebView", null, url, true); }
     private static Onscreen.Found read(String pkg, Onscreen.Node... n) { return Onscreen.read(pkg, Arrays.asList(n)); }
 
+    /** One video of a search page, shaped as YouTube writes it (checked against a real page). */
+    private static String vr(String id, String title, String channel, String spoken, String clock) {
+        return "\"videoRenderer\":{\"videoId\":\"" + id + "\",\"thumbnail\":{\"thumbnails\":[{\"url\":\"https://i.ytimg.com/vi/" + id + "/hq720.jpg\"}]},"
+            + "\"title\":{\"runs\":[{\"text\":\"" + title + "\"}],\"accessibility\":{\"accessibilityData\":{\"label\":\"" + title + " " + spoken + "\"}}},"
+            + "\"longBylineText\":{\"runs\":[{\"text\":\"" + channel + "\"}]},"
+            + "\"lengthText\":{\"accessibility\":{\"accessibilityData\":{\"label\":\"" + spoken + "\"}},\"simpleText\":\"" + clock + "\"},"
+            + "\"ownerText\":{\"runs\":[{\"text\":\"" + channel + "\",\"navigationEndpoint\":{}}]}}";
+    }
+
     public static void main(String[] a) {
         // the core's rule takes tracking parameters off (Core.untracked, tested in atlas-text links.rs): no native
         // library on the desktop JVM, so a stand-in that leaves addresses as they are
@@ -116,6 +125,31 @@ public final class OnscreenTest {
         eq("wikipedia summary", "https://en.wikipedia.org/wiki/Harakiri_(1962_film)",
             Onscreen.wikipediaPage("{\"type\":\"standard\",\"title\":\"Harakiri (1962 film)\",\"content_urls\":{\"desktop\":{\"page\":\"https://en.wikipedia.org/wiki/Harakiri_(1962_film)\",\"revisions\":\"x\"}}}"));
         eq("youtube results", "dQw4w9WgXcQ", Onscreen.firstVideo("{\"adSlotRenderer\":{},\"videoRenderer\":{\"videoId\":\"dQw4w9WgXcQ\",\"thumbnail\":{}}"));
+        // a video playing in YouTube's app: the search's answer is checked, never just the first result
+        String page = "{\"adSlotRenderer\":{},"
+            + vr("jNQXAC9IVRw", "Me at the zoo", "jawed", "19 seconds", "0:19")
+            + ",{\"shortsLockupViewModel\":{\"entityId\":\"x\"}},"
+            + vr("sQAqVABPQW8", "Me at the zoo - 360º VR Video", "Multiverse 360VR", "19 seconds", "0:19") + ","
+            + vr("AAAAAAAAAAA", "Me at the zoo", "Some Reuploader", "19 seconds", "0:19") + ","
+            + vr("BBBBBBBBBBB", "Rock \\\"n\\\" Roll \\u0026 more", "Band", "1 hour", "1:02:03") + ","
+            + "\"videoRenderer\":{\"videoId\":\"LiveLiveLiv\",\"title\":{\"runs\":[{\"text\":\"Live \"},{\"text\":\"now\"}]},\"ownerText\":{\"runs\":[{\"text\":\"News\"}]}}";
+        List<Onscreen.Result> rs = Onscreen.results(page);
+        eq("results: every video, in order", "[jNQXAC9IVRw Me at the zoo / jawed / 19, sQAqVABPQW8 Me at the zoo - 360º VR Video / Multiverse 360VR / 19, "
+            + "AAAAAAAAAAA Me at the zoo / Some Reuploader / 19, BBBBBBBBBBB Rock \"n\" Roll & more / Band / 3723, LiveLiveLiv Live now / News / -1]", rs.toString());
+        eq("title, channel, length", "jNQXAC9IVRw", Onscreen.pick(rs, "Me at the zoo", "jawed", 19));
+        eq("case and spaces ignored", "jNQXAC9IVRw", Onscreen.pick(rs, "me  at the ZOO", "Jawed", 19));
+        eq("a re-upload with the same title and length: the channel decides", "AAAAAAAAAAA", Onscreen.pick(rs, "Me at the zoo", "Some Reuploader", 0));
+        eq("same title twice, no channel: no link rather than a guess", null, Onscreen.pick(rs, "Me at the zoo", null, 19));
+        eq("the length differs: not this video", null, Onscreen.pick(rs, "Me at the zoo", "jawed", 240));
+        eq("within 2 s (the session's length is rounded)", "jNQXAC9IVRw", Onscreen.pick(rs, "Me at the zoo", "jawed", 21));
+        eq("a channel named otherwise, the length checked: the one left", "BBBBBBBBBBB", Onscreen.pick(rs, "Rock \"n\" Roll & more", "Band - Topic", 3723));
+        eq("a channel named otherwise, no length: no link", null, Onscreen.pick(rs, "Rock \"n\" Roll & more", "Band - Topic", 0));
+        eq("a look-alike title is not the title", null, Onscreen.pick(rs, "Me at the zoo 360", "jawed", 19));
+        eq("a live stream has no length: found when the session gives none", "LiveLiveLiv", Onscreen.pick(rs, "Live now", "News", 0));
+        eq("… and not when it gives one", null, Onscreen.pick(rs, "Live now", "News", 300));
+        eq("nothing to compare", null, Onscreen.pick(rs, " ", null, 0));
+        eq("clock", 3723, Onscreen.seconds("1:02:03"));
+
         List<String> none = Arrays.asList();
         eq("offline or unknown: unchanged", null, Onscreen.resolve(new Onscreen.Found(Onscreen.Site.SPOTIFY, null, "x", "x", null, null, false), none).url);
 

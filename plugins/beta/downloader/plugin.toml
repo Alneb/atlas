@@ -1,12 +1,13 @@
 # A downloader for the catalog: the address of a captured thing (a YouTube Music song, a video, an album page) handed
-# to a service on the user's server that downloads it into a library. A preset says which: MeTube, TubeArchivist (the
-# video archive; the note then links the archived copy), or a request set by hand (where, which method, and a body with
-# {url}, {kind}, {title}, {artist}, {id} filled in). Behind Authelia, Atlas offers the sign-in
-# (docs/design/SERVICE-SIGNIN.md).
+# to a service on the user's server that downloads it into a library. A preset says which: MeTube, TubeArchivist or
+# tubekeep (video archives; the note then links the archived copy), or a request set by hand (where, which method, and
+# a body with {url}, {kind}, {title}, {artist}, {id} filled in). Behind Authelia, Atlas offers the sign-in or sends the
+# device's bypass key (docs/design/SERVICE-SIGNIN.md). tubekeep may also have an address on the server's own network,
+# tried first: a server's core reaches it there with no gate at all.
 title = "Downloader"
-description = "captured songs and videos sent to your download service: MeTube, TubeArchivist or your own"
+description = "captured songs and videos sent to your download service: MeTube, TubeArchivist, tubekeep or your own"
 icon = "download"
-version = "0.3.0"
+version = "0.4.0"
 api = 19
 # TubeArchivist was its own plugin: a vault that had it keeps its address, token and switch, as this plugin's preset
 [replaces]
@@ -20,15 +21,31 @@ secrets = true
 key = "preset"
 label = "Service"
 kind = "choice"
-choices = ["custom", "MeTube", "TubeArchivist"]
+choices = ["custom", "MeTube", "TubeArchivist", "tubekeep"]
 default = "custom"
-hint = "MeTube and TubeArchivist need only their address (and TubeArchivist its API token); custom: the request below"
+hint = "MeTube, TubeArchivist and tubekeep need only their address (and TubeArchivist and tubekeep an API token); custom: the request below"
 
 [[setting]]
 key = "address"
 label = "Address"
 kind = "text"
 hint = "the service's address (https://tube.example.org); custom: the request's, where {url}, {id}… may appear"
+
+[[setting]]
+key = "internal"
+label = "Address on the server's network"
+kind = "text"
+hint = "optional (http://tubekeep:8090): tried first, with no sign-in in front; the address above when it cannot be reached from here (a phone away from home)"
+when = { preset = "tubekeep" }
+
+[[setting]]
+key = "keep"
+label = "Keep as"
+kind = "choice"
+choices = ["Archive", "Watch later"]
+default = "Archive"
+hint = "Watch later: tubekeep removes it some time after you have watched it"
+when = { preset = "tubekeep" }
 
 [[setting]]
 key = "method"
@@ -57,14 +74,14 @@ when = { preset = "custom" }
 key = "token"
 label = "Token (optional)"
 kind = "secret"
-hint = "TubeArchivist: Settings → Integrations → API token; custom: sent in the header above"
+hint = "TubeArchivist: Settings → Integrations → API token; tubekeep: Settings → API tokens, “queue only” (it can then only add to the queue); custom: sent in the header above"
 
 [[setting]]
 key = "kinds"
 label = "Kinds to send"
 kind = "list"
 default = ["song"]
-hint = "the catalog kinds handed over (song, video, album…); TubeArchivist takes YouTube videos and songs"
+hint = "the catalog kinds handed over (song, video, album…); TubeArchivist and tubekeep take YouTube videos and songs"
 
 [[setting]]
 key = "auto"
@@ -77,7 +94,7 @@ hint = "off: only what a kind's rule asks for (links: { downloader: { send: true
 key = "answer"
 label = "Property it writes"
 kind = "text"
-hint = "the note property that says it was sent; empty: downloaded (TubeArchivist: tubearchivist, the archived copy's address). A note that has it is not sent again"
+hint = "the note property that says it was sent; empty: downloaded (TubeArchivist: tubearchivist, tubekeep: tubekeep, the archived copy's address). A note that has it is not sent again"
 group = "More"
 
 [helper]
@@ -86,7 +103,7 @@ idle = "10m"                       # it only answers: stopped when unused, start
 
 [[tool]]
 name = "send"
-description = "Send a catalogued thing's address to the download service set in Settings → Downloader (MeTube, TubeArchivist or a request set by hand)."
+description = "Send a catalogued thing's address to the download service set in Settings → Downloader (MeTube, TubeArchivist, tubekeep or a request set by hand)."
 input = { kind = "string", ids = "object?", path = "string?", props = "object?", note = "object?", options = "object?" }
 secrets = ["token"]
 
@@ -96,3 +113,4 @@ links = [{ kind = "*", tool = "send" }]
 # where it runs (PLUGIN-API.md, "Platforms"); a platform not named is untested (Android: only with `phone = true`)
 [platforms]
 linux = "works"
+android = { support = "untested", why = "a JavaScript helper like the catalog's: sends from the phone through the public address; not yet tried on a phone" }

@@ -24,11 +24,13 @@ import java.util.regex.Pattern;
  */
 final class Playing {
     final String title, artist, app, pkg, url;
-    /** The address came from a search, not from the session: most likely the right one, not certainly. */
+    /** The length the session gives, in seconds; 0 when it gives none (a live stream). */
+    final int seconds;
+    /** The address came from a search, not from the session (for a video: a checked one, Onscreen.youtubeMatch). */
     final boolean searched;
 
-    private Playing(String title, String artist, String app, String pkg, String url, boolean searched) {
-        this.title = title; this.artist = artist; this.app = app; this.pkg = pkg; this.url = url; this.searched = searched;
+    private Playing(String title, String artist, String app, String pkg, int seconds, String url, boolean searched) {
+        this.title = title; this.artist = artist; this.app = app; this.pkg = pkg; this.seconds = seconds; this.url = url; this.searched = searched;
     }
 
     private static final Pattern WEB = Pattern.compile("https?://\\S+");
@@ -92,7 +94,8 @@ final class Playing {
             md.getDescription() == null || md.getDescription().getMediaUri() == null ? null : md.getDescription().getMediaUri().toString(),
             md.getDescription() == null ? null : md.getDescription().getMediaId(),
         };
-        return new Playing(title, artist, app, pkg, link(pkg, carried), false);
+        long ms = md.getLong(MediaMetadata.METADATA_KEY_DURATION);
+        return new Playing(title, artist, app, pkg, ms > 0 ? (int) Math.round(ms / 1000.0) : 0, link(pkg, carried), false);
     }
 
     private static boolean youtube(String pkg) { return pkg != null && pkg.contains("youtube"); }
@@ -101,11 +104,15 @@ final class Playing {
         return (pkg.contains("music") ? "https://music.youtube.com/watch?v=" : "https://www.youtube.com/watch?v=") + id;
     }
 
-    /** A YouTube app's item without an address: the first video of YouTube's search (network; off the main thread). */
+    /** A YouTube app's item without an address, looked up with YouTube's search (network; off the main thread). A video:
+     *  only the result with the same title, channel and length (Onscreen.youtubeMatch), else no link; a YouTube Music
+     *  song: the first result (another upload of the song serves as well). */
     private Playing withAddress() {
         if (url != null || !youtube(pkg)) return this;
-        String u = Onscreen.youtubeSearch(artist == null ? title : title + " " + artist, pkg.contains("music"));
-        return u == null ? this : new Playing(title, artist, app, pkg, u, true); // offline: the chip says there is no link
+        String u = pkg.contains("music")
+            ? Onscreen.youtubeSearch(artist == null ? title : title + " " + artist, true)
+            : Onscreen.youtubeMatch(title, artist, seconds);
+        return u == null ? this : new Playing(title, artist, app, pkg, seconds, u, true); // none: the chip says there is no link
     }
 
     /** The session of the app on screen (its package), if it has one: what that app is showing. */

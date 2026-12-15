@@ -240,8 +240,12 @@ final class Onscreen {
         if (f == null || f.url != null || f.site == null || f.query == null) return f;
         try {
             switch (f.site) {
-                case YOUTUBE: case YOUTUBE_MUSIC: {
-                    String u = youtubeSearch(f.query, f.site == Site.YOUTUBE_MUSIC);
+                case YOUTUBE_MUSIC: {
+                    String u = youtubeSearch(f.query, true);
+                    return u == null ? f : f.withUrl(u, null, true);
+                }
+                case YOUTUBE: { // a title read off the screen: only a result with exactly that title, and only one
+                    String u = youtubeMatch(f.query, null, 0);
                     return u == null ? f : f.withUrl(u, null, true);
                 }
                 case LETTERBOXD: {
@@ -293,7 +297,8 @@ final class Onscreen {
         return m.find() ? m.group(1) : null;
     }
 
-    /** The first video of YouTube's own search (Playing's sessions without an id use it too). */
+    /** The first video of YouTube's own search: YouTube Music's songs, where a video of the song (another upload, a
+     *  lyric video) serves as well and titles differ ("Artist - Song (Official Video)"); videos use youtubeMatch. */
     static String youtubeSearch(String query, boolean music) {
         try {
             String page = fetch("https://www.youtube.com/results?search_query=" + java.net.URLEncoder.encode(query, "UTF-8"));
@@ -302,6 +307,114 @@ final class Onscreen {
         } catch (Exception e) {
             return null;
         }
+    }
+
+    /** The video playing in a YouTube app, found by YouTube's search and checked: the result with the same title, and
+     *  the same channel and length (±2 s) when those are known (`channel` null, `seconds` 0: unknown). Null when no result
+     *  fits, or several do (re-uploads): no link rather than the wrong video, which a downloader would fetch. */
+    static String youtubeMatch(String title, String channel, int seconds) {
+        try {
+            String q = channel == null ? title : title + " " + channel;
+            String page = fetch("https://www.youtube.com/results?search_query=" + java.net.URLEncoder.encode(q, "UTF-8"));
+            String id = page == null ? null : pick(results(page), title, channel, seconds);
+            return id == null ? null : "https://www.youtube.com/watch?v=" + id;
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    /** One video of a YouTube search page. `seconds` -1: no length shown (a live stream). */
+    static final class Result {
+        final String id, title, channel;
+        final int seconds;
+
+        Result(String id, String title, String channel, int seconds) { this.id = id; this.title = title; this.channel = channel; this.seconds = seconds; }
+
+        @Override public String toString() { return id + " " + title + " / " + channel + " / " + seconds; }
+    }
+
+    private static final Pattern R_ID = Pattern.compile("[A-Za-z0-9_-]{11}");
+    private static final Pattern R_TITLE = Pattern.compile("\"title\":\\{\"runs\":\\[(.*?)\\]", Pattern.DOTALL);
+    private static final Pattern R_TEXT = Pattern.compile("\"text\":\"((?:[^\"\\\\]|\\\\.)*)\"");
+    private static final Pattern R_OWNER = Pattern.compile("\"ownerText\":\\{\"runs\":\\[\\{\"text\":\"((?:[^\"\\\\]|\\\\.)*)\"");
+    private static final Pattern R_LENGTH = Pattern.compile("\"lengthText\":\\{.{0,400}?\"simpleText\":\"(\\d+(?::\\d{2}){1,2})\"", Pattern.DOTALL);
+
+    /** The videos of a search page, in its order (shorts, ads and shelves are other renderers; checked against a real page). */
+    static List<Result> results(String html) {
+        List<Result> out = new java.util.ArrayList<>();
+        String[] parts = html.split("\"videoRenderer\":\\{\"videoId\":\"", -1);
+        for (int i = 1; i < parts.length; i++) {
+            String p = parts[i];
+            if (p.length() < 11 || !R_ID.matcher(p.substring(0, 11)).matches()) continue;
+            String body = p.substring(11);
+            Matcher t = R_TITLE.matcher(body);
+            if (!t.find()) continue;
+            StringBuilder title = new StringBuilder();
+            for (Matcher x = R_TEXT.matcher(t.group(1)); x.find(); ) title.append(unjson(x.group(1)));
+            Matcher o = R_OWNER.matcher(body);
+            Matcher l = R_LENGTH.matcher(body);
+            out.add(new Result(p.substring(0, 11), title.toString(), o.find() ? unjson(o.group(1)) : null, l.find() ? seconds(l.group(1)) : -1));
+        }
+        return out;
+    }
+
+    /** The one result that is the video: see youtubeMatch. A channel that matches no result is tolerated only when the
+     *  length was checked (the app may show a channel's name another way than search does). */
+    static String pick(List<Result> all, String title, String channel, int seconds) {
+        String t = norm(title), c = norm(channel);
+        if (t == null) return null;
+        List<Result> fit = new java.util.ArrayList<>();
+        for (Result r : all) {
+            if (!t.equals(norm(r.title))) continue;
+            if (seconds > 0 && (r.seconds < 0 || Math.abs(r.seconds - seconds) > 2)) continue;
+            fit.add(r);
+        }
+        if (c != null) {
+            List<Result> same = new java.util.ArrayList<>();
+            for (Result r : fit) if (c.equals(norm(r.channel))) same.add(r);
+            if (!same.isEmpty()) fit = same;
+            else if (seconds <= 0) return null;
+        }
+        java.util.Set<String> ids = new java.util.LinkedHashSet<>();
+        for (Result r : fit) ids.add(r.id);
+        return ids.size() == 1 ? ids.iterator().next() : null;
+    }
+
+    /** Text compared as people read it: Unicode-normalised, case and runs of spaces ignored. */
+    static String norm(String s) {
+        if (s == null) return null;
+        String n = java.text.Normalizer.normalize(s, java.text.Normalizer.Form.NFKC).toLowerCase(Locale.ROOT).replaceAll("\\s+", " ").trim();
+        return n.isEmpty() ? null : n;
+    }
+
+    /** "1:02:03" → 3723. */
+    static int seconds(String clock) {
+        int s = 0;
+        for (String part : clock.split(":")) s = s * 60 + Integer.parseInt(part);
+        return s;
+    }
+
+    /** A JSON string's content unescaped (`\\"`, `\\u0026`…). */
+    static String unjson(String s) {
+        if (s.indexOf('\\') < 0) return s;
+        StringBuilder b = new StringBuilder();
+        for (int i = 0; i < s.length(); i++) {
+            char ch = s.charAt(i);
+            if (ch != '\\' || i + 1 >= s.length()) { b.append(ch); continue; }
+            char e = s.charAt(++i);
+            switch (e) {
+                case 'n': b.append('\n'); break;
+                case 't': b.append('\t'); break;
+                case 'r': b.append('\r'); break;
+                case 'b': b.append('\b'); break;
+                case 'f': b.append('\f'); break;
+                case 'u':
+                    if (i + 4 < s.length()) { b.append((char) Integer.parseInt(s.substring(i + 1, i + 5), 16)); i += 4; }
+                    break;
+                default: b.append(e); // " \\ /
+            }
+        }
+        return b.toString();
     }
 
     private static final Pattern RESULT = Pattern.compile("\"videoRenderer\":\\{\"videoId\":\"([A-Za-z0-9_-]{11})\"");
