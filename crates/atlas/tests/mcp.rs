@@ -253,6 +253,80 @@ fn captures_are_triaged_a_move_takes_its_links_and_the_settings_are_read() {
     }
 }
 
+/// A plugin tool called through `atlas mcp` with no window: its helper starts in this process, in the session's local
+/// task on the multi-threaded runtime. Starting the helper must not call `block_in_place` there (it panics).
+#[test]
+fn plugin_tools_run_through_mcp() {
+    let d = tempfile::tempdir().unwrap();
+    let p = d.path().join(".atlas/plugins/demo");
+    std::fs::create_dir_all(&p).unwrap();
+    std::fs::write(
+        p.join("plugin.toml"),
+        "title = \"Demo\"\n\n[helper]\njs = \"helper.js\"\n\n[[tool]]\nname = \"echo\"\ndescription = \"Echo the text\"\ninput = { text = \"string\" }\n",
+    )
+    .unwrap();
+    std::fs::write(p.join("helper.js"), "atlas.method(\"echo\", (p) => ({ got: p.text }));").unwrap();
+    let replies = session(
+        d.path(),
+        &[
+            json!({"jsonrpc": "2.0", "id": 1, "method": "tools/list"}),
+            call(2, "demo_echo", json!({"text": "hello"})),
+        ],
+    );
+    let names: Vec<&str> = replies[0]["result"]["tools"].as_array().unwrap().iter().map(|t| t["name"].as_str().unwrap()).collect();
+    assert!(names.contains(&"demo_echo"), "{names:?}");
+    assert!(replies[1]["result"]["isError"].is_null(), "{}", replies[1]);
+    let answer: Value = serde_json::from_str(replies[1]["result"]["content"][0]["text"].as_str().unwrap()).unwrap();
+    assert_eq!(answer, json!({"got": "hello"}));
+}
+
+/// The window is found by the core's authenticated identity (workspace root + nonce), not by the pid in `server.json`:
+/// a PID namespace hides the window's pid from the MCP client while its loopback server stays reachable.
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn window_tools_reach_a_server_whose_pid_is_not_visible() {
+    let d = tempfile::tempdir().unwrap();
+    std::fs::write(d.path().join("note.md"), "# Note\n").unwrap();
+    let srv = atlas_core::server::serve_on(
+        d.path().to_path_buf(),
+        atlas_core::server::Listen::Local(0, atlas_core::local_lock::Lock::Open),
+    )
+    .await
+    .unwrap();
+    let sf_path = d.path().join(".atlas/cache/server.json");
+    let mut sf: Value = serde_json::from_str(&std::fs::read_to_string(&sf_path).unwrap()).unwrap();
+    assert!(sf["nonce"].as_str().is_some_and(|n| !n.is_empty()), "the file carries a per-run nonce: {sf}");
+    sf["pid"] = json!(u32::MAX - 7); // the host's pid is not visible in the client's PID namespace
+    std::fs::write(&sf_path, serde_json::to_string(&sf).unwrap()).unwrap();
+    reqwest::Client::builder()
+        .no_proxy()
+        .build()
+        .unwrap()
+        .put(format!("http://127.0.0.1:{}/api/ui/state", srv.port()))
+        .header("x-atlas", "1")
+        .json(&json!({"active": {"kind": "editor", "path": "note.md"}, "open": [], "commands": [{"id": "ui.theme", "title": "Toggle theme"}]}))
+        .send()
+        .await
+        .unwrap()
+        .error_for_status()
+        .unwrap();
+    let replies = session(
+        d.path(),
+        &[
+            call(1, "atlas_context", json!({})),
+            call(2, "atlas_ui_commands", json!({})),
+        ],
+    );
+    let text = |i: usize| replies[i]["result"]["content"][0]["text"].as_str().unwrap().to_string();
+    for i in [0, 1] {
+        assert!(replies[i]["result"]["isError"].is_null(), "{}", replies[i]);
+    }
+    let context: Value = serde_json::from_str(&text(0)).unwrap();
+    assert_eq!(context["active"]["path"], "note.md", "{context}");
+    let commands: Value = serde_json::from_str(&text(1)).unwrap();
+    assert!(commands["commands"].as_array().unwrap().iter().any(|c| c["id"] == "ui.theme"), "{commands}");
+    srv.shutdown().await.unwrap();
+}
+
 fn walk(dir: &std::path::Path) -> Vec<std::path::PathBuf> {
     let mut out = vec![];
     for e in std::fs::read_dir(dir).into_iter().flatten().flatten() {

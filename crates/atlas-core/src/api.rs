@@ -1174,6 +1174,11 @@ pub struct ServerFile {
     /// Where this vault's API is on that port: "" (at `/`), or `/v/<name>` on a server of several vaults.
     #[serde(default)]
     pub path: String,
+    /// Random per-run identity written alongside the file and echoed by the core (`GET /api/identity`); a
+    /// program judges the core by workspace root and this nonce, never by the pid (which a PID namespace hides).
+    #[serde(default)]
+    #[ts(skip)]
+    pub nonce: String,
 }
 
 /// What the user is looking at, as last reported by the UI — lets Claude (via `atlas mcp`) see

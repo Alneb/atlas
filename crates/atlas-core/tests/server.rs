@@ -105,6 +105,7 @@ async fn http_api_end_to_end() {
         serde_json::from_str(&std::fs::read_to_string(t.root().join(".atlas/cache/server.json")).unwrap()).unwrap();
     assert_eq!(sf.port, t.port());
     assert_eq!(sf.pid, std::process::id());
+    assert!(!sf.nonce.is_empty(), "a per-run identity nonce: {sf:?}");
 
     // Header guard: no x-atlas → 403, also for unknown routes and preflights.
     let r = t.http.get(format!("{}/api/workspace", t.base)).send().await.unwrap();

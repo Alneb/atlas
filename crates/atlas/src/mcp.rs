@@ -117,8 +117,16 @@ fn builtin_tools() -> Value {
     ])
 }
 
-async fn call(ws: &Workspace, local: &atlas_core::helper::Helpers, server: Option<&Server>, name: &str, a: &Value) -> Result<Value> {
-    let need = || server.ok_or_else(|| anyhow!("the Atlas window is not running for {}", ws.root().display()));
+async fn call(ws: &Workspace, local: &atlas_core::helper::Helpers, reach: &crate::Reach, name: &str, a: &Value) -> Result<Value> {
+    let server = match reach {
+        crate::Reach::Live(s) => Some(s),
+        _ => None,
+    };
+    let need = || match reach {
+        crate::Reach::Live(s) => Ok(s),
+        crate::Reach::Refused(why) => Err(anyhow!("the Atlas serving this vault turned this agent away: {why}")),
+        crate::Reach::Absent => Err(anyhow!("the Atlas window is not running for {}", ws.root().display())),
+    };
     let str_arg = |k: &str| a[k].as_str().map(str::to_owned).ok_or_else(|| anyhow!("missing argument `{k}`"));
     Ok(match name {
         "atlas_context" => {
@@ -377,8 +385,8 @@ async fn handle(ws: &Workspace, local: &atlas_core::helper::Helpers, msg: &Value
         "tools/call" => {
             let p = &msg["params"];
             // Re-discover per call: the window may have been opened or closed since the last one.
-            let server = Server::find(ws).await;
-            let out = call(ws, local, server.as_ref(), p["name"].as_str().unwrap_or(""), &p["arguments"]).await;
+            let reach = Server::reach(ws).await;
+            let out = call(ws, local, &reach, p["name"].as_str().unwrap_or(""), &p["arguments"]).await;
             Ok(match out {
                 Ok(v) => json!({"content": [{"type": "text", "text": serde_json::to_string_pretty(&v).unwrap_or_default()}]}),
                 Err(e) => json!({"content": [{"type": "text", "text": e.to_string()}], "isError": true}),

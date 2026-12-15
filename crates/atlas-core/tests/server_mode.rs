@@ -210,13 +210,34 @@ async fn the_desktop_core_serves_every_vault_of_its_list_each_started_when_first
         std::fs::create_dir_all(v.join(".atlas/cache")).unwrap();
         std::fs::write(v.join(note), "# here\n").unwrap();
     }
-    // Busy is open in another Atlas: a live process that is not this one (a child waiting on its input; pid 1 is no
-    // process on Windows)
-    let mut other_atlas = if cfg!(windows) { std::process::Command::new("cmd").args(["/C", "pause"]).stdin(std::process::Stdio::piped()).stdout(std::process::Stdio::null()).spawn() } else { std::process::Command::new("cat").stdin(std::process::Stdio::piped()).spawn() }.unwrap();
-    // the other Atlas must also answer on its port (vaults::served_elsewhere): a listener held for the test's length,
-    // where port 1 (nothing listening) made the refusal depend on the machine
+    // Busy is open in another Atlas: its `server.json` names a pid that is not visible here (a PID namespace) and a
+    // port whose core answers `/api/identity` with the same root and nonce. Identity, not the pid, makes it busy.
     let other_port = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
-    let busy = serde_json::json!({ "port": other_port.local_addr().unwrap().port(), "pid": other_atlas.id(), "root": c.canonicalize().unwrap(), "path": "" });
+    other_port.set_nonblocking(true).unwrap();
+    let other_port_num = other_port.local_addr().unwrap().port();
+    let busy_root = c.canonicalize().unwrap();
+    let busy_nonce = "busy-nonce";
+    let busy_body = serde_json::json!({ "root": busy_root.to_string_lossy(), "nonce": busy_nonce, "pid": 1 }).to_string();
+    let stop_busy = std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false));
+    let stop_busy_thread = stop_busy.clone();
+    let busy_thread = std::thread::spawn(move || {
+        use std::io::{Read, Write};
+        use std::sync::atomic::Ordering;
+        while !stop_busy_thread.load(Ordering::Relaxed) {
+            match other_port.accept() {
+                Ok((mut stream, _)) => {
+                    let _ = stream.set_read_timeout(Some(std::time::Duration::from_millis(500)));
+                    let mut buf = [0u8; 4096];
+                    let _ = stream.read(&mut buf);
+                    let resp = format!("HTTP/1.1 200 OK\r\ncontent-type: application/json\r\ncontent-length: {}\r\nconnection: close\r\n\r\n{busy_body}", busy_body.len());
+                    let _ = stream.write_all(resp.as_bytes());
+                }
+                Err(e) if e.kind() == std::io::ErrorKind::WouldBlock => std::thread::sleep(std::time::Duration::from_millis(5)),
+                Err(_) => break,
+            }
+        }
+    });
+    let busy = serde_json::json!({ "port": other_port_num, "pid": u32::MAX - 7, "root": busy_root, "path": "", "nonce": busy_nonce });
     std::fs::write(c.join(".atlas/cache/server.json"), busy.to_string()).unwrap();
     let list = home.path().join("vaults.toml");
     std::fs::write(&list, format!("[[vault]]\nname = \"My Notes\"\npath = {:?}\nlast_opened = 2\n\n[[vault]]\nname = \"Busy\"\npath = {:?}\nlast_opened = 1\n", b, c)).unwrap();
@@ -240,9 +261,8 @@ async fn the_desktop_core_serves_every_vault_of_its_list_each_started_when_first
     assert!(page.contains(r#"__ATLAS_API__="/v/My-Notes""#), "the page is told where its API is");
 
     assert_eq!(get("/v/Busy/").await.unwrap().status(), StatusCode::CONFLICT, "open in another Atlas: not started twice");
-    drop(other_port);
-    let _ = other_atlas.kill();
-    let _ = other_atlas.wait();
+    stop_busy.store(true, std::sync::atomic::Ordering::Relaxed);
+    let _ = busy_thread.join();
     assert_eq!(get("/v/Nowhere/").await.unwrap().status(), StatusCode::NOT_FOUND);
     srv.shutdown().await.unwrap();
     assert!(!b.join(".atlas/cache/server.json").exists(), "a vault started on demand is cleaned up too");

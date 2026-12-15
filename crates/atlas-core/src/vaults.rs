@@ -325,26 +325,33 @@ pub fn start_plain(root: &Path) -> Result<()> {
     Ok(())
 }
 
-/// The address of an Atlas already serving this vault, if one is: from its `.atlas/cache/server.json`,
-/// believed only while the folder is the same and that process is alive (a crash leaves the file behind).
+/// The address of an Atlas already serving this vault, if one is: from its `.atlas/cache/server.json` and confirmed
+/// by the core's own authenticated identity answer (workspace root + the nonce in the file). The pid is not trusted:
+/// across a PID namespace the serving process is not visible (and a pid number may name something else).
 pub fn running_server(root: &Path) -> Option<String> {
-    let text = std::fs::read_to_string(root.join(".atlas/cache/server.json")).ok()?;
-    let f: crate::api::ServerFile = serde_json::from_str(&text).ok()?;
-    let same = Path::new(&f.root).canonicalize().ok()? == root.canonicalize().ok()?;
-    (same && crate::platform::proc::pid_alive(f.pid)).then(|| format!("http://127.0.0.1:{}{}", f.port, f.path))
+    let f = crate::server_identity::read_file(root)?;
+    let base = crate::server_identity::base_of(&f);
+    match crate::server_identity::probe(&f, root) {
+        // Live, refusing this client, or listening but too busy to answer this probe: a core is there.
+        crate::server_identity::Probe::Live | crate::server_identity::Probe::Refused(_) | crate::server_identity::Probe::Unresponsive => Some(base),
+        _ => None,
+    }
 }
 
 /// Another Atlas process serving `root` (its address), never this one: the desktop's one core starts a vault only when
-/// nothing else runs it (two cores on one vault would run its schedules twice). The other one must answer on its port:
-/// a live process of the listed number is no proof. The Flatpak numbers its processes afresh at each start (the file
-/// said pid 2, which on the host is always alive), and a file left by a crash or a reboot named a process that was not
-/// Atlas — the vault was then refused as "open in another Atlas window" with nothing open.
+/// nothing else runs it (two cores on one vault would run its schedules twice). Identity is proven by the core's
+/// authenticated answer (root + nonce), never by the pid: the Flatpak numbers processes afresh at each start, a
+/// reboot reuses numbers, and a PID namespace hides the other process's pid altogether.
 pub fn served_elsewhere(root: &Path) -> Option<String> {
-    let text = std::fs::read_to_string(root.join(".atlas/cache/server.json")).ok()?;
-    let f: crate::api::ServerFile = serde_json::from_str(&text).ok()?;
-    (f.pid != std::process::id()).then_some(())?;
-    let base = running_server(root)?;
-    answers(f.port).then_some(base)
+    let f = crate::server_identity::read_file(root)?;
+    match crate::server_identity::probe(&f, root) {
+        // A listening core that cannot answer this probe this moment (busy indexing, closing) is still running there:
+        // starting a second core on the vault is worse than waiting for it. An unanswered port or another server is not.
+        crate::server_identity::Probe::Live | crate::server_identity::Probe::Refused(_) | crate::server_identity::Probe::Unresponsive => {
+            Some(crate::server_identity::base_of(&f))
+        }
+        _ => None,
+    }
 }
 
 /// Asks the Atlas at `base` (`http://127.0.0.1:<port>[/v/<name>]`) to bring its window forward (`POST /api/shell/show`,
@@ -368,12 +375,6 @@ pub fn bring_forward(base: &str) -> bool {
     let mut head = [0u8; 16];
     let n = s.read(&mut head).unwrap_or(0);
     String::from_utf8_lossy(&head[..n]).split(' ').nth(1).is_some_and(|code| code.starts_with('2'))
-}
-
-/// Something listens on this computer's `port` (a connection taken within a moment).
-fn answers(port: u16) -> bool {
-    let at = std::net::SocketAddr::from(([127, 0, 0, 1], port));
-    std::net::TcpStream::connect_timeout(&at, std::time::Duration::from_millis(400)).is_ok()
 }
 
 /// Opens `root` in a window of its own: a second `atlas-app`, so each vault runs apart from the
@@ -545,30 +546,94 @@ mod tests {
         std::fs::create_dir_all(d.path().join(".atlas/cache")).unwrap();
         let file = |pid: u32, root: &Path| std::fs::write(d.path().join(".atlas/cache/server.json"), serde_json::json!({ "port": 4242, "pid": pid, "root": root }).to_string()).unwrap();
         file(std::process::id(), d.path());
-        assert_eq!(running_server(d.path()).as_deref(), Some("http://127.0.0.1:4242"));
+        assert_eq!(running_server(d.path()), None, "nothing listens: a pid alone is not proof");
         file(u32::MAX - 7, d.path());
         assert_eq!(running_server(d.path()), None, "that process is gone: the file is stale");
         file(std::process::id(), &d.path().join("elsewhere"));
         assert_eq!(running_server(d.path()), None, "the file speaks of another folder");
     }
 
-    /// A vault is refused as served elsewhere only while that Atlas answers: a stale file whose process number is alive
-    /// (the Flatpak's pid 2, a reboot's reused number) leaves the vault free.
+    /// A tiny stand-in Atlas answering `/api/identity` with the root and nonce written in one `server.json`.
+    struct FakeAtlas {
+        port: u16,
+        stop: std::sync::Arc<std::sync::atomic::AtomicBool>,
+        thread: Option<std::thread::JoinHandle<()>>,
+    }
+
+    impl FakeAtlas {
+        fn start(root: &Path, nonce: &str) -> Self {
+            use std::io::{Read, Write};
+            let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+            listener.set_nonblocking(true).unwrap();
+            let port = listener.local_addr().unwrap().port();
+            let stop = std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false));
+            let (s, root, nonce) = (stop.clone(), crate::paths::real(root).unwrap(), nonce.to_string());
+            let body = serde_json::json!({ "root": root.to_string_lossy(), "nonce": nonce, "pid": u32::MAX - 7 }).to_string();
+            let thread = std::thread::spawn(move || {
+                use std::sync::atomic::Ordering;
+                while !s.load(Ordering::Relaxed) {
+                    match listener.accept() {
+                        Ok((mut stream, _)) => {
+                            let _ = stream.set_read_timeout(Some(std::time::Duration::from_millis(500)));
+                            let mut buf = [0u8; 4096];
+                            let _ = stream.read(&mut buf);
+                            let resp = format!("HTTP/1.1 200 OK\r\ncontent-type: application/json\r\ncontent-length: {}\r\nconnection: close\r\n\r\n{body}", body.len());
+                            let _ = stream.write_all(resp.as_bytes());
+                        }
+                        Err(e) if e.kind() == std::io::ErrorKind::WouldBlock => std::thread::sleep(std::time::Duration::from_millis(5)),
+                        Err(_) => break,
+                    }
+                }
+            });
+            FakeAtlas { port, stop, thread: Some(thread) }
+        }
+    }
+
+    impl Drop for FakeAtlas {
+        fn drop(&mut self) {
+            self.stop.store(true, std::sync::atomic::Ordering::Relaxed);
+            if let Some(t) = self.thread.take() {
+                let _ = t.join();
+            }
+        }
+    }
+
+    /// The pid in `server.json` is not the identity: a PID namespace hides the serving process (or reuses its number),
+    /// so the workspace root and the per-run nonce from the core's authenticated answer decide.
+    #[test]
+    fn a_server_whose_pid_is_not_visible_is_identified_by_its_nonce() {
+        let d = tempfile::tempdir().unwrap();
+        std::fs::create_dir_all(d.path().join(".atlas/cache")).unwrap();
+        let fake = FakeAtlas::start(d.path(), "n1");
+        let file = |port: u16, nonce: &str| {
+            let f = serde_json::json!({ "port": port, "pid": u32::MAX - 7, "root": d.path(), "path": "", "nonce": nonce });
+            std::fs::write(d.path().join(".atlas/cache/server.json"), f.to_string()).unwrap();
+        };
+        file(fake.port, "n1");
+        assert_eq!(running_server(d.path()).as_deref(), Some(format!("http://127.0.0.1:{}", fake.port)), "the pid is absent, the identity matches");
+        file(fake.port, "n2");
+        assert_eq!(running_server(d.path()), None, "the nonce does not match: a stale file or another server");
+        file(fake.port, "n1");
+        assert_eq!(served_elsewhere(d.path()).as_deref(), Some(format!("http://127.0.0.1:{}", fake.port)), "another run of this vault");
+        file(fake.port, "n2");
+        assert_eq!(served_elsewhere(d.path()), None, "it does not prove it is this vault's run");
+    }
+
+    /// A vault is refused as served elsewhere only while that Atlas answers and identifies this vault and run.
     #[cfg(unix)]
     #[test]
     fn served_elsewhere_needs_an_answer_on_the_listed_port() {
         let d = tempfile::tempdir().unwrap();
         std::fs::create_dir_all(d.path().join(".atlas/cache")).unwrap();
-        let other = std::os::unix::process::parent_id(); // alive, and not this process
-        let file = |port: u16| {
-            let f = serde_json::json!({ "port": port, "pid": other, "root": d.path(), "path": "" });
+        let fake = FakeAtlas::start(d.path(), "n1");
+        let file = |port: u16, nonce: &str| {
+            let f = serde_json::json!({ "port": port, "pid": u32::MAX - 7, "root": d.path(), "path": "", "nonce": nonce });
             std::fs::write(d.path().join(".atlas/cache/server.json"), f.to_string()).unwrap();
         };
         let free = std::net::TcpListener::bind("127.0.0.1:0").unwrap().local_addr().unwrap().port(); // bound, then let go
-        file(free);
+        file(free, "n1");
         assert_eq!(served_elsewhere(d.path()), None, "nothing answers: the file is stale");
-        let live = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
-        file(live.local_addr().unwrap().port());
-        assert!(served_elsewhere(d.path()).is_some(), "the other Atlas answers");
+        file(fake.port, "n1");
+        assert!(served_elsewhere(d.path()).is_some(), "the other Atlas identifies itself");
     }
 }

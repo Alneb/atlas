@@ -85,6 +85,7 @@ pub mod search_index;
 pub mod search_text;
 pub mod secrets;
 pub mod server;
+pub mod server_identity;
 pub mod server_role;
 pub mod settings_layout;
 pub mod shell;

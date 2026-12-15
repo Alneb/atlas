@@ -7,6 +7,8 @@ and versions follow [Semantic Versioning](https://semver.org/) once 1.0 is out.
 
 ### Fixed
 - **An agent's ssh call on a session it never opened (or had closed) hung the SSH helper**, and with it every later ssh call, instead of answering "no session": the sessions' lock was held through the lookup and taken again to list the open ones. Reading a long command's output to its end had the same flaw (SSH 0.9.6).
+- **Plugin tools failed under `atlas mcp` with a panic** ("can call blocking only when running on the multi-threaded runtime"): starting a helper now runs on the blocking pool instead of `block_in_place`, which is forbidden inside the session's `LocalSet` (and on a current-thread runtime).
+- **`atlas mcp` could not find a running Atlas across a PID namespace**, so `atlas_context`, `atlas_ui_commands` and plugin tools fell back to "not running": the core now proves itself with an authenticated `/api/identity` answer (workspace root + a per-run nonce in `server.json`), never with its pid; a refusal says the core's reason instead of "not running". `vaults::running_server` and `served_elsewhere` use the same handshake.
 
 ## [0.6.3] - 2026-12-08
 

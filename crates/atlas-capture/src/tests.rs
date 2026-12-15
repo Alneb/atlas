@@ -427,7 +427,7 @@ fn a_capture_goes_to_the_files_when_the_listed_atlas_does_not_answer() {
     let port = std::net::TcpListener::bind("127.0.0.1:0").unwrap().local_addr().unwrap().port();
     let file = serde_json::json!({ "port": port, "pid": std::process::id(), "root": root.to_string_lossy(), "path": "" });
     std::fs::write(root.join(".atlas/cache/server.json"), file.to_string()).unwrap();
-    assert!(atlas_core::vaults::running_server(&root).is_some(), "listed as served by a live process");
+    assert_eq!(atlas_core::vaults::running_server(&root), None, "nothing answers: the listed server is not live");
     let (path, _) = crate::send::capture(&root, "kept anyway").expect("written to the files");
     let text = std::fs::read_to_string(root.join(&path)).unwrap();
     assert!(text.contains("kept anyway"), "{text:?}");
@@ -483,10 +483,12 @@ fn a_capture_sent_but_unanswered_is_unsure_and_enter_does_not_repeat_it() {
     std::fs::create_dir_all(root.join(".atlas/cache")).unwrap();
     let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
     let port = listener.local_addr().unwrap().port();
-    // takes the request, then hangs up without a word
+    // the identity probe, then the request: takes each, then hangs up without a word
     let server = std::thread::spawn(move || {
-        let (mut s, _) = listener.accept().unwrap();
-        let _ = std::io::Read::read(&mut s, &mut [0u8; 4096]);
+        for _ in 0..2 {
+            let Ok((mut s, _)) = listener.accept() else { break };
+            let _ = std::io::Read::read(&mut s, &mut [0u8; 4096]);
+        }
     });
     let file = serde_json::json!({ "port": port, "pid": std::process::id(), "root": root.to_string_lossy(), "path": "" });
     std::fs::write(root.join(".atlas/cache/server.json"), file.to_string()).unwrap();

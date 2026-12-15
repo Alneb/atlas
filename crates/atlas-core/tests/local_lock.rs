@@ -20,6 +20,7 @@ async fn a_locked_core_answers_only_with_its_key() {
 
     // another program: the old header is no credential any more; a page says where to open Atlas from
     assert_eq!(get("/api/file?path=note.md").send().await.unwrap().status(), StatusCode::UNAUTHORIZED);
+    assert_eq!(get("/api/identity").send().await.unwrap().status(), StatusCode::UNAUTHORIZED, "identity is behind the same lock");
     let page = get("/").send().await.unwrap();
     assert_eq!(page.status(), StatusCode::UNAUTHORIZED);
     assert!(page.text().await.unwrap().contains("Atlas is locked"));

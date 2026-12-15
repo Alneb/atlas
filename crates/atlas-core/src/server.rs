@@ -64,6 +64,8 @@ struct AppState {
     lock: Option<Arc<crate::local_lock::LocalLock>>,
     /// Where this vault is on a server of several (`/v/<name>`); "" when it is the only one, at `/`.
     prefix: String,
+    /// Random identity of this served run of the vault, written to `server.json` and answered by `/api/identity`.
+    nonce: String,
     /// A server's vaults (the vault picker lists them); None on the desktop, whose picker lists folders.
     served: Option<Arc<Vec<Served>>>,
     /// The devices with a file open, relaying to each other (live.rs).
@@ -125,6 +127,16 @@ async fn with_ws<T: Send + 'static>(
 
 async fn workspace(State(st): S) -> Result<Json<WorkspaceInfo>> {
     Ok(Json(with_ws(&st, |ws| ws.info()).await?))
+}
+
+/// Who this core is: the workspace it serves and the nonce it wrote to that vault's `server.json`. Behind the same
+/// guard as every API route, so a locked core still asks for its key or an allowed agent's token.
+async fn identity(State(st): S) -> Json<crate::server_identity::ServerIdentity> {
+    Json(crate::server_identity::ServerIdentity {
+        root: st.ws.root().to_string_lossy().into_owned(),
+        nonce: st.nonce.clone(),
+        pid: std::process::id(),
+    })
 }
 
 #[derive(serde::Deserialize)]
@@ -2776,6 +2788,7 @@ async fn server_signout_all(State(st): S) -> Result<Json<serde_json::Value>> {
 fn router(state: Arc<AppState>) -> Router {
     Router::new()
         .route("/api/workspace", get(workspace))
+        .route("/api/identity", get(identity))
         .route("/api/tree", get(tree))
         .route("/api/files", get(files_get))
         .route("/api/exists", get(exists_get))
@@ -3009,6 +3022,8 @@ pub struct ServerHandle {
 /// What runs for one vault besides its routes: the file watcher, the schedules, `server.json`.
 struct VaultRun {
     server_file: PathBuf,
+    /// The nonce this run wrote; shutdown removes the file only while it still names this run.
+    nonce: String,
     _watcher: Option<WatcherGuard>,
     scheduler: tokio::task::JoinHandle<()>,
     hooks: tokio::task::JoinHandle<()>,
@@ -3096,7 +3111,7 @@ impl ServerHandle {
             let ours = std::fs::read_to_string(&v.server_file)
                 .ok()
                 .and_then(|t| serde_json::from_str::<ServerFile>(&t).ok())
-                .is_some_and(|f| f.pid == std::process::id() && f.port == self.info.port);
+                .is_some_and(|f| f.port == self.info.port && (f.nonce.is_empty() || f.nonce == v.nonce));
             if ours {
                 let _ = vault_write::cache::remove_file(&v.server_file);
             }
@@ -3265,6 +3280,7 @@ pub fn standalone_helpers(root: &std::path::Path) -> anyhow::Result<crate::helpe
         auth: None,
         lock: None,
         prefix: String::new(),
+        nonce: String::new(),
         served: None,
         live: Default::default(),
         media: Default::default(),
@@ -3302,7 +3318,8 @@ fn start_vault(root: &std::path::Path, port: u16, auth: Option<Arc<crate::auth::
         eprintln!("atlas: {}: Syncthing's ignore patterns not added: {e}", ws.root().display());
     }
     let server_file = ws.cache_dir().join("server.json");
-    let sf = ServerFile { port, pid: std::process::id(), root: ws.root().to_string_lossy().into_owned(), path: prefix.to_string() };
+    let nonce = crate::server_identity::new_nonce();
+    let sf = ServerFile { port, pid: std::process::id(), root: ws.root().to_string_lossy().into_owned(), path: prefix.to_string(), nonce: nonce.clone() };
     vault_write::cache::write(&server_file, serde_json::to_string_pretty(&sf)?.as_bytes())?;
     if let Ok(cfg) = ws.config() {
         crate::pdf_text::refresh_in_background(ws.root(), &cfg); // PDFs searchable soon after start
@@ -3351,6 +3368,7 @@ fn start_vault(root: &std::path::Path, port: u16, auth: Option<Arc<crate::auth::
         auth,
         lock,
         prefix: prefix.to_string(),
+        nonce: nonce.clone(),
         served,
         live: Default::default(),
         media: Default::default(),
@@ -3387,7 +3405,7 @@ fn start_vault(root: &std::path::Path, port: u16, auth: Option<Arc<crate::auth::
     }
     let plugin_updates = crate::plugin_auto_update::spawn(state.ws.clone(), state.bus.clone(), state.helpers.clone());
     let helpers = state.helpers.clone();
-    Ok((routes, VaultRun { server_file, _watcher: watcher, scheduler, hooks, merges, notices, planned, pressed, plugin_updates, helpers }, state))
+    Ok((routes, VaultRun { server_file, nonce, _watcher: watcher, scheduler, hooks, merges, notices, planned, pressed, plugin_updates, helpers }, state))
 }
 
 #[cfg(test)]

@@ -1,7 +1,7 @@
 //! `atlas`: the CLI face of the command registry. Talks to a running server when there is one
 //! (so the UI updates live), otherwise works on the files directly — Atlas never has to run.
 use anyhow::{bail, Context, Result};
-use atlas_core::api::{CaptureResult, ServerFile, Today};
+use atlas_core::api::{CaptureResult, Today};
 use atlas_core::{capture, commands, today, workspace, Workspace};
 use clap::{Parser, Subcommand};
 use serde_json::{json, Value};
@@ -295,21 +295,32 @@ impl Server {
 
     /// The core serving this workspace: live, there but turning this program away (its words), or not running.
     pub(crate) async fn reach(ws: &Workspace) -> Reach {
-        let Some(sf) = std::fs::read_to_string(ws.cache_dir().join("server.json")).ok().and_then(|t| serde_json::from_str::<ServerFile>(&t).ok()) else {
-            return Reach::Absent;
-        };
-        let base = format!("http://127.0.0.1:{}{}", sf.port, sf.path);
+        let Some(sf) = atlas_core::server_identity::read_file(ws.root()) else { return Reach::Absent };
+        let base = atlas_core::server_identity::base_of(&sf);
         let Some(http) = Self::client(sf.port) else { return Reach::Absent };
         // seconds, not a fraction: a core busy indexing answers late, and a miss here sends `atlas mcp` to the files
-        let Ok(resp) = http.get(format!("{base}/api/workspace")).header("x-atlas", "1").timeout(Duration::from_secs(3)).send().await else {
-            return Reach::Absent;
-        };
+        // Identity, not the pid in server.json: across a PID namespace the pid is not visible, and a nonce proves the
+        // answer comes from the run that wrote this vault's file.
+        let Some(resp) = probe_get(&http, &format!("{base}/api/identity")).await else { return Reach::Absent };
         if matches!(resp.status(), reqwest::StatusCode::UNAUTHORIZED | reqwest::StatusCode::FORBIDDEN) {
-            let body: Value = resp.json().await.unwrap_or_default();
-            return Reach::Refused(body["error"].as_str().unwrap_or("refused").to_string());
+            return refusal(resp).await;
         }
-        match resp.json::<Value>().await {
-            Ok(info) if info["root"].as_str() == Some(&*ws.root().to_string_lossy()) => Reach::Live(Self { base, http }),
+        // an older core has no /api/identity: verify through its workspace answer, as before
+        if resp.status() == reqwest::StatusCode::NOT_FOUND {
+            let Some(resp) = probe_get(&http, &format!("{base}/api/workspace")).await else { return Reach::Absent };
+            if matches!(resp.status(), reqwest::StatusCode::UNAUTHORIZED | reqwest::StatusCode::FORBIDDEN) {
+                return refusal(resp).await;
+            }
+            return match resp.json::<Value>().await {
+                Ok(info) if info["root"].as_str().is_some_and(|r| atlas_core::server_identity::root_matches(r, ws.root())) => Reach::Live(Self { base, http }),
+                _ => Reach::Absent,
+            };
+        }
+        if !resp.status().is_success() {
+            return Reach::Absent;
+        }
+        match resp.json::<atlas_core::server_identity::ServerIdentity>().await {
+            Ok(id) if atlas_core::server_identity::matches(&sf, &id, ws.root()) => Reach::Live(Self { base, http }),
             _ => Reach::Absent,
         }
     }
@@ -325,7 +336,8 @@ impl Server {
         if let Some(c) = CLIENT.get() {
             h.insert(atlas_core::auth::CLIENT_HEADER, reqwest::header::HeaderValue::from_static(c));
         }
-        reqwest::Client::builder().use_preconfigured_tls(atlas_core::tls_chain::config()).timeout(Duration::from_secs(40)).default_headers(h).build().ok()
+        // loopback, always direct: a sandbox/container's HTTP_PROXY must not stand between this machine's CLI and the core
+        reqwest::Client::builder().no_proxy().use_preconfigured_tls(atlas_core::tls_chain::config()).timeout(Duration::from_secs(40)).default_headers(h).build().ok()
     }
 
     pub(crate) async fn get(&self, path: &str) -> Result<Value> {
@@ -358,6 +370,15 @@ impl Server {
             .context("server reply")?;
         unwrap_cmd(resp)
     }
+}
+
+async fn probe_get(http: &reqwest::Client, url: &str) -> Option<reqwest::Response> {
+    http.get(url).header("x-atlas", "1").timeout(Duration::from_secs(3)).send().await.ok()
+}
+
+async fn refusal(resp: reqwest::Response) -> Reach {
+    let body: Value = resp.json().await.unwrap_or_default();
+    Reach::Refused(body["error"].as_str().unwrap_or("refused").to_string())
 }
 
 /// Every folder of `dir` (hidden ones aside) as a vault named after it, in name order.
@@ -580,7 +601,11 @@ async fn run_cli() -> Result<()> {
             None => json!({}),
         };
         // a helper calls back into its vault's core, so it runs in the running Atlas (the window's or `atlas serve`'s)
-        let Some(s) = Server::find(&ws).await else { bail!("Atlas is not running for {}: open the vault (or `atlas serve` it) first", ws.root().display()) };
+        let s = match Server::reach(&ws).await {
+            Reach::Live(s) => s,
+            Reach::Refused(why) => bail!("the Atlas serving this vault turned this command away: {why}"),
+            Reach::Absent => bail!("Atlas is not running for {}: open the vault (or `atlas serve` it) first", ws.root().display()),
+        };
         let v = s.post(&format!("/api/plugins/{id}/helper"), &json!({ "method": method, "params": params, "timeout_secs": 3600 }), Duration::from_secs(3605)).await?;
         print_value(&v);
         return Ok(());
