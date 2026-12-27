@@ -1553,10 +1553,13 @@ async fn vaults_always_on_post(State(st): S, Json(q): Json<crate::vaults::Always
 /// `POST /api/lease/ask` (DESIGN-mirror-v2.md §2): may a device mirroring this server vault write `path` now?
 async fn lease_ask(State(st): S, Json(q): Json<crate::mirror_guard::AskBody>) -> Result<Json<crate::mirror_guard::AnswerBody>> {
     let (root, path) = leased_path(&st, &q.path, &q.holder)?;
+    if crate::stays_here::by_name(&path) {
+        return Ok(Json(crate::mirror_guard::AnswerBody { granted: true, ..Default::default() })); // an older device asks: its write is its own, nothing noted here
+    }
     // off the async runtime: hashing the server's copy (a PDF, say) reads the whole file
     let leases = st.leases.clone();
     let answer = blocking(move || {
-        let disk = move || std::fs::read(&root).ok().map(|b| vault_write::ContentHash::of(&b));
+        let disk = move || vault_write::ContentHash::of_file(&root).ok().flatten();
         Ok(leases.ask(&path, &q.holder, q.have, disk, crate::mirror_guard::HOLD, std::time::Instant::now()))
     })
     .await?;
@@ -1569,6 +1572,9 @@ async fn lease_ask(State(st): S, Json(q): Json<crate::mirror_guard::AskBody>) ->
 async fn lease_done(State(st): S, Json(q): Json<crate::mirror_guard::DoneBody>) -> Result<StatusCode> {
     use crate::mirror_guard::Carry;
     let (abs, path) = leased_path(&st, &q.path, &q.holder)?;
+    if crate::stays_here::by_name(&path) {
+        return Ok(StatusCode::NO_CONTENT); // passwords and keys are not taken, whatever the device sends (stays_here.rs)
+    }
     let leases = st.leases.clone();
     blocking(move || {
         let bytes = match q.carry {
@@ -1578,7 +1584,7 @@ async fn lease_done(State(st): S, Json(q): Json<crate::mirror_guard::DoneBody>) 
                 if q.version != Some(vault_write::ContentHash::of(&b)) {
                     return Err(Error::BadRequest(format!("{path}: the content carried is not the version reported")));
                 }
-                Some(Some(b))
+                (!crate::stays_here::by_content(&b)).then_some(Some(b))
             }
             Some(Carry::Gone) => Some(None),
             Some(Carry::Nothing) | None => None,
@@ -1595,10 +1601,13 @@ async fn lease_done(State(st): S, Json(q): Json<crate::mirror_guard::DoneBody>) 
 
 /// `POST /api/lease/file`: the server's copy of `path`, for a device behind it (`content: null` when it has none).
 async fn lease_file(State(st): S, Json(q): Json<crate::mirror_guard::FileBody>) -> Result<Json<crate::mirror_guard::FileAnswer>> {
-    let (abs, _) = leased_path(&st, &q.path, &q.holder)?;
+    let (abs, path) = leased_path(&st, &q.path, &q.holder)?;
+    if crate::stays_here::by_name(&path) {
+        return Err(Error::BadRequest(format!("{path} stays on the device it is on (passwords and keys are not synced)")));
+    }
     let content = blocking(move || {
         use base64::Engine;
-        Ok(std::fs::read(&abs).ok().map(|b| base64::engine::general_purpose::STANDARD.encode(b)))
+        Ok(std::fs::read(&abs).ok().filter(|b| !crate::stays_here::by_content(b)).map(|b| base64::engine::general_purpose::STANDARD.encode(b)))
     })
     .await?;
     Ok(Json(crate::mirror_guard::FileAnswer { content }))
@@ -1608,8 +1617,40 @@ async fn lease_file(State(st): S, Json(q): Json<crate::mirror_guard::FileBody>) 
 /// catch-up brings those it has an older version of).
 async fn lease_versions(State(st): S, Json(q): Json<crate::mirror_guard::FileBody>) -> Result<Json<Vec<crate::mirror_guard::Recent>>> {
     leased_path(&st, ".", &q.holder)?;
-    let recent = st.leases.recent().into_iter().map(|(path, version, past)| crate::mirror_guard::Recent { path, version, past }).collect();
+    let recent = st.leases.recent().into_iter().filter(|(path, ..)| !crate::stays_here::by_name(path)).map(|(path, version, past)| crate::mirror_guard::Recent { path, version, past }).collect();
     Ok(Json(recent))
+}
+
+/// `POST /api/lease/{list,piece,part,put,drop}` (sync_net.rs): the server's copy listed, read and changed by a device's
+/// round of sync. Each checks the holder's name and the path as the leases do, and the disk's work runs off the runtime.
+async fn sync_list(State(st): S, Json(q): Json<crate::mirror_guard::FileBody>) -> Result<Json<crate::sync_net::ListAnswer>> {
+    leased_path(&st, ".", &q.holder)?;
+    let files = blocking(move || crate::sync_net::list(st.ws.root())).await?;
+    Ok(Json(crate::sync_net::ListAnswer { files }))
+}
+async fn sync_piece(State(st): S, Json(q): Json<crate::sync_net::PieceBody>) -> Result<Json<crate::sync_net::PieceAnswer>> {
+    let (abs, path) = leased_path(&st, &q.path, &q.holder)?;
+    blocking(move || crate::sync_net::piece(&abs, &path, q.offset)).await.map(Json)
+}
+async fn sync_part(State(st): S, Json(mut q): Json<crate::sync_net::PartBody>) -> Result<Json<crate::sync_net::PartAnswer>> {
+    q.path = leased_path(&st, &q.path, &q.holder)?.1;
+    blocking(move || crate::sync_net::part(st.ws.root(), &q)).await.map(Json)
+}
+async fn sync_put(State(st): S, Json(mut q): Json<crate::sync_net::ChangeBody>) -> Result<Json<crate::sync_net::ChangeAnswer>> {
+    let (abs, path) = leased_path(&st, &q.path, &q.holder)?;
+    q.path = path;
+    if q.version.is_none() {
+        return Err(Error::BadRequest("put: no version (a deletion is `drop`)".into()));
+    }
+    blocking(move || crate::sync_net::change(st.ws.root(), &abs, &st.leases, &q)).await.map(Json)
+}
+async fn sync_drop(State(st): S, Json(mut q): Json<crate::sync_net::ChangeBody>) -> Result<Json<crate::sync_net::ChangeAnswer>> {
+    let (abs, path) = leased_path(&st, &q.path, &q.holder)?;
+    q.path = path;
+    if q.version.is_some() || q.was.is_none() {
+        return Err(Error::BadRequest("drop: names the version to delete, and no new one".into()));
+    }
+    blocking(move || crate::sync_net::change(st.ws.root(), &abs, &st.leases, &q)).await.map(Json)
 }
 
 /// `POST /api/lease/presence` (crate::devices): a device's presence kept in memory; everyone's back.
@@ -2865,6 +2906,11 @@ fn router(state: Arc<AppState>) -> Router {
         .route("/api/lease/done", post(lease_done).layer(DefaultBodyLimit::max(crate::mirror_guard::CARRY_MAX as usize * 4 / 3 + 64 * 1024)))
         .route("/api/lease/file", post(lease_file))
         .route("/api/lease/versions", post(lease_versions))
+        .route("/api/lease/list", post(sync_list))
+        .route("/api/lease/piece", post(sync_piece))
+        .route("/api/lease/part", post(sync_part))
+        .route("/api/lease/put", post(sync_put))
+        .route("/api/lease/drop", post(sync_drop))
         .route("/api/lease/presence", post(lease_presence))
         .route("/api/lease/notices", post(lease_notices))
         .route("/api/web/frameable", get(web_frameable_get))

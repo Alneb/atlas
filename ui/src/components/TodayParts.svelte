@@ -77,13 +77,16 @@
   // would bury the notes; what is hidden is counted under the list
   const showFiles = $derived(settings.config?.activity.show_files ?? false);
   const toggleFiles = () => void updateSettings((c) => { c.activity.show_files = !showFiles; });
-  const keep = <T extends { path: string }>(fs: T[]) => (showFiles ? fs : fs.filter((f) => isNote(f.path)));
+  // (nor the day's own note in the list it carries)
+  const ownNote = (path: string) => !!fixedDay && isNote(path) && basename(path).startsWith(fixedDay);
+  const keep = <T extends { path: string }>(fs: T[]) => fs.filter((f) => (showFiles || isNote(f.path)) && !ownNote(f.path));
+  const filesIn = (fs?: { path: string }[]) => fs?.filter((f) => !isNote(f.path)).length ?? 0;
   const created = $derived(keep(dayAct?.created ?? []));
   const changed = $derived(keep(dayAct?.changed ?? []));
-  // the files the shown tab leaves out
-  const hiddenFiles = $derived(showFiles ? 0 : tab === "created" ? (dayAct?.created.length ?? 0) - created.length : (dayAct?.changed.length ?? 0) - changed.length);
+  // the files the shown tab (or, in a day's note, either list) leaves out
+  const hiddenFiles = $derived(showFiles ? 0 : (fixedDay || tab === "created" ? filesIn(dayAct?.created) : 0) + (fixedDay || tab !== "created" ? filesIn(dayAct?.changed) : 0));
   let createdAll = $state(false), changedAll = $state(false);
-  const madeAt = (ms: number) => (onToday ? rel(ms) : new Date(ms).toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" }));
+  const madeAt = (ms: number) => (onToday ? rel(ms) : new Date(ms).toLocaleTimeString(undefined, { hour: "2-digit", hourCycle: "h23", minute: "2-digit" }));
   /** ≥ group_threshold files in one folder collapse into one expandable row, and so do ≥ group_threshold rows in
    *  sibling folders (a run per folder: `runs/x/<run>/…` gathers under `runs/x/`); never the vault's root. Rows newest
    *  first by `at`. */
@@ -437,7 +440,7 @@
         {/if}
 
         {#if show("activity")}
-        <section class="card">
+        <section class="card" class:day-list={!!fixedDay}>
           <div class="card-head">
             <h2>{fixedDay ? "Made this day" : onToday ? "Activity" : `Activity — ${dayLabel(shownDay)}`}</h2>
             <span class="day-nav">
@@ -451,17 +454,30 @@
               {#if !fixedDay}<button class="icon-btn" title="Git" aria-label="Git" onclick={() => open({ kind: "git" })}><Icon name="git" size={15} /></button>{/if}
             </span>
           </div>
-          <div class="act-tabs atlas-seg" role="tablist" aria-label="Activity">
-            <button role="tab" class:on={tab === "created"} aria-selected={tab === "created"} title="Notes made that day" aria-label="Created" onclick={() => (actTab = "created")}><span class="w">New</span> <span class="count">{created.length}</span></button>
-            <button role="tab" class:on={tab === "changed"} aria-selected={tab === "changed"} title="Notes changed that day" aria-label="Changed" onclick={() => (actTab = "changed")}><span class="w">Edited</span> <span class="count">{changed.length}</span></button>
-            {#if hasCommits}
-              <button role="tab" class:on={tab === "commits"} aria-selected={tab === "commits"} title="Commits that day" aria-label="Commits" onclick={() => (actTab = "commits")}><span class="w">Git</span> <span class="count">{mine.length + claude.length}</span></button>
+          {#if fixedDay}
+            <!-- in the day's own note: both lists, one under the other, only those with something in them -->
+            {#if createdGroups.length}
+              <div class="sub-head">New <span class="count">{created.length}</span></div>
+              {@render rowsOf(createdGroups, (f) => f.created ?? 0, createdAll, () => (createdAll = !createdAll), "")}
             {/if}
-          </div>
-          {#if tab === "created"}
-            {@render rowsOf(createdGroups, (f) => f.created ?? 0, createdAll, () => (createdAll = !createdAll), onToday ? "No note made yet today." : "No note was made that day.")}
-          {:else if tab === "changed"}
-            {@render rowsOf(groups, (f) => f.mtime ?? 0, changedAll, () => (changedAll = !changedAll), "No other note changed.")}
+            {#if groups.length}
+              <div class="sub-head">Edited <span class="count">{changed.length}</span></div>
+              {@render rowsOf(groups, (f) => f.mtime ?? 0, changedAll, () => (changedAll = !changedAll), "")}
+            {/if}
+            {#if dayAct && !createdGroups.length && !groups.length}<p class="empty">No other note was made or changed that day.</p>{/if}
+          {:else}
+            <div class="act-tabs atlas-seg" role="tablist" aria-label="Activity">
+              <button role="tab" class:on={tab === "created"} aria-selected={tab === "created"} title="Notes made that day" aria-label="Created" onclick={() => (actTab = "created")}><span class="w">New</span> <span class="count">{created.length}</span></button>
+              <button role="tab" class:on={tab === "changed"} aria-selected={tab === "changed"} title="Notes changed that day" aria-label="Changed" onclick={() => (actTab = "changed")}><span class="w">Edited</span> <span class="count">{changed.length}</span></button>
+              {#if hasCommits}
+                <button role="tab" class:on={tab === "commits"} aria-selected={tab === "commits"} title="Commits that day" aria-label="Commits" onclick={() => (actTab = "commits")}><span class="w">Git</span> <span class="count">{mine.length + claude.length}</span></button>
+              {/if}
+            </div>
+            {#if tab === "created"}
+              {@render rowsOf(createdGroups, (f) => f.created ?? 0, createdAll, () => (createdAll = !createdAll), onToday ? "No note made yet today." : "No note was made that day.")}
+            {:else if tab === "changed"}
+              {@render rowsOf(groups, (f) => f.mtime ?? 0, changedAll, () => (changedAll = !changedAll), "No other note changed.")}
+            {/if}
           {/if}
           {#if tab !== "commits" && hiddenFiles > 0}
             <button class="link more hidden-files" onclick={toggleFiles}>+ {hiddenFiles} file{hiddenFiles === 1 ? "" : "s"} hidden — show</button>
@@ -565,6 +581,8 @@
   .today.part { background: none; }
   .today.part .today-inner { max-width: none; padding: 0; }
   .today.part .card { margin-bottom: 0; }
+  /* inside a day's note: part of the page, under a line, not a card on it */
+  .today.part .card.day-list { background: none; border: 0; border-top: 1px solid var(--border); border-radius: 0; box-shadow: none; padding: 12px 0 0; }
   .today.part .today-grid { display: block; }
   .today-grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 16px; align-items: start; }
   @container (max-width: 760px) { .today-grid { grid-template-columns: 1fr; } .today-inner { padding: 28px 18px 48px; } }

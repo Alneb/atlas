@@ -90,7 +90,7 @@ test("before and after: a server's books after the vault's under its name, a ser
   libs = await openLibraries(page);
   await libs.getByRole("tab", { name: "Bookshelf" }).click();
   // the vault's own first, then the server's under its name; its app is a button in the header
-  await expect(libs.getByRole("button", { name: /Open Example server/ })).toBeVisible({ timeout: 20_000 });
+  await expect(libs.locator(".btn.home", { hasText: "Open Example server" })).toBeVisible({ timeout: 20_000 });
   await expect(libs.locator(".from-head")).toHaveText(/From Example server/);
   await expect(libs.locator("section.continue .go .t")).toHaveText(["Dune"]);
   await expect(libs.locator(".list > .card .t")).toHaveText(["Solaris", "Dune", "Hyperion", "Foundation", "Ubik"]);

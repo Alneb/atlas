@@ -42,9 +42,9 @@
 
 <div class="agenda">
   {#if !search}
-    <div class="spans" role="group" aria-label="How many days">
+    <div class="spans"><div class="atlas-seg" role="group" aria-label="How many days">
       {#each SPANS as [v, l] (v)}<button class:on={cal.span === v} aria-pressed={cal.span === v} onclick={() => cal.setSpan(v)}>{l}</button>{/each}
-    </div>
+    </div></div>
   {/if}
   {#if !groups.length}
     <div class="empty">{search ? "No event matches." : "Nothing in the coming days."}</div>
@@ -80,11 +80,8 @@
 
 <style>
   .agenda { height: 100%; overflow-y: auto; padding: 6px 0 40px; }
-  .spans { display: flex; gap: 6px; padding: 4px 14px 8px; flex-wrap: wrap; }
-  .spans button { all: unset; cursor: pointer; padding: 3px 12px; border-radius: 999px; border: 1px solid var(--border); color: var(--text-muted); font-size: 0.85em; }
-  .spans button:hover { background: var(--bg-hover); }
-  .spans button.on { background: var(--accent-soft, color-mix(in srgb, var(--accent) 16%, var(--bg))); border-color: transparent; color: var(--text); font-weight: 600; }
-  .spans button:focus-visible, .tick:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .spans { padding: 4px 14px 8px; }
+  .tick:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
   .free { padding: 6px 8px; color: var(--text-faint); font-size: 0.9em; }
   li.task { display: flex; align-items: center; gap: 2px; }
   .tick { all: unset; box-sizing: border-box; cursor: pointer; flex: none; width: 16px; height: 16px; margin-left: 6px; border: 1.5px solid var(--text-muted); border-radius: 4px; }

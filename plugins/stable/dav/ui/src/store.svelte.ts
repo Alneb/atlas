@@ -6,7 +6,6 @@ import { addDays, addMonths, agendaRange, agendaStep, call, evEnd, evStart, hour
 
 export type View = "day" | "week" | "workweek" | "month" | "agenda" | "year";
 export type Scope = "this" | "following" | "all";
-export interface Toast { id: number; text: string; kind?: "error" | "success"; undo?: () => Promise<void>; action?: { label: string; run: () => unknown } }
 /** An event that moved since its note said (the engine's `moved`): its linked tasks' ⏳ may follow. */
 export interface Moved { note: string; uid: string; title: string; from: string; to: string; links: string[] }
 /** What the editor or a drag changes (engine edit.rs `Change`). */
@@ -38,7 +37,6 @@ export class Cal {
   last = $state<string | null>(stored("last"));
   hidden = $state<string[]>([]);
   colors = $state<Record<string, string>>({});
-  toasts = $state<Toast[]>([]);
   results = $state<Ev[] | null>(null);
   query = $state("");
   now = $state(new Date());
@@ -377,12 +375,11 @@ export class Cal {
     } catch (e) { this.toast(`Not exported: ${(e as Error).message}`, "error"); }
   }
 
-  toast(text: string, kind?: Toast["kind"], undo?: () => Promise<void>, action?: Toast["action"]) {
-    const id = Date.now() + Math.random();
-    this.toasts = [...this.toasts.slice(-2), { id, text, kind, undo, action }];
-    setTimeout(() => this.dismiss(id), undo || action ? 9000 : kind === "error" ? 12000 : 4000);
+  /** The app's own notice; one with a button is not kept in the Inbox, where an old Undo would only stand in the way. */
+  toast(text: string, kind?: "error" | "success", undo?: () => Promise<void>, action?: { label: string; run: () => unknown }) {
+    const act = undo ? { label: "Undo", run: () => void undo() } : action && { label: action.label, run: () => void action.run() };
+    this.atlas.toast(text, undefined, kind ?? "info", { ...act, passing: kind !== "error" });
   }
-  dismiss(id: number) { this.toasts = this.toasts.filter((t) => t.id !== id); }
 
   private undoer(id: number | undefined, what: string) {
     if (id === undefined) return undefined;

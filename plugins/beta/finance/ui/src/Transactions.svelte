@@ -52,7 +52,7 @@
   <section class="main">
     <div class="bar">
       <input class="search" bind:this={search} bind:value={query} placeholder="Search payee, account, bank text · #guess · >100 · 2025-03 · !" aria-label="Search transactions" />
-      <div class="seg" role="radiogroup" aria-label="Kind">
+      <div class="atlas-seg" role="radiogroup" aria-label="Kind">
         {#each KINDS as [k, name] (k)}<button role="radio" aria-checked={only === k} class:on={only === k} onclick={() => (only = k)}>{name}</button>{/each}
       </div>
       <button class="atlas-btn primary" onclick={() => (open = "new")} title="n">New…</button>
@@ -98,12 +98,6 @@
   .bar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
   .search { flex: 1; min-width: 220px; font: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--border-strong); border-radius: var(--radius); padding: 8px 10px; }
   .search:focus-visible { outline: 2px solid var(--accent); outline-offset: -1px; }
-  .seg { display: flex; border: 1px solid var(--border-strong); border-radius: var(--radius); overflow: hidden; }
-  .seg button { all: unset; cursor: pointer; padding: 6px 10px; font-size: 0.9em; color: var(--text-muted); }
-  .seg button + button { border-left: 1px solid var(--border); }
-  .seg button:hover { background: var(--bg-hover); color: var(--text); }
-  .seg button.on { background: var(--accent-soft); color: var(--accent-strong); font-weight: 600; }
-  .seg button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
   .count { margin: 10px 0 6px; color: var(--text-muted); font-size: 0.88em; display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
   .count b { color: var(--text); font-variant-numeric: tabular-nums; }
   .link { all: unset; cursor: pointer; color: var(--accent); }

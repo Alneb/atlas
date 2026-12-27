@@ -1,0 +1,103 @@
+//! Atlas's own sync end to end: a server core behind its password sign-in and two devices' folders, each round over HTTP
+//! as the app makes it. What a round decides, and that it loses nothing when cut off, is tested in `sync_plan.rs` and
+//! `sync_round.rs`; here, that the pieces fit.
+#![allow(clippy::disallowed_methods)] // a test writes its fixtures directly
+use atlas_core::auth::{hash_password, Auth, AuthMode, ServerSettings};
+use atlas_core::mirror_guard::{Bytes, Remote};
+use atlas_core::server::{serve_on, Listen};
+use atlas_core::service_signin::{keep, Cookie};
+use atlas_core::sync_disk::{Folder, Here};
+use atlas_core::sync_net::{Server, PIECE};
+use atlas_core::sync_round::{round, Report};
+use std::path::{Path, PathBuf};
+use std::sync::Arc;
+
+struct Device {
+    vault: PathBuf,
+    link: Arc<Remote>,
+}
+
+impl Device {
+    async fn sync(&self) -> Report {
+        let (vault, link) = (self.vault.clone(), self.link.clone());
+        tokio::task::spawn_blocking(move || {
+            let near = Here { folder: Folder::of(&vault), device: link.holder.clone() };
+            let mut synced = near.folder.synced();
+            let far = Server { link: &link, root: &vault };
+            let r = round(&near, &far, &mut synced, false, |p| near.folder.may_touch(p)).unwrap();
+            near.folder.tidy(&synced).unwrap();
+            assert!(r.failed.is_empty(), "{r:?}");
+            r
+        })
+        .await
+        .unwrap()
+    }
+    fn write(&self, rel: &str, bytes: &[u8]) {
+        put(&self.vault, rel, bytes);
+    }
+}
+
+fn put(root: &Path, rel: &str, bytes: &[u8]) {
+    std::fs::create_dir_all(root.join(rel).parent().unwrap()).unwrap();
+    std::fs::write(root.join(rel), bytes).unwrap();
+}
+
+fn read(root: &Path, rel: &str) -> Option<Vec<u8>> {
+    std::fs::read(root.join(rel)).ok()
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn two_devices_and_a_server_have_the_same_files() {
+    let (server, laptop, phone, keys, secrets) = (tempfile::tempdir().unwrap(), tempfile::tempdir().unwrap(), tempfile::tempdir().unwrap(), tempfile::tempdir().unwrap(), tempfile::tempdir().unwrap());
+    let settings = ServerSettings { auth: AuthMode::Password, password_hash: Some(hash_password("a long password").unwrap()), ..Default::default() };
+    let srv = serve_on(server.path().to_path_buf(), Listen::Server { addr: "127.0.0.1:0".parse().unwrap(), auth: Box::new(Auth::new(settings, keys.path().join("server.json"))) }).await.unwrap();
+    let base = format!("http://127.0.0.1:{}", srv.port());
+    let http = reqwest::Client::builder().redirect(reqwest::redirect::Policy::none()).build().unwrap();
+    let ok = http.post(format!("{base}/login")).header("origin", &base).form(&[("password", "a long password"), ("next", "/")]).send().await.unwrap();
+    let session = ok.headers()["set-cookie"].to_str().unwrap().split(';').next().unwrap().to_string();
+    let (name, value) = session.split_once('=').unwrap();
+    let device = |id: &str, vault: &Path| {
+        let store = atlas_core::secrets::Store::in_dir(secrets.path(), vault);
+        keep(&store, "127.0.0.1", vec![Cookie { name: name.into(), value: value.into(), domain: "127.0.0.1".into(), host_only: true, path: "/".into(), secure: false, expires: None }]).unwrap();
+        Device { vault: vault.to_path_buf(), link: Arc::new(Remote { mirror: format!("{base}/"), holder: id.into(), store, bytes: Bytes::Mirror }) }
+    };
+    let (a, b) = (device("laptop", laptop.path()), device("phone", phone.path()));
+
+    // a file of several pieces, one of a whole number of them, an empty one; and one that never travels
+    let film: Vec<u8> = (0..PIECE * 2 + 12345).map(|i| (i * 31 % 251) as u8).collect();
+    a.write("media/film.mkv", &film);
+    a.write("media/even.bin", &film[..PIECE]);
+    a.write("empty.md", b"");
+    a.write("log.md", b"one\n");
+    a.write("code/.env", b"TOKEN=1\n");
+    a.sync().await;
+    b.sync().await;
+    for (rel, bytes) in [("media/film.mkv", &film[..]), ("media/even.bin", &film[..PIECE]), ("empty.md", b""), ("log.md", b"one\n")] {
+        assert!(read(server.path(), rel).as_deref() == Some(bytes), "{rel} on the server");
+        assert!(read(&b.vault, rel).as_deref() == Some(bytes), "{rel} on the phone");
+    }
+    assert!(read(server.path(), "code/.env").is_none() && read(&b.vault, "code/.env").is_none());
+
+    // another program changes one file and deletes another, with no Atlas running
+    b.write("log.md", b"one\ntwo\n");
+    std::fs::remove_file(b.vault.join("empty.md")).unwrap();
+    let r = b.sync().await;
+    assert_eq!((r.sent, r.deleted, r.later), (1, 1, 0), "{r:?}");
+    let r = a.sync().await;
+    assert_eq!((r.brought, r.deleted), (1, 1), "{r:?}");
+    assert_eq!(read(&a.vault, "log.md").as_deref(), Some(&b"one\ntwo\n"[..]));
+    assert!(read(&a.vault, "empty.md").is_none());
+    let trashed = |root: &Path| std::fs::read_dir(root.join(".atlas/trash")).map_or(0, |d| d.count());
+    assert_eq!((trashed(server.path()), trashed(&a.vault)), (1, 1), "deleted into the trash, on the server too");
+
+    // both change one file: the second to sync keeps its version beside the server's
+    a.write("log.md", b"one, on the laptop\n");
+    b.write("log.md", b"one, on the phone\n");
+    a.sync().await;
+    assert_eq!(b.sync().await.clashes, ["log.md"]);
+    assert_eq!(read(&b.vault, "log.md").as_deref(), Some(&b"one, on the laptop\n"[..]));
+    let left = atlas_core::sync_merge::left_copies(&b.vault, Some("log.md"));
+    assert_eq!(left.len(), 1);
+    assert_eq!(read(&b.vault, &left[0].path).as_deref(), Some(&b"one, on the phone\n"[..]));
+    drop(srv);
+}

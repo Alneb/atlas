@@ -15,7 +15,6 @@
   const t = $derived(mail.open);
   let openIds = $state<number[]>([]);
   let remoteOk = $state<number[]>([]);
-  let menu = $state(false);
   let lastThread = -1;
 
   // which cards start open: the newest, the unread, the drafts
@@ -39,7 +38,25 @@
     });
     return () => { clearTimeout(timer); off(); };
   });
-  let linkMenu = $state(false);
+  const linkMenu = (e: MouseEvent) => mail.atlas.shell.popMenu(e, [
+    { label: "To a note or a mail…", icon: "file-text", run: () => void mail.linkToNote() },
+    { label: "To an event…", icon: "calendar", run: () => void mail.linkToEvent() },
+    { label: "Copy the link to paste", icon: "copy", run: () => void mail.copyLink() },
+  ]);
+  function moreMenu(e: MouseEvent) {
+    if (!t) return;
+    const saved = t.saved;
+    mail.atlas.shell.popMenu(e, [
+      ...(saved ? [{ label: "Open the note", icon: "file-text", run: () => mail.atlas.open(saved, undefined, { beside: true }) }] : []),
+      { label: "Make a task", icon: "check", run: () => { mail.atlas.capture(`- [ ] ${t.subject} (mail from ${who(t.messages.at(-1)?.from[0], own)})`); mail.toast("Added a task to today's log"); } },
+      null,
+      { label: "Mark important", run: () => mail.importance(true) },
+      { label: "Not important…", run: () => mail.importance(false) },
+      ...(unsub ? [{ label: "Unsubscribe", run: () => unsubscribe() }] : []),
+      null,
+      { label: "Expand all", hint: ";", run: () => expandAll(true) },
+    ]);
+  }
   const title = (p: string) => p.split("/").pop()?.replace(/\.md$/i, "") ?? p;
 
   // ----- find in the conversation (Ctrl+F): every message opened, the matches marked in their frames
@@ -151,40 +168,19 @@
   {:else if t}
     <header class="top">
       <div class="tools" role="toolbar" aria-label="Conversation actions">
-        {#if narrow}<button class="tool" onclick={onback} title="Back to the list (u)"><Icon name="back" /></button>{/if}
-        <button class="tool" onclick={() => mail.archive()} title="Archive (e)"><Icon name="archive" /></button>
-        <button class="tool" onclick={() => mail.trash()} title={role === "trash" ? "Delete for good" : "Delete (#)"}><Icon name="trash" /></button>
-        <button class="tool" onclick={() => mail.spam()} title={role === "junk" ? "Not spam" : "Spam (!)"}><Icon name="spam" /></button>
+        {#if narrow}<button class="icon-btn" onclick={onback} title="Back to the list (u)"><Icon name="back" /></button>{/if}
+        <button class="icon-btn" onclick={() => mail.archive()} title="Archive (e)"><Icon name="archive" /></button>
+        <button class="icon-btn" onclick={() => mail.trash()} title={role === "trash" ? "Delete for good" : "Delete (#)"}><Icon name="trash" /></button>
+        <button class="icon-btn" onclick={() => mail.spam()} title={role === "junk" ? "Not spam" : "Spam (!)"}><Icon name="spam" /></button>
         <span class="sep"></span>
-        <button class="tool" onclick={() => mail.toggleRead()} title="Mark unread (⇧U)"><Icon name="unread" /></button>
-        <button class="tool" onclick={() => onpick("snooze")} title="Snooze (h)"><Icon name="clock" /></button>
-        <button class="tool" onclick={() => onpick("move")} title="Move to (v)"><Icon name="folder" /></button>
-        <button class="tool" onclick={() => onpick("label")} title="Label (l)"><Icon name="label" /></button>
+        <button class="icon-btn" onclick={() => mail.toggleRead()} title="Mark unread (⇧U)"><Icon name="unread" /></button>
+        <button class="icon-btn" onclick={() => onpick("snooze")} title="Snooze (h)"><Icon name="clock" /></button>
+        <button class="icon-btn" onclick={() => onpick("move")} title="Move to (v)"><Icon name="folder" /></button>
+        <button class="icon-btn" onclick={() => onpick("label")} title="Label (l)"><Icon name="label" /></button>
         <span class="grow"></span>
-        <button class="tool" onclick={() => mail.saveNote()} title={t.saved ? `Saved as ${t.saved} — save again to add new messages` : "Save as note (⇧N)"} class:on={!!t.saved}><Icon name="note" /></button>
-        <div class="menu-wrap">
-          <button class="tool labelled" onclick={() => (linkMenu = !linkMenu)} aria-expanded={linkMenu} title="Link this conversation to a note or an event"><Icon name="link" /><span>Link</span></button>
-          {#if linkMenu}
-            <div class="menu" role="menu" tabindex="-1" onmouseleave={() => (linkMenu = false)}>
-              <button role="menuitem" onclick={() => { linkMenu = false; void mail.linkToNote(); }}><Icon name="note" size={14} /> To a note or a mail…</button>
-              <button role="menuitem" onclick={() => { linkMenu = false; void mail.linkToEvent(); }}><Icon name="calendar" size={14} /> To an event…</button>
-              <button role="menuitem" onclick={() => { linkMenu = false; void mail.copyLink(); }}><Icon name="attach" size={14} /> Copy the link to paste</button>
-            </div>
-          {/if}
-        </div>
-        <div class="menu-wrap">
-          <button class="tool" onclick={() => (menu = !menu)} aria-expanded={menu} title="More"><Icon name="more" /></button>
-          {#if menu}
-            <div class="menu" role="menu" tabindex="-1" onmouseleave={() => (menu = false)}>
-              {#if t.saved}<button role="menuitem" onclick={() => { menu = false; mail.atlas.open(t.saved!, undefined, { beside: true }); }}>Open the note</button>{/if}
-              <button role="menuitem" onclick={() => { menu = false; mail.importance(true); }}>Mark important</button>
-              <button role="menuitem" onclick={() => { menu = false; mail.importance(false); }}>Not important…</button>
-              {#if unsub}<button role="menuitem" onclick={() => { menu = false; unsubscribe(); }}>Unsubscribe</button>{/if}
-              <button role="menuitem" onclick={() => { menu = false; mail.atlas.capture(`- [ ] ${t.subject} (mail from ${who(t.messages.at(-1)?.from[0], own)})`); mail.toast("Added a task to today's log"); }}>Make a task</button>
-              <button role="menuitem" onclick={() => { menu = false; expandAll(true); }}>Expand all (;)</button>
-            </div>
-          {/if}
-        </div>
+        <button class="icon-btn" onclick={() => mail.saveNote()} title={t.saved ? `Saved as ${t.saved} — save again to add new messages` : "Save as note (⇧N)"} class:on={!!t.saved}><Icon name="note" /></button>
+        <button class="atlas-btn labelled" onclick={linkMenu} aria-haspopup="menu" title="Link this conversation to a note or an event"><Icon name="link" /><span>Link</span></button>
+        <button class="icon-btn" onclick={moreMenu} aria-haspopup="menu" title="More"><Icon name="more" /></button>
       </div>
       <h2 class="subject">{t.subject || "(no subject)"}
         <button class="star" class:on={starred} onclick={() => mail.toggleStar()} title={starred ? "Unstar (s)" : "Star (s)"} aria-pressed={starred}><Icon name="star" size={18} filled={starred} /></button>
@@ -210,9 +206,9 @@
           <input bind:this={findInput} bind:value={findText} placeholder="Find in this conversation" aria-label="Find in this conversation"
             oninput={() => { clearTimeout(findTimer); findTimer = setTimeout(search, 150); }} onkeydown={findKey} />
           <span class="faint count">{findText.trim() ? (found ? `${foundAt} of ${found}` : "No match") : ""}</span>
-          <button class="tool" onclick={() => go(-1)} disabled={!found} title="Previous (⇧Enter)"><Icon name="up" size={14} /></button>
-          <button class="tool" onclick={() => go(1)} disabled={!found} title="Next (Enter)"><Icon name="down" size={14} /></button>
-          <button class="tool" onclick={closeFind} title="Close (Esc)"><Icon name="x" size={14} /></button>
+          <button class="icon-btn" onclick={() => go(-1)} disabled={!found} title="Previous (⇧Enter)"><Icon name="up" size={14} /></button>
+          <button class="icon-btn" onclick={() => go(1)} disabled={!found} title="Next (Enter)"><Icon name="down" size={14} /></button>
+          <button class="icon-btn" onclick={closeFind} title="Close (Esc)"><Icon name="x" size={14} /></button>
         </div>
       {/if}
     </header>
@@ -239,11 +235,11 @@
                 <span class="acts">
                 {#if m.draft}<button class="atlas-btn" onclick={() => mail.editDraft(m.id)}>Edit the draft</button>
                 {:else}
-                  <button class="mini" onclick={() => mail.reply("reply", m.id)} title="Reply (r)"><Icon name="reply" size={15} /></button>
-                  <button class="mini" onclick={() => mail.reply("all", m.id)} title="Reply all (a)"><Icon name="replyall" size={15} /></button>
-                  <button class="mini" onclick={() => mail.reply("forward", m.id)} title="Forward (f)"><Icon name="forward" size={15} /></button>
+                  <button class="icon-btn" onclick={() => mail.reply("reply", m.id)} title="Reply (r)"><Icon name="reply" size={15} /></button>
+                  <button class="icon-btn" onclick={() => mail.reply("all", m.id)} title="Reply all (a)"><Icon name="replyall" size={15} /></button>
+                  <button class="icon-btn" onclick={() => mail.reply("forward", m.id)} title="Forward (f)"><Icon name="forward" size={15} /></button>
                 {/if}
-                <button class="mini" onclick={() => mail.trashMessage(m.id)} title={m.draft ? "Delete this draft" : "Delete this message only"}><Icon name="trash" size={15} /></button>
+                <button class="icon-btn" onclick={() => mail.trashMessage(m.id)} title={m.draft ? "Delete this draft" : "Delete this message only"}><Icon name="trash" size={15} /></button>
                 </span>
               </div>
               {#if m.error}
@@ -270,7 +266,7 @@
                     {#each m.body.attachments as a (a.part)}
                       <div class="file">
                         <button class="fopen" onclick={() => openFile(m, a)} title="Open in Atlas"><Icon name={icon(a.mime)} /><span class="fname">{a.name}</span><span class="faint">{size(a.size)}</span></button>
-                        <button class="mini" onclick={() => saveFile(m, a)} title="Save into the vault…"><Icon name="save" size={14} /></button>
+                        <button class="icon-btn" onclick={() => saveFile(m, a)} title="Save into the vault…"><Icon name="save" size={14} /></button>
                       </div>
                     {/each}
                   </div>
@@ -309,10 +305,7 @@
   .reader { height: 100%; overflow-y: auto; display: flex; flex-direction: column; box-sizing: border-box; }
   .top { position: sticky; top: 0; z-index: 2; background: var(--bg); padding: 8px 20px 10px; border-bottom: 1px solid var(--border); display: grid; gap: 6px; }
   .tools { display: flex; align-items: center; gap: 2px; margin-left: -6px; }
-  .tool { all: unset; cursor: pointer; padding: 6px; border-radius: var(--radius-sm); color: var(--text-muted); min-width: 24px; min-height: 24px; display: grid; place-items: center; }
-  .tool:hover { background: var(--bg-hover); color: var(--text); }
-  .tool.on { color: var(--accent); }
-  .tool:focus-visible, .head:focus-visible, .mini:focus-visible, .fopen:focus-visible, .star:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+  .head:focus-visible, .fopen:focus-visible, .star:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
   .sep { width: 1px; height: 18px; background: var(--border-strong); margin: 0 4px; }
   .grow { flex: 1; }
   .subject { margin: 0; font-size: 1.32em; line-height: 1.3; font-weight: 600; color: var(--heading); display: flex; gap: 8px; align-items: flex-start; overflow-wrap: anywhere; }
@@ -326,19 +319,13 @@
   .find { display: flex; align-items: center; gap: 4px; padding: 3px 4px 3px 10px; border: 1px solid var(--border-strong); border-radius: var(--radius); background: var(--bg-alt); color: var(--text-muted); }
   .find input { all: unset; flex: 1; min-width: 0; padding: 4px 4px; color: var(--text); }
   .find .count { font-size: 0.85em; white-space: nowrap; }
-  .find .tool:disabled { opacity: 0.4; cursor: default; }
-  .menu-wrap { position: relative; }
-  .tool.labelled { display: inline-flex; gap: 5px; padding: 5px 9px; border: 1px solid var(--border); color: var(--text); }
-  .tool.labelled span { font-size: 0.88em; }
+  .find .icon-btn:disabled { opacity: 0.4; cursor: default; }
+  .labelled { display: inline-flex; align-items: center; gap: 5px; }
   .linked { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 6px; font-size: 0.86em; }
   .linked .faint { display: inline-flex; gap: 4px; align-items: center; }
   .lchip { all: unset; cursor: pointer; display: inline-flex; gap: 5px; align-items: center; padding: 2px 9px; border-radius: 999px; border: 1px solid var(--border); color: var(--text); max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .lchip:hover { background: var(--bg-hover); }
   .lchip.event { border-color: color-mix(in srgb, var(--accent) 50%, var(--border)); }
-  .menu { position: absolute; right: 0; top: 100%; z-index: 5; min-width: 200px; background: var(--bg-elev); border: 1px solid var(--border-strong); border-radius: var(--radius); box-shadow: var(--shadow-md, var(--shadow-sm)); padding: 4px; display: grid; }
-  .menu button { all: unset; cursor: pointer; padding: 7px 10px; border-radius: var(--radius-sm); }
-  .menu button:hover { background: var(--bg-hover); }
-  .menu button { display: flex; align-items: center; gap: 8px; }
   .cards { padding: 12px 16px; display: grid; gap: 8px; }
   .card { border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg-alt); overflow: hidden; }
   .card.open { background: var(--bg); box-shadow: var(--shadow-sm); }
@@ -355,8 +342,6 @@
   /* a message's buttons stay one group (Delete beside Edit the draft), the row wrapping before them, never inside */
   .acts { display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0; margin-left: auto; }
   .to { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; font-size: 0.86em; color: var(--text-muted); }
-  .mini { all: unset; cursor: pointer; padding: 5px; border-radius: var(--radius-sm); color: var(--text-muted); display: grid; place-items: center; min-width: 24px; min-height: 24px; }
-  .mini:hover { background: var(--bg-hover); color: var(--text); }
   .remote { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; padding: 7px 10px; border-radius: var(--radius-sm); background: var(--bg-hover); font-size: 0.86em; color: var(--text-muted); }
   .fwd { border-left: 3px solid var(--border-strong); padding-left: 12px; display: grid; gap: 6px; }
   .fwdhead { font-size: 0.86em; color: var(--text-muted); }

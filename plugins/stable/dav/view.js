@@ -157,68 +157,61 @@ var ke = class {
 	set colors(e) {
 		Q(this.#p, e, !0);
 	}
-	#m = C(P([]));
-	get toasts() {
+	#m = C(null);
+	get results() {
 		return I(this.#m);
 	}
-	set toasts(e) {
+	set results(e) {
 		Q(this.#m, e, !0);
 	}
-	#h = C(null);
-	get results() {
+	#h = C("");
+	get query() {
 		return I(this.#h);
 	}
-	set results(e) {
+	set query(e) {
 		Q(this.#h, e, !0);
 	}
-	#g = C("");
-	get query() {
+	#g = C(P(/* @__PURE__ */ new Date()));
+	get now() {
 		return I(this.#g);
 	}
-	set query(e) {
+	set now(e) {
 		Q(this.#g, e, !0);
 	}
-	#_ = C(P(/* @__PURE__ */ new Date()));
-	get now() {
+	#_ = C(P([]));
+	get tasks() {
 		return I(this.#_);
 	}
-	set now(e) {
+	set tasks(e) {
 		Q(this.#_, e, !0);
 	}
-	#v = C(P([]));
-	get tasks() {
+	#v = C(P({}));
+	get dayPaths() {
 		return I(this.#v);
 	}
-	set tasks(e) {
+	set dayPaths(e) {
 		Q(this.#v, e, !0);
 	}
-	#y = C(P({}));
-	get dayPaths() {
+	#y = C(P([]));
+	get daySlots() {
 		return I(this.#y);
 	}
-	set dayPaths(e) {
+	set daySlots(e) {
 		Q(this.#y, e, !0);
 	}
-	#b = C(P([]));
-	get daySlots() {
+	#b = C(null);
+	get placing() {
 		return I(this.#b);
 	}
-	set daySlots(e) {
+	set placing(e) {
 		Q(this.#b, e, !0);
 	}
-	#x = C(null);
-	get placing() {
+	#x = C(!1);
+	get narrow() {
 		return I(this.#x);
 	}
-	set placing(e) {
-		Q(this.#x, e, !0);
-	}
-	#S = C(!1);
-	get narrow() {
-		return I(this.#S);
-	}
 	set narrow(e) {
-		Q(this.#S, e, !0);
+		Q(this.#x, e, !0);
 	}
 	seq = 0;
 	timer;
@@ -598,17 +591,17 @@ var ke = class {
 		}
 	}
 	toast(e, t, n, r) {
-		let i = Date.now() + Math.random();
-		this.toasts = [...this.toasts.slice(-2), {
-			id: i,
-			text: e,
-			kind: t,
-			undo: n,
-			action: r
-		}], setTimeout(() => this.dismiss(i), n || r ? 9e3 : t === "error" ? 12e3 : 4e3);
-	}
-	dismiss(e) {
-		this.toasts = this.toasts.filter((t) => t.id !== e);
+		let i = n ? {
+			label: "Undo",
+			run: () => void n()
+		} : r && {
+			label: r.label,
+			run: () => void r.run()
+		};
+		this.atlas.toast(e, void 0, t ?? "info", {
+			...i,
+			passing: t !== "error"
+		});
 	}
 	undoer(e, t) {
 		if (e !== void 0) return async () => {
@@ -786,9 +779,9 @@ var ke = class {
 			end: g(n)
 		};
 	}
-}, Pe = M("<span class=\"h svelte-1jq00cd\"> </span>"), Fe = M("<button> </button>"), Ie = M("<button class=\"link svelte-1jq00cd\">Set it up…</button>"), Le = M("<h3 class=\"svelte-1jq00cd\">Calendars</h3> <ul class=\"svelte-1jq00cd\"><li class=\"none svelte-1jq00cd\"> <!></li></ul>", 1), Re = M("<span class=\"err svelte-1jq00cd\">!</span>"), ze = M("<button class=\"tool hadd svelte-1jq00cd\" title=\"New calendar (a .ics file in the vault)\"><!></button>"), Be = M("<input class=\"newcal svelte-1jq00cd\" placeholder=\"Calendar name, Enter\"/>"), Ve = he("<svg viewBox=\"0 0 12 12\" width=\"10\" height=\"10\" aria-hidden=\"true\"><path d=\"M2.5 6.5l2.2 2.2L9.5 3.8\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path></svg>"), He = M("<span class=\"ro svelte-1jq00cd\" title=\"A subscription: read-only\"><!></span>"), Ue = M("<span class=\"ro svelte-1jq00cd\" title=\"Read-only\">ro</span>"), We = M("<button class=\"pc svelte-1jq00cd\" role=\"option\"></button>"), Ge = M("<div class=\"palette svelte-1jq00cd\" role=\"listbox\" aria-label=\"Colours\"></div>"), Ke = M("<li class=\"svelte-1jq00cd\"><button class=\"cal svelte-1jq00cd\" role=\"checkbox\"><span><!></span> <span class=\"name svelte-1jq00cd\"> </span> <!> <!></button> <button class=\"tool small svelte-1jq00cd\" title=\"Export as a .ics file (exports/calendars/ in the vault), for another calendar app\"><!></button> <button class=\"tool small svelte-1jq00cd\" title=\"Colour\"><span class=\"swatch svelte-1jq00cd\"></span></button> <!></li>"), qe = M("<li class=\"none svelte-1jq00cd\"> </li>"), Je = M("<h3 class=\"svelte-1jq00cd\"> <!><!></h3> <!> <ul class=\"svelte-1jq00cd\"></ul>", 1), Ye = M("<li class=\"svelte-1jq00cd\"><button class=\"cal svelte-1jq00cd\" role=\"checkbox\" title=\"The timed lines of your day notes (- 10:00–11:00 Seminar) as events; a click opens the note there. The note button on each day opens or makes that day's note.\"><span><!></span> <span class=\"name svelte-1jq00cd\">Daily notes</span></button></li>"), Xe = M("<li class=\"svelte-1jq00cd\"><button class=\"cal svelte-1jq00cd\" role=\"checkbox\" title=\"Event notes (event:, or type: event with date: and start: / end:) and notes marked important: true with due: / event:\"><span><!></span> <span class=\"name svelte-1jq00cd\">Event notes</span></button></li>"), Ze = M("<input class=\"newcal svelte-1jq00cd\" placeholder=\"New calendar's name, Enter\" aria-label=\"New calendar's name\"/>"), Qe = M("<button class=\"link add svelte-1jq00cd\" title=\"A calendar kept in the vault (calendars/&lt;name>.ics), readable by any calendar app\"><!>New calendar</button>"), $e = M("<div class=\"side svelte-1jq00cd\"><button class=\"create atlas-btn primary svelte-1jq00cd\"><!>Create</button> <div class=\"mini svelte-1jq00cd\" aria-label=\"Pick a day\"><div class=\"mhead svelte-1jq00cd\"><span class=\"mtitle svelte-1jq00cd\"> </span> <button class=\"tool svelte-1jq00cd\" aria-label=\"Previous month\"><!></button> <button class=\"tool svelte-1jq00cd\" aria-label=\"Next month\"><!></button></div> <div class=\"mgrid svelte-1jq00cd\"><!> <!></div></div> <!> <!> <h3 class=\"svelte-1jq00cd\">In the vault</h3> <ul class=\"svelte-1jq00cd\"><li class=\"svelte-1jq00cd\"><button class=\"cal svelte-1jq00cd\" role=\"checkbox\" title=\"Open tasks with a 📅 or ⏳ date and notes with due:, on their day (click one to time-block it)\"><span><!></span> <span class=\"name svelte-1jq00cd\">Tasks &amp; deadlines</span></button></li> <!> <!></ul> <!> <button class=\"link add svelte-1jq00cd\"><!>Connect an account or subscribe…</button></div>"), et = {
+}, Pe = M("<span class=\"h svelte-1jq00cd\"> </span>"), Fe = M("<button> </button>"), Ie = M("<button class=\"link svelte-1jq00cd\">Set it up…</button>"), Le = M("<h3 class=\"svelte-1jq00cd\">Calendars</h3> <ul class=\"svelte-1jq00cd\"><li class=\"none svelte-1jq00cd\"> <!></li></ul>", 1), Re = M("<span class=\"err svelte-1jq00cd\">!</span>"), ze = M("<button class=\"icon-btn hadd svelte-1jq00cd\" title=\"New calendar (a .ics file in the vault)\"><!></button>"), Be = M("<input class=\"newcal svelte-1jq00cd\" placeholder=\"Calendar name, Enter\"/>"), Ve = he("<svg viewBox=\"0 0 12 12\" width=\"10\" height=\"10\" aria-hidden=\"true\"><path d=\"M2.5 6.5l2.2 2.2L9.5 3.8\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path></svg>"), He = M("<span class=\"ro svelte-1jq00cd\" title=\"A subscription: read-only\"><!></span>"), Ue = M("<span class=\"ro svelte-1jq00cd\" title=\"Read-only\">ro</span>"), We = M("<button class=\"pc svelte-1jq00cd\" role=\"option\"></button>"), Ge = M("<div class=\"palette svelte-1jq00cd\" role=\"listbox\" aria-label=\"Colours\"></div>"), Ke = M("<li class=\"svelte-1jq00cd\"><button class=\"cal svelte-1jq00cd\" role=\"checkbox\"><span><!></span> <span class=\"name svelte-1jq00cd\"> </span> <!> <!></button> <button class=\"icon-btn small-btn svelte-1jq00cd\" title=\"Export as a .ics file (exports/calendars/ in the vault), for another calendar app\"><!></button> <button class=\"icon-btn small-btn svelte-1jq00cd\" title=\"Colour\"><span class=\"swatch svelte-1jq00cd\"></span></button> <!></li>"), qe = M("<li class=\"none svelte-1jq00cd\"> </li>"), Je = M("<h3 class=\"svelte-1jq00cd\"> <!><!></h3> <!> <ul class=\"svelte-1jq00cd\"></ul>", 1), Ye = M("<li class=\"svelte-1jq00cd\"><button class=\"cal svelte-1jq00cd\" role=\"checkbox\" title=\"The timed lines of your day notes (- 10:00–11:00 Seminar) as events; a click opens the note there. The note button on each day opens or makes that day's note.\"><span><!></span> <span class=\"name svelte-1jq00cd\">Daily notes</span></button></li>"), Xe = M("<li class=\"svelte-1jq00cd\"><button class=\"cal svelte-1jq00cd\" role=\"checkbox\" title=\"Event notes (event:, or type: event with date: and start: / end:) and notes marked important: true with due: / event:\"><span><!></span> <span class=\"name svelte-1jq00cd\">Event notes</span></button></li>"), Ze = M("<input class=\"newcal svelte-1jq00cd\" placeholder=\"New calendar's name, Enter\" aria-label=\"New calendar's name\"/>"), Qe = M("<button class=\"link add svelte-1jq00cd\" title=\"A calendar kept in the vault (calendars/&lt;name>.ics), readable by any calendar app\"><!>New calendar</button>"), $e = M("<div class=\"side svelte-1jq00cd\"><button class=\"create atlas-btn primary svelte-1jq00cd\"><!>Create</button> <div class=\"mini svelte-1jq00cd\" aria-label=\"Pick a day\"><div class=\"mhead svelte-1jq00cd\"><span class=\"mtitle svelte-1jq00cd\"> </span> <button class=\"icon-btn\" aria-label=\"Previous month\"><!></button> <button class=\"icon-btn\" aria-label=\"Next month\"><!></button></div> <div class=\"mgrid svelte-1jq00cd\"><!> <!></div></div> <!> <!> <h3 class=\"svelte-1jq00cd\">In the vault</h3> <ul class=\"svelte-1jq00cd\"><li class=\"svelte-1jq00cd\"><button class=\"cal svelte-1jq00cd\" role=\"checkbox\" title=\"Open tasks with a 📅 or ⏳ date and notes with due:, on their day (click one to time-block it)\"><span><!></span> <span class=\"name svelte-1jq00cd\">Tasks &amp; deadlines</span></button></li> <!> <!></ul> <!> <button class=\"link add svelte-1jq00cd\"><!>Connect an account or subscribe…</button></div>"), et = {
 	hash: "svelte-1jq00cd",
-	code: ".side.svelte-1jq00cd {height:100%;overflow-y:auto;padding:12px 10px 24px;display:flex;flex-direction:column;gap:4px;box-sizing:border-box;}.create.svelte-1jq00cd {display:inline-flex;align-items:center;gap:6px;align-self:flex-start;margin:0 0 10px 4px;padding:7px 16px;}.mini.svelte-1jq00cd {padding:0 2px 10px;}.mhead.svelte-1jq00cd {display:flex;align-items:center;gap:2px;padding:0 0 4px 6px;}.mtitle.svelte-1jq00cd {flex:1;font-weight:600;font-size:0.9em;color:var(--heading);}.mgrid.svelte-1jq00cd {display:grid;grid-template-columns:repeat(7, 1fr);gap:1px;}.h.svelte-1jq00cd {font-size:0.68em;color:var(--text-faint);text-align:center;padding:2px 0;}.d.svelte-1jq00cd {all:unset;cursor:pointer;text-align:center;font-size:0.76em;line-height:24px;border-radius:999px;font-variant-numeric:tabular-nums;color:var(--text-muted);position:relative;}.d.svelte-1jq00cd:hover {background:var(--bg-hover);color:var(--text);}.d.other.svelte-1jq00cd {color:var(--text-faint);}.d.on.svelte-1jq00cd {background:var(--accent-soft);color:var(--accent-strong);border-radius:0;}.d.busy.svelte-1jq00cd::after {content:\"\";position:absolute;left:50%;bottom:2px;width:3px;height:3px;border-radius:50%;background:currentColor;transform:translateX(-50%);opacity:0.6;}.d.today.svelte-1jq00cd {background:var(--accent);color:var(--accent-fg);font-weight:700;border-radius:999px;}.d.svelte-1jq00cd:focus-visible, .cal.svelte-1jq00cd:focus-visible, .tool.svelte-1jq00cd:focus-visible, .pc.svelte-1jq00cd:focus-visible, .link.svelte-1jq00cd:focus-visible {outline:2px solid var(--accent);outline-offset:-1px;}h3.svelte-1jq00cd {margin:10px 6px 2px;font-size:0.72em;text-transform:uppercase;letter-spacing:0.06em;color:var(--text-faint);font-weight:600;}ul.svelte-1jq00cd {list-style:none;margin:0;padding:0;display:grid;gap:1px;}li.svelte-1jq00cd {position:relative;display:flex;align-items:center;}.cal.svelte-1jq00cd {all:unset;flex:1;min-width:0;cursor:pointer;display:flex;align-items:center;gap:9px;padding:5px 6px;border-radius:var(--radius-sm);color:var(--text);font-size:0.9em;}.cal.svelte-1jq00cd:hover {background:var(--bg-hover);}.box.svelte-1jq00cd {width:14px;height:14px;border-radius:4px;background:var(--c);border:2px solid var(--c);box-sizing:border-box;display:grid;place-items:center;color:#fff;flex:none;}.box.off.svelte-1jq00cd {background:transparent;}.name.svelte-1jq00cd {flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}.err.svelte-1jq00cd {color:var(--red);font-weight:700;}.ro.svelte-1jq00cd {color:var(--text-faint);font-size:0.75em;}.tool.svelte-1jq00cd {all:unset;cursor:pointer;padding:5px;border-radius:var(--radius-sm);color:var(--text-muted);display:grid;place-items:center;min-width:24px;min-height:24px;box-sizing:border-box;}.tool.svelte-1jq00cd:hover {background:var(--bg-hover);color:var(--text);}.small.svelte-1jq00cd {opacity:0;}li.svelte-1jq00cd:hover .small:where(.svelte-1jq00cd), .small.svelte-1jq00cd:focus-visible {opacity:1;}.swatch.svelte-1jq00cd {width:10px;height:10px;border-radius:50%;background:var(--c);}.palette.svelte-1jq00cd {position:absolute;right:0;top:100%;z-index:20;display:grid;grid-template-columns:repeat(6, 22px);gap:6px;padding:8px;background:var(--bg-elev);border:1px solid var(--border-strong);border-radius:var(--radius);box-shadow:var(--shadow-md, 0 8px 24px rgba(0,0,0,.25));}.pc.svelte-1jq00cd {all:unset;cursor:pointer;width:22px;height:22px;border-radius:50%;background:var(--c);}.pc[aria-selected=\"true\"].svelte-1jq00cd {box-shadow:0 0 0 2px var(--bg-elev), 0 0 0 4px var(--c);}.none.svelte-1jq00cd {color:var(--text-faint);font-size:0.85em;padding:4px 6px;gap:6px;flex-wrap:wrap;}.link.svelte-1jq00cd {all:unset;cursor:pointer;color:var(--accent);font-size:0.85em;display:inline-flex;align-items:center;gap:4px;}.add.svelte-1jq00cd {margin:10px 6px 0;}h3.svelte-1jq00cd {display:flex;align-items:center;gap:4px;}.hadd.svelte-1jq00cd {margin-left:auto;min-width:20px;min-height:20px;padding:2px;text-transform:none;}.newcal.svelte-1jq00cd {margin:2px 6px 4px;padding:4px 8px;font:inherit;font-size:0.88em;background:var(--bg);color:var(--text);border:1px solid var(--accent);border-radius:var(--radius-sm);outline:none;}"
+	code: ".side.svelte-1jq00cd {height:100%;overflow-y:auto;padding:12px 10px 24px;display:flex;flex-direction:column;gap:4px;box-sizing:border-box;}.create.svelte-1jq00cd {display:inline-flex;align-items:center;gap:6px;align-self:flex-start;margin:0 0 10px 4px;padding:7px 16px;}.mini.svelte-1jq00cd {padding:0 2px 10px;}.mhead.svelte-1jq00cd {display:flex;align-items:center;gap:2px;padding:0 0 4px 6px;}.mtitle.svelte-1jq00cd {flex:1;font-weight:600;font-size:0.9em;color:var(--heading);}.mgrid.svelte-1jq00cd {display:grid;grid-template-columns:repeat(7, 1fr);gap:1px;}.h.svelte-1jq00cd {font-size:0.68em;color:var(--text-faint);text-align:center;padding:2px 0;}.d.svelte-1jq00cd {all:unset;cursor:pointer;text-align:center;font-size:0.76em;line-height:24px;border-radius:999px;font-variant-numeric:tabular-nums;color:var(--text-muted);position:relative;}.d.svelte-1jq00cd:hover {background:var(--bg-hover);color:var(--text);}.d.other.svelte-1jq00cd {color:var(--text-faint);}.d.on.svelte-1jq00cd {background:var(--accent-soft);color:var(--accent-strong);border-radius:0;}.d.busy.svelte-1jq00cd::after {content:\"\";position:absolute;left:50%;bottom:2px;width:3px;height:3px;border-radius:50%;background:currentColor;transform:translateX(-50%);opacity:0.6;}.d.today.svelte-1jq00cd {background:var(--accent);color:var(--accent-fg);font-weight:700;border-radius:999px;}.d.svelte-1jq00cd:focus-visible, .cal.svelte-1jq00cd:focus-visible, .pc.svelte-1jq00cd:focus-visible, .link.svelte-1jq00cd:focus-visible {outline:2px solid var(--accent);outline-offset:-1px;}h3.svelte-1jq00cd {margin:10px 6px 2px;font-size:0.72em;text-transform:uppercase;letter-spacing:0.06em;color:var(--text-faint);font-weight:600;}ul.svelte-1jq00cd {list-style:none;margin:0;padding:0;display:grid;gap:1px;}li.svelte-1jq00cd {position:relative;display:flex;align-items:center;}.cal.svelte-1jq00cd {all:unset;flex:1;min-width:0;cursor:pointer;display:flex;align-items:center;gap:9px;padding:5px 6px;border-radius:var(--radius-sm);color:var(--text);font-size:0.9em;}.cal.svelte-1jq00cd:hover {background:var(--bg-hover);}.box.svelte-1jq00cd {width:14px;height:14px;border-radius:4px;background:var(--c);border:2px solid var(--c);box-sizing:border-box;display:grid;place-items:center;color:#fff;flex:none;}.box.off.svelte-1jq00cd {background:transparent;}.name.svelte-1jq00cd {flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}.err.svelte-1jq00cd {color:var(--red);font-weight:700;}.ro.svelte-1jq00cd {color:var(--text-faint);font-size:0.75em;}.small-btn.svelte-1jq00cd {opacity:0;}li.svelte-1jq00cd:hover .small-btn:where(.svelte-1jq00cd), .small-btn.svelte-1jq00cd:focus-visible {opacity:1;}.swatch.svelte-1jq00cd {width:10px;height:10px;border-radius:50%;background:var(--c);}.palette.svelte-1jq00cd {position:absolute;right:0;top:100%;z-index:20;display:grid;grid-template-columns:repeat(6, 22px);gap:6px;padding:8px;background:var(--bg-elev);border:1px solid var(--border-strong);border-radius:var(--radius);box-shadow:var(--shadow-md, 0 8px 24px rgba(0,0,0,.25));}.pc.svelte-1jq00cd {all:unset;cursor:pointer;width:22px;height:22px;border-radius:50%;background:var(--c);}.pc[aria-selected=\"true\"].svelte-1jq00cd {box-shadow:0 0 0 2px var(--bg-elev), 0 0 0 4px var(--c);}.none.svelte-1jq00cd {color:var(--text-faint);font-size:0.85em;padding:4px 6px;gap:6px;flex-wrap:wrap;}.link.svelte-1jq00cd {all:unset;cursor:pointer;color:var(--accent);font-size:0.85em;display:inline-flex;align-items:center;gap:4px;}.add.svelte-1jq00cd {margin:10px 6px 0;}h3.svelte-1jq00cd {display:flex;align-items:center;gap:4px;}.hadd.svelte-1jq00cd {margin-left:auto;min-width:20px;min-height:20px;padding:2px;text-transform:none;}.newcal.svelte-1jq00cd {margin:2px 6px 4px;padding:4px 8px;font:inherit;font-size:0.88em;background:var(--bg);color:var(--text);border:1px solid var(--accent);border-radius:var(--radius-sm);outline:none;}"
 };
 function tt(i, s) {
 	y(s, !0), k(i, et);
@@ -1567,9 +1560,9 @@ F([
 	"contextmenu"
 ]);
 // plugins/stable/dav/ui/src/AgendaView.svelte
-var jt = M("<button> </button>"), Mt = M("<div class=\"spans svelte-zo3qq8\" role=\"group\" aria-label=\"How many days\"></div>"), Nt = M("<div class=\"empty svelte-zo3qq8\"> </div>"), Pt = M("<li class=\"free svelte-zo3qq8\">Nothing planned</li>"), Ft = M("<button class=\"tick svelte-zo3qq8\" title=\"Mark as done\"></button>"), It = M("<span class=\"loc svelte-zo3qq8\"> </span>"), Lt = M("<span class=\"ic svelte-zo3qq8\" title=\"Repeats\"><!></span>"), Rt = M("<span class=\"ic svelte-zo3qq8\" title=\"From a note\"><!></span>"), zt = M("<li><!> <button><span class=\"dot svelte-zo3qq8\" aria-hidden=\"true\"></span> <span class=\"time svelte-zo3qq8\"> </span> <span class=\"what svelte-zo3qq8\"> <!></span> <!> <!> <span class=\"cal svelte-zo3qq8\"> </span></button></li>"), Bt = M("<section><button class=\"date svelte-zo3qq8\" title=\"Open this day\"><span class=\"n svelte-zo3qq8\"> </span> <span class=\"w svelte-zo3qq8\"> <br/> </span></button> <ul class=\"svelte-zo3qq8\"><!> <!></ul></section>"), Vt = M("<div class=\"agenda svelte-zo3qq8\"><!> <!> <!></div>"), Ht = {
+var jt = M("<button> </button>"), Mt = M("<div class=\"spans svelte-zo3qq8\"><div class=\"atlas-seg\" role=\"group\" aria-label=\"How many days\"></div></div>"), Nt = M("<div class=\"empty svelte-zo3qq8\"> </div>"), Pt = M("<li class=\"free svelte-zo3qq8\">Nothing planned</li>"), Ft = M("<button class=\"tick svelte-zo3qq8\" title=\"Mark as done\"></button>"), It = M("<span class=\"loc svelte-zo3qq8\"> </span>"), Lt = M("<span class=\"ic svelte-zo3qq8\" title=\"Repeats\"><!></span>"), Rt = M("<span class=\"ic svelte-zo3qq8\" title=\"From a note\"><!></span>"), zt = M("<li><!> <button><span class=\"dot svelte-zo3qq8\" aria-hidden=\"true\"></span> <span class=\"time svelte-zo3qq8\"> </span> <span class=\"what svelte-zo3qq8\"> <!></span> <!> <!> <span class=\"cal svelte-zo3qq8\"> </span></button></li>"), Bt = M("<section><button class=\"date svelte-zo3qq8\" title=\"Open this day\"><span class=\"n svelte-zo3qq8\"> </span> <span class=\"w svelte-zo3qq8\"> <br/> </span></button> <ul class=\"svelte-zo3qq8\"><!> <!></ul></section>"), Vt = M("<div class=\"agenda svelte-zo3qq8\"><!> <!> <!></div>"), Ht = {
 	hash: "svelte-zo3qq8",
-	code: ".agenda.svelte-zo3qq8 {height:100%;overflow-y:auto;padding:6px 0 40px;}.spans.svelte-zo3qq8 {display:flex;gap:6px;padding:4px 14px 8px;flex-wrap:wrap;}.spans.svelte-zo3qq8 button:where(.svelte-zo3qq8) {all:unset;cursor:pointer;padding:3px 12px;border-radius:999px;border:1px solid var(--border);color:var(--text-muted);font-size:0.85em;}.spans.svelte-zo3qq8 button:where(.svelte-zo3qq8):hover {background:var(--bg-hover);}.spans.svelte-zo3qq8 button.on:where(.svelte-zo3qq8) {background:var(--accent-soft, color-mix(in srgb, var(--accent) 16%, var(--bg)));border-color:transparent;color:var(--text);font-weight:600;}.spans.svelte-zo3qq8 button:where(.svelte-zo3qq8):focus-visible, .tick.svelte-zo3qq8:focus-visible {outline:2px solid var(--accent);outline-offset:1px;}.free.svelte-zo3qq8 {padding:6px 8px;color:var(--text-faint);font-size:0.9em;}li.task.svelte-zo3qq8 {display:flex;align-items:center;gap:2px;}.tick.svelte-zo3qq8 {all:unset;box-sizing:border-box;cursor:pointer;flex:none;width:16px;height:16px;margin-left:6px;border:1.5px solid var(--text-muted);border-radius:4px;}.tick.svelte-zo3qq8:hover {border-color:var(--accent);background:color-mix(in srgb, var(--accent) 14%, transparent);}.empty.svelte-zo3qq8 {padding:40px;text-align:center;color:var(--text-faint);}.day.svelte-zo3qq8 {display:grid;grid-template-columns:92px 1fr;gap:8px;padding:6px 14px;border-bottom:1px solid var(--border);}.date.svelte-zo3qq8 {all:unset;cursor:pointer;display:flex;gap:8px;align-items:flex-start;padding:4px 0;color:var(--text-muted);}.n.svelte-zo3qq8 {font-size:1.5em;font-weight:650;color:var(--heading);min-width:1.6em;text-align:right;font-variant-numeric:tabular-nums;line-height:1.1;}.w.svelte-zo3qq8 {font-size:0.75em;text-transform:uppercase;letter-spacing:0.04em;line-height:1.35;}.today.svelte-zo3qq8 .n:where(.svelte-zo3qq8) {color:var(--accent-strong);}.date.svelte-zo3qq8:focus-visible, .row.svelte-zo3qq8:focus-visible {outline:2px solid var(--accent);outline-offset:-2px;}ul.svelte-zo3qq8 {list-style:none;margin:0;padding:0;display:grid;gap:1px;min-width:0;}.row.svelte-zo3qq8 {all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:10px;width:100%;padding:6px 8px;border-radius:var(--radius-sm);min-width:0;}.row.svelte-zo3qq8:hover {background:var(--bg-hover);}.row.sel.svelte-zo3qq8 {background:color-mix(in srgb, var(--c) 16%, var(--bg));}.dot.svelte-zo3qq8 {width:9px;height:9px;border-radius:50%;background:var(--c);flex:none;}.time.svelte-zo3qq8 {flex:none;width:11.5em;white-space:nowrap;color:var(--text-muted);font-variant-numeric:tabular-nums;font-size:0.9em;}.what.svelte-zo3qq8 {flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text);}.loc.svelte-zo3qq8 {color:var(--text-muted);}.cancel.svelte-zo3qq8 .what:where(.svelte-zo3qq8) {text-decoration:line-through;opacity:0.7;}.ic.svelte-zo3qq8 {color:var(--text-faint);flex:none;}.cal.svelte-zo3qq8 {flex:none;color:var(--text-faint);font-size:0.8em;max-width:12em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}\n  @container (max-width: 560px) {.day.svelte-zo3qq8 {grid-template-columns:1fr;gap:0;padding:6px 10px;}.date.svelte-zo3qq8 {padding-bottom:0;}.time.svelte-zo3qq8 {width:auto;min-width:5.5em;}.cal.svelte-zo3qq8 {display:none;}\n  }"
+	code: ".agenda.svelte-zo3qq8 {height:100%;overflow-y:auto;padding:6px 0 40px;}.spans.svelte-zo3qq8 {padding:4px 14px 8px;}.tick.svelte-zo3qq8:focus-visible {outline:2px solid var(--accent);outline-offset:1px;}.free.svelte-zo3qq8 {padding:6px 8px;color:var(--text-faint);font-size:0.9em;}li.task.svelte-zo3qq8 {display:flex;align-items:center;gap:2px;}.tick.svelte-zo3qq8 {all:unset;box-sizing:border-box;cursor:pointer;flex:none;width:16px;height:16px;margin-left:6px;border:1.5px solid var(--text-muted);border-radius:4px;}.tick.svelte-zo3qq8:hover {border-color:var(--accent);background:color-mix(in srgb, var(--accent) 14%, transparent);}.empty.svelte-zo3qq8 {padding:40px;text-align:center;color:var(--text-faint);}.day.svelte-zo3qq8 {display:grid;grid-template-columns:92px 1fr;gap:8px;padding:6px 14px;border-bottom:1px solid var(--border);}.date.svelte-zo3qq8 {all:unset;cursor:pointer;display:flex;gap:8px;align-items:flex-start;padding:4px 0;color:var(--text-muted);}.n.svelte-zo3qq8 {font-size:1.5em;font-weight:650;color:var(--heading);min-width:1.6em;text-align:right;font-variant-numeric:tabular-nums;line-height:1.1;}.w.svelte-zo3qq8 {font-size:0.75em;text-transform:uppercase;letter-spacing:0.04em;line-height:1.35;}.today.svelte-zo3qq8 .n:where(.svelte-zo3qq8) {color:var(--accent-strong);}.date.svelte-zo3qq8:focus-visible, .row.svelte-zo3qq8:focus-visible {outline:2px solid var(--accent);outline-offset:-2px;}ul.svelte-zo3qq8 {list-style:none;margin:0;padding:0;display:grid;gap:1px;min-width:0;}.row.svelte-zo3qq8 {all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:10px;width:100%;padding:6px 8px;border-radius:var(--radius-sm);min-width:0;}.row.svelte-zo3qq8:hover {background:var(--bg-hover);}.row.sel.svelte-zo3qq8 {background:color-mix(in srgb, var(--c) 16%, var(--bg));}.dot.svelte-zo3qq8 {width:9px;height:9px;border-radius:50%;background:var(--c);flex:none;}.time.svelte-zo3qq8 {flex:none;width:11.5em;white-space:nowrap;color:var(--text-muted);font-variant-numeric:tabular-nums;font-size:0.9em;}.what.svelte-zo3qq8 {flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text);}.loc.svelte-zo3qq8 {color:var(--text-muted);}.cancel.svelte-zo3qq8 .what:where(.svelte-zo3qq8) {text-decoration:line-through;opacity:0.7;}.ic.svelte-zo3qq8 {color:var(--text-faint);flex:none;}.cal.svelte-zo3qq8 {flex:none;color:var(--text-faint);font-size:0.8em;max-width:12em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}\n  @container (max-width: 560px) {.day.svelte-zo3qq8 {grid-template-columns:1fr;gap:0;padding:6px 10px;}.date.svelte-zo3qq8 {padding-bottom:0;}.time.svelte-zo3qq8 {width:auto;min-width:5.5em;}.cal.svelte-zo3qq8 {display:none;}\n  }"
 };
 function Ut(t, r) {
 	y(r, !0), k(t, Ht);
@@ -1601,17 +1594,17 @@ function Ut(t, r) {
 		return `${a(n, t) ? V(n, r.cal.h12) : "…"} – ${a(i, t) || i.getTime() - ue(t).getTime() <= 864e5 && i.getHours() === 0 && i.getMinutes() === 0 ? V(i, r.cal.h12) : "…"}`;
 	}
 	var m = Vt(), h = R(m), g = (e) => {
-		var t = Mt();
-		O(t, 21, () => _e, ([e, t]) => e, (e, t) => {
+		var t = Mt(), i = R(t);
+		O(i, 21, () => _e, ([e, t]) => e, (e, t) => {
 			var n = Z(() => le(I(t), 2));
 			let i = () => I(n)[0], a = () => I(n)[1];
 			var o = jt();
 			let s;
 			var c = X(o, !0);
 			K(() => {
-				d(o, "aria-pressed", r.cal.span === i()), s = p(o, 1, "svelte-zo3qq8", null, s, { on: r.cal.span === i() }), Y(c, a());
+				d(o, "aria-pressed", r.cal.span === i()), s = p(o, 1, "", null, s, { on: r.cal.span === i() }), Y(c, a());
 			}), W("click", o, () => r.cal.setSpan(i())), J(e, o);
-		}), n(t), J(e, t);
+		}), n(i), n(t), J(e, t);
 	};
 	e(h, (e) => {
 		i() || e(g);
@@ -1799,9 +1792,9 @@ function tn(t, r) {
 	}, [() => i() ? r.cal.colorOf(i()) : "transparent"]), D(b, i), J(t, h), o();
 }
 // plugins/stable/dav/ui/src/Popover.svelte
-var nn = M("<button class=\"tool svelte-id2g6u\" title=\"Delete the task: its line goes from the note (Del; Undo puts it back)\"><!></button>"), rn = M("<button class=\"tsq tick svelte-id2g6u\" title=\"Done\"></button>"), an = M("<span class=\"tsq svelte-id2g6u\" aria-hidden=\"true\"></span>"), on = M("<button class=\"atlas-btn primary svelte-id2g6u\"><!>Time-block…</button>"), sn = M("<div class=\"bar svelte-id2g6u\"><!> <button class=\"tool svelte-id2g6u\" title=\"Close (Esc)\"><!></button></div> <div class=\"head svelte-id2g6u\"><!> <div><h2 class=\"svelte-id2g6u\"> </h2> <p class=\"when svelte-id2g6u\"> </p></div></div> <p class=\"line faint svelte-id2g6u\"><!> </p> <div class=\"acts start svelte-id2g6u\"><!> <button class=\"atlas-btn svelte-id2g6u\"><!>Open the note</button></div>", 1), cn = M("<button class=\"tool svelte-id2g6u\" title=\"Edit (e)\"><!></button> <button class=\"tool svelte-id2g6u\" title=\"Delete (Del)\"><!></button>", 1), ln = M("<p class=\"sub svelte-id2g6u\"><!> </p>"), un = M("<p class=\"sub warn svelte-id2g6u\">Cancelled</p>"), dn = M("<button> </button>"), fn = M("<div class=\"answer svelte-id2g6u\" role=\"group\" aria-label=\"Going?\"><span class=\"svelte-id2g6u\">Going?</span> <!></div>"), pn = M("<a class=\"atlas-btn join svelte-id2g6u\" target=\"_blank\" rel=\"noreferrer\" data-outside=\"\" title=\"Opens in your browser (Teams, Zoom… take it from there)\"><!>Join the meeting</a>"), mn = M("<a target=\"_blank\" rel=\"noreferrer\" class=\"svelte-id2g6u\"> </a>"), hn = M("<p class=\"line svelte-id2g6u\"><!><!></p>"), gn = M("<li> <span class=\"faint svelte-id2g6u\">organiser</span></li>"), _n = M("<li> <span> </span></li>"), vn = M("<li class=\"faint svelte-id2g6u\"> </li>"), yn = M("<div class=\"line people svelte-id2g6u\"><!> <ul class=\"svelte-id2g6u\"><!> <!> <!></ul></div>"), bn = M("<p class=\"line desc svelte-id2g6u\"><!><span class=\"svelte-id2g6u\"> </span></p>"), xn = M("<span aria-hidden=\"true\"></span>"), Sn = M("<li><button><!> </button></li>"), Cn = M("<div class=\"line linked svelte-id2g6u\"><!> <ul aria-label=\"Linked\" class=\"svelte-id2g6u\"></ul></div>"), wn = M("<li><button class=\"lk svelte-id2g6u\"> </button></li>"), Tn = M("<div class=\"line linked svelte-id2g6u\"><!> <ul aria-label=\"Linked from\" class=\"svelte-id2g6u\"></ul></div>"), En = M("<div class=\"acts start svelte-id2g6u\"><button class=\"atlas-btn svelte-id2g6u\" title=\"Link a note (or a mail saved as a note) to this event\"><!>Link a note…</button> <button class=\"atlas-btn svelte-id2g6u\" title=\"Search your mail and link a conversation to this event (it is saved as a note)\"><!>Link a mail…</button></div>"), Dn = M("<button class=\"atlas-btn svelte-id2g6u\"><!>Open the note</button>"), On = M("<button class=\"atlas-btn svelte-id2g6u\" title=\"A note of its own for this event: its time and place as properties, your writing below\"><!>Make a note</button>"), kn = M("<p class=\"line svelte-id2g6u\"><!><a target=\"_blank\" rel=\"noreferrer\" class=\"svelte-id2g6u\"> </a></p>"), An = M("<div class=\"bar svelte-id2g6u\"><!> <button class=\"tool svelte-id2g6u\" title=\"Close (Esc)\"><!></button></div> <div class=\"head svelte-id2g6u\"><span class=\"sq svelte-id2g6u\"></span> <div><h2> </h2> <p class=\"when svelte-id2g6u\"> </p> <!> <!></div></div> <!> <!> <!> <!> <!> <p class=\"line faint svelte-id2g6u\"><!> </p> <!> <!> <!> <!> <!>", 1), jn = M("<div class=\"bar svelte-id2g6u\"><button class=\"tool svelte-id2g6u\" title=\"Close (Esc)\"><!></button></div> <input class=\"title svelte-id2g6u\" placeholder=\"Add a title\" aria-label=\"Title\"/> <p class=\"when svelte-id2g6u\"> </p> <div class=\"line faint svelte-id2g6u\"><!><!></div> <div class=\"acts svelte-id2g6u\"><button class=\"atlas-btn svelte-id2g6u\">More options</button> <button class=\"atlas-btn primary svelte-id2g6u\">Save</button></div>", 1), Mn = M("<div class=\"pop svelte-id2g6u\" role=\"dialog\"><!></div>"), Nn = {
+var nn = M("<button class=\"icon-btn\" title=\"Delete the task: its line goes from the note (Del; Undo puts it back)\"><!></button>"), rn = M("<button class=\"tsq tick svelte-id2g6u\" title=\"Done\"></button>"), an = M("<span class=\"tsq svelte-id2g6u\" aria-hidden=\"true\"></span>"), on = M("<button class=\"atlas-btn primary svelte-id2g6u\"><!>Time-block…</button>"), sn = M("<div class=\"bar svelte-id2g6u\"><!> <button class=\"icon-btn\" title=\"Close (Esc)\"><!></button></div> <div class=\"head svelte-id2g6u\"><!> <div><h2 class=\"svelte-id2g6u\"> </h2> <p class=\"when svelte-id2g6u\"> </p></div></div> <p class=\"line faint svelte-id2g6u\"><!> </p> <div class=\"acts start svelte-id2g6u\"><!> <button class=\"atlas-btn svelte-id2g6u\"><!>Open the note</button></div>", 1), cn = M("<button class=\"icon-btn\" title=\"Edit (e)\"><!></button> <button class=\"icon-btn\" title=\"Delete (Del)\"><!></button>", 1), ln = M("<p class=\"sub svelte-id2g6u\"><!> </p>"), un = M("<p class=\"sub warn svelte-id2g6u\">Cancelled</p>"), dn = M("<button> </button>"), fn = M("<div class=\"answer svelte-id2g6u\" role=\"group\" aria-label=\"Going?\"><span class=\"svelte-id2g6u\">Going?</span> <!></div>"), pn = M("<a class=\"atlas-btn join svelte-id2g6u\" target=\"_blank\" rel=\"noreferrer\" data-outside=\"\" title=\"Opens in your browser (Teams, Zoom… take it from there)\"><!>Join the meeting</a>"), mn = M("<a target=\"_blank\" rel=\"noreferrer\" class=\"svelte-id2g6u\"> </a>"), hn = M("<p class=\"line svelte-id2g6u\"><!><!></p>"), gn = M("<li> <span class=\"faint svelte-id2g6u\">organiser</span></li>"), _n = M("<li> <span> </span></li>"), vn = M("<li class=\"faint svelte-id2g6u\"> </li>"), yn = M("<div class=\"line people svelte-id2g6u\"><!> <ul class=\"svelte-id2g6u\"><!> <!> <!></ul></div>"), bn = M("<p class=\"line desc svelte-id2g6u\"><!><span class=\"svelte-id2g6u\"> </span></p>"), xn = M("<span aria-hidden=\"true\"></span>"), Sn = M("<li><button><!> </button></li>"), Cn = M("<div class=\"line linked svelte-id2g6u\"><!> <ul aria-label=\"Linked\" class=\"svelte-id2g6u\"></ul></div>"), wn = M("<li><button class=\"lk svelte-id2g6u\"> </button></li>"), Tn = M("<div class=\"line linked svelte-id2g6u\"><!> <ul aria-label=\"Linked from\" class=\"svelte-id2g6u\"></ul></div>"), En = M("<div class=\"acts start svelte-id2g6u\"><button class=\"atlas-btn svelte-id2g6u\" title=\"Link a note (or a mail saved as a note) to this event\"><!>Link a note…</button> <button class=\"atlas-btn svelte-id2g6u\" title=\"Search your mail and link a conversation to this event (it is saved as a note)\"><!>Link a mail…</button></div>"), Dn = M("<button class=\"atlas-btn svelte-id2g6u\"><!>Open the note</button>"), On = M("<button class=\"atlas-btn svelte-id2g6u\" title=\"A note of its own for this event: its time and place as properties, your writing below\"><!>Make a note</button>"), kn = M("<p class=\"line svelte-id2g6u\"><!><a target=\"_blank\" rel=\"noreferrer\" class=\"svelte-id2g6u\"> </a></p>"), An = M("<div class=\"bar svelte-id2g6u\"><!> <button class=\"icon-btn\" title=\"Close (Esc)\"><!></button></div> <div class=\"head svelte-id2g6u\"><span class=\"sq svelte-id2g6u\"></span> <div><h2> </h2> <p class=\"when svelte-id2g6u\"> </p> <!> <!></div></div> <!> <!> <!> <!> <!> <p class=\"line faint svelte-id2g6u\"><!> </p> <!> <!> <!> <!> <!>", 1), jn = M("<div class=\"bar svelte-id2g6u\"><button class=\"icon-btn\" title=\"Close (Esc)\"><!></button></div> <input class=\"title svelte-id2g6u\" placeholder=\"Add a title\" aria-label=\"Title\"/> <p class=\"when svelte-id2g6u\"> </p> <div class=\"line faint svelte-id2g6u\"><!><!></div> <div class=\"acts svelte-id2g6u\"><button class=\"atlas-btn svelte-id2g6u\">More options</button> <button class=\"atlas-btn primary svelte-id2g6u\">Save</button></div>", 1), Mn = M("<div class=\"pop svelte-id2g6u\" role=\"dialog\"><!></div>"), Nn = {
 	hash: "svelte-id2g6u",
-	code: ".pop.svelte-id2g6u {position:absolute;z-index:50;width:min(360px, calc(100% - 16px));box-sizing:border-box;background:var(--bg-elev);border:1px solid var(--border-strong);border-radius:var(--radius);box-shadow:var(--shadow-md, 0 10px 30px rgba(0,0,0,.3));padding:8px 14px 14px;display:grid;gap:8px; animation: svelte-id2g6u-in 120ms var(--ease);}\n  @keyframes svelte-id2g6u-in { from { opacity: 0; transform: translateY(4px); } }\n  @media (prefers-reduced-motion: reduce) {.pop.svelte-id2g6u { animation: none;} }.bar.svelte-id2g6u {display:flex;justify-content:flex-end;gap:2px;margin:0 -8px -4px 0;}.tool.svelte-id2g6u {all:unset;cursor:pointer;padding:6px;border-radius:var(--radius-sm);color:var(--text-muted);display:grid;place-items:center;min-width:24px;min-height:24px;box-sizing:border-box;}.tool.svelte-id2g6u:hover {background:var(--bg-hover);color:var(--text);}.tool.svelte-id2g6u:focus-visible {outline:2px solid var(--accent);}.head.svelte-id2g6u {display:flex;gap:12px;align-items:flex-start;}.sq.svelte-id2g6u {width:14px;height:14px;border-radius:4px;background:var(--c);flex:none;margin-top:5px;}h2.svelte-id2g6u {margin:0;font-size:1.15em;font-weight:600;color:var(--heading);overflow-wrap:anywhere;}.cancel.svelte-id2g6u {text-decoration:line-through;}.when.svelte-id2g6u {margin:2px 0 0;color:var(--text-muted);font-size:0.92em;}.sub.svelte-id2g6u {margin:2px 0 0;color:var(--text-faint);font-size:0.85em;display:flex;align-items:center;gap:4px;}.warn.svelte-id2g6u {color:var(--red);}.line.svelte-id2g6u {margin:0;display:flex;gap:10px;align-items:flex-start;color:var(--text);font-size:0.9em;min-width:0;overflow-wrap:anywhere;}.line.svelte-id2g6u .icon {margin-top:2px;color:var(--text-faint);}.desc.svelte-id2g6u span:where(.svelte-id2g6u) {white-space:pre-wrap;max-height:9em;overflow:auto;}.people.svelte-id2g6u ul:where(.svelte-id2g6u) {list-style:none;margin:0;padding:0;display:grid;gap:2px;}.faint.svelte-id2g6u {color:var(--text-faint);}.ps.svelte-id2g6u {font-size:0.8em;color:var(--text-faint);}.ps-accepted.svelte-id2g6u {color:var(--green);}.ps-declined.svelte-id2g6u {color:var(--red);}.ps-tentative.svelte-id2g6u {color:var(--yellow);}a.svelte-id2g6u {color:var(--accent);}.atlas-btn.svelte-id2g6u {display:inline-flex;align-items:center;gap:6px;justify-self:start;}.title.svelte-id2g6u {all:unset;font-size:1.15em;font-weight:600;color:var(--heading);border-bottom:2px solid var(--accent);padding:4px 0;}.title.svelte-id2g6u::placeholder {color:var(--text-faint);font-weight:400;}.join.svelte-id2g6u {text-decoration:none;}.answer.svelte-id2g6u {display:flex;align-items:center;gap:6px;padding:6px 0;font-size:0.9em;}.answer.svelte-id2g6u span:where(.svelte-id2g6u) {color:var(--text-muted);margin-right:auto;}.answer.svelte-id2g6u .chosen:where(.svelte-id2g6u) {background:var(--accent-soft);border-color:var(--accent);color:var(--accent-strong, var(--accent));}.acts.svelte-id2g6u {display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;}.acts.start.svelte-id2g6u {justify-content:flex-start;}.tsq.svelte-id2g6u {width:13px;height:13px;border:1.5px solid var(--text-muted);border-radius:4px;flex:none;margin-top:5px;box-sizing:border-box;}button.tsq.tick.svelte-id2g6u {all:unset;cursor:pointer;width:15px;height:15px;border:1.5px solid var(--c, var(--text-muted));border-radius:4px;flex:none;margin-top:5px;box-sizing:border-box;}button.tsq.tick.svelte-id2g6u:hover {background:color-mix(in srgb, var(--accent) 25%, transparent);}.tsq.small.svelte-id2g6u {width:10px;height:10px;margin:0;border-radius:3px;}.tsq.checked.svelte-id2g6u {background:var(--text-faint);border-color:var(--text-faint);}.linked.svelte-id2g6u ul:where(.svelte-id2g6u) {list-style:none;margin:0;padding:0;display:grid;gap:2px;min-width:0;}.lk.svelte-id2g6u {all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px;color:var(--accent);overflow-wrap:anywhere;border-radius:var(--radius-sm);}.lk.svelte-id2g6u:hover {text-decoration:underline;}.lk.svelte-id2g6u:focus-visible {outline:2px solid var(--accent);}.lk.done.svelte-id2g6u {color:var(--text-muted);text-decoration:line-through;}"
+	code: ".pop.svelte-id2g6u {position:absolute;z-index:50;width:min(360px, calc(100% - 16px));box-sizing:border-box;background:var(--bg-elev);border:1px solid var(--border-strong);border-radius:var(--radius);box-shadow:var(--shadow-md, 0 10px 30px rgba(0,0,0,.3));padding:8px 14px 14px;display:grid;gap:8px; animation: svelte-id2g6u-in 120ms var(--ease);}\n  @keyframes svelte-id2g6u-in { from { opacity: 0; transform: translateY(4px); } }\n  @media (prefers-reduced-motion: reduce) {.pop.svelte-id2g6u { animation: none;} }.bar.svelte-id2g6u {display:flex;justify-content:flex-end;gap:2px;margin:0 -8px -4px 0;}.head.svelte-id2g6u {display:flex;gap:12px;align-items:flex-start;}.sq.svelte-id2g6u {width:14px;height:14px;border-radius:4px;background:var(--c);flex:none;margin-top:5px;}h2.svelte-id2g6u {margin:0;font-size:1.15em;font-weight:600;color:var(--heading);overflow-wrap:anywhere;}.cancel.svelte-id2g6u {text-decoration:line-through;}.when.svelte-id2g6u {margin:2px 0 0;color:var(--text-muted);font-size:0.92em;}.sub.svelte-id2g6u {margin:2px 0 0;color:var(--text-faint);font-size:0.85em;display:flex;align-items:center;gap:4px;}.warn.svelte-id2g6u {color:var(--red);}.line.svelte-id2g6u {margin:0;display:flex;gap:10px;align-items:flex-start;color:var(--text);font-size:0.9em;min-width:0;overflow-wrap:anywhere;}.line.svelte-id2g6u .icon {margin-top:2px;color:var(--text-faint);}.desc.svelte-id2g6u span:where(.svelte-id2g6u) {white-space:pre-wrap;max-height:9em;overflow:auto;}.people.svelte-id2g6u ul:where(.svelte-id2g6u) {list-style:none;margin:0;padding:0;display:grid;gap:2px;}.faint.svelte-id2g6u {color:var(--text-faint);}.ps.svelte-id2g6u {font-size:0.8em;color:var(--text-faint);}.ps-accepted.svelte-id2g6u {color:var(--green);}.ps-declined.svelte-id2g6u {color:var(--red);}.ps-tentative.svelte-id2g6u {color:var(--yellow);}a.svelte-id2g6u {color:var(--accent);}.atlas-btn.svelte-id2g6u {display:inline-flex;align-items:center;gap:6px;justify-self:start;}.title.svelte-id2g6u {all:unset;font-size:1.15em;font-weight:600;color:var(--heading);border-bottom:2px solid var(--accent);padding:4px 0;}.title.svelte-id2g6u::placeholder {color:var(--text-faint);font-weight:400;}.join.svelte-id2g6u {text-decoration:none;}.answer.svelte-id2g6u {display:flex;align-items:center;gap:6px;padding:6px 0;font-size:0.9em;}.answer.svelte-id2g6u span:where(.svelte-id2g6u) {color:var(--text-muted);margin-right:auto;}.acts.svelte-id2g6u {display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;}.acts.start.svelte-id2g6u {justify-content:flex-start;}.tsq.svelte-id2g6u {width:13px;height:13px;border:1.5px solid var(--text-muted);border-radius:4px;flex:none;margin-top:5px;box-sizing:border-box;}button.tsq.tick.svelte-id2g6u {all:unset;cursor:pointer;width:15px;height:15px;border:1.5px solid var(--c, var(--text-muted));border-radius:4px;flex:none;margin-top:5px;box-sizing:border-box;}button.tsq.tick.svelte-id2g6u:hover {background:color-mix(in srgb, var(--accent) 25%, transparent);}.tsq.small.svelte-id2g6u {width:10px;height:10px;margin:0;border-radius:3px;}.tsq.checked.svelte-id2g6u {background:var(--text-faint);border-color:var(--text-faint);}.linked.svelte-id2g6u ul:where(.svelte-id2g6u) {list-style:none;margin:0;padding:0;display:grid;gap:2px;min-width:0;}.lk.svelte-id2g6u {all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px;color:var(--accent);overflow-wrap:anywhere;border-radius:var(--radius-sm);}.lk.svelte-id2g6u:hover {text-decoration:underline;}.lk.svelte-id2g6u:focus-visible {outline:2px solid var(--accent);}.lk.done.svelte-id2g6u {color:var(--text-muted);text-decoration:line-through;}"
 };
 function Pn(t, i) {
 	y(i, !0), k(t, Nn);
@@ -2045,7 +2038,7 @@ function Pn(t, i) {
 				let o;
 				var s = X(a, !0);
 				K(() => {
-					o = p(a, 1, "atlas-btn svelte-id2g6u", null, o, { chosen: I(L) === r() }), d(a, "aria-pressed", I(L) === r()), Y(s, i());
+					o = p(a, 1, "atlas-btn svelte-id2g6u", null, o, { primary: I(L) === r() }), d(a, "aria-pressed", I(L) === r()), Y(s, i());
 				}), W("click", a, () => void oe(r())), J(e, a);
 			}), n(t), J(e, t);
 		};
@@ -2283,9 +2276,9 @@ function Pn(t, i) {
 }
 F(["click", "keydown"]);
 // plugins/stable/dav/ui/src/Editor.svelte
-var Fn = M("<div class=\"scrim svelte-aeatm8\" role=\"presentation\"></div>"), In = M("<header class=\"svelte-aeatm8\"><h2 class=\"svelte-aeatm8\"> </h2> <button class=\"tool svelte-aeatm8\" aria-label=\"Close\"><!></button></header>"), Ln = M("<input class=\"hm svelte-aeatm8\" inputmode=\"numeric\" placeholder=\"HH:MM\" aria-label=\"Starts at\"/>"), Rn = M("<input class=\"hm svelte-aeatm8\" inputmode=\"numeric\" placeholder=\"HH:MM\" aria-label=\"Ends at\"/>"), zn = M("<option> </option>"), Bn = M("<div class=\"row svelte-aeatm8\"><!><span class=\"guests svelte-aeatm8\"> <span class=\"faint svelte-aeatm8\"> </span></span></div>"), Vn = M("<div class=\"row svelte-aeatm8\"><!><input placeholder=\"Add guests (addresses, comma-separated): it becomes a meeting\" aria-label=\"Guests\" class=\"svelte-aeatm8\"/></div>"), Hn = M("<div class=\"atlas-notice error\"> </div>"), Un = M("<!> <div tabindex=\"-1\"><!> <input class=\"title svelte-aeatm8\" placeholder=\"Add a title\" aria-label=\"Title\"/> <div class=\"row when svelte-aeatm8\"><!> <div class=\"times svelte-aeatm8\"><input type=\"date\" aria-label=\"Starts on\" class=\"svelte-aeatm8\"/> <!> <span class=\"to svelte-aeatm8\">to</span> <!> <input type=\"date\" aria-label=\"Ends on\" class=\"svelte-aeatm8\"/> <label class=\"check svelte-aeatm8\"><input type=\"checkbox\" class=\"svelte-aeatm8\"/> All day</label></div></div> <div class=\"row svelte-aeatm8\"><!> <select aria-label=\"Repeat\" class=\"svelte-aeatm8\"></select></div> <div class=\"row svelte-aeatm8\"><!><input placeholder=\"Add a place\" aria-label=\"Place\" class=\"svelte-aeatm8\"/></div> <div class=\"row svelte-aeatm8\"><!> <!></div> <!> <div class=\"row top svelte-aeatm8\"><!><textarea rows=\"5\" placeholder=\"Add a description\" aria-label=\"Description\" class=\"svelte-aeatm8\"></textarea></div> <p class=\"zone svelte-aeatm8\"> </p> <!> <footer class=\"svelte-aeatm8\"><span class=\"hint svelte-aeatm8\">Ctrl+Enter saves</span> <button class=\"atlas-btn\">Cancel</button> <button class=\"atlas-btn primary\">Save</button></footer></div>", 1), Wn = {
+var Fn = M("<div class=\"scrim svelte-aeatm8\" role=\"presentation\"></div>"), In = M("<header class=\"svelte-aeatm8\"><h2 class=\"svelte-aeatm8\"> </h2> <button class=\"icon-btn\" aria-label=\"Close\"><!></button></header>"), Ln = M("<input class=\"hm svelte-aeatm8\" inputmode=\"numeric\" placeholder=\"HH:MM\" aria-label=\"Starts at\"/>"), Rn = M("<input class=\"hm svelte-aeatm8\" inputmode=\"numeric\" placeholder=\"HH:MM\" aria-label=\"Ends at\"/>"), zn = M("<option> </option>"), Bn = M("<div class=\"row svelte-aeatm8\"><!><span class=\"guests svelte-aeatm8\"> <span class=\"faint svelte-aeatm8\"> </span></span></div>"), Vn = M("<div class=\"row svelte-aeatm8\"><!><input placeholder=\"Add guests (addresses, comma-separated): it becomes a meeting\" aria-label=\"Guests\" class=\"svelte-aeatm8\"/></div>"), Hn = M("<div class=\"atlas-notice error\"> </div>"), Un = M("<!> <div tabindex=\"-1\"><!> <input class=\"title svelte-aeatm8\" placeholder=\"Add a title\" aria-label=\"Title\"/> <div class=\"row when svelte-aeatm8\"><!> <div class=\"times svelte-aeatm8\"><input type=\"date\" aria-label=\"Starts on\" class=\"svelte-aeatm8\"/> <!> <span class=\"to svelte-aeatm8\">to</span> <!> <input type=\"date\" aria-label=\"Ends on\" class=\"svelte-aeatm8\"/> <label class=\"check svelte-aeatm8\"><input type=\"checkbox\" class=\"svelte-aeatm8\"/> All day</label></div></div> <div class=\"row svelte-aeatm8\"><!> <select aria-label=\"Repeat\" class=\"svelte-aeatm8\"></select></div> <div class=\"row svelte-aeatm8\"><!><input placeholder=\"Add a place\" aria-label=\"Place\" class=\"svelte-aeatm8\"/></div> <div class=\"row svelte-aeatm8\"><!> <!></div> <!> <div class=\"row top svelte-aeatm8\"><!><textarea rows=\"5\" placeholder=\"Add a description\" aria-label=\"Description\" class=\"svelte-aeatm8\"></textarea></div> <p class=\"zone svelte-aeatm8\"> </p> <!> <footer class=\"svelte-aeatm8\"><span class=\"hint svelte-aeatm8\">Ctrl+Enter saves</span> <button class=\"atlas-btn\">Cancel</button> <button class=\"atlas-btn primary\">Save</button></footer></div>", 1), Wn = {
 	hash: "svelte-aeatm8",
-	code: ".scrim.svelte-aeatm8 {position:absolute;inset:0;background:color-mix(in srgb, var(--bg) 55%, transparent);z-index:70;}.ed.svelte-aeatm8 {position:absolute;z-index:71;left:50%;top:50%;transform:translate(-50%, -50%);width:min(620px, calc(100% - 24px));max-height:calc(100% - 24px);overflow:auto;box-sizing:border-box;background:var(--bg-elev);border:1px solid var(--border-strong);border-radius:var(--radius);box-shadow:var(--shadow-md, 0 10px 30px rgba(0,0,0,.3));padding:12px 18px 16px;display:grid;gap:12px;}.ed.bare.svelte-aeatm8 {position:static;transform:none;width:auto;height:100%;max-height:none;border:0;border-radius:0;box-shadow:none;background:var(--bg);padding:16px;align-content:start;}header.svelte-aeatm8 {display:flex;align-items:center;}h2.svelte-aeatm8 {flex:1;margin:0;font-size:0.85em;text-transform:uppercase;letter-spacing:0.06em;color:var(--text-faint);}.tool.svelte-aeatm8 {all:unset;cursor:pointer;padding:6px;border-radius:var(--radius-sm);color:var(--text-muted);display:grid;place-items:center;}.tool.svelte-aeatm8:hover {background:var(--bg-hover);}.title.svelte-aeatm8 {all:unset;font-size:1.35em;font-weight:600;color:var(--heading);border-bottom:2px solid var(--border-strong);padding:4px 0;}.title.svelte-aeatm8:focus {border-bottom-color:var(--accent);}.title.svelte-aeatm8:focus-visible {outline:none;}.ed.svelte-aeatm8 select:where(.svelte-aeatm8) {appearance:none;-webkit-appearance:none;padding-right:28px;background-image:linear-gradient(45deg, transparent 50%, var(--text-muted) 50%), linear-gradient(135deg, var(--text-muted) 50%, transparent 50%);background-position:calc(100% - 15px) 50%, calc(100% - 10px) 50%;background-size:5px 5px;background-repeat:no-repeat;}.ed.svelte-aeatm8 select:where(.svelte-aeatm8):disabled {opacity:0.6;}.row.svelte-aeatm8 {display:flex;gap:12px;align-items:center;color:var(--text-faint);min-width:0;}.row.top.svelte-aeatm8 {align-items:flex-start;}.times.svelte-aeatm8 {display:flex;flex-wrap:wrap;gap:6px;align-items:center;}.to.svelte-aeatm8 {color:var(--text-muted);}input.svelte-aeatm8:not(.title):not([type=checkbox]), select.svelte-aeatm8, textarea.svelte-aeatm8 {font:inherit;color:var(--text);background-color:var(--bg);border:1px solid var(--border-strong);border-radius:var(--radius-sm);padding:5px 8px;min-width:0;color-scheme:light dark;}.row.svelte-aeatm8 > input:where(.svelte-aeatm8), .row.svelte-aeatm8 > select:where(.svelte-aeatm8), textarea.svelte-aeatm8 {flex:1;}textarea.svelte-aeatm8 {resize:vertical;}input.svelte-aeatm8:focus-visible, select.svelte-aeatm8:focus-visible, textarea.svelte-aeatm8:focus-visible {outline:2px solid var(--accent);outline-offset:-1px;}.hm.svelte-aeatm8 {width:5.5em;font-variant-numeric:tabular-nums;text-align:center;}.check.svelte-aeatm8 {display:flex;gap:6px;align-items:center;color:var(--text);margin-left:6px;}.guests.svelte-aeatm8 {color:var(--text);}.faint.svelte-aeatm8 {color:var(--text-faint);}.zone.svelte-aeatm8 {margin:0;color:var(--text-faint);font-size:0.82em;}footer.svelte-aeatm8 {display:flex;gap:8px;align-items:center;justify-content:flex-end;}.hint.svelte-aeatm8 {flex:1;color:var(--text-faint);font-size:0.82em;}"
+	code: ".scrim.svelte-aeatm8 {position:absolute;inset:0;background:color-mix(in srgb, var(--bg) 55%, transparent);z-index:70;}.ed.svelte-aeatm8 {position:absolute;z-index:71;left:50%;top:50%;transform:translate(-50%, -50%);width:min(620px, calc(100% - 24px));max-height:calc(100% - 24px);overflow:auto;box-sizing:border-box;background:var(--bg-elev);border:1px solid var(--border-strong);border-radius:var(--radius);box-shadow:var(--shadow-md, 0 10px 30px rgba(0,0,0,.3));padding:12px 18px 16px;display:grid;gap:12px;}.ed.bare.svelte-aeatm8 {position:static;transform:none;width:auto;height:100%;max-height:none;border:0;border-radius:0;box-shadow:none;background:var(--bg);padding:16px;align-content:start;}header.svelte-aeatm8 {display:flex;align-items:center;}h2.svelte-aeatm8 {flex:1;margin:0;font-size:0.85em;text-transform:uppercase;letter-spacing:0.06em;color:var(--text-faint);}.title.svelte-aeatm8 {all:unset;font-size:1.35em;font-weight:600;color:var(--heading);border-bottom:2px solid var(--border-strong);padding:4px 0;}.title.svelte-aeatm8:focus {border-bottom-color:var(--accent);}.title.svelte-aeatm8:focus-visible {outline:none;}.ed.svelte-aeatm8 select:where(.svelte-aeatm8) {appearance:none;-webkit-appearance:none;padding-right:28px;background-image:linear-gradient(45deg, transparent 50%, var(--text-muted) 50%), linear-gradient(135deg, var(--text-muted) 50%, transparent 50%);background-position:calc(100% - 15px) 50%, calc(100% - 10px) 50%;background-size:5px 5px;background-repeat:no-repeat;}.ed.svelte-aeatm8 select:where(.svelte-aeatm8):disabled {opacity:0.6;}.row.svelte-aeatm8 {display:flex;gap:12px;align-items:center;color:var(--text-faint);min-width:0;}.row.top.svelte-aeatm8 {align-items:flex-start;}.times.svelte-aeatm8 {display:flex;flex-wrap:wrap;gap:6px;align-items:center;}.to.svelte-aeatm8 {color:var(--text-muted);}input.svelte-aeatm8:not(.title):not([type=checkbox]), select.svelte-aeatm8, textarea.svelte-aeatm8 {font:inherit;color:var(--text);background-color:var(--bg);border:1px solid var(--border-strong);border-radius:var(--radius-sm);padding:5px 8px;min-width:0;color-scheme:light dark;}.row.svelte-aeatm8 > input:where(.svelte-aeatm8), .row.svelte-aeatm8 > select:where(.svelte-aeatm8), textarea.svelte-aeatm8 {flex:1;}textarea.svelte-aeatm8 {resize:vertical;}input.svelte-aeatm8:focus-visible, select.svelte-aeatm8:focus-visible, textarea.svelte-aeatm8:focus-visible {outline:2px solid var(--accent);outline-offset:-1px;}.hm.svelte-aeatm8 {width:5.5em;font-variant-numeric:tabular-nums;text-align:center;}.check.svelte-aeatm8 {display:flex;gap:6px;align-items:center;color:var(--text);margin-left:6px;}.guests.svelte-aeatm8 {color:var(--text);}.faint.svelte-aeatm8 {color:var(--text-faint);}.zone.svelte-aeatm8 {margin:0;color:var(--text-faint);font-size:0.82em;}footer.svelte-aeatm8 {display:flex;gap:8px;align-items:center;justify-content:flex-end;}.hint.svelte-aeatm8 {flex:1;color:var(--text-faint);font-size:0.82em;}"
 };
 function Gn(t, i) {
 	y(i, !0), k(t, Wn);
@@ -2487,85 +2480,49 @@ F([
 	"keydown",
 	"change"
 ]);
-// plugins/stable/dav/ui/src/Toasts.svelte
-var Kn = M("<button class=\"svelte-osdry5\"> </button>"), qn = M("<button class=\"svelte-osdry5\">Undo</button>"), Jn = M("<div><span class=\"text svelte-osdry5\"> </span> <!> <!> <button class=\"x svelte-osdry5\" aria-label=\"Close\">×</button></div>"), Yn = M("<div class=\"toasts svelte-osdry5\" aria-live=\"polite\"></div>"), Xn = {
-	hash: "svelte-osdry5",
-	code: ".toasts.svelte-osdry5 {position:absolute;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;display:grid;gap:8px;justify-items:center;pointer-events:none;width:min(560px, calc(100% - 32px));}.toast.svelte-osdry5 {pointer-events:auto;display:flex;align-items:center;gap:12px;padding:9px 10px 9px 14px;border-radius:var(--radius);background:var(--heading);color:var(--bg);box-shadow:var(--shadow-md, var(--shadow-sm));max-width:100%; animation: svelte-osdry5-in 120ms var(--ease);}.toast.error.svelte-osdry5 {background:var(--red);color:#fff;}.text.svelte-osdry5 {min-width:0;overflow-wrap:anywhere;}button.svelte-osdry5 {all:unset;cursor:pointer;font-weight:700;color:var(--accent);padding:2px 6px;border-radius:var(--radius-sm);}.error.svelte-osdry5 button:where(.svelte-osdry5) {color:#fff;text-decoration:underline;}button.svelte-osdry5:hover {background:color-mix(in srgb, currentColor 14%, transparent);}button.svelte-osdry5:focus-visible {outline:2px solid currentColor;}.x.svelte-osdry5 {color:inherit;opacity:0.7;font-weight:400;}\n  @keyframes svelte-osdry5-in { from { opacity: 0; transform: translateY(6px); } }\n  @media (prefers-reduced-motion: reduce) {.toast.svelte-osdry5 { animation: none;} }"
-};
-function Zn(t, r) {
-	y(r, !0), k(t, Xn);
-	var i = Yn();
-	O(i, 21, () => r.cal.toasts, (e) => e.id, (t, i) => {
-		var a = Jn();
-		let o;
-		var s = R(a), c = X(s, !0), l = $(s, 2), u = (e) => {
-			var t = Kn(), n = X(t, !0);
-			K(() => Y(n, I(i).action.label)), W("click", t, async () => {
-				r.cal.dismiss(I(i).id), await I(i).action?.run();
-			}), J(e, t);
-		};
-		e(l, (e) => {
-			I(i).action && e(u);
-		});
-		var f = $(l, 2), m = (e) => {
-			var t = qn();
-			W("click", t, async () => {
-				r.cal.dismiss(I(i).id), await I(i).undo?.();
-			}), J(e, t);
-		};
-		e(f, (e) => {
-			I(i).undo && e(m);
-		});
-		var h = $(f, 2);
-		n(a), K(() => {
-			o = p(a, 1, "toast svelte-osdry5", null, o, { error: I(i).kind === "error" }), d(a, "role", I(i).kind === "error" ? "alert" : "status"), Y(c, I(i).text);
-		}), W("click", h, () => r.cal.dismiss(I(i).id)), J(t, a);
-	}), n(i), J(t, i), o();
-}
-F(["click"]);
 // plugins/stable/dav/ui/src/keys.ts
-var Qn = (e) => (t) => t.setView(e), $n = [
+var Kn = (e) => (t) => t.setView(e), qn = [
 	{
 		id: "day",
 		title: "Day",
 		group: "Views",
 		keys: "d, 1",
-		run: Qn("day")
+		run: Kn("day")
 	},
 	{
 		id: "week",
 		title: "Week",
 		group: "Views",
 		keys: "w, 2",
-		run: Qn("week")
+		run: Kn("week")
 	},
 	{
 		id: "workweek",
 		title: "Work week",
 		group: "Views",
 		keys: "x, 3",
-		run: Qn("workweek")
+		run: Kn("workweek")
 	},
 	{
 		id: "month",
 		title: "Month",
 		group: "Views",
 		keys: "m, 4",
-		run: Qn("month")
+		run: Kn("month")
 	},
 	{
 		id: "agenda",
 		title: "Agenda (schedule)",
 		group: "Views",
 		keys: "a, 5",
-		run: Qn("agenda")
+		run: Kn("agenda")
 	},
 	{
 		id: "year",
 		title: "Year",
 		group: "Views",
 		keys: "y, 6",
-		run: Qn("year")
+		run: Kn("year")
 	},
 	{
 		id: "today",
@@ -2672,7 +2629,7 @@ var Qn = (e) => (t) => t.setView(e), $n = [
 		run: (e) => e.atlas.plugin.openSettings()
 	}
 ];
-function er(e) {
+function Jn(e) {
 	let t = e.key.toLowerCase(), n = e.key.length === 1 && !/[a-z0-9]/i.test(e.key);
 	return [...[
 		e.ctrlKey || e.metaKey ? "ctrl" : "",
@@ -2680,27 +2637,27 @@ function er(e) {
 		e.shiftKey && !n ? "shift" : ""
 	].filter(Boolean), t].join("+");
 }
-var tr = new Map($n.flatMap((e) => (e.keys ?? "").split(",").map((e) => e.trim()).filter(Boolean).map((t) => [t, e])));
-function nr(e) {
+var Yn = new Map(qn.flatMap((e) => (e.keys ?? "").split(",").map((e) => e.trim()).filter(Boolean).map((t) => [t, e])));
+function Xn(e) {
 	return e ? e.split(",").map((e) => e.trim()).filter(Boolean).slice(0, 2).map((e) => e.replace("ctrl+", "Ctrl+").replace("shift+", "⇧").replace("arrowright", "→").replace("arrowleft", "←").replace("escape", "Esc").replace("enter", "Enter").replace("delete", "Del").replace("backspace", "⌫").replace(/^(⇧)?([a-z])$/, (e, t, n) => t ? `⇧${n.toUpperCase()}` : n)) : [];
 }
 // plugins/stable/dav/ui/src/Shortcuts.svelte
-var rr = M("<kbd class=\"svelte-17nm084\"> </kbd>"), ir = M("<div class=\"row svelte-17nm084\"><span> </span><span class=\"keys svelte-17nm084\"></span></div>"), ar = M("<section><h3 class=\"svelte-17nm084\"> </h3> <!></section>"), or = M("<div class=\"scrim svelte-17nm084\" role=\"presentation\"></div> <div class=\"sheet svelte-17nm084\" role=\"dialog\" aria-label=\"Keyboard shortcuts\" aria-modal=\"true\"><header class=\"svelte-17nm084\"><h2 class=\"svelte-17nm084\">Keyboard shortcuts</h2><button class=\"x svelte-17nm084\" aria-label=\"Close\">×</button></header> <div class=\"cols svelte-17nm084\"></div> <p class=\"hint svelte-17nm084\">Drag on the grid to make an event, drag one to move it, its lower edge to resize (15-minute steps). Esc cancels a drag.</p></div>", 1), sr = {
+var Zn = M("<kbd class=\"svelte-17nm084\"> </kbd>"), Qn = M("<div class=\"row svelte-17nm084\"><span> </span><span class=\"keys svelte-17nm084\"></span></div>"), $n = M("<section><h3 class=\"svelte-17nm084\"> </h3> <!></section>"), er = M("<div class=\"scrim svelte-17nm084\" role=\"presentation\"></div> <div class=\"sheet svelte-17nm084\" role=\"dialog\" aria-label=\"Keyboard shortcuts\" aria-modal=\"true\"><header class=\"svelte-17nm084\"><h2 class=\"svelte-17nm084\">Keyboard shortcuts</h2><button class=\"x svelte-17nm084\" aria-label=\"Close\">×</button></header> <div class=\"cols svelte-17nm084\"></div> <p class=\"hint svelte-17nm084\">Drag on the grid to make an event, drag one to move it, its lower edge to resize (15-minute steps). Esc cancels a drag.</p></div>", 1), tr = {
 	hash: "svelte-17nm084",
 	code: ".scrim.svelte-17nm084 {position:absolute;inset:0;background:color-mix(in srgb, var(--bg) 50%, transparent);z-index:70;}.sheet.svelte-17nm084 {position:absolute;z-index:71;left:50%;top:50%;transform:translate(-50%, -50%);width:min(760px, calc(100% - 32px));max-height:calc(100% - 40px);overflow:auto;background:var(--bg-elev);border:1px solid var(--border-strong);border-radius:var(--radius);box-shadow:var(--shadow-md, 0 8px 30px rgba(0,0,0,.3));padding:14px 18px;}header.svelte-17nm084 {display:flex;align-items:center;}h2.svelte-17nm084 {margin:0;flex:1;font-size:1.1em;color:var(--heading);}h3.svelte-17nm084 {margin:10px 0 4px;font-size:0.75em;text-transform:uppercase;letter-spacing:0.06em;color:var(--text-faint);}.cols.svelte-17nm084 {display:grid;grid-template-columns:repeat(auto-fit, minmax(220px, 1fr));gap:4px 24px;}.row.svelte-17nm084 {display:flex;justify-content:space-between;gap:8px;padding:3px 0;color:var(--text-muted);}.keys.svelte-17nm084 {display:flex;gap:4px;}kbd.svelte-17nm084 {font:600 0.85em var(--font-mono);padding:1px 6px;border-radius:var(--radius-sm);border:1px solid var(--border-strong);background:var(--bg);color:var(--text);}.hint.svelte-17nm084 {color:var(--text-faint);font-size:0.86em;margin:12px 0 0;}.x.svelte-17nm084 {all:unset;cursor:pointer;font-size:1.3em;padding:0 6px;color:var(--text-muted);}"
 };
-function cr(e, t) {
-	y(t, !0), k(e, sr);
-	let r = [...new Set($n.map((e) => e.group))];
-	var i = or(), a = j(i), s = $(a, 2), c = R(s), l = $(R(c));
+function nr(e, t) {
+	y(t, !0), k(e, tr);
+	let r = [...new Set(qn.map((e) => e.group))];
+	var i = er(), a = j(i), s = $(a, 2), c = R(s), l = $(R(c));
 	n(c);
 	var u = $(c, 2);
 	O(u, 20, () => r, (e) => e, (e, t) => {
-		var r = ar(), i = R(r), a = X(i, !0), o = $(i, 2);
-		O(o, 17, () => $n.filter((e) => e.group === t && e.keys), (e) => e.id, (e, t) => {
-			var r = ir(), i = R(r), a = X(i, !0), o = $(i);
-			O(o, 20, () => nr(I(t).keys), (e) => e, (e, t) => {
-				var n = rr(), r = X(n, !0);
+		var r = $n(), i = R(r), a = X(i, !0), o = $(i, 2);
+		O(o, 17, () => qn.filter((e) => e.group === t && e.keys), (e) => e.id, (e, t) => {
+			var r = Qn(), i = R(r), a = X(i, !0), o = $(i);
+			O(o, 20, () => Xn(I(t).keys), (e) => e, (e, t) => {
+				var n = Zn(), r = X(n, !0);
 				K(() => Y(r, t)), J(e, n);
 			}), n(o), n(r), K(() => Y(a, I(t).title)), J(e, r);
 		}), n(r), K(() => Y(a, t)), J(e, r);
@@ -2712,12 +2669,12 @@ function cr(e, t) {
 }
 F(["click"]);
 // plugins/stable/dav/ui/src/App.svelte
-var lr = M("<button class=\"tool svelte-1i74804\" title=\"Side panel (s)\" aria-label=\"Side panel\"><!></button>"), ur = M("<span class=\"spin svelte-1i74804\" aria-label=\"Working\"></span>"), dr = M("<option> </option>"), fr = M("<select class=\"vsel svelte-1i74804\" aria-label=\"View\"></select>"), pr = M("<button> </button>"), mr = M("<div class=\"seg svelte-1i74804\" role=\"group\" aria-label=\"View\"></div>"), hr = M("<button class=\"tool svelte-1i74804\" title=\"Sync now (r)\" aria-label=\"Sync\"><!></button> <button class=\"tool svelte-1i74804\" title=\"All commands (Ctrl+K)\" aria-label=\"All commands\"><!></button>", 1), gr = M("<span class=\"qprev svelte-1i74804\"><b class=\"svelte-1i74804\"> </b> </span>"), _r = M("<div class=\"quick svelte-1i74804\"><!> <input placeholder=\"lunch with Ana tomorrow 13:00 · examen 15 nov · réunion lundi à 10h @ D3\" aria-label=\"Quick add\" class=\"svelte-1i74804\"/> <!> <!> <button class=\"atlas-btn primary\">Add</button> <button class=\"tool qclose svelte-1i74804\" title=\"Hide quick add (Esc)\" aria-label=\"Hide quick add\"><!></button></div>"), vr = M("<div class=\"placing svelte-1i74804\" role=\"status\"><span class=\"tbox svelte-1i74804\" aria-hidden=\"true\"></span> <span class=\"ptext svelte-1i74804\">Time-block <b> </b>: drag over the hours it takes, or click where it starts</span> <button class=\"atlas-btn\">Cancel</button></div>"), yr = M("<aside class=\"side svelte-1i74804\" aria-label=\"Calendars\"><!></aside>"), br = M("<div class=\"atlas-notice error\"> <div class=\"actions\"><button class=\"atlas-btn\">Try again</button><button class=\"atlas-btn\">Settings…</button></div></div>"), xr = M("<div class=\"atlas-notice\">No calendar account yet: add one in Settings (its server address, user name and app password; as many as you have) — or subscribe to a public calendar there.<div class=\"actions\"><button class=\"atlas-btn primary\">Settings…</button></div></div>"), Sr = M("<button class=\"fab svelte-1i74804\" aria-label=\"New event\" title=\"New event (c)\"><!></button>"), Cr = M("<div class=\"popscrim svelte-1i74804\" role=\"presentation\"></div> <!>", 1), wr = M("<div tabindex=\"-1\" role=\"application\" aria-label=\"Calendar\"><header class=\"top svelte-1i74804\"><!> <button class=\"atlas-btn today svelte-1i74804\" title=\"Today (t)\">Today</button> <div class=\"nav svelte-1i74804\"><button class=\"tool svelte-1i74804\" title=\"Previous (k)\" aria-label=\"Previous\"><!></button> <button class=\"tool svelte-1i74804\" title=\"Next (j)\" aria-label=\"Next\"><!></button></div> <h1 class=\"svelte-1i74804\"> </h1> <!> <span class=\"grow svelte-1i74804\"></span> <div><!> <input aria-label=\"Search events\" class=\"svelte-1i74804\"/></div> <!> <button aria-label=\"Quick add\"><!></button> <!></header> <!> <!> <div class=\"body svelte-1i74804\"><!> <main class=\"view svelte-1i74804\"><!> <!></main></div> <!> <!> <!> <!> <!></div>"), Tr = {
+var rr = M("<button class=\"icon-btn\" title=\"Side panel (s)\" aria-label=\"Side panel\"><!></button>"), ir = M("<span class=\"spin svelte-1i74804\" aria-label=\"Working\"></span>"), ar = M("<option> </option>"), or = M("<select class=\"vsel svelte-1i74804\" aria-label=\"View\"></select>"), sr = M("<button> </button>"), cr = M("<div class=\"atlas-seg seg svelte-1i74804\" role=\"group\" aria-label=\"View\"></div>"), lr = M("<button class=\"icon-btn\" title=\"Sync now (r)\" aria-label=\"Sync\"><!></button> <button class=\"icon-btn\" title=\"All commands (Ctrl+K)\" aria-label=\"All commands\"><!></button>", 1), ur = M("<span class=\"qprev svelte-1i74804\"><b class=\"svelte-1i74804\"> </b> </span>"), dr = M("<div class=\"quick svelte-1i74804\"><!> <input placeholder=\"lunch with Ana tomorrow 13:00 · examen 15 nov · réunion lundi à 10h @ D3\" aria-label=\"Quick add\" class=\"svelte-1i74804\"/> <!> <!> <button class=\"atlas-btn primary\">Add</button> <button class=\"icon-btn qclose svelte-1i74804\" title=\"Hide quick add (Esc)\" aria-label=\"Hide quick add\"><!></button></div>"), fr = M("<div class=\"placing svelte-1i74804\" role=\"status\"><span class=\"tbox svelte-1i74804\" aria-hidden=\"true\"></span> <span class=\"ptext svelte-1i74804\">Time-block <b> </b>: drag over the hours it takes, or click where it starts</span> <button class=\"atlas-btn\">Cancel</button></div>"), pr = M("<aside class=\"side svelte-1i74804\" aria-label=\"Calendars\"><!></aside>"), mr = M("<div class=\"atlas-notice error\"> <div class=\"actions\"><button class=\"atlas-btn\">Try again</button><button class=\"atlas-btn\">Settings…</button></div></div>"), hr = M("<div class=\"atlas-notice\">No calendar account yet: add one in Settings (its server address, user name and app password; as many as you have) — or subscribe to a public calendar there.<div class=\"actions\"><button class=\"atlas-btn primary\">Settings…</button></div></div>"), gr = M("<button class=\"fab svelte-1i74804\" aria-label=\"New event\" title=\"New event (c)\"><!></button>"), _r = M("<div class=\"popscrim svelte-1i74804\" role=\"presentation\"></div> <!>", 1), vr = M("<div tabindex=\"-1\" role=\"application\" aria-label=\"Calendar\"><header class=\"top svelte-1i74804\"><!> <button class=\"atlas-btn today svelte-1i74804\" title=\"Today (t)\">Today</button> <div class=\"nav svelte-1i74804\"><button class=\"icon-btn\" title=\"Previous (k)\" aria-label=\"Previous\"><!></button> <button class=\"icon-btn\" title=\"Next (j)\" aria-label=\"Next\"><!></button></div> <h1 class=\"svelte-1i74804\"> </h1> <!> <span class=\"grow svelte-1i74804\"></span> <div><!> <input aria-label=\"Search events\" class=\"svelte-1i74804\"/></div> <!> <button aria-label=\"Quick add\"><!></button> <!></header> <!> <!> <div class=\"body svelte-1i74804\"><!> <main class=\"view svelte-1i74804\"><!> <!></main></div> <!> <!> <!> <!></div>"), yr = {
 	hash: "svelte-1i74804",
-	code: ".calendar.svelte-1i74804:focus {outline:none;}.calendar.svelte-1i74804 {position:relative;height:100%;display:grid;grid-template-rows:auto auto 1fr;color:var(--text);background:var(--bg);font-size:calc(14px * var(--ui-scale, 1));container-type:inline-size;overflow:hidden;}.top.svelte-1i74804 {grid-row:1;display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--border);min-width:0;}h1.svelte-1i74804 {margin:0 0 0 4px;font-size:1.2em;font-weight:600;color:var(--heading);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:6em;flex:0 1 auto;}.nav.svelte-1i74804 {display:flex;}.grow.svelte-1i74804 {flex:1;}.today.svelte-1i74804 {flex:none;}.tool.svelte-1i74804 {all:unset;cursor:pointer;padding:6px;border-radius:var(--radius-sm);color:var(--text-muted);display:grid;place-items:center;min-width:24px;min-height:24px;flex:none;}.tool.svelte-1i74804:hover {background:var(--bg-hover);color:var(--text);}.tool.on.svelte-1i74804 {background:var(--bg-hover);color:var(--accent);}.qclose.svelte-1i74804 {margin-left:-4px;}.tool.svelte-1i74804:focus-visible, .seg.svelte-1i74804 button:where(.svelte-1i74804):focus-visible, .fab.svelte-1i74804:focus-visible {outline:2px solid var(--accent);outline-offset:-2px;}.search.svelte-1i74804 {display:flex;align-items:center;gap:6px;background:var(--bg-hover);border:1px solid transparent;border-radius:var(--radius);padding:0 8px;color:var(--text-faint);width:200px;flex:0 1 auto;min-width:70px;}.search.svelte-1i74804:focus-within, .search.on.svelte-1i74804 {border-color:var(--accent);background:var(--bg);color:var(--text);}.search.svelte-1i74804 input:where(.svelte-1i74804) {all:unset;flex:1;min-width:0;padding:6px 0;color:var(--text);}.search.svelte-1i74804 input:where(.svelte-1i74804)::placeholder {color:var(--text-faint);}.seg.svelte-1i74804 {display:flex;border:1px solid var(--border-strong);border-radius:var(--radius-sm);overflow:hidden;flex:none;}.seg.svelte-1i74804 button:where(.svelte-1i74804) {all:unset;cursor:pointer;padding:4px 10px;font-size:0.86em;color:var(--text-muted);}.seg.svelte-1i74804 button:where(.svelte-1i74804) + button:where(.svelte-1i74804) {border-left:1px solid var(--border);}.seg.svelte-1i74804 button:where(.svelte-1i74804):hover {background:var(--bg-hover);color:var(--text);}.seg.svelte-1i74804 button.on:where(.svelte-1i74804) {background:var(--accent-soft);color:var(--accent-strong);font-weight:600;}.vsel.svelte-1i74804 {appearance:none;-webkit-appearance:none;font:inherit;color:var(--text);background-color:var(--bg);border:1px solid var(--border-strong);border-radius:var(--radius-sm);padding:4px 26px 4px 8px;flex:none;background-image:linear-gradient(45deg, transparent 50%, var(--text-muted) 50%), linear-gradient(135deg, var(--text-muted) 50%, transparent 50%);background-position:calc(100% - 14px) 50%, calc(100% - 9px) 50%;background-size:5px 5px;background-repeat:no-repeat;}.spin.svelte-1i74804 {width:12px;height:12px;border-radius:50%;border:2px solid var(--border-strong);border-top-color:var(--accent); animation: svelte-1i74804-spin 0.8s linear infinite;flex:none;}\n  @keyframes svelte-1i74804-spin { to { transform: rotate(360deg); } }\n  @media (prefers-reduced-motion: reduce) {.spin.svelte-1i74804 { animation: none;} }.quick.svelte-1i74804 {grid-row:2;display:flex;align-items:center;gap:10px;padding:8px 14px;border-bottom:1px solid var(--border);background:var(--bg-alt);color:var(--accent-strong);min-width:0;flex-wrap:wrap;}.quick.svelte-1i74804 input:where(.svelte-1i74804) {all:unset;flex:1 1 260px;min-width:0;color:var(--text);font-size:1.02em;padding:4px 0;}.quick.svelte-1i74804 input:where(.svelte-1i74804)::placeholder {color:var(--text-faint);}.qprev.svelte-1i74804 {color:var(--text-muted);font-size:0.9em;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}.qprev.svelte-1i74804 b:where(.svelte-1i74804) {color:var(--text);}.body.svelte-1i74804 {grid-row:3;display:flex;min-height:0;}.placing.svelte-1i74804 {grid-row:2;display:flex;align-items:center;gap:10px;padding:8px 14px;border-bottom:1px solid var(--border);background:var(--accent-soft);color:var(--text);min-width:0;flex-wrap:wrap;}.ptext.svelte-1i74804 {flex:1 1 240px;min-width:0;overflow-wrap:anywhere;}.placing.svelte-1i74804 .tbox:where(.svelte-1i74804) {width:11px;height:11px;border:1.5px solid var(--accent-strong);border-radius:3px;flex:none;box-sizing:border-box;}.side.svelte-1i74804 {flex:none;width:248px;border-right:1px solid var(--border);background:var(--bg-alt);min-height:0;}.view.svelte-1i74804 {flex:1;min-width:0;min-height:0;position:relative;display:flex;flex-direction:column;}.view.svelte-1i74804 > * {flex:1;min-height:0;}.view.svelte-1i74804 > .atlas-notice {flex:none;margin:10px 14px;}.popscrim.svelte-1i74804 {position:absolute;inset:0;z-index:49;}.fab.svelte-1i74804 {all:unset;cursor:pointer;position:absolute;right:18px;bottom:22px;z-index:40;width:52px;height:52px;border-radius:16px;display:grid;place-items:center;background:var(--accent);color:var(--accent-fg);box-shadow:var(--shadow-md, 0 6px 18px rgba(0,0,0,.3));}.narrow.svelte-1i74804 .top:where(.svelte-1i74804) {flex-wrap:wrap;row-gap:6px;padding:8px;}.narrow.svelte-1i74804 h1:where(.svelte-1i74804) {order:10;flex-basis:100%;margin:0;font-size:1.05em;}.narrow.svelte-1i74804 .search:where(.svelte-1i74804) {width:auto;flex:1 1 60px;min-width:60px;}\n  @container (max-width: 1100px) {.seg.svelte-1i74804 button:where(.svelte-1i74804) {padding:4px 7px;} }"
+	code: ".calendar.svelte-1i74804:focus {outline:none;}.calendar.svelte-1i74804 {position:relative;height:100%;display:grid;grid-template-rows:auto auto 1fr;color:var(--text);background:var(--bg);font-size:calc(14px * var(--ui-scale, 1));container-type:inline-size;overflow:hidden;}.top.svelte-1i74804 {grid-row:1;display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--border);min-width:0;}h1.svelte-1i74804 {margin:0 0 0 4px;font-size:1.2em;font-weight:600;color:var(--heading);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:6em;flex:0 1 auto;}.nav.svelte-1i74804 {display:flex;}.grow.svelte-1i74804 {flex:1;}.today.svelte-1i74804 {flex:none;}.qclose.svelte-1i74804 {margin-left:-4px;}.fab.svelte-1i74804:focus-visible {outline:2px solid var(--accent);outline-offset:-2px;}.search.svelte-1i74804 {display:flex;align-items:center;gap:6px;background:var(--bg-hover);border:1px solid transparent;border-radius:var(--radius);padding:0 8px;color:var(--text-faint);width:200px;flex:0 1 auto;min-width:70px;}.search.svelte-1i74804:focus-within, .search.on.svelte-1i74804 {border-color:var(--accent);background:var(--bg);color:var(--text);}.search.svelte-1i74804 input:where(.svelte-1i74804) {all:unset;flex:1;min-width:0;padding:6px 0;color:var(--text);}.search.svelte-1i74804 input:where(.svelte-1i74804)::placeholder {color:var(--text-faint);}.seg.svelte-1i74804 {flex:none;}.vsel.svelte-1i74804 {appearance:none;-webkit-appearance:none;font:inherit;color:var(--text);background-color:var(--bg);border:1px solid var(--border-strong);border-radius:var(--radius-sm);padding:4px 26px 4px 8px;flex:none;background-image:linear-gradient(45deg, transparent 50%, var(--text-muted) 50%), linear-gradient(135deg, var(--text-muted) 50%, transparent 50%);background-position:calc(100% - 14px) 50%, calc(100% - 9px) 50%;background-size:5px 5px;background-repeat:no-repeat;}.spin.svelte-1i74804 {width:12px;height:12px;border-radius:50%;border:2px solid var(--border-strong);border-top-color:var(--accent); animation: svelte-1i74804-spin 0.8s linear infinite;flex:none;}\n  @keyframes svelte-1i74804-spin { to { transform: rotate(360deg); } }\n  @media (prefers-reduced-motion: reduce) {.spin.svelte-1i74804 { animation: none;} }.quick.svelte-1i74804 {grid-row:2;display:flex;align-items:center;gap:10px;padding:8px 14px;border-bottom:1px solid var(--border);background:var(--bg-alt);color:var(--accent-strong);min-width:0;flex-wrap:wrap;}.quick.svelte-1i74804 input:where(.svelte-1i74804) {all:unset;flex:1 1 260px;min-width:0;color:var(--text);font-size:1.02em;padding:4px 0;}.quick.svelte-1i74804 input:where(.svelte-1i74804)::placeholder {color:var(--text-faint);}.qprev.svelte-1i74804 {color:var(--text-muted);font-size:0.9em;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}.qprev.svelte-1i74804 b:where(.svelte-1i74804) {color:var(--text);}.body.svelte-1i74804 {grid-row:3;display:flex;min-height:0;}.placing.svelte-1i74804 {grid-row:2;display:flex;align-items:center;gap:10px;padding:8px 14px;border-bottom:1px solid var(--border);background:var(--accent-soft);color:var(--text);min-width:0;flex-wrap:wrap;}.ptext.svelte-1i74804 {flex:1 1 240px;min-width:0;overflow-wrap:anywhere;}.placing.svelte-1i74804 .tbox:where(.svelte-1i74804) {width:11px;height:11px;border:1.5px solid var(--accent-strong);border-radius:3px;flex:none;box-sizing:border-box;}.side.svelte-1i74804 {flex:none;width:248px;border-right:1px solid var(--border);background:var(--bg-alt);min-height:0;}.view.svelte-1i74804 {flex:1;min-width:0;min-height:0;position:relative;display:flex;flex-direction:column;}.view.svelte-1i74804 > * {flex:1;min-height:0;}.view.svelte-1i74804 > .atlas-notice {flex:none;margin:10px 14px;}.popscrim.svelte-1i74804 {position:absolute;inset:0;z-index:49;}.fab.svelte-1i74804 {all:unset;cursor:pointer;position:absolute;right:18px;bottom:22px;z-index:40;width:52px;height:52px;border-radius:16px;display:grid;place-items:center;background:var(--accent);color:var(--accent-fg);box-shadow:var(--shadow-md, 0 6px 18px rgba(0,0,0,.3));}.narrow.svelte-1i74804 .top:where(.svelte-1i74804) {flex-wrap:wrap;row-gap:6px;padding:8px;}.narrow.svelte-1i74804 h1:where(.svelte-1i74804) {order:10;flex-basis:100%;margin:0;font-size:1.05em;}.narrow.svelte-1i74804 .search:where(.svelte-1i74804) {width:auto;flex:1 1 60px;min-width:60px;}\n  @container (max-width: 1100px) {.seg.svelte-1i74804 button:where(.svelte-1i74804) {padding:4px 7px;} }"
 };
-function Er(t, i) {
-	y(i, !0), k(t, Tr);
+function br(t, i) {
+	y(i, !0), k(t, yr);
 	let a = new Ne(i.atlas), s = C(1200), c = C(void 0);
 	fe(() => I(c) ? a.steps.attach(I(c)) : void 0);
 	let f = C(!0), _ = C(!1), v = C(void 0), w = C(""), T = C(!1), D = C(""), ee = C(void 0), A = C(null), te = C(""), M = C(null), N = C(null), P = Z(() => I(s) < 700), ne = Z(() => !I(P) && I(s) >= 900 && I(f)), F = Z(() => a.shown());
@@ -2874,13 +2831,13 @@ function Er(t, i) {
 		i.atlas.pick({
 			placeholder: "Do what? (every command of the Calendar pane)",
 			tag: "Calendar",
-			items: $n.filter((e) => e.id !== "palette").map((e) => ({
+			items: qn.filter((e) => e.id !== "palette").map((e) => ({
 				value: e.id,
 				title: e.title,
-				detail: nr(e.keys).join("  ·  ") || void 0,
+				detail: Xn(e.keys).join("  ·  ") || void 0,
 				section: e.group
 			})),
-			onpick: (e) => $n.find((t) => t.id === e)?.run(a, be)
+			onpick: (e) => qn.find((t) => t.id === e)?.run(a, be)
 		});
 	}
 	function _e() {
@@ -2922,7 +2879,7 @@ function Er(t, i) {
 			"alt",
 			"meta"
 		].includes(e.key.toLowerCase())) return;
-		let n = tr.get(er(e));
+		let n = Yn.get(Jn(e));
 		n && (n.id !== "delete" && n.id !== "edit" || I(M)?.e) && (e.preventDefault(), e.stopPropagation(), n.run(a, be));
 	}
 	let we;
@@ -2980,11 +2937,11 @@ function Er(t, i) {
 			e.forEach((e) => e()), clearInterval(t), window.removeEventListener("atlas-calendar:show", n);
 		};
 	});
-	var Ae = wr();
+	var Ae = vr();
 	xe("keydown", se, Se);
 	let je;
 	var Me = R(Ae), Pe = R(Me), Fe = (e) => {
-		var t = lr(), r = R(t);
+		var t = rr(), r = R(t);
 		B(r, { name: "menu" }), n(t), W("click", t, () => Q(f, !I(f))), J(e, t);
 	};
 	e(Pe, (e) => {
@@ -2995,7 +2952,7 @@ function Er(t, i) {
 	var Be = $(Re, 2), Ve = R(Be);
 	B(Ve, { name: "right" }), n(Be), n(Le);
 	var He = $(Le, 2), Ue = X(He, !0), We = $(He, 2), Ge = (e) => {
-		var t = ur();
+		var t = ir();
 		K(() => d(t, "title", a.syncing ? "Syncing with the server" : "Reading")), J(e, t);
 	};
 	e(We, (e) => {
@@ -3011,11 +2968,11 @@ function Er(t, i) {
 	var Ye = $(Je, 2);
 	E(Ye), h(Ye, (e) => Q(v, e), () => I(v)), n(Ke);
 	var Xe = $(Ke, 2), Ze = (e) => {
-		var t = fr();
+		var t = or();
 		O(t, 21, () => re, ([e, t]) => e, (e, t) => {
 			var n = Z(() => le(I(t), 2));
 			let r = () => I(n)[0], i = () => I(n)[1];
-			var a = dr(), o = X(a, !0), s = {};
+			var a = ar(), o = X(a, !0), s = {};
 			K(() => {
 				Y(o, i()), s !== (s = r()) && (a.value = (a.__value = s) ?? "");
 			}), J(e, a);
@@ -3025,16 +2982,16 @@ function Er(t, i) {
 			r !== (r = a.view) && (t.value = (t.__value = r) ?? "", m(t, r));
 		}), W("change", t, (e) => a.setView(e.currentTarget.value)), J(e, t);
 	}, Qe = (e) => {
-		var t = mr();
+		var t = cr();
 		O(t, 21, () => re, ([e, t]) => e, (e, t) => {
 			var n = Z(() => le(I(t), 2));
 			let r = () => I(n)[0], i = () => I(n)[1];
-			var o = pr();
+			var o = sr();
 			let s;
 			var c = X(o, !0);
 			K((e) => {
 				d(o, "title", `${i() ?? ""} (${e ?? ""})`), s = p(o, 1, "svelte-1i74804", null, s, { on: a.view === r() }), Y(c, i());
-			}, [() => $n.find((e) => e.id === r())?.keys?.split(",")[0]]), W("click", o, () => a.setView(r())), J(e, o);
+			}, [() => qn.find((e) => e.id === r())?.keys?.split(",")[0]]), W("click", o, () => a.setView(r())), J(e, o);
 		}), n(t), J(e, t);
 	};
 	e(Xe, (e) => {
@@ -3045,7 +3002,7 @@ function Er(t, i) {
 	var nt = R($e);
 	B(nt, { name: "sparkle" }), n($e);
 	var rt = $($e, 2), it = (e) => {
-		var t = hr(), r = j(t), i = R(r);
+		var t = lr(), r = j(t), i = R(r);
 		B(i, { name: "refresh" }), n(r);
 		var o = $(r, 2), s = R(o);
 		B(s, { name: "keyboard" }), n(o), W("click", r, () => a.sync(!0)), W("click", o, ge), J(e, t);
@@ -3054,7 +3011,7 @@ function Er(t, i) {
 		I(P) || e(it);
 	}), n(Me);
 	var at = $(Me, 2), ot = (t) => {
-		var i = _r(), o = R(i);
+		var i = dr(), o = R(i);
 		B(o, {
 			name: "sparkle",
 			size: 15
@@ -3062,7 +3019,7 @@ function Er(t, i) {
 		var s = $(o, 2);
 		E(s), h(s, (e) => Q(ee, e), () => I(ee));
 		var c = $(s, 2), l = (e) => {
-			var t = gr(), r = R(t), i = X(r, !0), a = $(r);
+			var t = ur(), r = R(t), i = X(r, !0), a = $(r);
 			n(t), K(() => {
 				Y(i, I(A).title || "(no title)"), Y(a, ` · ${I(De) ?? ""}${I(A).rrule ? " · repeats" : ""}${I(A).location ? ` · ${I(A).location}` : ""}`);
 			}), J(e, t);
@@ -3099,7 +3056,7 @@ function Er(t, i) {
 		I(T) && e(ot);
 	});
 	var st = $(at, 2), ct = (e) => {
-		var t = vr(), r = $(R(t), 2), i = $(R(r)), o = X(i, !0);
+		var t = fr(), r = $(R(t), 2), i = $(R(r)), o = X(i, !0);
 		H(), n(r);
 		var s = $(r, 2);
 		n(t), K(() => Y(o, a.placing.title)), W("click", s, () => a.placing = null), J(e, t);
@@ -3108,7 +3065,7 @@ function Er(t, i) {
 		a.placing && e(ct);
 	});
 	var lt = $(st, 2), ut = R(lt), dt = (e) => {
-		var t = yr();
+		var t = pr();
 		tt(R(t), {
 			get cal() {
 				return a;
@@ -3120,10 +3077,10 @@ function Er(t, i) {
 		I(ne) && e(dt);
 	});
 	var ft = $(ut, 2), pt = R(ft), mt = (e) => {
-		var t = br(), r = R(t, !0), o = $(r), s = R(o), c = $(s);
+		var t = mr(), r = R(t, !0), o = $(r), s = R(o), c = $(s);
 		n(o), n(t), K(() => Y(r, a.error)), W("click", s, () => a.load()), W("click", c, () => i.atlas.plugin.openSettings()), J(e, t);
 	}, ht = (e) => {
-		var t = xr(), r = $(R(t)), a = X(r);
+		var t = hr(), r = $(R(t)), a = X(r);
 		n(t), W("click", a, () => i.atlas.plugin.openSettings()), J(e, t);
 	};
 	e(pt, (e) => {
@@ -3224,7 +3181,7 @@ function Er(t, i) {
 		a.results ? e(_t) : I(F) === "month" ? e(vt, 1) : I(F) === "agenda" ? e(bt, 2) : I(F) === "year" ? e(xt, 3) : e(St, -1);
 	}), n(ft), n(lt);
 	var Ct = $(lt, 2), wt = (e) => {
-		var t = Sr(), r = R(t);
+		var t = gr(), r = R(t);
 		B(r, {
 			name: "plus",
 			size: 22
@@ -3234,7 +3191,7 @@ function Er(t, i) {
 		I(P) && e(wt);
 	});
 	var Tt = $(Ct, 2), Et = (e) => {
-		var t = Cr(), n = j(t), r = $(n, 2);
+		var t = _r(), n = j(t), r = $(n, 2);
 		x(r, () => I(M), (e) => {
 			{
 				let t = Z(() => I(M).e ?? null), n = Z(() => I(M).draft ?? null), r = Z(ae);
@@ -3297,14 +3254,12 @@ function Er(t, i) {
 		I(N) && e(Ot);
 	});
 	var kt = $(Dt, 2), jt = (e) => {
-		cr(e, { onclose: () => Q(_, !1) });
+		nr(e, { onclose: () => Q(_, !1) });
 	};
 	e(kt, (e) => {
 		I(_) && e(jt);
-	}), Zn($(kt, 2), { get cal() {
-		return a;
-	} }), n(Ae), h(Ae, (e) => Q(c, e), () => I(c)), K((e, t) => {
-		je = p(Ae, 1, "calendar svelte-1i74804", null, je, { narrow: I(P) }), d(He, "title", e), Y(Ue, t), qe = p(Ke, 1, "search svelte-1i74804", null, qe, { on: !!I(w) }), d(Ye, "placeholder", I(P) ? "" : "Search events"), et = p($e, 1, "tool svelte-1i74804", null, et, { on: I(T) }), d($e, "title", I(T) ? "Hide quick add (Esc)" : "Quick add in words (q)"), d($e, "aria-pressed", I(T));
+	}), n(Ae), h(Ae, (e) => Q(c, e), () => I(c)), K((e, t) => {
+		je = p(Ae, 1, "calendar svelte-1i74804", null, je, { narrow: I(P) }), d(He, "title", e), Y(Ue, t), qe = p(Ke, 1, "search svelte-1i74804", null, qe, { on: !!I(w) }), d(Ye, "placeholder", I(P) ? "" : "Search events"), et = p($e, 1, "icon-btn", null, et, { on: I(T) }), d($e, "title", I(T) ? "Hide quick add (Esc)" : "Quick add in words (q)"), d($e, "aria-pressed", I(T));
 	}, [() => a.title(), () => a.title()]), W("pointerdown", Ae, (e) => {
 		e.target.closest("input, textarea, select, button, [tabindex='0']") || I(c)?.focus({ preventScroll: !0 });
 	}), W("click", Ie, () => a.today()), W("click", Re, () => a.step(-1)), W("click", Be, () => a.step(1)), W("input", Ye, ke), W("keydown", Ye, (e) => {
@@ -3319,15 +3274,13 @@ F([
 	"change"
 ]);
 // plugins/stable/dav/ui/src/NewEvent.svelte
-var Dr = M("<div class=\"none svelte-19uhe47\"><p class=\"svelte-19uhe47\">No calendar to write to: add an account (CalDAV, or Outlook / Microsoft 365) in the Calendar's settings.</p> <button class=\"atlas-btn\">Open its settings</button></div>"), Or = M("<p class=\"none svelte-19uhe47\">Loading the calendars…</p>"), kr = {
+var xr = M("<div class=\"none svelte-19uhe47\"><p class=\"svelte-19uhe47\">No calendar to write to: add an account (CalDAV, or Outlook / Microsoft 365) in the Calendar's settings.</p> <button class=\"atlas-btn\">Open its settings</button></div>"), Sr = M("<p class=\"none svelte-19uhe47\">Loading the calendars…</p>"), Cr = {
 	hash: "svelte-19uhe47",
 	code: ".none.svelte-19uhe47 {padding:16px;display:grid;gap:10px;justify-items:start;color:var(--text-muted);margin:0;}.none.svelte-19uhe47 p:where(.svelte-19uhe47) {margin:0;}"
 };
-function Ar(t, r) {
-	y(r, !0), k(t, kr);
-	let i = f(r, "seed", 19, () => ({})), a = L(() => new Ne(r.atlas));
-	a.toast = (e, t) => r.atlas.toast("Calendar", e, t === "error" ? "error" : "success");
-	let s = C(!1);
+function wr(t, r) {
+	y(r, !0), k(t, Cr);
+	let i = f(r, "seed", 19, () => ({})), a = L(() => new Ne(r.atlas)), s = C(!1);
 	a.loadSources().then(() => Q(s, !0));
 	let c = /* @__PURE__ */ new Date(), l = new Date(c.getFullYear(), c.getMonth(), c.getDate(), c.getHours() + 1, 0);
 	var u = ce(), d = j(u), p = (t) => {
@@ -3361,14 +3314,14 @@ function Ar(t, r) {
 				});
 			}
 		}, u = Z(() => a.writable().length), d = (e) => {
-			var t = Dr(), i = $(R(t), 2);
+			var t = xr(), i = $(R(t), 2);
 			n(t), W("click", i, () => r.atlas.plugin.openSettings()), J(e, t);
 		};
 		e(s, (e) => {
 			I(u) ? e(c) : e(d, -1);
 		}), J(t, o);
 	}, m = (e) => {
-		var t = Or();
+		var t = Sr();
 		J(e, t);
 	};
 	e(d, (e) => {
@@ -3377,10 +3330,10 @@ function Ar(t, r) {
 }
 F(["click"]);
 // plugins/stable/dav/ui/src/view.ts
-function jr(e, t) {
+function Tr(e, t) {
 	let n = i(t.arg);
 	if (n) {
-		let r = ie(Ar, {
+		let r = ie(wr, {
 			target: e,
 			props: {
 				atlas: t,
@@ -3391,10 +3344,10 @@ function jr(e, t) {
 		return () => me(r);
 	}
 	e.style.height = "100%";
-	let r = ie(Er, {
+	let r = ie(br, {
 		target: e,
 		props: { atlas: t }
 	});
 	return () => me(r);
 }
-export { jr as default };
+export { Tr as default };

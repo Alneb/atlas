@@ -10,18 +10,18 @@ import { groupProjects, type Project } from "./projects-group";
 import { onVaultChange, vaultFiles, vaultReady } from "./vault";
 import { reloadOnChange } from "./reload-on-change";
 import { saveShellPrefs, shellPart } from "./shell-prefs";
+import { addSideTool } from "./side-tools.svelte";
 import { errText } from "./text";
 
-export const projects = $state({ list: [] as Project[], error: "", open: [] as string[] });
+export const projects = $state({ list: [] as Project[], error: "", /** the one gone into (its key), or "" for the list */ at: "" });
 
 shellPart("projects", {
-  get: () => ({ open: [...projects.open] }),
-  set: (v) => { if (Array.isArray(v.open)) projects.open = v.open.filter((x): x is string => typeof x === "string"); },
+  get: () => ({ at: projects.at }),
+  set: (v) => { if (typeof v.at === "string") projects.at = v.at; },
 });
-/** Folds or unfolds a row: a project (its key; one at a time, so the tabs under the list stay in sight) or one of its
- *  groups (`key/runs`). */
-export function toggleRow(id: string): void {
-  projects.open = projects.open.includes(id) ? projects.open.filter((x) => x !== id) : [...projects.open.filter((x) => id.includes("/") || x.includes("/")), id];
+/** Goes into a project, or back to the list (""). */
+export function enterProject(key: string): void {
+  projects.at = key;
   saveShellPrefs("projects");
 }
 
@@ -37,6 +37,16 @@ async function load(): Promise<void> {
     projects.list = groupProjects(rows, vaultFiles());
     projects.error = "";
   } catch (e) { projects.error = errText(e); }
+}
+
+/** Projects among the side panel's tools, once the vault has one: a vault without never shows an empty tool. */
+export async function offerProjects(): Promise<void> {
+  const look = async () => {
+    if (!projects.list.length) await load();
+    if (projects.list.length) { addSideTool({ plugin: "", type: "projects", title: "Projects", icon: "projects" }); off(); }
+  };
+  const off = reloadOnChange(() => void look(), { wait: 5000, wants: (p) => p.endsWith(".md") });
+  await look();
 }
 
 /** Keeps the list current while a block shows it. */

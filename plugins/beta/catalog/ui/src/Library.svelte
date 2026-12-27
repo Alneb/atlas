@@ -344,7 +344,7 @@
       <Select value={sortId} label="Sort by" onchange={(v) => (sortId = v)} options={source.sorts.map((s) => ({ value: s.id, label: `Sort: ${s.label}` }))} />
     {/if}
     {#if source.layouts.length > 1}
-      <div class="seg" role="radiogroup" aria-label="Layout">
+      <div class="atlas-seg" role="radiogroup" aria-label="Layout">
         {#each source.layouts as l (l)}<button role="radio" aria-checked={layout === l} class:on={layout === l} onclick={() => (layout = l)}>{l === "covers" ? "Covers" : l === "table" ? "Table" : "List"}</button>{/each}
       </div>
     {/if}
@@ -563,9 +563,6 @@
   .search { flex: 1; min-width: 220px; }
   .add { display: flex; gap: 6px; }
   .add input { width: 270px; } /* the placeholder whole (clipped text is a bug) */
-  .seg { display: inline-flex; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); overflow: hidden; }
-  .seg button { padding: 4px 10px; color: var(--text-muted); }
-  .seg button.on { background: var(--accent-soft); color: var(--accent); }
   .btn { display: inline-flex; gap: 6px; align-items: center; border: 1px solid var(--border-strong); }
   .btn:hover:not(:disabled) { background: var(--bg-hover); }
   .btn:disabled { opacity: .45; cursor: default; }

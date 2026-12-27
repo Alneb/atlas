@@ -19,9 +19,11 @@
   const inBar = $derived(sideInBar());
   const shown = $derived(inBar ? sidePanel.visible : tabs.side !== null);
   const current = $derived(inBar ? (sidePanel.visible ? sidePanel.kind : null) : tabs.side);
+  const ofTool = (t: (typeof sideTools)[number]) => ({ id: toolId(t.type), title: t.title, icon: t.icon });
   const tools = $derived<{ id: SideId; title: string; icon: IconName; keys?: string }[]>([
+    ...sideTools.filter((t) => !t.plugin).map(ofTool), // the app's own first (Projects)
     ...SIDE_KINDS.map((k) => ({ id: k, title: paneTitle({ kind: k }), icon: paneIcon({ kind: k }), keys: keysOf(`ui.${k}`) })),
-    ...sideTools.map((t) => ({ id: toolId(t.type), title: t.title, icon: t.icon })),
+    ...sideTools.filter((t) => t.plugin).map(ofTool),
   ]);
   const tip = (t: { title: string; keys?: string }) => (t.keys ? `${t.title} · ${t.keys}` : t.title);
 

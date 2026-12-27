@@ -503,7 +503,7 @@ pub(crate) fn lines_to_vault_trash(root: &std::path::Path, rel: &str, lines: &st
 }
 
 /// `.atlas/trash/<stamp>/<rel>` under a stamp nothing else uses yet, vault-relative.
-fn trash_slot(root: &std::path::Path, rel: &str) -> Result<String> {
+pub(crate) fn trash_slot(root: &std::path::Path, rel: &str) -> Result<String> {
     let now = chrono::Local::now().format("%Y%m%d-%H%M%S").to_string();
     (0..1000)
         .map(|n| if n == 0 { format!(".atlas/trash/{now}") } else { format!(".atlas/trash/{now}-{n}") })

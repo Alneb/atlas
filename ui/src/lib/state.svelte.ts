@@ -50,8 +50,8 @@ function arm(id: number, ms: number) {
 
 /** `act`: the notice's buttons (a new mail's Open, a capture's Undo); a notice with one stays longer, and so does an
  *  error (it has more to read). The same notice again is counted on the one shown, not stacked. */
-export function toast(title: string, body?: string, kind: ToastKind = "info", ms = 4500, act?: ToastAction | ToastAction[]): void {
-  showToast(title, body, kind, ms, act ? [act].flat() : [], {});
+export function toast(title: string, body?: string, kind: ToastKind = "info", ms = 4500, act?: ToastAction | ToastAction[], passing = false): void {
+  showToast(title, body, kind, ms, act ? [act].flat() : [], {}, passing);
 }
 
 /** A notice from the core (`Event::Notify`): as `toast`, keyed by its id (a later one of that id replaces it in
@@ -66,8 +66,8 @@ export function withdrawToasts(id: string): void {
   withdrawNotice(id);
 }
 
-function showToast(title: string, body: string | undefined, kind: ToastKind, ms: number, actions: ToastAction[], keys: { notice?: string; subject?: string }): void {
-  keepNotice({ title, body, kind, actions, ...keys }); // the inbox keeps it after the toast goes (lib/inbox.svelte.ts)
+function showToast(title: string, body: string | undefined, kind: ToastKind, ms: number, actions: ToastAction[], keys: { notice?: string; subject?: string }, passing = false): void {
+  if (!passing) keepNotice({ title, body, kind, actions, ...keys }); // the inbox keeps it after the toast goes (lib/inbox.svelte.ts)
   const life = actions.length ? Math.max(ms, 9000) : kind === "error" ? Math.max(ms, 8000) : ms;
   const again = keys.notice ? toasts.find((t) => t.notice === keys.notice) : undefined;
   if (again) {

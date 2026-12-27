@@ -84,9 +84,9 @@
   {#if canAnswer}
     <div class="answer" role="group" aria-label="Answer the invitation">
       {#if given}<span class="given">{label(given)}</span>{/if}
-      <button class:on={given === "ACCEPTED"} disabled={busy} onclick={() => reply("ACCEPTED")}>Accept</button>
-      <button class:on={given === "TENTATIVE"} disabled={busy} onclick={() => reply("TENTATIVE")}>Maybe</button>
-      <button class:on={given === "DECLINED"} disabled={busy} onclick={() => reply("DECLINED")}>Decline</button>
+      <button class="atlas-btn" class:primary={given === "ACCEPTED"} disabled={busy} onclick={() => reply("ACCEPTED")}>Accept</button>
+      <button class="atlas-btn" class:primary={given === "TENTATIVE"} disabled={busy} onclick={() => reply("TENTATIVE")}>Maybe</button>
+      <button class="atlas-btn" class:primary={given === "DECLINED"} disabled={busy} onclick={() => reply("DECLINED")}>Decline</button>
     </div>
   {/if}
 </div>
@@ -101,8 +101,4 @@
   .clash { color: var(--warning, var(--text-muted)); }
   .answer { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
   .given { color: var(--text-muted); font-size: 0.9em; margin-right: 4px; }
-  .answer button { padding: 4px 12px; border-radius: var(--radius-sm); border: 1px solid var(--border-strong); background: var(--bg); color: var(--text); cursor: pointer; }
-  .answer button:hover:not(:disabled) { border-color: var(--accent); }
-  .answer button.on { background: var(--accent); color: var(--accent-fg); border-color: transparent; }
-  .answer button:disabled { opacity: 0.6; cursor: default; }
 </style>

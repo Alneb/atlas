@@ -71,3 +71,15 @@ test("a tab of any kind previews itself: Settings from the background", async ({
   await page.mouse.move(900, 880);
   await expect(card).toBeHidden();
 });
+
+test("a link's preview goes with its link: another note opened leaves no card behind", async ({ page, request }) => {
+  await request.put("/api/file", { headers: H, data: { path: "notes/peek2.md", text: "Intro.\n\nSee [[hubbard]] here.\n" } });
+  await page.goto("/");
+  await page.getByText("Finish the GW notes.").waitFor();
+  await openNote(page, "peek2.md");
+  const card = page.getByTestId("hover-preview");
+  await page.locator(".cm-content:visible .cm-hmd-internal-link", { hasText: "hubbard" }).hover();
+  await expect(card).toBeVisible();
+  await page.evaluate(() => (window as unknown as { __atlas: { open(p: string): void } }).__atlas.open("notes/hubbard.md"));
+  await expect(card).toBeHidden();
+});

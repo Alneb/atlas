@@ -26,17 +26,13 @@ const countText = (/** @type {number} */ n) => (n ? `${n} ${n === 1 ? "entry" : 
 
 const CSS = `
 .daily-head .daily-template { flex-basis: 100%; margin: 0; font-size: .78em; color: var(--text-faint); }
-.daily-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; padding: 8px 12px; margin: 2px 0 8px;
-  border: 1px solid var(--card-border, transparent); border-radius: var(--radius-lg, 8px); background: var(--card-bg, var(--bg-elev));
-  box-shadow: var(--shadow-card, none); }
+.daily-head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding: 0 0 8px; margin: 0 0 12px;
+  border-bottom: 1px solid var(--border); font-size: .92em; }
 .daily-head .day { font-weight: 600; color: var(--heading, var(--text)); text-transform: capitalize; }
-.daily-head .sub { flex: 1; color: var(--text-muted); font-size: .9em; display: flex; flex-wrap: wrap; gap: 4px 14px; }
-.daily-head .sky { font-size: 1.15em; margin-right: 5px; }
-.daily-head nav { display: flex; gap: 6px; }
-.daily-head nav button { border: 1px solid var(--border); border-radius: 999px; padding: 3px 10px; color: var(--text-muted); background: transparent; font: inherit; font-size: .85em; cursor: pointer; }
-.daily-head nav button:hover:not(:disabled) { color: var(--accent); border-color: var(--accent); }
-.daily-head nav button:disabled { opacity: .35; cursor: default; }
-.daily-head .facts { flex-basis: 100%; display: flex; flex-direction: column; gap: 2px; font-size: .88em; color: var(--text-muted); }
+.daily-head .sub { flex: 1; color: var(--text-muted); display: flex; flex-wrap: wrap; gap: 4px 16px; font-variant-numeric: tabular-nums; }
+.daily-head .sky { margin-right: 6px; }
+.daily-head nav { display: flex; gap: 2px; }
+.daily-head .facts { flex-basis: 100%; display: flex; flex-direction: column; gap: 3px; color: var(--text); }
 .daily-head .facts:empty { display: none; }
 .daily-head .facts .row { display: flex; gap: 8px; align-items: baseline; min-width: 0; }
 .daily-head .facts .k { color: var(--text-faint); min-width: 5.5em; }
@@ -85,8 +81,10 @@ export function registerDaily(atlas, lang) {
       const d = new Date(`${iso}T12:00:00`);
       const box = el("div", "daily-head");
       box.addEventListener("mousedown", (/** @type {Event} */ e) => e.stopPropagation()); // its buttons are its own, not the editor's
-      // the note's heading already says the day in full (and reads in Obsidian): here only the weekday, as a label
-      box.append(el("span", "day", new Intl.DateTimeFormat(lang(), { weekday: "long" }).format(d)));
+      // the weekday, unless the note's own heading right above says it
+      const weekday = new Intl.DateTimeFormat(lang(), { weekday: "long" }).format(d);
+      const heading = /^# (.*)$/m.exec(text)?.[1] ?? "";
+      if (!heading.toLowerCase().includes(weekday.toLowerCase())) box.append(el("span", "day", weekday));
       const sub = el("div", "sub");
       const weather = String(props.weather ?? "").trim();
       if (weather) { const [icon, words] = skyOf(weather); const w = el("span"); if (icon) w.append(el("span", "sky", icon)); w.append(words); sub.append(w); }
@@ -102,8 +100,8 @@ export function registerDaily(atlas, lang) {
       const [all] = await Promise.all([days(), template ? null : dayFacts(facts, iso)]);
       if (gone || mine !== drawn) return;
       const at = all.indexOf(block.note);
-      const step = (/** @type {string} */ label, /** @type {string|null} */ path) => { const b = el("button", "", label); b.disabled = !path; if (path) { b.title = DAY.exec(path)?.[1] ?? ""; b.onclick = () => atlas.open(path); } return b; };
-      nav.append(step("←", at > 0 ? all[at - 1] : null), step("→", at >= 0 && at < all.length - 1 ? all[at + 1] : null));
+      const step = (/** @type {string} */ label, /** @type {string} */ what, /** @type {string|null} */ path) => { const b = el("button", "icon-btn", label); b.disabled = !path; b.setAttribute("aria-label", what); if (path) { b.title = `${what}: ${DAY.exec(path)?.[1] ?? ""}`; b.onclick = () => atlas.open(path); } return b; };
+      nav.append(step("←", "Previous day", at > 0 ? all[at - 1] : null), step("→", "Next day", at >= 0 && at < all.length - 1 ? all[at + 1] : null));
       const shown = /** @type {any} */ (host.querySelector(".daily-head"));
       if (!first && !(shown?.live && shown.outerHTML === box.outerHTML)) host.replaceChildren(box);
       (host.querySelector(".daily-head") ?? box).live = true;

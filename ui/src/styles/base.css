@@ -125,6 +125,7 @@ body.atlas-resizing iframe, body.atlas-resizing .xterm { pointer-events: none; }
 .atlas-empty { color: var(--text-faint); font-size: calc(12.5px * var(--ui-scale, 1)); padding: 6px 0; }
 .atlas-btn { font: inherit; font-size: calc(12.5px * var(--ui-scale, 1)); padding: 3px 10px; border-radius: var(--radius-sm); border: 1px solid var(--border-strong); background: var(--bg); color: var(--text); cursor: pointer; }
 .atlas-btn:hover { background: var(--bg-hover); }
+.atlas-btn:disabled, .icon-btn:disabled { opacity: .45; cursor: default; }
 .atlas-btn.primary { background: var(--accent); border-color: transparent; color: var(--accent-fg); }
 .atlas-btn.primary:hover { background: var(--accent-strong); }
 

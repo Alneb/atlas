@@ -38,6 +38,7 @@
   import { invalidate, invalidateAll } from "./lib/raw";
   import Rail from "./components/Rail.svelte";
   import Sidebar from "./components/Sidebar.svelte";
+  import { offerProjects } from "./lib/projects.svelte";
   import { attachTabs, tabs, whenNoTabs } from "./lib/tabs.svelte";
   import { attachPaneZoom } from "./lib/pane-zoom";
   import { attachGoneFiles } from "./lib/gone-files";
@@ -190,6 +191,7 @@
     const idle = () => { if ("requestIdleCallback" in window) requestIdleCallback(warm, { timeout: 3000 }); else warm(); };
     void started.catch(() => {}).then(() => setTimeout(idle, 1500));
     void loadPlugins();
+    void started.catch(() => {}).then(() => offerProjects());
     // introspection for automation and the UX audit: what exists, by the app's own account
     (window as unknown as { __atlas: unknown }).__atlas = {
       commands: () => allCommands().map(({ id, title, source, keys }) => ({ id, title, source, keys })),

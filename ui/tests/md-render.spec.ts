@@ -259,6 +259,14 @@ test("a folded callout ([!tip]-) shows only its title until the chevron opens it
   await expect(ed.getByText("Hidden body")).toHaveCount(0);
 });
 
+test("a note just opened shows no raw marks on its first line; placing the caret there does", async ({ page }) => {
+  const ed = await open(page, "mdr/folds.md");
+  const heading = ed.locator(".cm-header-1");
+  await expect(heading).toHaveText("Heading");
+  await heading.click();
+  await expect(heading).toHaveText("# Heading");
+});
+
 test("the note's file name shows as Obsidian's inline title", async ({ page }) => {
   const ed = await open(page, "mdr/look.md");
   await expect(ed.locator(".inline-title")).toHaveValue("look");
@@ -278,12 +286,13 @@ test("the inline title renames the note in place: Enter renames, Esc puts the na
   await expect(page.locator(".dv-active-group .cm-editor .inline-title")).toHaveValue("renamed in place");
 });
 
-test("the inline title is left out when the note's first heading says the same; it comes back when the heading goes", async ({ page }) => {
+test("the inline title is left out when the note opens with a heading of its own; it comes back when the heading goes", async ({ page }) => {
   const ed = await open(page, "mdr/2026-10-15.md");
   await expect(ed.locator(".cm-line", { hasText: "2026-10-15" })).toHaveCount(1);
   await expect(ed.locator(".inline-title")).toHaveCount(0);
-  const other = await open(page, "mdr/Kondo model.md"); // a different heading: both stay
-  await expect(other.locator(".inline-title")).toHaveValue("Kondo model");
+  const other = await open(page, "mdr/Kondo model.md"); // other words than the file's name: still the one title
+  await expect(other.getByText("model", { exact: false }).first()).toBeVisible();
+  await expect(other.locator(".inline-title")).toHaveCount(0);
   await open(page, "mdr/2026-10-15.md");
   await page.locator(".dv-active-group .cm-line", { hasText: "2026-10-15" }).click();
   await page.keyboard.press("Home");

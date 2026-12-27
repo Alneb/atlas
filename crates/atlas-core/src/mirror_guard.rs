@@ -131,7 +131,7 @@ pub fn base_path(root: &Path, rel: &str) -> PathBuf {
 }
 
 /// Bases are kept for text-sized files only: the three-way merge is for notes, not for PDFs.
-const BASE_MAX: u64 = 2 * 1024 * 1024;
+pub(crate) const BASE_MAX: u64 = 2 * 1024 * 1024;
 
 impl<L: LeaseLink> LeaseGuard<L> {
     pub fn new(root: &Path, link: L) -> Self {
@@ -161,7 +161,7 @@ impl<L: LeaseLink> LeaseGuard<L> {
     }
 
     fn disk(&self, rel: &str) -> Option<ContentHash> {
-        std::fs::read(self.root.join(rel)).ok().map(|b| ContentHash::of(&b))
+        ContentHash::of_file(&self.root.join(rel)).ok().flatten()
     }
 
     /// One path's lease. A change that replaces or removes content is computed from this copy as it was when the change
@@ -285,7 +285,14 @@ impl<L: LeaseLink> LeaseGuard<L> {
                 eprintln!("atlas: mirror: {rel} ({} MB) is too large for the mirror to carry: Syncthing must", m.len() / (1024 * 1024));
                 Carry::Nothing
             }
-            Ok(_) => std::fs::read(&abs).map_or(Carry::Nothing, |b| Carry::Bytes(base64::engine::general_purpose::STANDARD.encode(b))),
+            Ok(_) => match std::fs::read(&abs) {
+                Ok(b) if crate::stays_here::by_content(&b) => {
+                    eprintln!("atlas: mirror: {rel} is a private key: it stays on this device");
+                    Carry::Nothing
+                }
+                Ok(b) => Carry::Bytes(base64::engine::general_purpose::STANDARD.encode(b)),
+                Err(_) => Carry::Nothing,
+            },
         }
     }
 
@@ -345,7 +352,7 @@ impl<L: LeaseLink> LeaseGuard<L> {
         };
         let mut brought = 0;
         for r in recent {
-            if r.path.starts_with(".atlas/cache/") || self.granted.lock().unwrap_or_else(|e| e.into_inner()).contains_key(&r.path) {
+            if r.path.starts_with(".atlas/cache/") || crate::stays_here::by_name(&r.path) || self.granted.lock().unwrap_or_else(|e| e.into_inner()).contains_key(&r.path) {
                 continue;
             }
             let here = self.disk(&r.path);
@@ -405,15 +412,16 @@ impl<L> LeaseGuard<L> {
 /// The paths a change needs the lease of, and whether it only adds to them. Folders have no content to lease: their
 /// files' own changes are what Syncthing compares.
 fn leased(rel: &str, kind: &WriteKind) -> Vec<(String, bool)> {
-    if rel.starts_with(".atlas/cache/") {
-        return vec![]; // per device, never synced
-    }
-    match kind {
+    let mut paths = match kind {
         WriteKind::Write | WriteKind::Remove => vec![(rel.to_string(), false)],
         WriteKind::Append | WriteKind::Create => vec![(rel.to_string(), true)],
         WriteKind::Rename { to } => vec![(rel.to_string(), false), (to.clone(), true)],
         WriteKind::Mkdir | WriteKind::RemoveDir => vec![],
-    }
+    };
+    // never synced: what is per device, and passwords and keys (stays_here.rs). Path by path: a note renamed to `.env`
+    // is gone for the others, a `.env` renamed to a note is new to them
+    paths.retain(|(p, _)| !p.starts_with(".atlas/cache/") && !crate::stays_here::by_name(p));
+    paths
 }
 
 impl<L: LeaseLink> WriteGuard for LeaseGuard<L> {
@@ -466,6 +474,27 @@ pub fn as_holder<T>(holder: &str, op: impl FnOnce() -> T) -> T {
     out
 }
 
+/// A lease granted to `holder`, handed back with the file as it was when the change does not happen.
+pub(crate) struct Holding<'a> {
+    pub leases: &'a Leases<ContentHash>,
+    pub path: &'a str,
+    pub holder: &'a str,
+    pub version: Option<ContentHash>,
+}
+
+impl Holding<'_> {
+    /// The change was made: its write handed the lease back with the new version.
+    pub fn kept(self) {
+        std::mem::forget(self);
+    }
+}
+
+impl Drop for Holding<'_> {
+    fn drop(&mut self) {
+        self.leases.done(self.path, self.holder, self.version);
+    }
+}
+
 impl Local {
     fn who(&self) -> Holder {
         AS_HOLDER.with(|h| h.borrow().clone()).unwrap_or_else(|| self.holder.clone())
@@ -474,7 +503,7 @@ impl Local {
 
 impl LeaseLink for Local {
     fn ask(&self, path: &str, have: Option<ContentHash>) -> std::result::Result<Answer<ContentHash>, Unreachable> {
-        let disk = || std::fs::read(self.root.join(path)).ok().map(|b| ContentHash::of(&b));
+        let disk = || ContentHash::of_file(&self.root.join(path)).ok().flatten();
         Ok(self.leases.ask(path, &self.who(), have, disk, HOLD, Instant::now()))
     }
     fn done(&self, path: &str, version: Option<ContentHash>) {
@@ -580,7 +609,7 @@ impl Bytes {
 impl Remote {
     /// One blocking call. Run on its own thread: the guard is called from inside the core's async runtime, where a
     /// blocking client may not start its own.
-    fn post<B: serde::Serialize + Send + 'static>(&self, what: &str, body: B) -> std::result::Result<String, Unreachable> {
+    pub(crate) fn post<B: serde::Serialize + Send + 'static>(&self, what: &str, body: B) -> std::result::Result<String, Unreachable> {
         let url = reqwest::Url::parse(&format!("{}api/lease/{what}", self.mirror)).map_err(|e| Unreachable::new(e.to_string()))?;
         let (store, origin) = (self.store.clone(), url.origin().ascii_serialization());
         std::thread::spawn(move || {
@@ -923,6 +952,24 @@ mod tests {
         srv.after("log.md", &to, Some(ContentHash::of(b"v1\n")));
         assert_eq!(leases.version("log.md"), Some(None));
         assert_eq!(leases.version("old/log.md"), Some(Some(ContentHash::of(b"v1\n"))));
+    }
+
+    #[test]
+    fn passwords_and_keys_take_no_lease_and_are_never_carried() {
+        let (server, desktop, leases, offline) = setup();
+        let desk = LeaseGuard::new(desktop.path(), Shared(leases.clone(), server.path().into(), "desktop", offline)).quick();
+        desk.before(".env", &WriteKind::Create, None).unwrap();
+        desk.after(".env", &WriteKind::Create, Some(ContentHash::of(b"TOKEN=1\n")));
+        assert_eq!(leases.version(".env"), None, "the server never hears of it");
+        // a note renamed to one is gone for the others, and its new name is told to nobody
+        let to = WriteKind::Rename { to: "code/.env".into() };
+        desk.before("log.md", &to, now(desktop.path(), "log.md")).unwrap();
+        desk.after("log.md", &to, Some(ContentHash::of(b"v1\n")));
+        assert_eq!(leases.version("log.md"), Some(None));
+        assert_eq!(leases.version("code/.env"), None);
+        std::fs::write(desktop.path().join("key"), "-----BEGIN OPENSSH PRIVATE KEY-----\nAAAA\n").unwrap();
+        assert_eq!(desk.carry("key"), Carry::Nothing);
+        assert!(matches!(desk.carry("log.md"), Carry::Bytes(_)));
     }
 
     #[test]

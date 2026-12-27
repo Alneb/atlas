@@ -77,7 +77,7 @@ test("the inbox from the index: read marks read, keys move and archive, Undo bri
   await page.keyboard.press("e");
   await expect(row("Draft of the DCA section")).toHaveCount(0);
   await expect.poll(() => subjects("Archive")).toContain("Draft of the DCA section");
-  await expect(mail.locator(".toast")).toContainText("Archived 1 conversation");
+  await expect(page.locator(".toast")).toContainText("Archived 1 conversation");
   await page.keyboard.press("z");
   await expect(row("Draft of the DCA section")).toBeVisible({ timeout: 15_000 });
   await expect.poll(() => subjects("Archive")).not.toContain("Draft of the DCA section");
@@ -194,14 +194,14 @@ test("search with operators, an HTML mail drawn safely, and Save as note drawn a
 
   // Save as note: the old thread-note shape, uid kept; opened, it is drawn as mail
   await page.keyboard.press("Shift+N");
-  await expect(mail.locator(".toast")).toContainText("Saved as a note");
+  await expect(page.locator(".toast")).toContainText("Saved as a note");
   const path = "mail/test/Lectures été/2026-10-15 Newsletter with pictures.md";
   await expect.poll(async () => (await read(request, path)) ?? "").toContain("type: email-thread");
   const text = (await read(request, path))!;
   expect(text).toContain('"uid":"1"');
   expect(text).toContain("data-remote-src=\"https://tracker.example.org/pixel.gif\"");
   expect(readdirSync(join(WS, "mail/test/Lectures été/2026-10-15 Newsletter with pictures files"))).toContain("photo.png");
-  await mail.locator(".toast").getByRole("button", { name: "Open" }).click();
+  await page.locator(".toast").getByRole("button", { name: "Open" }).click();
   await expect(page.locator(".nv h1")).toHaveText("Newsletter with pictures");
 });
 
@@ -335,13 +335,13 @@ test("Link: a conversation linked to any note is kept in its own note's links, l
   await expect(reader.locator("h2.subject")).toContainText(subject);
   // a visible Link button, not an entry hidden under ⋯
   await reader.getByRole("button", { name: "Link" }).click();
-  await reader.getByRole("menuitem", { name: /To a note or a mail/ }).click();
+  await page.getByRole("menuitem", { name: /To a note or a mail/ }).click();
   const palette = page.getByTestId("palette");
   await expect(palette).toBeVisible();
   await page.keyboard.type("Link target");
   await palette.getByText("Link target", { exact: true }).first().click();
   // the save's own toast ("Saved as a note") may still be showing beside it
-  await expect(mail.locator(".toast", { hasText: "Linked to Link target" })).toBeVisible();
+  await expect(page.locator(".toast", { hasText: "Linked to Link target" })).toBeVisible();
   // the link lives in the conversation's note (Email's file), the user's note is not written
   await expect.poll(async () => {
     const r = await request.get("/api/files", { headers: H });

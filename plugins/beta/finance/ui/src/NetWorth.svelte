@@ -34,7 +34,7 @@
 <div class="nw">
   <div class="top">
     <div class="big">{measure(last, unit)}</div>
-    <div class="units" role="radiogroup" aria-label="Measure in">
+    <div class="atlas-seg" role="radiogroup" aria-label="Measure in">
       {#each summary.units as u (u.unit)}
         <button role="radio" aria-checked={u.unit === unit.unit} class:on={u.unit === unit.unit} title={u.name} onclick={() => pick(u)}>{u.unit}</button>
       {/each}
@@ -54,9 +54,6 @@
 <style>
   .top { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
   .big { font-size: 1.9em; font-weight: 650; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
-  .units { display: flex; gap: 2px; background: var(--bg-hover); padding: 2px; border-radius: var(--radius-sm); flex-wrap: wrap; }
-  .units button { all: unset; cursor: pointer; padding: 2px 9px; border-radius: var(--radius-sm); color: var(--text-muted); font-size: 0.88em; font-variant-numeric: tabular-nums; }
-  .units button.on { background: var(--bg); color: var(--text); box-shadow: 0 1px 2px rgb(0 0 0 / 0.12); }
   .delta { color: var(--green); font-variant-numeric: tabular-nums; }
   .delta.neg { color: var(--red); }
   .faint { color: var(--text-faint); font-size: 0.9em; }

@@ -11,7 +11,6 @@
   import YearView from "./YearView.svelte";
   import Popover from "./Popover.svelte";
   import Editor from "./Editor.svelte";
-  import Toasts from "./Toasts.svelte";
   import Shortcuts from "./Shortcuts.svelte";
   import Icon from "./Icon.svelte";
   import CalendarPicker from "./CalendarPicker.svelte";
@@ -214,11 +213,11 @@
 <div class="calendar" class:narrow bind:this={root} bind:clientWidth={width} tabindex="-1" role="application" aria-label="Calendar"
   onpointerdown={(e) => { if (!(e.target as HTMLElement).closest("input, textarea, select, button, [tabindex='0']")) root?.focus({ preventScroll: true }); }}>
   <header class="top">
-    {#if !narrow}<button class="tool" onclick={() => (sideOpen = !sideOpen)} title="Side panel (s)" aria-label="Side panel"><Icon name="menu" /></button>{/if}
+    {#if !narrow}<button class="icon-btn" onclick={() => (sideOpen = !sideOpen)} title="Side panel (s)" aria-label="Side panel"><Icon name="menu" /></button>{/if}
     <button class="atlas-btn today" onclick={() => cal.today()} title="Today (t)">Today</button>
     <div class="nav">
-      <button class="tool" onclick={() => cal.step(-1)} title="Previous (k)" aria-label="Previous"><Icon name="back" /></button>
-      <button class="tool" onclick={() => cal.step(1)} title="Next (j)" aria-label="Next"><Icon name="right" /></button>
+      <button class="icon-btn" onclick={() => cal.step(-1)} title="Previous (k)" aria-label="Previous"><Icon name="back" /></button>
+      <button class="icon-btn" onclick={() => cal.step(1)} title="Next (j)" aria-label="Next"><Icon name="right" /></button>
     </div>
     <h1 title={cal.title()}>{cal.title()}</h1>
     {#if cal.loading || cal.syncing}<span class="spin" title={cal.syncing ? "Syncing with the server" : "Reading"} aria-label="Working"></span>{/if}
@@ -233,14 +232,14 @@
         {#each VIEWS as [v, l] (v)}<option value={v}>{l}</option>{/each}
       </select>
     {:else}
-      <div class="seg" role="group" aria-label="View">
+      <div class="atlas-seg seg" role="group" aria-label="View">
         {#each VIEWS as [v, l] (v)}<button class:on={cal.view === v} onclick={() => cal.setView(v)} title="{l} ({COMMANDS.find((c) => c.id === v)?.keys?.split(',')[0]})">{l}</button>{/each}
       </div>
     {/if}
-    <button class="tool" class:on={quickOpen} onclick={toggleQuick} title={quickOpen ? "Hide quick add (Esc)" : "Quick add in words (q)"} aria-label="Quick add" aria-pressed={quickOpen}><Icon name="sparkle" /></button>
+    <button class="icon-btn" class:on={quickOpen} onclick={toggleQuick} title={quickOpen ? "Hide quick add (Esc)" : "Quick add in words (q)"} aria-label="Quick add" aria-pressed={quickOpen}><Icon name="sparkle" /></button>
     {#if !narrow}
-      <button class="tool" onclick={() => cal.sync(true)} title="Sync now (r)" aria-label="Sync"><Icon name="refresh" /></button>
-      <button class="tool" onclick={palette} title="All commands (Ctrl+K)" aria-label="All commands"><Icon name="keyboard" /></button>
+      <button class="icon-btn" onclick={() => cal.sync(true)} title="Sync now (r)" aria-label="Sync"><Icon name="refresh" /></button>
+      <button class="icon-btn" onclick={palette} title="All commands (Ctrl+K)" aria-label="All commands"><Icon name="keyboard" /></button>
     {/if}
   </header>
 
@@ -252,7 +251,7 @@
       {#if quickSeen}<span class="qprev"><b>{quickSeen.title || "(no title)"}</b> · {quickWhen}{quickSeen.rrule ? " · repeats" : ""}{quickSeen.location ? ` · ${quickSeen.location}` : ""}</span>{/if}
       {#if quickCal}<CalendarPicker {cal} bind:value={quickCal} compact />{/if}
       <button class="atlas-btn primary" onclick={quickSave} disabled={!quickText.trim()}>Add</button>
-      <button class="tool qclose" onclick={closeQuick} title="Hide quick add (Esc)" aria-label="Hide quick add"><Icon name="x" size={14} /></button>
+      <button class="icon-btn qclose" onclick={closeQuick} title="Hide quick add (Esc)" aria-label="Hide quick add"><Icon name="x" size={14} /></button>
     </div>
   {/if}
 
@@ -295,7 +294,6 @@
   {/if}
   {#if editor}<Editor {cal} e={editor.e ?? null} start={editor.start} end={editor.end} allDay={editor.allDay} title={editor.title ?? ""} calendar={editor.calendar ?? ""} onclose={() => (editor = null)} />{/if}
   {#if help}<Shortcuts onclose={() => (help = false)} />{/if}
-  <Toasts {cal} />
 </div>
 
 <style>
@@ -306,20 +304,13 @@
   .nav { display: flex; }
   .grow { flex: 1; }
   .today { flex: none; }
-  .tool { all: unset; cursor: pointer; padding: 6px; border-radius: var(--radius-sm); color: var(--text-muted); display: grid; place-items: center; min-width: 24px; min-height: 24px; flex: none; }
-  .tool:hover { background: var(--bg-hover); color: var(--text); }
-  .tool.on { background: var(--bg-hover); color: var(--accent); }
   .qclose { margin-left: -4px; }
-  .tool:focus-visible, .seg button:focus-visible, .fab:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+  .fab:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
   .search { display: flex; align-items: center; gap: 6px; background: var(--bg-hover); border: 1px solid transparent; border-radius: var(--radius); padding: 0 8px; color: var(--text-faint); width: 200px; flex: 0 1 auto; min-width: 70px; }
   .search:focus-within, .search.on { border-color: var(--accent); background: var(--bg); color: var(--text); }
   .search input { all: unset; flex: 1; min-width: 0; padding: 6px 0; color: var(--text); }
   .search input::placeholder { color: var(--text-faint); }
-  .seg { display: flex; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); overflow: hidden; flex: none; }
-  .seg button { all: unset; cursor: pointer; padding: 4px 10px; font-size: 0.86em; color: var(--text-muted); }
-  .seg button + button { border-left: 1px solid var(--border); }
-  .seg button:hover { background: var(--bg-hover); color: var(--text); }
-  .seg button.on { background: var(--accent-soft); color: var(--accent-strong); font-weight: 600; }
+  .seg { flex: none; }
   .vsel { appearance: none; -webkit-appearance: none; font: inherit; color: var(--text); background-color: var(--bg); border: 1px solid var(--border-strong); border-radius: var(--radius-sm); padding: 4px 26px 4px 8px; flex: none;
     background-image: linear-gradient(45deg, transparent 50%, var(--text-muted) 50%), linear-gradient(135deg, var(--text-muted) 50%, transparent 50%); background-position: calc(100% - 14px) 50%, calc(100% - 9px) 50%; background-size: 5px 5px; background-repeat: no-repeat; }
   .spin { width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--border-strong); border-top-color: var(--accent); animation: spin 0.8s linear infinite; flex: none; }

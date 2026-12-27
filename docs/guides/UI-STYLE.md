@@ -97,3 +97,10 @@ What they add to the above, as checks. Where the two disagree, Atlas keeps one r
 - **Text measure**: multi-sentence help ≤ 85 characters a line (≈ 450 px).
 - **Typography**: the real characters — × for dimensions, – for ranges, − for minus, a thin space before units.
 - **Light, dark, and the system**: both themes and "follow the system"; check high contrast too.
+
+## The shared controls (the app's panes and the plugins')
+In `ui/src/styles/base.css`, available to every pane and plugin; a component adds only its layout, never its own copy:
+- `.atlas-btn` (`.primary` for the one main action or the answer given), `.icon-btn` (`.on` for a toggle, `.small-btn` in a
+  section's heading; a touch screen gets a larger target by itself), `.link` for a button that reads as text.
+- `.atlas-seg` around a few buttons, one `.on`: a choice among views, periods, kinds.
+- `.atlas-notice`, `.atlas-empty` for a state to say.

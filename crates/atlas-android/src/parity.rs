@@ -361,10 +361,11 @@ fn floor(what: &str, found: usize, at_least: usize, looked: &str) {
     assert!(found >= at_least, "parity: found only {found} {what} in {looked} (expected at least {at_least}): the source moved; fix crates/atlas-android/src/parity.rs");
 }
 
-/// The page's built-in commands: every `id: …, title:` of a file under ui/src that holds an `Action[]` table. A template
+/// The page's built-in commands: every `id: …, title:` of a file under ui/src that holds an `Action[]` table (or
+/// hands one to `addActions([`). A template
 /// id takes the file's `const NAME = "…"` for `${NAME}`, and `*` for anything else (`ui.tabs.${n}` → `ui.tabs.*`).
 fn page_commands(repo: &Path) -> Vec<String> {
-    let table = regex::Regex::new(r":\s*Action\[\]\s*=\s*\[").unwrap();
+    let table = regex::Regex::new(r"(?::\s*Action\[\]\s*=\s*|addActions\()\[").unwrap();
     let id = regex::Regex::new(r#"\bid:\s*(?:"([^"]+)"|`([^`]+)`)\s*,\s*title:"#).unwrap();
     let hole = regex::Regex::new(r"\$\{([^}]*)\}").unwrap();
     let mut ids = BTreeSet::new();
@@ -395,7 +396,7 @@ fn page_commands(repo: &Path) -> Vec<String> {
             ids.insert(fam);
         }
     }
-    assert!(files.iter().any(|f| f == "ui/src/lib/actions.ts"), "parity: ui/src/lib/actions.ts holds no `Action[]` table any more (found {files:?})");
+    assert!(files.iter().any(|f| f == "ui/src/lib/actions.ts"), "parity: ui/src/lib/actions.ts holds no command table any more (found {files:?})");
     floor("page commands", ids.len(), 20, "ui/src (files with an Action[] table)");
     ids.into_iter().collect()
 }

@@ -24,12 +24,6 @@ export function titleHeading(state: EditorState): { line: number; text: string }
   return null;
 }
 
-/** Whether the note's first heading says the file's name — then it is the note's title. */
-export function headingRepeats(state: EditorState, name: string): boolean {
-  const h = titleHeading(state);
-  return !!h && norm(h.text) === norm(name);
-}
-
 /** The file name a heading gives: its words without emphasis marks, nor the characters a wikilink cannot carry. */
 export function nameFromHeading(text: string): string {
   return text.replace(/[*_`~]/g, "").replace(/[[\]#^|]/g, "").replace(/:/g, " -").replace(/\s+/g, " ").trim();

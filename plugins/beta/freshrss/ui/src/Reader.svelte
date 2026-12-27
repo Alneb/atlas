@@ -157,7 +157,7 @@
   <section class="list" onscroll={scrolled} aria-label="Articles">
     <div class="bar">
       <label><input type="checkbox" bind:checked={onlyUnread} onchange={() => loadArticles()} disabled={stream === STARRED} /> Unread only</label>
-      <button class="ghost" onclick={() => { void loadFeeds(); void loadArticles(); }} title="Read FreshRSS again">Refresh</button>
+      <button class="atlas-btn" onclick={() => { void loadFeeds(); void loadArticles(); }} title="Read FreshRSS again">Refresh</button>
     </div>
     {#if error}<p class="error">{error}</p>{/if}
     {#each list as a (a.id)}
@@ -178,10 +178,10 @@
         <h2>{#if a.url}<a href={a.url} onclick={(e) => { e.preventDefault(); visit(a); }}>{a.title}</a>{:else}{a.title}{/if}</h2>
         <small>{[a.feed, a.author, when(a.published)].filter(Boolean).join(" · ")}</small>
         <div class="actions">
-          <button onclick={() => mark(a, a.starred ? "unstar" : "star")}>{a.starred ? "Unstar" : "Star"}</button>
-          <button onclick={() => mark(a, a.read ? "unread" : "read")}>{a.read ? "Mark unread" : "Mark read"}</button>
-          <button onclick={() => keep(a)} title="Make a note of this article">Keep</button>
-          {#if a.url}<button onclick={() => visit(a)}>Open</button>{/if}
+          <button class="atlas-btn" onclick={() => mark(a, a.starred ? "unstar" : "star")}>{a.starred ? "Unstar" : "Star"}</button>
+          <button class="atlas-btn" onclick={() => mark(a, a.read ? "unread" : "read")}>{a.read ? "Mark unread" : "Mark read"}</button>
+          <button class="atlas-btn" onclick={() => keep(a)} title="Make a note of this article">Keep</button>
+          {#if a.url}<button class="atlas-btn" onclick={() => visit(a)}>Open</button>{/if}
         </div>
       </header>
       {#key a.id}<HtmlFrame html={a.html} {remote} quotes={false} title={a.title} atlas={api} />{/key}
@@ -218,8 +218,6 @@
   .reading h2 a:hover { text-decoration: underline; }
   .reading small { color: var(--text-faint); }
   .actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
-  .actions button, .ghost { padding: 3px 10px; border: 1px solid var(--border); border-radius: 6px; background: var(--bg); color: var(--text); font: inherit; font-size: .9em; cursor: pointer; }
-  .actions button:hover, .ghost:hover { border-color: var(--border-strong, var(--border)); }
   .reading :global(.frame) { max-width: 760px; }
   .empty { padding: 16px; color: var(--text-faint); }
   .error { padding: 10px 12px; color: var(--red); }

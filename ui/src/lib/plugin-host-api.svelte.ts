@@ -140,7 +140,7 @@ export function pluginApi(p: Plugin, at: PaneAt = {}): PluginApi {
     thumbUrl: async (path, width) => { const at = await vaultPath(path); return /\.pdf$/i.test(at) ? pdfThumbUrl(at, width) : thumbUrl(at, width); },
     onFilesChanged: (fn) => hold(on("fs", (e) => fn(e.paths))),
     eink: { get on() { return document.documentElement.classList.contains("eink"); }, refresh: () => void import("./eink").then((m) => m.einkRefresh()), pen: penOver },
-    toast: (title, body, kind = "info", options) => toast(title, body, kind, options?.timeout, options?.run && { label: options.label ?? "Open", run: () => { try { options.run!(); } catch (e) { logPlugin(p.id, "toast", e); } } }),
+    toast: (title, body, kind = "info", options) => toast(title, body, kind, options?.timeout, options?.run && { label: options.label ?? "Open", run: () => { try { options.run!(); } catch (e) { logPlugin(p.id, "toast", e); } } }, options?.passing),
     richTitle: (text) => richTitle(String(text)),
     context: snapshot,
     onContext: (fn) => hold(onContext(() => fn(snapshot()))),

@@ -247,7 +247,9 @@
       items.push({ label: "Upload from this computer…", icon: "upload", run: () => fileInput?.click() });
       if (!isVault) items.push({ label: "Upload a file of this vault…", icon: "files", run: () => run(act.uploadVaultFile) });
     }
-    // what the bar hides when the pane is narrow (Preview, Split) is here too
+    // what the bar hides when the pane is narrow (List or Thumbnails, Forward, Preview, Split) is here too
+    items.push(view === "list" ? { label: "Thumbnails", icon: "grid", run: () => setView("thumbs") } : { label: "List", icon: "rows", run: () => setView("list") });
+    if (b.history.fwd.length) items.push({ label: "Forward", icon: "arrow-right", run: () => b.travel("fwd") });
     items.push({ label: preview ? "Hide the preview" : "Preview the selected file", icon: "panel-right", run: () => setPreview(!preview) });
     items.push({ label: "Split: another explorer beside", icon: "columns", run: split });
     items.push({ label: "Refresh", hint: "F5", icon: "refresh", run: () => void b.reload() });
@@ -424,7 +426,7 @@
     <div class="bar">
       <button class="icon-btn places-btn" title="Places" aria-label="Places" onclick={placesMenu}><Icon name="folder" size={14} /></button>
       <button class="icon-btn" title="Back (Alt+←)" aria-label="Back" disabled={!b.history.back.length} onclick={() => b.travel("back")}><span class="flip"><Icon name="chevron" size={14} /></span></button>
-      <button class="icon-btn" title="Forward (Alt+→)" aria-label="Forward" disabled={!b.history.fwd.length} onclick={() => b.travel("fwd")}><Icon name="chevron" size={14} /></button>
+      <button class="icon-btn phone-more" title="Forward (Alt+→)" aria-label="Forward" disabled={!b.history.fwd.length} onclick={() => b.travel("fwd")}><Icon name="chevron" size={14} /></button>
       <button class="icon-btn" title="The folder above (Backspace)" aria-label="The folder above" disabled={b.atTop} onclick={() => b.up()}><Icon name="arrow-up" size={14} /></button>
       {#if typing}
         <input class="path" value={loc.path} aria-label="Go to a folder" use:focusInput={null}
@@ -447,7 +449,7 @@
         {#if isVault}<button class="in-filter" class:on={deep} aria-pressed={deep} aria-label="Below" title={deep ? "Looking in every folder under this one (click: only this folder)" : "Only this folder (click: every folder under it too)"} onclick={() => (deep = !deep)}><Icon name="folder-tree" size={13} /></button>{/if}
       </div>
       <span class="gap"></span>
-      <div class="seg" role="group" aria-label="View">
+      <div class="seg phone-more" role="group" aria-label="View">
         <button class="icon-btn" class:on={view === "list"} aria-pressed={view === "list"} title="List: names, sizes and dates" aria-label="List" onclick={() => setView("list")}><Icon name="rows" size={14} /></button>
         <button class="icon-btn" class:on={view === "thumbs"} aria-pressed={view === "thumbs"} title="Thumbnails: pictures, the first page of PDFs" aria-label="Thumbnails" onclick={() => setView("thumbs")}><Icon name="grid" size={14} /></button>
       </div>
@@ -717,7 +719,7 @@
     .btn { min-height: 36px; }
     .list:not(.thumbs) .acts { display: none; }
   }
-  @container (max-width: 480px) { .list:not(.thumbs) .acts { display: none; } }
+  @container (max-width: 480px) { .list:not(.thumbs) .acts, .bar .phone-more { display: none; } }
   /* rows picked together (Ctrl / Shift): marked apart from the keyboard's selection */
   .x-row.picked { background: color-mix(in srgb, var(--accent) 16%, transparent); }
   /* a folder's README above its files: a few lines, the rest a scroll away */

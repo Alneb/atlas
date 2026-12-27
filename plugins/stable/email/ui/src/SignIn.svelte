@@ -71,7 +71,7 @@
   {#if step.kind === "choose"}
     {#if !outlook.length}
       <p>No account signs in on a provider's page: set one's Sign-in to <b>outlook</b> or <b>google</b> in Email's settings.</p>
-      <div class="go"><button onclick={() => atlas.plugin.openSettings()}>Open Email's settings</button></div>
+      <div class="go"><button class="atlas-btn" onclick={() => atlas.plugin.openSettings()}>Open Email's settings</button></div>
     {:else}
       <p>Which account?</p>
       <ul>
@@ -85,7 +85,7 @@
   {:else if step.kind === "waiting"}
     {#if step.flow === "code"}
       <p>On the Microsoft page, type this code and sign in as <b>{account}</b>:</p>
-      <div class="code"><span>{step.code}</span><button onclick={() => copy(step.kind === "waiting" ? step.code ?? "" : "")}>{step.copied ? "Copied" : "Copy"}</button></div>
+      <div class="code"><span>{step.code}</span><button class="atlas-btn" onclick={() => copy(step.kind === "waiting" ? step.code ?? "" : "")}>{step.copied ? "Copied" : "Copy"}</button></div>
     {:else if step.flow === "automatic"}
       <p>Sign in as <b>{account}</b> on the {provider} page in your browser.</p>
     {:else}
@@ -94,19 +94,19 @@
     {#if step.flow === "window"}
       <form class="row" onsubmit={(e) => { e.preventDefault(); finishWith(pasted); }}>
         <input aria-label="Return address" placeholder="If it ends on a page that does not load: its https://localhost/… address" bind:value={pasted} />
-        <button type="submit" disabled={!pasted.trim()}>Finish</button>
+        <button class="atlas-btn" type="submit" disabled={!pasted.trim()}>Finish</button>
       </form>
     {:else}
       <p class="hint"><span class="dot"></span>Atlas finishes by itself when {provider} sends you back.</p>
-      <div class="go"><button onclick={() => step.kind === "waiting" && open(step.url)}>Open the {provider} page again</button></div>
+      <div class="go"><button class="atlas-btn" onclick={() => step.kind === "waiting" && open(step.url)}>Open the {provider} page again</button></div>
     {/if}
   {:else if step.kind === "done"}
     <p class="ok">Signed in: {account}'s mail can be read now.</p>
   {:else}
     <p class="err">{step.why}</p>
-    <div class="go"><button class="primary" onclick={start}>Try again</button></div>
+    <div class="go"><button class="atlas-btn primary" onclick={start}>Try again</button></div>
   {/if}
-  <div class="go end"><button class:primary={step.kind === "done"} onclick={onclose}>{step.kind === "done" ? "Done" : "Close"}</button></div>
+  <div class="go end"><button class="atlas-btn" class:primary={step.kind === "done"} onclick={onclose}>{step.kind === "done" ? "Done" : "Close"}</button></div>
 </div>
 
 <style>
@@ -123,9 +123,6 @@
   input { flex: 1; min-width: 0; font: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--border); border-radius: 6px; padding: 5px 7px; }
   .go { display: flex; gap: 8px; }
   .go.end { justify-content: flex-end; margin-top: auto; }
-  button { padding: 5px 12px; border-radius: 6px; border: 1px solid var(--border); background: var(--bg); color: var(--text); cursor: pointer; font: inherit; }
-  button.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-text, #fff); }
-  button:disabled { opacity: .5; cursor: default; }
   .dot { display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 50%; background: var(--accent); animation: pulse 1.2s ease-in-out infinite; }
   @keyframes pulse { 50% { opacity: .25; } }
 </style>

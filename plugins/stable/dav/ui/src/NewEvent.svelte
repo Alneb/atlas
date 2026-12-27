@@ -8,8 +8,6 @@
 
   let { atlas, seed = {}, onclose }: { atlas: PluginApi; seed?: NewEventSeed; onclose: () => void } = $props();
   const cal = untrack(() => new Cal(atlas));
-  // the pane's toasts live in the pane; here they are the app's
-  cal.toast = (text, kind) => atlas.toast("Calendar", text, kind === "error" ? "error" : "success");
   let ready = $state(false);
   void cal.loadSources().then(() => (ready = true));
   const now = new Date();

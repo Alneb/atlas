@@ -10,7 +10,8 @@ export interface View { name: ViewName; account: string | null; folder: string |
 export interface Place { view: View; query: string; open: number | null }
 export type Quick = "" | "unread" | "starred" | "attachments" | "mentions";
 export type Kind = "" | "person" | "newsletter" | "notification";
-export interface Toast { id: number; text: string; kind: "info" | "error" | "success"; undo?: () => Promise<void>; action?: { label: string; run: () => void }; until: number }
+/** What a message offers: a way back, or what follows from it. `ms`: how long it stands. */
+export interface Said { undo?: () => Promise<void>; action?: { label: string; run: () => void }; ms?: number }
 export interface Composer { key: number; draft: Draft; inline: boolean; saving: boolean; savedAt: number | null; sending: boolean; error: string; dirty: boolean }
 
 const PAGE = 100;
@@ -43,7 +44,6 @@ export class Mail {
   reading = $state(false);
   readError = $state("");
   composers = $state<Composer[]>([]);
-  toasts = $state<Toast[]>([]);
   undos: { label: string; run: () => Promise<void> }[] = [];
   private seq = 1;
   private loadSeq = 0;
@@ -283,13 +283,11 @@ export class Mail {
 
   // ----- feedback
 
-  toast(text: string, kind: Toast["kind"] = "info", extra: Partial<Toast> = {}) {
-    const t: Toast = { id: this.seq++, text, kind, until: Date.now() + (kind === "error" ? 9000 : 6000), ...extra };
-    this.toasts = [...this.toasts.slice(-3), t];
-    setTimeout(() => (this.toasts = this.toasts.filter((x) => x.id !== t.id)), t.until - Date.now());
-    return t;
+  /** The app's own notice; one with a button is not kept in the Inbox, where an old Undo would only stand in the way. */
+  toast(text: string, kind: "info" | "error" | "success" = "info", { undo, action, ms }: Said = {}) {
+    const act = undo ? { label: "Undo", run: () => void undo() } : action;
+    this.atlas.toast(text, undefined, kind, { ...act, timeout: ms, passing: kind !== "error" });
   }
-  dismiss(id: number) { this.toasts = this.toasts.filter((x) => x.id !== id); }
 
   async undo() {
     const u = this.undos.pop();

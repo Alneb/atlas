@@ -1,6 +1,6 @@
 <script module lang="ts">
   // The menus open now, the last on top (a submenu over its menu): only the top one takes the keys.
-  const stack: symbol[] = [];
+  const stack: HTMLElement[] = [];
 </script>
 
 <script lang="ts">
@@ -15,8 +15,10 @@
   import Icon from "./Icon.svelte";
   import Self from "./ContextMenu.svelte";
   import type { MenuHead, MenuItem } from "../lib/menu";
-  let { x, y, items, head, onclose, xAlt, nested = false }: {
+  let { x, y, items, head, onclose, onchosen = onclose, xAlt, nested = false }: {
     x: number; y: number; items: MenuItem[]; head?: MenuHead; onclose: () => void;
+    /** A row was chosen: every menu of the chain closes, not only the submenu it was in. */
+    onchosen?: () => void;
     /** A submenu: where it goes when there is no room at `x` (left of its row). */
     xAlt?: number;
     nested?: boolean;
@@ -24,7 +26,6 @@
   let menu = $state<HTMLDivElement>();
   let at = $state<{ left: number; top: number } | null>(null); // null until measured: no flash at the wrong place
   const EDGE = 6;
-  const me = Symbol("menu");
   type Cmd = Exclude<MenuItem, "sep" | { info: string }>;
   const isCmd = (it: MenuItem): it is Cmd => it !== "sep" && !("info" in it);
   const hasSub = (it: Cmd): it is Cmd & { items: MenuItem[] } => "items" in it && Array.isArray(it.items);
@@ -72,7 +73,7 @@
   }
   function choose(e: MouseEvent | KeyboardEvent, it: Cmd): void {
     if (hasSub(it)) { openSub(e.currentTarget as HTMLElement, it, e instanceof KeyboardEvent); return; }
-    onclose();
+    onchosen();
     it.run();
   }
 
@@ -86,6 +87,7 @@
   $effect(() => { void shown; if (q) { closeSub(); requestAnimationFrame(() => rows()[0]?.focus()); } });
   $effect(() => {
     if (!menu) return;
+    const me = menu;
     const w = menu.offsetWidth, h = menu.offsetHeight;
     const room = x + w + EDGE <= innerWidth;
     at = {
@@ -94,11 +96,11 @@
     };
     if (!nested) rows()[0]?.focus();
     stack.push(me);
-    // a press outside every menu closes it; a submenu also closes on a press in its parent (another row was chosen)
+    // a press outside every menu closes it, and so does one in a menu under it (another row was chosen there); one in
+    // its own submenu, or that one's, leaves it: closed, the row pressed would be gone before its click
     const close = (e: Event) => {
-      const t = e.target as Element;
-      if (menu?.contains(t)) return;
-      if (!t.closest?.(".menu") || nested) onclose();
+      const pressed = (e.target as Element).closest?.<HTMLElement>(".menu");
+      if (!pressed || stack.indexOf(pressed) < stack.indexOf(me)) onclose();
     };
     const key = (e: KeyboardEvent) => {
       // the keys are the menu's that holds the focus (a submenu hovered open has not got it yet), else the top one's
@@ -158,7 +160,7 @@
   {/each}
 </div>
 <!-- beside the menu, not in it: a fixed child of a scrolled or animated box would be placed by that box -->
-{#if sub}<Self x={sub.x} xAlt={sub.xAlt} y={sub.y} items={sub.items} nested onclose={() => closeSub(true)} />{/if}
+{#if sub}<Self x={sub.x} xAlt={sub.xAlt} y={sub.y} items={sub.items} nested onclose={() => closeSub(true)} {onchosen} />{/if}
 
 <style>
   .menu { position: fixed; z-index: 90; min-width: 220px; max-width: min(380px, calc(100vw - 12px)); max-height: calc(100vh - 12px); overflow-y: auto; padding: 5px;

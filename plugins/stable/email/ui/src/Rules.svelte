@@ -42,8 +42,8 @@
         <input class="when" bind:value={r.when} placeholder="from:newsletter@shop.example" aria-label="When new mail matches" />
         <span class="arrow">→</span>
         <input class="acts" value={r.actions.join(", ")} oninput={(e) => (r.actions = e.currentTarget.value.split(","))} placeholder="move Newsletters, read" aria-label="Do" list="email-rule-actions" />
-        <button class="tool" onclick={() => preview(r)} title="Show the mail it matches now"><Icon name="search" size={15} /></button>
-        <button class="tool" onclick={() => remove(i)} title="Remove this rule"><Icon name="trash" size={15} /></button>
+        <button class="icon-btn" onclick={() => preview(r)} title="Show the mail it matches now"><Icon name="search" size={15} /></button>
+        <button class="icon-btn" onclick={() => remove(i)} title="Remove this rule"><Icon name="trash" size={15} /></button>
       </div>
     {:else}
       <p class="faint">No rules yet.</p>
@@ -70,11 +70,8 @@
   .when { flex: 3; font-family: var(--font-mono); font-size: 0.92em !important; }
   .acts { flex: 2; }
   .arrow { color: var(--text-faint); }
-  .tool { all: unset; cursor: pointer; padding: 6px; border-radius: var(--radius-sm); color: var(--text-muted); }
-  .tool:hover { background: var(--bg-hover); color: var(--text); }
   footer { display: flex; gap: 8px; align-items: center; padding-top: 6px; }
   footer .atlas-btn { display: inline-flex; gap: 6px; align-items: center; }
-  .primary { background: var(--accent) !important; color: var(--accent-fg) !important; border-color: transparent !important; }
   .grow { flex: 1; }
   .error { color: var(--red); margin: 0; }
   @container (max-width: 600px) { .rule { flex-wrap: wrap; } .when, .acts { flex-basis: 100%; } .arrow { display: none; } }

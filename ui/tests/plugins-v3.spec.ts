@@ -48,7 +48,7 @@ test("a main.js plugin adds blocks and a command, no pane or rail; edits apply l
   await expect(page.locator(".cm-content .demo").first()).toHaveText("bonjour you");
   // switched off: its blocks wait, its command is gone
   await request.put("/api/config", { headers: H, data: { ...(await (await request.get("/api/config", { headers: H })).json()).config, plugins: { off: ["demo"] } } });
-  await expect(page.locator(".cm-content .view-wait").first()).toContainText("demo.hello");
+  await expect(page.locator(".cm-content .view-wait").first()).toContainText("Demo is not on in this vault");
   await request.put("/api/config", { headers: H, data: { ...(await (await request.get("/api/config", { headers: H })).json()).config, plugins: { off: [] } } });
   await expect(page.locator(".cm-content .demo").first()).toHaveText("bonjour you");
 });

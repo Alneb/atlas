@@ -135,6 +135,7 @@
 .dockview-theme-atlas .atlas-side-group .dv-tabs-and-actions-container { height: auto; background: transparent; border-bottom: 0; overflow: visible; }
 .dockview-theme-atlas .atlas-side-group .side-head-row { padding-left: 6px; }
 /* the side panel is one row (SideHead.svelte): each tool's own heading is hidden there, its "+" lists it */
+[data-testid="side-panel"] .sp-tool.side-pane > .side-head,
 [data-testid="side-panel"] .sp-tool .side-pane > .side-head,
 .dockview-theme-atlas .atlas-side-group .dv-content-container .side-pane > .side-head { display: none; }
 

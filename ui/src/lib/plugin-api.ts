@@ -102,8 +102,9 @@ export interface PluginApi {
   /** Called with the changed paths on every file event (none: anything may have changed); returns the unsubscribe function. */
   onFilesChanged(fn: (paths: string[]) => void): () => void;
   /** `options.run`: the notice's button (`options.label`, "Open" by default), e.g. open what it is about; (v24)
-   *  `options.timeout`: how long it stays, in ms. */
-  toast(title: string, body?: string, kind?: "info" | "success" | "error", options?: { run?: () => void; label?: string; timeout?: number }): void;
+   *  `options.timeout`: how long it stays, in ms; `options.passing`: not kept in the Inbox, for a button that only
+   *  makes sense now ("Archived · Undo"; an older app keeps it). */
+  toast(title: string, body?: string, kind?: "info" | "success" | "error", options?: { run?: () => void; label?: string; timeout?: number; passing?: boolean }): void;
   /** (v24) A title's little markup as safe HTML, drawn as the app draws titles: Zotero's and Crossref's `<i>`, `<b>`,
    *  `<sub>`, `<sup>`, `<sc>` and `$math$`; everything else escaped. */
   richTitle(text: string): string;
@@ -384,7 +385,7 @@ export interface PluginApi {
   shell: {
     /** Rows in a right-click menu (`file`, `tab`, `editor`, `block`): `fn(target)` → rows, shown after the app's. */
     menu(where: MenuPlace, fn: (target: MenuTarget) => PluginMenuItem[] | null | undefined | void): () => void;
-    /** (v34) A right-click menu of the plugin's own, at the pointer: call it from a `contextmenu` handler. `rows` (null:
+    /** (v34) A menu of the plugin's own: at the pointer from a `contextmenu` handler, under the button from its `click`. `rows` (null:
      *  a separator), then, when `about.path` names a vault file, the rows every file has (Open beside, Show in the explorer,
      *  Copy link…; their Open named `about.openLabel` when the plugin's own Open does something else). A long press by
      *  a finger or a pen is left to the system, as the app's own menus leave it. */

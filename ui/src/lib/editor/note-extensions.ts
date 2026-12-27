@@ -3,7 +3,7 @@
 // dropped saved beside the note, and the settings-driven options (heading folds, typewriter scrolling).
 import { basename, dirOf, shownName, wikilinkFor } from "../paths";
 import { renameTo } from "../rename-file";
-import { editingTitle, headingRepeats, headingTitle } from "./heading-title";
+import { editingTitle, headingTitle, titleHeading } from "./heading-title";
 import { noteHtml } from "./big-html";
 import { attachFiles, takeFiles } from "../attach";
 import { convertible, hasText, htmlToMarkdown } from "../html-to-md";
@@ -140,8 +140,9 @@ export function noteExtensions(path: string, viewRef: { view: EditorView | null 
     inlineTitle: (state) => {
       if (!(settings.config?.editor.inline_title ?? true)) return null;
       const name = shownName(path);
-      // the note's own `# name` is the title; and while that heading is being edited (heading-title.ts renames after)
-      if (headingRepeats(state, name) || editingTitle(state)) return null;
+      // a note that opens with a `# heading` has its title there (a daily note showed two, the date and the day), also
+      // while that heading is being edited (heading-title.ts renames after); the file's name is in the path bar
+      if (titleHeading(state) || editingTitle(state)) return null;
       return { key: name, render: () => titleInput(path, name) };
     },
     inlineHtml: (source: string) => inlineHtml(source, dir) || null,

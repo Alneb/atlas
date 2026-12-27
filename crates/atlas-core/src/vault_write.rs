@@ -20,6 +20,16 @@ impl ContentHash {
     pub fn of(bytes: &[u8]) -> Self {
         Self(Sha256::digest(bytes).into())
     }
+    /// The hash of what `from` reads, a piece at a time: a film is never in memory whole.
+    pub fn of_reader(mut from: impl std::io::Read) -> std::io::Result<Self> {
+        let mut h = Sha256::new();
+        std::io::copy(&mut from, &mut h)?;
+        Ok(Self(h.finalize().into()))
+    }
+    /// The version of the file at `abs`; `None`: no file there (a folder has no content).
+    pub fn of_file(abs: &Path) -> Result<Option<Self>> {
+        hash_file(abs)
+    }
     pub fn to_hex(&self) -> String {
         self.0.iter().map(|b| format!("{b:02x}")).collect()
     }
@@ -143,8 +153,8 @@ fn rel_of(root: &Path, abs: &Path) -> String {
 }
 
 fn hash_file(abs: &Path) -> Result<Option<ContentHash>> {
-    match std::fs::read(abs) {
-        Ok(bytes) => Ok(Some(ContentHash::of(&bytes))),
+    match std::fs::File::open(abs).and_then(ContentHash::of_reader) {
+        Ok(hash) => Ok(Some(hash)),
         // a folder has no content hash; Windows refuses reading one as "Access is denied", not IsADirectory
         Err(e) if matches!(e.kind(), std::io::ErrorKind::NotFound | std::io::ErrorKind::IsADirectory) || abs.is_dir() => Ok(None),
         Err(e) => Err(e.into()),
@@ -483,6 +493,20 @@ pub mod incoming {
 
     pub fn remove_file(abs: &Path) -> Result<()> {
         Ok(std::fs::remove_file(abs)?)
+    }
+
+    /// [`write`] with the content of the file `from` (a large file brought in parts), streamed.
+    pub fn copy(from: &Path, to: &Path) -> Result<()> {
+        raw::atomic(to, raw::Replace::Always, |f| {
+            std::io::copy(&mut std::fs::File::open(from)?, f)?;
+            Ok(())
+        })
+        .map(|_| ())
+    }
+
+    /// A file the other copy deleted, moved to this vault's trash.
+    pub fn rename(from: &Path, to: &Path) -> Result<()> {
+        raw::rename(from, to)
     }
 }
 

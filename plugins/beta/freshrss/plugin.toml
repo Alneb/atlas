@@ -6,7 +6,7 @@ title = "FreshRSS"
 description = "your FreshRSS feeds: a reader with read and starred marks, an article kept as a note, the unread in a block, tools for agents"
 phone = true # runs in the phone apps too (only plugins marked so start there)
 icon = "globe"
-version = "0.4.0"
+version = "0.4.1"
 api = 37 # the helper cleans articles with atlas.html.clean (v37)
 
 [helper]

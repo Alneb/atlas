@@ -28,7 +28,8 @@ test("a day's log opens with its day in words, its weather, its entries and the 
   await expect(page.getByTestId("palette").getByText(shownName("2020-01-02.md"), { exact: true }).first()).toBeVisible();
   await page.keyboard.press("Enter");
   const head = page.locator(".daily-head");
-  await expect(head.locator(".day")).toHaveText(/thursday|jeudi|jueves/i);
+  await expect(head).toBeVisible();
+  await expect(head.locator(".day")).toHaveCount(0); // the heading above says the weekday
   await expect(head.locator(".sub")).toContainText("Partly cloudy, 3°C · Oslo");
   await expect(head.locator(".sky")).toHaveText("⛅");
   await expect(head.locator(".sub")).toContainText("2 entries");
@@ -37,14 +38,14 @@ test("a day's log opens with its day in words, its weather, its entries and the 
   await expect(head.locator(".facts")).toContainText(/Done\s*book the room/);
   await expect(head.locator(".facts")).not.toContainText("later");
   await expect(head.locator(".facts")).not.toContainText("Calendar");
-  await expect(head.getByRole("button", { name: "←" })).toBeEnabled();
-  await expect(head.getByRole("button", { name: "→" })).toHaveAttribute("title", "2026-01-02"); // the next day with a log, not tomorrow
+  await expect(head.getByRole("button", { name: "Previous day" })).toBeEnabled();
+  await expect(head.getByRole("button", { name: "Next day" })).toHaveAttribute("title", "Next day: 2026-01-02"); // the next day with a log, not tomorrow
   await expect(page.locator(".cm-log-time")).toHaveText(["09:05", "10:30"]);
   // zoomed in, each time stays on one row in its column (in px it broke: "09:" on one row, "05" on the next)
   await page.locator(".cm-log-time").first().click();
   for (let i = 0; i < 5; i++) await page.keyboard.press("Control+Equal");
   await expect.poll(() => page.locator(".cm-log-time").evaluateAll((els) => els.map((e) => e.getBoundingClientRect().height < parseFloat(getComputedStyle(e).fontSize) * 2))).toEqual([true, true]);
   await page.keyboard.press("Control+0");
-  await head.getByRole("button", { name: "←" }).click();
+  await head.getByRole("button", { name: "Previous day" }).click();
   await expect(page.locator(".dv-tab.dv-active-tab")).toContainText("2020-01-01");
 });

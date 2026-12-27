@@ -8,14 +8,13 @@
   import MessageList from "./MessageList.svelte";
   import Reader from "./Reader.svelte";
   import Composer from "./Composer.svelte";
-  import Toasts from "./Toasts.svelte";
   import Shortcuts from "./Shortcuts.svelte";
   import { RULES_DIALOG } from "./rules-host";
   import Icon from "./Icon.svelte";
   import Start from "./Start.svelte";
   import { Mail, type Kind, type Quick } from "./store.svelte";
   import { BY_KEY, COMMANDS, PREFIXES, keyOf, shown, type Ui } from "./keys";
-  import { askLine, parseWhen, snoozeTimes, type Folder, type PluginApi, type Row, type Template } from "./api";
+  import { askLine, helperGone, parseWhen, snoozeTimes, type Folder, type PluginApi, type Row, type Template } from "./api";
 
   let { atlas }: { atlas: PluginApi } = $props();
   // svelte-ignore state_referenced_locally
@@ -222,6 +221,11 @@
     clearTimeout(searchTimer);
     searchTimer = setTimeout(() => mail.search(searchText), 140);
   }
+  /** Asks again; a helper that crashed too often is left stopped until it is told to start. */
+  async function retry() {
+    if (helperGone(mail.error)) await atlas.helper.restart().catch(() => {});
+    await mail.start();
+  }
   async function searchServer() {
     mail.search(searchText);
     if (!searchText.trim()) return;
@@ -337,40 +341,40 @@
         <section class="listpane" aria-label={title}>
           <header class="lhead">
             <div class="row1">
-              {#if narrow}<button class="tool" onclick={() => (screen = "side")} title="Folders"><Icon name="menu" /></button>{/if}
+              {#if narrow}<button class="icon-btn" onclick={() => (screen = "side")} title="Folders"><Icon name="menu" /></button>{/if}
               <div class="search">
                 <Icon name="search" size={15} />
                 <input bind:this={searchBox} bind:value={searchText} oninput={typed} onkeydown={(e) => { if (e.key === "Enter") { e.preventDefault(); searchServer(); } else if (e.key === "Escape") { searchText = ""; mail.search(""); searchBox?.blur(); } else if (e.key === "ArrowDown") { searchBox?.blur(); } }}
                   placeholder="Search mail…" aria-label="Search mail" title="Words, or from: to: subject: has:attachment is:unread before: after:" />
-                {#if searchText}<button class="tool" onclick={() => { searchText = ""; mail.search(""); }} aria-label="Clear the search"><Icon name="x" size={14} /></button>{/if}
+                {#if searchText}<button class="icon-btn" onclick={() => { searchText = ""; mail.search(""); }} aria-label="Clear the search"><Icon name="x" size={14} /></button>{/if}
               </div>
-              <button class="tool" onclick={() => COMMANDS.find((c) => c.id === "refresh")?.run(mail, ui)} title="Check for new mail (⇧G)"><Icon name="refresh" /></button>
-              <button class="tool" onclick={chooseLayout} title="Layout and density"><Icon name="layout" /></button>
-              <button class="tool" onclick={palette} title="All commands (Ctrl+K)"><Icon name="keyboard" /></button>
+              <button class="icon-btn" onclick={() => COMMANDS.find((c) => c.id === "refresh")?.run(mail, ui)} title="Check for new mail (⇧G)"><Icon name="refresh" /></button>
+              <button class="icon-btn" onclick={chooseLayout} title="Layout and density"><Icon name="layout" /></button>
+              <button class="icon-btn" onclick={palette} title="All commands (Ctrl+K)"><Icon name="keyboard" /></button>
             </div>
             {#if mail.chips.length || mail.query}
               <div class="chips">{#each mail.chips as [op, v] (op + v)}<span class="chip"><b>{op}:</b>{v}</span>{/each}{#if mail.query}<button class="link" onclick={toggleOrder} title="The newest first, or the best matches first (the words in the subject or the people weigh most, newer above older)">{mail.byDate ? "Newest first" : "Best match"}</button><button class="link" onclick={searchServer}>Search the servers too ↵</button>{/if}</div>
             {/if}
             {#if mail.checked.length}
               <div class="selbar" role="toolbar" aria-label="Checked conversations">
-                <button class="tool" onclick={() => mail.selectWhere("none")} title="Uncheck all (Esc)"><Icon name="x" /></button>
+                <button class="icon-btn" onclick={() => mail.selectWhere("none")} title="Uncheck all (Esc)"><Icon name="x" /></button>
                 <b>{mail.checked.length} checked</b>
                 <span class="grow"></span>
-                <button class="tool" onclick={() => mail.archive()} title="Archive (e)"><Icon name="archive" /></button>
-                <button class="tool" onclick={() => mail.trash()} title="Delete (#)"><Icon name="trash" /></button>
-                <button class="tool" onclick={() => mail.mark("read", true)} title="Mark read (⇧I)"><Icon name="read" /></button>
-                <button class="tool" onclick={() => mail.mark("read", false)} title="Mark unread (⇧U)"><Icon name="unread" /></button>
-                <button class="tool" onclick={() => mail.toggleStar()} title="Star (s)"><Icon name="star" /></button>
-                <button class="tool" onclick={() => pick("snooze")} title="Snooze (h)"><Icon name="clock" /></button>
-                <button class="tool" onclick={() => pick("move")} title="Move (v)"><Icon name="folder" /></button>
-                <button class="tool" onclick={() => pick("label")} title="Label (l)"><Icon name="label" /></button>
+                <button class="icon-btn" onclick={() => mail.archive()} title="Archive (e)"><Icon name="archive" /></button>
+                <button class="icon-btn" onclick={() => mail.trash()} title="Delete (#)"><Icon name="trash" /></button>
+                <button class="icon-btn" onclick={() => mail.mark("read", true)} title="Mark read (⇧I)"><Icon name="read" /></button>
+                <button class="icon-btn" onclick={() => mail.mark("read", false)} title="Mark unread (⇧U)"><Icon name="unread" /></button>
+                <button class="icon-btn" onclick={() => mail.toggleStar()} title="Star (s)"><Icon name="star" /></button>
+                <button class="icon-btn" onclick={() => pick("snooze")} title="Snooze (h)"><Icon name="clock" /></button>
+                <button class="icon-btn" onclick={() => pick("move")} title="Move (v)"><Icon name="folder" /></button>
+                <button class="icon-btn" onclick={() => pick("label")} title="Label (l)"><Icon name="label" /></button>
               </div>
             {:else}
               <div class="row2">
                 <h1>{title}</h1>
                 <span class="faint">{mail.total ? `${mail.total} conversation${mail.total === 1 ? "" : "s"}` : ""}{mail.unread ? ` · ${mail.unread} unread` : ""}</span>
                 <span class="grow"></span>
-                <div class="seg" role="group" aria-label="Show only">
+                <div class="atlas-seg seg" role="group" aria-label="Show only">
                   <button class:on={mail.quick === "unread"} onclick={() => quick("unread")}>Unread</button>
                   <button class:on={mail.quick === "starred"} onclick={() => quick("starred")}>Starred</button>
                   <button class:on={mail.quick === "attachments"} onclick={() => quick("attachments")}>Files</button>
@@ -388,7 +392,11 @@
             {/if}
           </header>
           {#if mail.error}
-            <div class="atlas-notice error">{mail.error}<div class="actions"><button class="atlas-btn" onclick={() => mail.load()}>Try again</button><button class="atlas-btn" onclick={() => atlas.plugin.openSettings()}>Settings…</button></div></div>
+            {@const gone = helperGone(mail.error)}
+            <div class="atlas-notice error">{gone ? "Mail stopped working. If it stops again after another try, the details say why." : mail.error}
+              {#if gone}<details><summary>Details</summary>{#each mail.error.split(/ — its log: | · /) as l, i (i)}{#if i}<br>{/if}{l}{/each}</details>{/if}
+              <div class="actions"><button class="atlas-btn" onclick={retry}>Try again</button><button class="atlas-btn" onclick={() => atlas.plugin.openSettings()}>Settings…</button></div>
+            </div>
           {:else if !mail.loading && !mail.rows.length}
             <div class="empty">
               {#if mail.query}<p>Nothing in the index matches.</p><button class="atlas-btn" onclick={searchServer}>Search the servers too</button>
@@ -416,7 +424,6 @@
     </div>
   {/if}
   {#if help}<Shortcuts onclose={() => (help = false)} />{/if}
-  <Toasts {mail} />
   {#if pending}<div class="pending">{pending} …</div>{/if}
 </div>
 
@@ -445,12 +452,8 @@
   .row2 { flex-wrap: wrap; row-gap: 4px; }
   .faint { color: var(--text-faint); font-size: 0.86em; white-space: nowrap; }
   .grow { flex: 1; }
-  .seg { display: flex; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); overflow: hidden; flex: none; }
-  .seg button { all: unset; cursor: pointer; padding: 3px 8px; font-size: 0.82em; color: var(--text-muted); }
-  .seg button + button { border-left: 1px solid var(--border); }
-  .seg button:hover { background: var(--bg-hover); color: var(--text); }
-  .seg button.on { background: var(--accent-soft); color: var(--accent-strong); font-weight: 600; }
-  .seg button:focus-visible, .tabs button:focus-visible, .tool:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+  .seg { flex: none; }
+  .tabs button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
   .tabs { display: flex; gap: 2px; margin-bottom: -7px; }
   .tabs button { all: unset; cursor: pointer; display: flex; align-items: center; gap: 6px; padding: 6px 12px 7px; color: var(--text-muted); border-bottom: 2px solid transparent; font-size: 0.92em; }
   .tabs button:hover { color: var(--text); }
@@ -461,8 +464,6 @@
   .chip b { font-weight: 600; margin-right: 2px; }
   .link { all: unset; cursor: pointer; color: var(--accent); font-size: 0.85em; }
   .selbar { background: var(--accent-soft); border-radius: var(--radius-sm); padding: 2px 4px; }
-  .tool { all: unset; cursor: pointer; padding: 6px; border-radius: var(--radius-sm); color: var(--text-muted); display: grid; place-items: center; min-width: 24px; min-height: 24px; flex: none; }
-  .tool:hover { background: var(--bg-hover); color: var(--text); }
   .empty { flex: 1; display: grid; align-content: center; justify-items: center; gap: 8px; padding: 30px; text-align: center; color: var(--text-muted); }
   .empty p { margin: 0; }
   .zero { font-size: 1.3em; font-weight: 600; color: var(--heading); }

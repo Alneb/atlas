@@ -58,7 +58,7 @@
 <div class="editor" role="dialog" aria-label={txn ? "Edit transaction" : "New transaction"} tabindex="-1" onkeydown={key}>
   <header>
     <h2>{txn ? "Transaction" : "New transaction"}</h2>
-    <button class="x" onclick={onclose} aria-label="Close" title="Close (Esc)">×</button>
+    <button class="icon-btn" onclick={onclose} aria-label="Close" title="Close (Esc)">×</button>
   </header>
 
   {#if flows}
@@ -85,7 +85,7 @@
       <div class="posting">
         <input class="acct" bind:value={p.account} list="fin-accounts" placeholder="Expenses:Food" aria-label="Account" />
         <input class="amt" bind:value={p.amount} placeholder={check.open && !p.amount ? "the rest" : "-12.40 EUR"} aria-label="Amount" />
-        <button class="x" onclick={() => draft.postings.splice(i, 1)} disabled={draft.postings.length <= 2} aria-label="Remove this posting" title="Remove">−</button>
+        <button class="icon-btn" onclick={() => draft.postings.splice(i, 1)} disabled={draft.postings.length <= 2} aria-label="Remove this posting" title="Remove">−</button>
       </div>
     {/each}
     <button class="atlas-btn add" onclick={() => draft.postings.push({ account: "", amount: "" })}>Add a posting</button>
@@ -125,10 +125,6 @@
   h3 { margin: 4px 0 0; font-size: 0.78em; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); font-weight: 600; }
   h3 .faint { text-transform: none; letter-spacing: 0; font-weight: 400; }
   .faint { color: var(--text-faint); }
-  .x { all: unset; cursor: pointer; width: 28px; height: 28px; display: grid; place-items: center; border-radius: var(--radius-sm); color: var(--text-muted); font-size: 1.2em; }
-  .x:hover:not(:disabled) { background: var(--bg-hover); color: var(--text); }
-  .x:focus-visible { outline: 2px solid var(--accent); }
-  .x:disabled { opacity: 0.35; cursor: default; }
   .route { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: var(--radius); background: var(--accent-soft); flex-wrap: wrap; }
   .route .side { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
   .route b { font-weight: 600; overflow-wrap: anywhere; }

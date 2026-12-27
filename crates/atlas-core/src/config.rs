@@ -731,7 +731,8 @@ pub struct EditorConfig {
     /// In the dark theme, pictures drawn on white (plots, diagrams, scans of a page) are darkened to match; photos are
     /// left as they are. Told apart by the picture itself: a light border and few colours.
     pub dark_pictures: bool,
-    /// Show the note's file name as a title above its first line (Obsidian's "inline title").
+    /// Show the note's file name as a title above its first line (Obsidian's "inline title"), unless the note opens
+    /// with a `# heading` of its own.
     pub inline_title: bool,
     /// Editing a note's first `# heading` that says its file name renames the file too (when the caret leaves it).
     pub heading_renames: bool,
@@ -1291,7 +1292,7 @@ impl Default for EditorConfig {
             strict_line_breaks: false,
             attachment_folder: "attachments".into(),
             prose_line_height: 1.68,
-            prose_width: 88,
+            prose_width: 74,
         }
     }
 }

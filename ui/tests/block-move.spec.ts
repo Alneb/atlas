@@ -79,6 +79,7 @@ test("the + adds a block under it with the / menu open, and Turn into changes th
   await page.keyboard.press("Enter");
   await page.keyboard.type("Added");
   await expect.poll(() => read(page, "moves/turn.md")).toContain("First paragraph.\n\n- [ ] Added\n\n- one");
+  await page.keyboard.press("Escape"); // the task's own suggestions (due, priority…), over the lines below
   // under a list item the + makes the next item, no menu
   await ed.locator(".cm-line", { hasText: "two" }).hover();
   await ed.locator(".cm-block-plus.shown").click();

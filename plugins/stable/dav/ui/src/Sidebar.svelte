@@ -42,8 +42,8 @@
   <div class="mini" aria-label="Pick a day">
     <div class="mhead">
       <span class="mtitle">{shown.toLocaleDateString(undefined, { month: "long", year: "numeric" })}</span>
-      <button class="tool" onclick={() => (shown = addMonths(shown, -1))} aria-label="Previous month"><Icon name="back" size={14} /></button>
-      <button class="tool" onclick={() => (shown = addMonths(shown, 1))} aria-label="Next month"><Icon name="right" size={14} /></button>
+      <button class="icon-btn" onclick={() => (shown = addMonths(shown, -1))} aria-label="Previous month"><Icon name="back" size={14} /></button>
+      <button class="icon-btn" onclick={() => (shown = addMonths(shown, 1))} aria-label="Next month"><Icon name="right" size={14} /></button>
     </div>
     <div class="mgrid">
       {#each heads as h, i (i)}<span class="h">{h}</span>{/each}
@@ -59,7 +59,7 @@
   {/if}
   {#each groups as g (g.title)}
     {#if g.items.length || (g.title !== "Subscriptions")}
-      <h3 title={g.error ?? g.title}>{g.title}{#if g.error}<span class="err" title={g.error}> !</span>{/if}{#if g.local}<button class="tool hadd" onclick={() => { naming = g.title; newName = ""; }} aria-label="New calendar in {g.title}" title="New calendar (a .ics file in the vault)"><Icon name="plus" size={12} /></button>{/if}</h3>
+      <h3 title={g.error ?? g.title}>{g.title}{#if g.error}<span class="err" title={g.error}> !</span>{/if}{#if g.local}<button class="icon-btn hadd" onclick={() => { naming = g.title; newName = ""; }} aria-label="New calendar in {g.title}" title="New calendar (a .ics file in the vault)"><Icon name="plus" size={12} /></button>{/if}</h3>
       {#if naming === g.title}
         <!-- svelte-ignore a11y_autofocus -->
         <input class="newcal" placeholder="Calendar name, Enter" bind:value={newName} autofocus
@@ -74,8 +74,8 @@
               {#if s.error}<span class="err" title={s.error}>!</span>{/if}
               {#if s.kind === "ics"}<span class="ro" title="A subscription: read-only"><Icon name="rss" size={12} /></span>{:else if !s.writable}<span class="ro" title="Read-only">ro</span>{/if}
             </button>
-            <button class="tool small" onclick={() => void cal.exportCalendar(s.id, s.name)} aria-label="Export {s.name} as .ics" title="Export as a .ics file (exports/calendars/ in the vault), for another calendar app"><Icon name="download" size={12} /></button>
-            <button class="tool small" onclick={() => (colorFor = colorFor === s.id ? null : s.id)} aria-label="Colour of {s.name}" title="Colour"><span class="swatch" style:--c={cal.colorOf(s.id)}></span></button>
+            <button class="icon-btn small-btn" onclick={() => void cal.exportCalendar(s.id, s.name)} aria-label="Export {s.name} as .ics" title="Export as a .ics file (exports/calendars/ in the vault), for another calendar app"><Icon name="download" size={12} /></button>
+            <button class="icon-btn small-btn" onclick={() => (colorFor = colorFor === s.id ? null : s.id)} aria-label="Colour of {s.name}" title="Colour"><span class="swatch" style:--c={cal.colorOf(s.id)}></span></button>
             {#if colorFor === s.id}
               <div class="palette" role="listbox" aria-label="Colours">
                 {#each PALETTE as c (c)}<button class="pc" role="option" aria-selected={cal.colorOf(s.id) === c} style:--c={c} aria-label={c} onclick={() => { cal.setColor(s.id, c); colorFor = null; }}></button>{/each}
@@ -140,7 +140,7 @@
   .d.on { background: var(--accent-soft); color: var(--accent-strong); border-radius: 0; }
   .d.busy::after { content: ""; position: absolute; left: 50%; bottom: 2px; width: 3px; height: 3px; border-radius: 50%; background: currentColor; transform: translateX(-50%); opacity: 0.6; }
   .d.today { background: var(--accent); color: var(--accent-fg); font-weight: 700; border-radius: 999px; }
-  .d:focus-visible, .cal:focus-visible, .tool:focus-visible, .pc:focus-visible, .link:focus-visible { outline: 2px solid var(--accent); outline-offset: -1px; }
+  .d:focus-visible, .cal:focus-visible, .pc:focus-visible, .link:focus-visible { outline: 2px solid var(--accent); outline-offset: -1px; }
   h3 { margin: 10px 6px 2px; font-size: 0.72em; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-faint); font-weight: 600; }
   ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 1px; }
   li { position: relative; display: flex; align-items: center; }
@@ -151,10 +151,8 @@
   .name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .err { color: var(--red); font-weight: 700; }
   .ro { color: var(--text-faint); font-size: 0.75em; }
-  .tool { all: unset; cursor: pointer; padding: 5px; border-radius: var(--radius-sm); color: var(--text-muted); display: grid; place-items: center; min-width: 24px; min-height: 24px; box-sizing: border-box; }
-  .tool:hover { background: var(--bg-hover); color: var(--text); }
-  .small { opacity: 0; }
-  li:hover .small, .small:focus-visible { opacity: 1; }
+  .small-btn { opacity: 0; }
+  li:hover .small-btn, .small-btn:focus-visible { opacity: 1; }
   .swatch { width: 10px; height: 10px; border-radius: 50%; background: var(--c); }
   .palette { position: absolute; right: 0; top: 100%; z-index: 20; display: grid; grid-template-columns: repeat(6, 22px); gap: 6px; padding: 8px; background: var(--bg-elev); border: 1px solid var(--border-strong); border-radius: var(--radius); box-shadow: var(--shadow-md, 0 8px 24px rgba(0,0,0,.25)); }
   .pc { all: unset; cursor: pointer; width: 22px; height: 22px; border-radius: 50%; background: var(--c); }

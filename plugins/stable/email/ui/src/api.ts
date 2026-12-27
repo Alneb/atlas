@@ -48,12 +48,15 @@ export interface Draft {
   quote?: { from: string; date: number; text: string } | null;
 }
 
+/** An error that is the helper itself gone, not an answer of it: what the helper last said, for the details. */
+export const helperGone = (error: string): boolean => /^(the helper exited|helper not reachable|its helper stopped)/.test(error);
+
 /** A helper call with the plugin's settings; the error stripped of the transport's prefix. */
 export async function call<T>(atlas: PluginApi, method: string, params: Record<string, unknown> = {}, timeout = 120): Promise<T> {
   try {
     return (await atlas.helper.call(method, { ...params, settings: atlas.plugin.settings }, { timeout })) as T;
   } catch (e) {
-    throw new Error(String((e as Error)?.message ?? e).replace(/^.*?plugin [\w-]+: \w+: /, "").replace(/^.*?(method|error): /i, ""));
+    throw new Error(String((e as Error)?.message ?? e).replace(/^POST \S+: \d+ (command failed: )?/, "").replace(/^.*?plugin [\w-]+: (\w+: )?/, "").replace(/^.*?(method|error): /i, ""));
   }
 }
 

@@ -98,11 +98,11 @@ mod tests {
     fn the_home_template_is_the_today_dashboard() {
         let p = parse(HOME_TEMPLATE).unwrap();
         assert_eq!(p.title.as_deref(), Some("Today"));
-        assert_eq!(p.rows.len(), 4);
+        assert_eq!(p.rows.len(), 3, "the way in, the greeting, the two columns");
         assert!(matches!(&p.rows[0].columns[0][0], PageBlock::View { view, .. } if view == "welcome"));
-        assert_eq!(p.rows[3].columns.len(), 2);
-        assert!(matches!(&p.rows[3].columns[1][0], PageBlock::View { view, .. } if view == "deadlines"), "what is due, above the open tasks");
-        assert!(matches!(&p.rows[3].columns[1][1], PageBlock::View { view, .. } if view == "tasks"));
+        assert_eq!(p.rows[2].columns.len(), 2);
+        assert!(matches!(&p.rows[2].columns[1][0], PageBlock::View { view, .. } if view == "deadlines"), "what is due, above the open tasks");
+        assert!(matches!(&p.rows[2].columns[1][1], PageBlock::View { view, .. } if view == "tasks"));
     }
 
     #[test]

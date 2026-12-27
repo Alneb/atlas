@@ -61,6 +61,7 @@ const P: Record<IconName, string> = {
   warning: '<path d="M10.3 4.3 2.8 17.5A2 2 0 0 0 4.5 20.5h15a2 2 0 0 0 1.7-3L13.7 4.3a2 2 0 0 0-3.4 0z"/><path d="M12 9.5v4M12 17h.01"/>',
   pin: '<path d="M12 17v4.5"/><path d="M9 3.5h6l-1 5.2 3.5 3.3v2H6.5v-2L10 8.7z"/>',
   // the side panel (files, search…), shown or hidden — not the bar's own collapse (panel-left)
+  projects: '<path d="M12 3.5 20.5 8 12 12.5 3.5 8z"/><path d="M3.5 12 12 16.5 20.5 12M3.5 16 12 20.5 20.5 16"/>',
   "folder-tree": '<path d="M13 4h2.6l1.1 1.4H20a1 1 0 0 1 1 1v2.6a1 1 0 0 1-1 1h-7a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z"/><path d="M13 14h2.6l1.1 1.4H20a1 1 0 0 1 1 1v2.6a1 1 0 0 1-1 1h-7a1 1 0 0 1-1-1V15a1 1 0 0 1 1-1z"/><path d="M4 3v13a2 2 0 0 0 2 2h4M4 6.5a2 2 0 0 0 2 2h4"/>',
   // the side panel moving out of the bar (beside the editors) and back in
   "move-out": '<path d="M4 5v14"/><path d="M20 12H8"/><path d="m14 6 6 6-6 6"/>',

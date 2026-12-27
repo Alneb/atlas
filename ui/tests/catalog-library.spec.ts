@@ -121,5 +121,7 @@ test("the Libraries page: a library per group of kinds, each with its own kinds 
   await lib.locator(".detail form.edit label", { hasText: "Title" }).locator("input").fill("Dune (2021)");
   await lib.locator(".detail").getByRole("button", { name: "Save" }).click();
   await expect.poll(async () => (await (await page.request.get(`/api/file?path=${encodeURIComponent("Shelf/Films/Dune.md")}`, { headers: H })).json()).text).toMatch(/title: Dune \(2021\)/);
-  await expect(lib.locator(".detail").getByRole("button", { name: "Delete…" })).toBeVisible();
+  // under the card's ⋯, with the other seldom-used actions
+  await lib.locator(".detail").getByRole("button", { name: "More", exact: true }).click();
+  await expect(page.getByRole("menuitem", { name: "Delete…" })).toBeVisible();
 });

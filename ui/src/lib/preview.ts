@@ -168,7 +168,7 @@ function miniature(src: HTMLElement, width: number): HTMLElement | null {
 }
 
 // One card for the whole window; `anchor` says where its source is (an element, or a rectangle of a terminal's cells).
-type Anchor = { rect: () => DOMRect; inBar: boolean; within?: Element };
+type Anchor = { rect: () => DOMRect; inBar: boolean; within?: Element; /** the link itself, when it is an element */ el?: Element };
 const card = Object.assign(document.createElement("div"), { className: "hover-preview" });
 card.dataset.testid = "hover-preview";
 let shown: PreviewTarget | null = null, wanted: PreviewTarget | null = null;
@@ -184,14 +184,19 @@ const place = (a: Anchor) => {
   const below = a.inBar ? r.top : r.bottom + 6;
   card.style.top = `${below + 300 > innerHeight ? Math.max(8, (a.inBar ? r.bottom : r.top - 6) - 300) : below}px`;
 };
+/** A link scrolled out of the drawn page, or whose tab was changed, is no longer in the document: it has no place (its
+ *  rectangle is 0,0) and no mouseout ever comes, so its card stood in the window's corner over every later note. */
+const gone = (a: Anchor) => !!a.el && !a.el.isConnected;
+setInterval(() => { if (shown && anchor && gone(anchor) && !card.matches(":hover")) { wanted = null; hide(); } }, 500);
 const show = async (t: PreviewTarget, a: Anchor) => {
+  if (gone(a)) { wanted = null; return; }
   shown = t;
   place(a);
   card.replaceChildren();
   if (!card.isConnected) document.body.append(card);
   try { await drawPreview(card, t); }
   catch { if (same(shown, t)) hide(); return; } // a gone file or an unreadable PDF: no card rather than an error card
-  if (same(shown, t)) place(a);
+  if (same(shown, t) && !gone(a)) place(a);
 };
 
 /** Asks for the card of `t` near `a` (after the usual delay), or, with null, for no card. */
@@ -238,7 +243,7 @@ export function installPreviews(): void {
     if (same(t, wanted) && t) { clearTimeout(hideT); return; }
     if (!t && anchor?.within?.contains(el)) return; // a terminal link's card: xterm says when the link is left
     const at = t ? (el.closest("[data-tab-id]") ?? el) : null; // beside the whole tab row, not the word under the pointer
-    want(t, at && { rect: () => at.getBoundingClientRect(), inBar: !!at.closest("[data-tab-id]") });
+    want(t, at && { rect: () => at.getBoundingClientRect(), inBar: !!at.closest("[data-tab-id]"), el: at });
   }
   // a click, a key or the window losing focus ends it: the preview never stands in the way
   const off = () => { clearTimeout(showT); wanted = null; hide(); };

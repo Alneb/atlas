@@ -89,7 +89,7 @@
   {#if frame === "sheet"}
     <header>
       <h2>{e ? "Edit event" : "New event"}</h2>
-      <button class="tool" onclick={onclose} aria-label="Close"><Icon name="x" /></button>
+      <button class="icon-btn" onclick={onclose} aria-label="Close"><Icon name="x" /></button>
     </header>
   {/if}
   <input bind:this={first} class="title" bind:value={f.summary} placeholder="Add a title" aria-label="Title" />
@@ -132,8 +132,6 @@
   .ed.bare { position: static; transform: none; width: auto; height: 100%; max-height: none; border: 0; border-radius: 0; box-shadow: none; background: var(--bg); padding: 16px; align-content: start; }
   header { display: flex; align-items: center; }
   h2 { flex: 1; margin: 0; font-size: 0.85em; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-faint); }
-  .tool { all: unset; cursor: pointer; padding: 6px; border-radius: var(--radius-sm); color: var(--text-muted); display: grid; place-items: center; }
-  .tool:hover { background: var(--bg-hover); }
   .title { all: unset; font-size: 1.35em; font-weight: 600; color: var(--heading); border-bottom: 2px solid var(--border-strong); padding: 4px 0; }
   .title:focus { border-bottom-color: var(--accent); }
   .title:focus-visible { outline: none; }

@@ -6,9 +6,15 @@ and versions follow [Semantic Versioning](https://semver.org/) once 1.0 is out.
 ## [Unreleased]
 
 ### Added
-- **Projects in the left bar**, as a block to add to it (`projects`, "Sidebar: arrange its blocks…"): each project unfolds to its notes, its runs by study, its papers, its code folder and a terminal opened there. A project is a note of `type: Project` or any name `project:` properties point at.
+- **Projects, the first tool of the side panel** (beside Files and Search) in a vault that has any: a list of them, the last worked on first; one opens to its note, code folder and terminal, then its runs by study, its notes and its papers, each part searchable by its heading.
 
 ### Changed
+- **What was made on a day, in its log, is part of the page**: New and Edited one under the other instead of a grey box with two tabs, without the day's own note, times as 15:42.
+- The top of a day's log is one quiet line instead of a card, and does not repeat the weekday its heading says (Today 0.3.8).
+- Mail and calendar say what happened in the app's own notices, open the app's own menus and use its icons. A notice with a button that only makes sense now ("Archived · Undo") no longer stays in the Inbox.
+- **Mail, the calendar, finance, the Library and the feed reader use the app's own buttons and switches** instead of their own copies: one size, one shape, larger on a touch screen (Email 1.13.6, Calendar 1.19.2, Finance 0.1.7, FreshRSS 0.4.1).
+- **Notes are calmer to read**: narrower lines (74 instead of 88, *Note width* in Settings), headings told apart by the space around them, file names and code in the text's own colour, boxes with one line in their own colour, and a grey box for a `[!derivation]`.
+- **A note opens as it reads**: the raw marks of its first line show once the caret is placed there, not before. A note that opens with a `# heading` has that one title, not the file's name above it as well.
 - **A file has the same menu wherever it is listed** (the tree, the explorer, a phone's Files): the same rows, order and questions, with *Move to…* and *Show as a library* in all of them. A note made from the tree gets its template, as everywhere else (it was an empty file); the tree's + is New….
 - **The phone's + is in the top bar**, no longer a floating button over the page; it opens New… (capture stays on the Quick Settings tile, the launcher shortcut and the accessibility button).
 - **Looking through files reuses one tab**: a file or a view opened takes the place of the last one opened and left untouched (its name in italics). A tab stays once its text changes, it is pinned, moved or double-clicked, or kept from its menu; shells, web pages and agents are never replaced. Settings → Appearance → "Reuse tab" turns it off.
@@ -18,7 +24,14 @@ and versions follow [Semantic Versioning](https://semver.org/) once 1.0 is out.
 - **A new vault's Home has no capture box**; it is still a block to add, and Super+C still captures.
 - **The command palette leaves out commands that cannot act where you are** (a note's formatting with no note open, a PDF's export with no PDF).
 
+### Security
+- **A synced vault no longer sends passwords and private keys to its server**: `.env`, `.netrc`, `.ssh/`, `*.pem`, SSH keys and any file that opens with a private-key line stay on the device they are on. The server refuses them from older devices too. (Syncthing, where it shares the vault, follows its own `.stignore`.)
+
 ### Fixed
+- **A menu inside a menu's menu did nothing when clicked** (rename or delete a workspace): it closed before the click arrived. Choosing in a submenu now closes every menu it hangs from.
+- The file explorer's bar ran off a phone's screen, its ⋯ button with it; Forward and the thumbnails switch are in ⋯ there.
+- When mail's helper stops, its pane says so in plain words with the log under *Details*, and *Try again* starts it again; it could not after five stops (Email 1.13.8).
+- A link's preview stayed in the window's corner, over every later note, when its link was scrolled away or its note left.
 - **An agent's tab with no conversation yet froze the whole window**: its rendered view asked for the transcript again and again without ever letting go of the page (Claude 0.11.14, Codex 0.3.13, omp 0.1.3).
 - **Notifications close with Escape** wherever the keys are, and with a phone's Back; the keys go back where they were.
 - **A note's name is no longer what its path bar cuts first**: the folders give way before it, and on a phone the bar shows only the folders (the name is in the top bar).

@@ -35,7 +35,7 @@ test("Move to…: a row's menu moves it into a folder chosen in the palette", as
   await put(request, "mv-to/keep.md", "# Keep\n");
   await explorerAt(page, "mv-from/note.md", "mv-from");
   await xrow(page, "note.md").click({ button: "right" });
-  await page.getByRole("menuitem", { name: "Move to… a folder of the vault" }).click();
+  await page.getByRole("menuitem", { name: "Move to…" }).click();
   const palette = page.getByTestId("palette");
   await page.keyboard.type("mv-to");
   await palette.getByText("mv-to", { exact: true }).first().click();

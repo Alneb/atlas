@@ -59,18 +59,18 @@
 
   {#if summary.review || errors.length || guesses || summary.sources.some((s) => s.error)}
     <section class="attention" aria-label="Needs you">
-      {#if summary.review}<button onclick={() => ontab("review")}><b>{summary.review}</b> to review</button>{/if}
-      {#if guesses}<button onclick={() => onshow("#guess")}><b>{guesses}</b> booked by judgement (#guess): confirm or fix</button>{/if}
-      {#each errors.slice(0, 3) as d, i (i)}<button class="err" onclick={() => atlas.open(d.path, d.line)}>{d.message}</button>{/each}
+      {#if summary.review}<button class="atlas-btn" onclick={() => ontab("review")}><b>{summary.review}</b> to review</button>{/if}
+      {#if guesses}<button class="atlas-btn" onclick={() => onshow("#guess")}><b>{guesses}</b> booked by judgement (#guess): confirm or fix</button>{/if}
+      {#each errors.slice(0, 3) as d, i (i)}<button class="atlas-btn err" onclick={() => atlas.open(d.path, d.line)}>{d.message}</button>{/each}
       {#if errors.length > 3}<span>and {errors.length - 3} more errors</span>{/if}
-      {#each summary.sources.filter((s) => s.error) as s (s.path)}<button class="err" onclick={() => ontab("sources")}>{s.bank}: {s.error}</button>{/each}
+      {#each summary.sources.filter((s) => s.error) as s (s.path)}<button class="atlas-btn err" onclick={() => ontab("sources")}>{s.bank}: {s.error}</button>{/each}
     </section>
   {/if}
 
   <section class="panel">
     <header>
       <h3>Where the money came from and went</h3>
-      <div class="seg" role="radiogroup" aria-label="Period">
+      <div class="atlas-seg" role="radiogroup" aria-label="Period">
         {#each periods as p (p.name)}<button role="radio" aria-checked={period.name === p.name} class:on={period.name === p.name} onclick={() => (period = p)}>{p.name}</button>{/each}
       </div>
     </header>
@@ -121,20 +121,11 @@
   .link:hover { color: var(--accent) !important; }
   .link:focus-visible { outline: 2px solid var(--accent); }
   .attention { display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 12px; border-radius: var(--radius); background: var(--highlight-bg); }
-  .attention button { all: unset; cursor: pointer; padding: 3px 10px; border-radius: 999px; background: var(--bg-elev); border: 1px solid var(--border-strong); font-size: 0.9em; }
-  .attention button:hover { border-color: var(--accent); }
-  .attention button:focus-visible { outline: 2px solid var(--accent); }
   .attention .err { color: var(--red); }
   .attention span { font-size: 0.9em; align-self: center; }
   .panel { background: var(--bg-elev); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 14px 16px; min-width: 0; }
   .panel header { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
   h3 { margin: 0; font-size: 0.78em; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); font-weight: 600; }
-  .seg { display: flex; flex-wrap: wrap; border: 1px solid var(--border-strong); border-radius: var(--radius); overflow: hidden; }
-  .seg button { all: unset; cursor: pointer; padding: 4px 9px; font-size: 0.85em; color: var(--text-muted); }
-  .seg button + button { border-left: 1px solid var(--border); }
-  .seg button:hover { background: var(--bg-hover); color: var(--text); }
-  .seg button.on { background: var(--accent-soft); color: var(--accent-strong); font-weight: 600; }
-  .seg button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
   select { font: inherit; font-size: 0.88em; color: var(--text); background: var(--bg); border: 1px solid var(--border-strong); border-radius: var(--radius-sm); padding: 3px 6px; }
   .two { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 16px; }
   @container (max-width: 820px) { .two { grid-template-columns: minmax(0, 1fr); } }

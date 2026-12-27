@@ -68,9 +68,9 @@
             <div class="who"><b>{f.user || f.name}</b><small>{f.imap_host} · {f.auth} · {f.profile}</small>
               {#if added[i]}<small class:err={added[i].startsWith("Not")}>{added[i]}</small>{/if}</div>
             {#if added[i] && !added[i].startsWith("Not")}
-              <button onclick={() => atlas.plugin.openSettings()}>Open its card</button>
+              <button class="atlas-btn" onclick={() => atlas.plugin.openSettings()}>Open its card</button>
             {:else}
-              <button class:primary={!isCard(f)} disabled={isCard(f)} onclick={() => add(i, f)}>{isCard(f) ? "Already a card" : "Add"}</button>
+              <button class="atlas-btn" class:primary={!isCard(f)} disabled={isCard(f)} onclick={() => add(i, f)}>{isCard(f) ? "Already a card" : "Add"}</button>
             {/if}
           </li>
         {/each}
@@ -88,7 +88,7 @@
         <select aria-label="Account" bind:value={account} onchange={() => (step = { kind: "idle" })} disabled={step.kind === "busy"}>
           {#each cards as c (c.name)}<option value={c.name}>{c.name}{c.user ? ` — ${c.user}` : ""}</option>{/each}
         </select>
-        <button onclick={check} disabled={!account || step.kind === "busy"}>Check</button>
+        <button class="atlas-btn" onclick={check} disabled={!account || step.kind === "busy"}>Check</button>
       </div>
       {#if step.kind === "busy"}
         <p class="hint">{step.text}</p>
@@ -96,14 +96,14 @@
         {@const n = step.n}
         <p>{n} message{n === 1 ? "" : "s"} Thunderbird keeps for {account} {n === 1 ? "is" : "are"} not on the server:</p>
         <ul class="counts">{#each step.by as [folder, k] (folder)}<li><span>{folder}</span><span>{k}</span></li>{/each}</ul>
-        <div class="row"><button class="primary" onclick={() => write(n)}>Put them on the server</button></div>
+        <div class="row"><button class="atlas-btn primary" onclick={() => write(n)}>Put them on the server</button></div>
       {:else if step.kind === "done"}
         <p class:err={step.error}>{step.text}</p>
       {/if}
     {/if}
   </section>
 
-  <div class="go"><button onclick={onclose}>Close</button></div>
+  <div class="go"><button class="atlas-btn" onclick={onclose}>Close</button></div>
 </div>
 
 <style>
@@ -118,8 +118,5 @@
   .counts li { justify-content: space-between; padding: 3px 8px; font-size: .9em; }
   .row { display: flex; gap: 8px; margin-top: 6px; }
   select { flex: 1; min-width: 0; font: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--border); border-radius: 6px; padding: 5px 7px; }
-  button { padding: 5px 12px; border-radius: 6px; border: 1px solid var(--border); background: var(--bg); color: var(--text); cursor: pointer; white-space: nowrap; font: inherit; }
-  button.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-text, #fff); }
-  button:disabled { opacity: .5; cursor: default; }
   .go { display: flex; justify-content: flex-end; margin-top: auto; }
 </style>

@@ -260,9 +260,10 @@
       return;
     }
     const wait = Number(setting(mail.atlas, "undo_send", 10)) * 1000;
-    let undone = false;
+    let undone = false, gone = false;
     const go = async () => {
       if (undone) return;
+      gone = true; // the notice may stand a moment longer than the wait
       try {
         const r = await mail.call<{ refused: { address: string; why: string }[] }>("send", payload, 300);
         if (r.refused?.length) mail.toast(`Sent, but refused for ${r.refused.map((x) => x.address).join(", ")}`, "error");
@@ -272,8 +273,12 @@
     };
     const t = setTimeout(go, wait);
     mail.toast("Sending…", "info", {
-      until: Date.now() + wait,
-      undo: async () => { undone = true; clearTimeout(t); mail.compose({ ...payload, send_at: null }, inline); },
+      ms: wait,
+      undo: async () => {
+        if (gone) return mail.toast("It was already sent", "error");
+        undone = true; clearTimeout(t);
+        mail.compose({ ...payload, send_at: null }, inline);
+      },
     });
   }
   function reopen(e: Error, was: typeof d, inline: boolean | undefined) {
@@ -331,8 +336,8 @@
     <header class="bar">
       <b>{d.subject || (d.reply_to ? "Reply" : d.forward ? "Forward" : "New message")}</b>
       <span class="grow"></span>
-      <button class="tool" onclick={() => (big = !big)} title={big ? "Smaller" : "Full size"}><Icon name="layout" size={15} /></button>
-      <button class="tool" onclick={() => { save(); mail.closeComposer(c.key); }} title="Close (kept in Drafts)"><Icon name="x" size={15} /></button>
+      <button class="icon-btn" onclick={() => (big = !big)} title={big ? "Smaller" : "Full size"}><Icon name="layout" size={15} /></button>
+      <button class="icon-btn" onclick={() => { save(); mail.closeComposer(c.key); }} title="Close (kept in Drafts)"><Icon name="x" size={15} /></button>
     </header>
   {/if}
   <div class="fields">
@@ -413,13 +418,13 @@
         </div>
       {/if}
     </div>
-    <button class="tool" onclick={() => fileInput?.click()} title="Attach files"><Icon name="attach" /></button>
-    <button class="tool" onclick={fromVault} title="Attach a file of the vault…"><Icon name="note" /></button>
+    <button class="icon-btn" onclick={() => fileInput?.click()} title="Attach files"><Icon name="attach" /></button>
+    <button class="icon-btn" onclick={fromVault} title="Attach a file of the vault…"><Icon name="note" /></button>
     <input type="file" multiple hidden bind:this={fileInput} onchange={(e) => { if (e.currentTarget.files) addFiles(e.currentTarget.files); e.currentTarget.value = ""; }} />
     <span class="status faint">{c.saving ? "Saving…" : c.savedAt ? `Draft saved ${new Date(c.savedAt).toLocaleTimeString(undefined, { hour: "2-digit", hourCycle: "h23", minute: "2-digit" })}` : ""}</span>
     <span class="grow"></span>
-    {#if inline}<button class="tool" onclick={() => { c.inline = false; }} title="Pop out"><Icon name="open" size={15} /></button>{/if}
-    <button class="tool" onclick={discard} title="Discard"><Icon name="trash" /></button>
+    {#if inline}<button class="icon-btn" onclick={() => { c.inline = false; }} title="Pop out"><Icon name="open" size={15} /></button>{/if}
+    <button class="icon-btn" onclick={discard} title="Discard"><Icon name="trash" /></button>
   </footer>
 </div>
 
@@ -472,7 +477,6 @@
   .drop { position: absolute; inset: 0; display: grid; place-items: center; background: color-mix(in srgb, var(--accent) 12%, var(--bg)); border-radius: var(--radius); font-weight: 600; color: var(--accent-strong); pointer-events: none; }
   .foot { display: flex; align-items: center; gap: 6px; padding-top: 4px; }
   .send { position: relative; display: flex; }
-  .send .atlas-btn.primary { background: var(--accent); color: var(--accent-fg); border-color: transparent; font-weight: 600; }
   .send .atlas-btn:first-child { border-radius: var(--radius-sm) 0 0 var(--radius-sm); padding-inline: 18px; }
   .send .more { border-radius: 0 var(--radius-sm) var(--radius-sm) 0; border-left: 1px solid color-mix(in srgb, var(--accent-fg) 25%, transparent) !important; padding-inline: 6px; display: grid; place-items: center; }
   .later { position: absolute; bottom: 110%; left: 0; z-index: 10; width: 280px; background: var(--bg-elev); border: 1px solid var(--border-strong); border-radius: var(--radius); box-shadow: var(--shadow-md, var(--shadow-sm)); padding: 6px; display: grid; gap: 2px; }
@@ -480,9 +484,7 @@
   .later > button:hover { background: var(--bg-hover); }
   .custom { display: flex; gap: 6px; padding: 6px 4px 2px; border-top: 1px solid var(--border); margin-top: 4px; }
   .custom input { flex: 1; min-width: 0; background: var(--bg); color: var(--text); border: 1px solid var(--border-strong); border-radius: var(--radius-sm); padding: 4px 8px; font: inherit; }
-  .tool { all: unset; cursor: pointer; padding: 6px; border-radius: var(--radius-sm); color: var(--text-muted); display: grid; place-items: center; min-width: 24px; min-height: 24px; }
-  .tool:hover { background: var(--bg-hover); color: var(--text); }
-  .tool:focus-visible, .tb button:focus-visible, .link:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+  .tb button:focus-visible, .link:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
   .status { font-size: 0.85em; }
   @container (max-width: 560px) { .composer.inline { margin-left: 0; } }
 </style>

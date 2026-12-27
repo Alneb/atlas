@@ -83,6 +83,15 @@ export function markBrackets(source, at, mark, caret = -1) {
 // --- reveal rule ------------------------------------------------------------
 
 /**
+ * A note just opened is read, not edited: its caret stands on the first line (or where it was left), and showed that
+ * line's `#` or the source of a block before anything was clicked. True until the caret is placed or something typed.
+ */
+export const resting = StateField.define({
+  create: () => true,
+  update: (on, tr) => on && !tr.selection && !tr.isUserEvent("input") && !tr.isUserEvent("delete"),
+});
+
+/**
  * Should this construct show its raw source?
  *
  * True when any selection range touches [from, to] -- inclusive at both edges,
@@ -90,6 +99,7 @@ export function markBrackets(source, at, mark, caret = -1) {
  * rather than making the caret appear to sit inside invisible text.
  */
 function revealed(state, from, to) {
+  if (state.field(resting, false)) return false;
   for (const range of state.selection.ranges) {
     if (range.from <= to && range.to >= from) return true;
   }
@@ -1863,7 +1873,7 @@ export function livePreview(options = {}) {
     ],
   });
 
-  return [[calloutFolds, rawProperties, keepCaretOutOfProperties, field], blockEntryKeymap(field)];
+  return [[resting, calloutFolds, rawProperties, keepCaretOutOfProperties, field], blockEntryKeymap(field)];
 }
 
 /**

@@ -120,8 +120,8 @@
   {#if e?.task}
     {@const t = e.task}
     <div class="bar">
-      {#if cal.canDeleteTask && t.line != null && t.props.from !== "note"}<button class="tool" onclick={() => { onclose(); void cal.deleteTask(t); }} title="Delete the task: its line goes from the note (Del; Undo puts it back)"><Icon name="trash" size={15} /></button>{/if}
-      <button class="tool" onclick={onclose} title="Close (Esc)"><Icon name="x" size={15} /></button>
+      {#if cal.canDeleteTask && t.line != null && t.props.from !== "note"}<button class="icon-btn" onclick={() => { onclose(); void cal.deleteTask(t); }} title="Delete the task: its line goes from the note (Del; Undo puts it back)"><Icon name="trash" size={15} /></button>{/if}
+      <button class="icon-btn" onclick={onclose} title="Close (Esc)"><Icon name="x" size={15} /></button>
     </div>
     <div class="head">
       {#if cal.canTick && t.line != null && t.props.from !== "note"}<button class="tsq tick" onclick={() => { onclose(); void cal.tick(t); }} title="Done" aria-label="Mark “{t.title}” done"></button>{:else}<span class="tsq" aria-hidden="true"></span>{/if}
@@ -136,9 +136,9 @@
     </div>
   {:else if e}
     <div class="bar">
-      {#if e.writable}<button class="tool" onclick={onedit} title="Edit (e)"><Icon name="pen" size={15} /></button>
-        <button class="tool" onclick={() => { const gone = e; onclose(); if (gone) void cal.remove(gone); }} title="Delete (Del)"><Icon name="trash" size={15} /></button>{/if}
-      <button class="tool" onclick={onclose} title="Close (Esc)"><Icon name="x" size={15} /></button>
+      {#if e.writable}<button class="icon-btn" onclick={onedit} title="Edit (e)"><Icon name="pen" size={15} /></button>
+        <button class="icon-btn" onclick={() => { const gone = e; onclose(); if (gone) void cal.remove(gone); }} title="Delete (Del)"><Icon name="trash" size={15} /></button>{/if}
+      <button class="icon-btn" onclick={onclose} title="Close (Esc)"><Icon name="x" size={15} /></button>
     </div>
     <div class="head">
       <span class="sq" style:--c={e.color ?? cal.colorOf(e.calendar)}></span>
@@ -153,7 +153,7 @@
       <div class="answer" role="group" aria-label="Going?">
         <span>Going?</span>
         {#each ANSWERS as [ps, label] (ps)}
-          <button class="atlas-btn" class:chosen={answer === ps} aria-pressed={answer === ps} onclick={() => void answerWith(ps)}>{label}</button>
+          <button class="atlas-btn" class:primary={answer === ps} aria-pressed={answer === ps} onclick={() => void answerWith(ps)}>{label}</button>
         {/each}
       </div>
     {/if}
@@ -194,7 +194,7 @@
     {:else if e.calendar !== "notes" && !e.uid.startsWith("pending-")}<button class="atlas-btn" onclick={makeNote} disabled={making} title="A note of its own for this event: its time and place as properties, your writing below"><Icon name="note" size={14} />Make a note</button>{/if}
     {#if e.url}<p class="line"><Icon name="link" size={14} /><a href={e.url} target="_blank" rel="noreferrer">{e.url}</a></p>{/if}
   {:else if draft}
-    <div class="bar"><button class="tool" onclick={onclose} title="Close (Esc)"><Icon name="x" size={15} /></button></div>
+    <div class="bar"><button class="icon-btn" onclick={onclose} title="Close (Esc)"><Icon name="x" size={15} /></button></div>
     <input bind:this={input} bind:value={title} class="title" placeholder="Add a title" aria-label="Title"
       onkeydown={(ev) => { if (ev.key === "Enter") { ev.preventDefault(); void save(); } else if (ev.key === "Escape") { ev.stopPropagation(); onclose(); } }} />
     <p class="when">{draftWhen}</p>
@@ -211,9 +211,6 @@
   @keyframes in { from { opacity: 0; transform: translateY(4px); } }
   @media (prefers-reduced-motion: reduce) { .pop { animation: none; } }
   .bar { display: flex; justify-content: flex-end; gap: 2px; margin: 0 -8px -4px 0; }
-  .tool { all: unset; cursor: pointer; padding: 6px; border-radius: var(--radius-sm); color: var(--text-muted); display: grid; place-items: center; min-width: 24px; min-height: 24px; box-sizing: border-box; }
-  .tool:hover { background: var(--bg-hover); color: var(--text); }
-  .tool:focus-visible { outline: 2px solid var(--accent); }
   .head { display: flex; gap: 12px; align-items: flex-start; }
   .sq { width: 14px; height: 14px; border-radius: 4px; background: var(--c); flex: none; margin-top: 5px; }
   h2 { margin: 0; font-size: 1.15em; font-weight: 600; color: var(--heading); overflow-wrap: anywhere; }
@@ -237,7 +234,6 @@
   .join { text-decoration: none; }
   .answer { display: flex; align-items: center; gap: 6px; padding: 6px 0; font-size: 0.9em; }
   .answer span { color: var(--text-muted); margin-right: auto; }
-  .answer .chosen { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-strong, var(--accent)); }
   .acts { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
   .acts.start { justify-content: flex-start; }
   .tsq { width: 13px; height: 13px; border: 1.5px solid var(--text-muted); border-radius: 4px; flex: none; margin-top: 5px; box-sizing: border-box; }

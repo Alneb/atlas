@@ -160,15 +160,15 @@
       </span>
     </button>
     <span class="acts">
-      <button onclick={() => archive(r)} title="Archive (e)"><Icon name="archive" size={15} /></button>
-      <button onclick={() => mark(r, "starred", !r.flagged)} title={r.flagged ? "Unstar (s)" : "Star (s)"}><Icon name="star" size={15} filled={r.flagged} /></button>
-      <button onclick={() => (snoozing = snoozing === r.id ? null : r.id)} title="Snooze (h)"><Icon name="clock" size={15} /></button>
-      <button onclick={() => startReply(r)} title="Reply (r)"><Icon name="reply" size={15} /></button>
+      <button class="icon-btn" onclick={() => archive(r)} title="Archive (e)"><Icon name="archive" size={15} /></button>
+      <button class="icon-btn" onclick={() => mark(r, "starred", !r.flagged)} title={r.flagged ? "Unstar (s)" : "Star (s)"}><Icon name="star" size={15} filled={r.flagged} /></button>
+      <button class="icon-btn" onclick={() => (snoozing = snoozing === r.id ? null : r.id)} title="Snooze (h)"><Icon name="clock" size={15} /></button>
+      <button class="icon-btn" onclick={() => startReply(r)} title="Reply (r)"><Icon name="reply" size={15} /></button>
     </span>
   </div>
   {#if snoozing === r.id}
     <div class="snooze" role="menu">
-      {#each snoozeTimes() as t (t.label)}<button role="menuitem" onclick={() => snooze(r, t.at, t.label.split(" · ")[0])}>{t.label}</button>{/each}
+      {#each snoozeTimes() as t (t.label)}<button class="atlas-btn" role="menuitem" onclick={() => snooze(r, t.at, t.label.split(" · ")[0])}>{t.label}</button>{/each}
     </div>
   {/if}
   {#if reply?.id === r.id}
@@ -176,10 +176,10 @@
       <!-- svelte-ignore a11y_autofocus -->
       <textarea bind:value={reply.text} rows="3" placeholder={reply.draft ? `Reply to ${(reply.draft.to ?? "").replace(/<.*?>/g, "").trim()}…  (Ctrl+Enter sends)` : "…"} autofocus disabled={!reply.draft}></textarea>
       <div class="rbar">
-        <button class="ghost" onclick={() => { onopen({ reply: { id: r.id, mode: "reply" } }); reply = null; }}>Open in Email</button>
+        <button class="atlas-btn" onclick={() => { onopen({ reply: { id: r.id, mode: "reply" } }); reply = null; }}>Open in Email</button>
         <span class="grow"></span>
-        <button class="ghost" onclick={() => (reply = null)}>Cancel</button>
-        <button class="primary" disabled={!reply.draft || !reply.text.trim()} onclick={sendReply}><Icon name="send" size={13} /> Send</button>
+        <button class="atlas-btn" onclick={() => (reply = null)}>Cancel</button>
+        <button class="atlas-btn primary" disabled={!reply.draft || !reply.text.trim()} onclick={sendReply}><Icon name="send" size={13} /> Send</button>
       </div>
     </div>
   {/if}
@@ -194,8 +194,8 @@
       </button>
     {/each}
     <span class="grow"></span>
-    <button class="icon" onclick={() => onopen({ compose: {} })} title="New message (c)"><Icon name="pen" size={15} /></button>
-    <button class="icon" onclick={() => onopen({})} title="Open the Email pane"><Icon name="open" size={15} /></button>
+    <button class="icon-btn" onclick={() => onopen({ compose: {} })} title="New message (c)"><Icon name="pen" size={15} /></button>
+    <button class="icon-btn" onclick={() => onopen({})} title="Open the Email pane"><Icon name="open" size={15} /></button>
   </header>
 
   {#if today.length}
@@ -219,12 +219,12 @@
   {#if folded.length}
     <div class="folded">
       {#each folded as f (f.k)}
-        <button onclick={() => onopen({ view: "inbox", kind: f.k })}><Icon name={f.icon} size={14} />{f.label}<b>{f.n}</b></button>
+        <button class="atlas-btn" onclick={() => onopen({ view: "inbox", kind: f.k })}><Icon name={f.icon} size={14} />{f.label}<b>{f.n}</b></button>
       {/each}
     </div>
   {/if}
   {#if note}
-    <div class="note" role="status">{note.text}{#if note.undo}<button onclick={() => { const u = note?.undo; note = null; u?.(); }}>Undo</button>{/if}</div>
+    <div class="note" role="status">{note.text}{#if note.undo}<button class="link" onclick={() => { const u = note?.undo; note = null; u?.(); }}>Undo</button>{/if}</div>
   {/if}
 </div>
 
@@ -242,8 +242,6 @@
   .acct.bad { border-color: var(--red); }
   .acct.off { opacity: 0.6; border-style: dashed; }
   .acct b { font-weight: 650; }
-  .icon { all: unset; cursor: pointer; display: grid; place-items: center; width: 26px; height: 26px; border-radius: var(--radius-sm); color: var(--text-muted); }
-  .icon:hover { background: var(--bg-hover); color: var(--text); }
   .section { display: flex; align-items: center; gap: 5px; font-size: 0.72em; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-faint); margin: 8px 0 2px; font-weight: 600; }
   .section .n { text-transform: none; letter-spacing: 0; font-weight: 500; margin-left: 4px; color: var(--accent); }
   .row { position: relative; display: flex; align-items: center; border-radius: var(--radius-sm); min-width: 0; }
@@ -264,23 +262,17 @@
   .row:hover .acts, .row.cursor .acts { display: flex; }
   .row:hover time, .row.cursor time { visibility: hidden; }
   .acts { position: absolute; right: 0; top: 4px; }
-  .acts button { all: unset; cursor: pointer; display: grid; place-items: center; width: 26px; height: 26px; border-radius: var(--radius-sm); color: var(--text-muted); }
   .acts button:hover { background: var(--bg-active, var(--bg)); color: var(--text); }
   @media (hover: none) { .acts { display: flex; position: static; background: none; } .row time { visibility: visible !important; } }
   .snooze { display: flex; flex-wrap: wrap; gap: 4px; padding: 4px 6px 6px 41px; }
-  .snooze button, .folded button, .note button, .rbar button { all: unset; cursor: pointer; padding: 3px 9px; border-radius: 999px; border: 1px solid var(--border-strong); font-size: 0.9em; display: inline-flex; gap: 6px; align-items: center; }
-  .snooze button:hover, .folded button:hover { background: var(--bg-hover); }
   .reply { display: grid; gap: 6px; padding: 4px 6px 8px 41px; }
   .reply textarea { box-sizing: border-box; width: 100%; resize: vertical; font: inherit; padding: 6px 8px; border-radius: var(--radius-sm); border: 1px solid var(--border-strong); background: var(--bg); color: var(--text); }
   .reply textarea:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
   .rbar { display: flex; gap: 6px; align-items: center; }
-  .rbar .ghost { border-color: transparent; color: var(--text-muted); }
-  .rbar .primary { background: var(--accent); color: var(--accent-fg); border-color: transparent; }
-  .rbar .primary:disabled { opacity: 0.5; cursor: default; }
   .folded { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .folded .atlas-btn, .rbar .atlas-btn { display: inline-flex; gap: 6px; align-items: center; }
   .folded b { font-weight: 650; color: var(--accent); }
   .note { display: flex; gap: 10px; align-items: center; margin-top: 6px; color: var(--text-muted); font-size: 0.92em; }
-  .note button { color: var(--accent); border-color: transparent; padding: 1px 6px; }
   .quiet { color: var(--text-faint); margin: 4px 0; }
   .today { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding: 4px 6px; margin-bottom: 2px; color: var(--text-muted); font-size: 0.92em; border-radius: var(--radius-sm); background: var(--accent-soft); }
   .today b { font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums; }

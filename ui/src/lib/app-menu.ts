@@ -5,7 +5,7 @@
 // menu (the editor, tabs, files, a terminal…) prevents the default and this one stays away. Shift+right-click keeps
 // the WebView's (spelling suggestions, Inspect); a long press by a finger or a pen stays the phone's own.
 import type { MenuItem } from "./menu";
-import { atPointer, popMenu, pressedByHand } from "./menu";
+import { atPointer, below, popMenu, pressedByHand } from "./menu";
 import { open, openPath } from "./nav";
 import { revealItems } from "./reveal-items";
 import { pluginMenu } from "./plugin-menus";
@@ -114,10 +114,11 @@ export function appMenuItems(el: Element, selection: string): MenuItem[] {
   return pane.length ? [...pane, "sep", ...anywhere()] : anywhere();
 }
 
-/** A part's own menu at the pointer (a plugin's `atlas.shell.popMenu`): its rows, then, for a vault file, the rows
+/** A part's own menu at the pointer, or under the button when a click asks for it (a plugin's `atlas.shell.popMenu`): its rows, then, for a vault file, the rows
  *  every file has — the note's Open named `openLabel` when the part's own Open does something else (a reader). */
 export function partMenu(e: MouseEvent, rows: MenuItem[], path?: string, openLabel?: string, line?: number): void {
-  if (pressedByHand()) return; // the phone's long press stays the system's, as everywhere
+  const button = e.type === "click" && e.currentTarget instanceof HTMLElement;
+  if (!button && pressedByHand()) return; // the phone's long press stays the system's, as everywhere; a tap is a tap
   e.preventDefault();
   // a file row the part already has (its own Copy link) is not said twice
   const own = new Set(rows.flatMap((r) => (typeof r === "object" && "label" in r ? [r.label] : [])));
@@ -125,7 +126,7 @@ export function partMenu(e: MouseEvent, rows: MenuItem[], path?: string, openLab
   const all: MenuItem[] = [...rows, "sep", ...file];
   // no separator first, last or twice
   const items = all.filter((r, i) => r !== "sep" || (i > 0 && all[i - 1] !== "sep" && all.slice(i + 1).some((x) => x !== "sep")));
-  if (items.length) popMenu(atPointer(e, items));
+  if (items.length) popMenu(button ? below(e, items) : atPointer(e, items));
 }
 
 /** Installs the menu for the whole window; returns its removal. */

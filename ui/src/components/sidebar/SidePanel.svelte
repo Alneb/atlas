@@ -83,6 +83,6 @@
   .sp-plugin { flex: 1; min-height: 0; overflow: auto; padding: 0 12px 10px; font-size: calc(13px * var(--ui-scale, 1)); }
   /* the pane fills the panel: no embed frame, no fixed embed height */
   .sp-tool :global(.block-pop) { display: none; } /* "open as tab" = the heading's move button */
-  .sp-tool :global(.side-pane) { background: none; } /* part of the bar, not a card on it */
+  .sp-tool.side-pane, .sp-tool :global(.side-pane) { background: none; } /* part of the bar, not a card on it */
   .sp-tool :global(.block-body) { height: 100% !important; max-height: none; border: 0; border-radius: 0; background: none; resize: none; }
 </style>

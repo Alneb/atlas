@@ -9,7 +9,7 @@ Everything is read from the notes; nothing is written.
   what is due or overdue today — counted from the core's `from: deadlines` (dated tasks, notes with `due:`, deadline
   calendars), the same query as Home's deadlines box.
 - **`daily.header`** (the vault's log template puts it under the day's heading):
-  - the day, from the note's `date:` property or a `YYYY-MM-DD` file name, its weekday in words;
+  - the weekday in words (the day is the note's `date:` property or its `YYYY-MM-DD` name), unless the heading above says it;
   - **weather**: the note's `weather` property, as the Weather plugin wrote it;
   - **entries**: how many timed lines (`- 14:05 …`) the log holds;
   - **calendar, due, done**: the day's events from the Calendar plugin (none when it is off) and the tasks due and

@@ -4,6 +4,11 @@ Markdown rendering had many problems (HTML boxes did not render, among others); 
 checked to render correctly. Target: **exactly Obsidian** (the notes were written there), with a better display of
 properties.
 
+**What is drawn** is Obsidian's; **how it looks** is Atlas's own (`styles/markdown.css`, `styles/editor.css`): 74ch lines, a
+flatter heading scale with more air above a section, code in the text's colour, callouts with one line in their own colour.
+Two rules differ on purpose: a note that opens with a `# heading` shows no inline title above it, and a note just opened
+shows no raw marks until the caret is placed (`resting` in `live/live-preview.js`).
+
 ## The tool that checks "every single one": `npm run audit:md`
 `ui/audit/render.spec.ts` (+ `render.config.ts`, `sample.ts`) copies the note folders of a workspace
 (a real vault, `ATLAS_AUDIT_SOURCE`; dirs `notes,log` + FOCUS.md; env `ATLAS_AUDIT_DIRS`, `ATLAS_AUDIT_WS`,

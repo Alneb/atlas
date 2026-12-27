@@ -29,7 +29,7 @@
 
 <div class="spend">
   <div class="bar">
-    <div class="seg" role="radiogroup" aria-label="Period">
+    <div class="atlas-seg" role="radiogroup" aria-label="Period">
       {#each periods as p (p.name)}<button role="radio" aria-checked={period.name === p.name} class:on={period.name === p.name} onclick={() => (period = p)}>{p.name}</button>{/each}
     </div>
     {#if !periods.some((p) => p.name === period.name)}<span class="chip">{period.name}</span>{/if}
@@ -79,12 +79,6 @@
 <style>
   .spend { display: flex; flex-direction: column; gap: 18px; max-width: 980px; }
   .bar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-  .seg { display: flex; flex-wrap: wrap; border: 1px solid var(--border-strong); border-radius: var(--radius); overflow: hidden; }
-  .seg button { all: unset; cursor: pointer; padding: 6px 10px; font-size: 0.9em; color: var(--text-muted); }
-  .seg button + button { border-left: 1px solid var(--border); }
-  .seg button:hover { background: var(--bg-hover); color: var(--text); }
-  .seg button.on { background: var(--accent-soft); color: var(--accent-strong); font-weight: 600; }
-  .seg button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
   .chip { padding: 3px 10px; border-radius: 999px; background: var(--accent-soft); color: var(--accent-strong); font-size: 0.88em; font-weight: 600; }
   h3 { margin: 0 0 8px; font-size: 0.78em; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); font-weight: 600; display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
   .faint { color: var(--text-faint); text-transform: none; letter-spacing: 0; font-weight: 400; }
