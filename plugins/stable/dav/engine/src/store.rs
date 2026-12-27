@@ -420,10 +420,23 @@ impl Row {
     }
 }
 
-/// Whether two texts are the same event: a server may stamp each with the time it was asked (Google's `DTSTAMP`).
+/// Whether two texts are the same event: a server may stamp each with the time it was asked (Google's `DTSTAMP`), and
+/// send a repeating event's changed instances, or its time zones, in another order each time (Google too).
 fn same_event(a: &str, b: &str) -> bool {
-    let stamp = |l: &&str| !l.starts_with("DTSTAMP");
-    a == b || a.lines().filter(stamp).eq(b.lines().filter(stamp))
+    a == b || parts(a) == parts(b)
+}
+
+/// A calendar object's lines but the stamps, by component (the head, each time zone, each event), in one order.
+fn parts(text: &str) -> Vec<Vec<&str>> {
+    let mut out = vec![Vec::new()];
+    for l in text.lines().filter(|l| !l.starts_with("DTSTAMP") && *l != "END:VCALENDAR") {
+        if l == "BEGIN:VEVENT" || l == "BEGIN:VTIMEZONE" {
+            out.push(Vec::new());
+        }
+        out.last_mut().expect("it starts with one").push(l);
+    }
+    out.sort();
+    out
 }
 
 /// What a LIKE with a typed value says: `\` escapes the value's own `%` and `_` ([`literal`]).
@@ -439,6 +452,19 @@ mod tests {
     use super::*;
 
     const EV: &str = "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nBEGIN:VEVENT\r\nUID:a1\r\nSUMMARY:Thesis defence\r\nLOCATION:D3-2041\r\nDTSTART:20261104T150000Z\r\nDTEND:20261104T160000Z\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n";
+
+    #[test]
+    fn an_event_sent_in_another_order_is_the_same_one() {
+        let ev = |body: &str| format!("BEGIN:VEVENT\r\nUID:r1\r\n{body}END:VEVENT\r\n");
+        let cal = |evs: &[&str]| format!("BEGIN:VCALENDAR\r\nVERSION:2.0\r\n{}END:VCALENDAR\r\n", evs.concat());
+        let master = ev("DTSTAMP:20261227T180707Z\r\nDTSTART:20260105T100000Z\r\nRRULE:FREQ=WEEKLY\r\n");
+        let later = ev("DTSTAMP:20261227T183938Z\r\nDTSTART:20260105T100000Z\r\nRRULE:FREQ=WEEKLY\r\n");
+        let moved = ev("RECURRENCE-ID:20260112T100000Z\r\nDTSTART:20260112T140000Z\r\n");
+        let other = ev("RECURRENCE-ID:20260112T100000Z\r\nDTSTART:20260112T150000Z\r\n");
+        assert!(same_event(&cal(&[&master, &moved]), &cal(&[&moved, &later])));
+        assert!(!same_event(&cal(&[&master, &moved]), &cal(&[&other, &later])), "an instance moved");
+        assert!(!same_event(&cal(&[&master, &moved]), &cal(&[&later])), "an instance gone");
+    }
 
     #[test]
     fn objects_are_found_by_range_uid_and_words() {
