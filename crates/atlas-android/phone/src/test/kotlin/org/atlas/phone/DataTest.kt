@@ -26,6 +26,14 @@ class DataTest {
         assertEquals(listOf(Task("Call", "a.md", 3, LocalDate.of(2026, 11, 16))), v.dated())
     }
 
+    @Test fun `the sync says the core's own line and is asked of its vault`() {
+        val core = Told(mapOf("/api/sync/state" to """{"path":"/n","bytes":"rounds","syncing":false,"level":"warning","words":"example.org does not answer"}""", "/api/sync/round" to ""))
+        val s = Vault(core).sync()
+        assertEquals(Sync("example.org does not answer", true, true, false, "/n"), s)
+        Vault(core).syncNow(s)
+        assertEquals(listOf("""POST /api/sync/round {"path":"\/n"}"""), core.sent)
+    }
+
     @Test fun `events are told in the phone's own time, all-day ones first`() {
         val v = Vault(Told(mapOf("/api/plugins/@calendar/helper" to """{"events":[
             {"summary":"Seminar","start":"2026-11-16T10:00:00-05:00","end":"2026-11-16T11:00:00-05:00","all_day":false,"location":"Room 2","calendar_name":"Work"},

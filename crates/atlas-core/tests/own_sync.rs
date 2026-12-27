@@ -179,6 +179,19 @@ async fn two_devices_and_a_server_have_the_same_files() {
         mode(0o755);
         assert_eq!((r.deleted, read(&a.vault, "sub/kept.md").as_deref()), (0, Some(&b"kept\n"[..])));
     }
+    // two devices with the same new files, sending them at the same moment
+    for i in 0..24 {
+        let (rel, bytes) = (format!("both/{i}.bin"), &film[i..PIECE + 9 + i]);
+        a.write(&rel, bytes);
+        b.write(&rel, bytes);
+    }
+    let (ra, rb) = tokio::join!(a.round(), b.round());
+    assert!(ra.failed.is_empty() && rb.failed.is_empty(), "{ra:?}\n{rb:?}");
+    a.sync().await;
+    b.sync().await;
+    for i in 0..24 {
+        assert!(read(server.path(), &format!("both/{i}.bin")).as_deref() == Some(&film[i..PIECE + 9 + i]), "{i}");
+    }
     // the server says why in words, whoever words it
     let bad = http.get(format!("{base}/api/resolve")).header("x-atlas", "1").header("cookie", &session).send().await.unwrap();
     assert_eq!(bad.status(), 400);

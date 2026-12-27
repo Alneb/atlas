@@ -122,12 +122,12 @@ private fun App(door: Door, from: ComponentActivity, asked: Asked?, taken: () ->
         else if (of != vault) use(of)
     }
     val here = asked?.takeIf { it.vault == null || of == chosen }?.path
-    if (chosen == null) Box(Modifier.windowInsetsPadding(WindowInsets.safeDrawing)) { Vaults(door, from, null, null, ::use) }
+    if (chosen == null) Box(Modifier.windowInsetsPadding(WindowInsets.safeDrawing)) { Vaults(door, from, null, null, use = ::use) }
     else key(chosen) { Open(door, from, chosen, ::use, here, taken) }
 }
 
 @Composable
-private fun Vaults(door: Door, from: ComponentActivity, current: String?, back: (() -> Unit)?, use: (String) -> Unit) {
+private fun Vaults(door: Door, from: ComponentActivity, current: String?, back: (() -> Unit)?, sync: Sync? = null, syncNow: () -> Unit = {}, settings: (() -> Unit)? = null, use: (String) -> Unit) {
     var may by remember { mutableStateOf(door.mayReadFolders()) }
     var found by remember { mutableStateOf<List<Pair<String, String>>?>(null) }
     LifecycleResumeEffect(Unit) {
@@ -136,7 +136,7 @@ private fun Vaults(door: Door, from: ComponentActivity, current: String?, back: 
         door.current?.let { if (back == null) use(it) } // signed in to a server in another window
         onPauseOrDispose { }
     }
-    VaultsScreen(door.all().map { it.name to it.path }, found, current, may, use, { door.askForFolders(from) }, { door.askForServer(from, use) }, back)
+    VaultsScreen(door.all().map { it.name to it.path }, found, current, may, use, { door.askForFolders(from) }, { door.askForServer(from, use) }, back, sync, syncNow, settings)
 }
 
 @Composable
@@ -217,7 +217,11 @@ private fun Open(door: Door, from: ComponentActivity, vault: String, use: (Strin
                         { t -> resolve(t, files)?.let { f -> runCatching { live.base(f, at.of) }.getOrElse { Vault(kept.before).base(f, at.of) } } })
                     NoteScreen(at.of, note, mentions, actions, { stack.removeAt(stack.lastIndex) }, ::open, retry)
                 }
-                Kind.VAULTS -> Vaults(door, from, vault, { stack.removeAt(stack.lastIndex) }) { if (it == vault) stack.clear() else use(it) }
+                Kind.VAULTS -> Vaults(door, from, vault, { stack.removeAt(stack.lastIndex) },
+                    // asked again while it is looked at: a round runs, or ends
+                    produceState<Sync?>(null, again) { while (true) { withContext(Dispatchers.IO) { runCatching { live.sync() }.getOrNull() }?.let { value = it }; delay(3000) } }.value,
+                    { change("Not synced") { live.syncNow(live.sync()) } },
+                    { context.startActivity(Intent(context, EditorActivity::class.java).putExtra(EditorActivity.VAULT, vault).putExtra(EditorActivity.COMMAND, "ui.settings")) }) { if (it == vault) stack.clear() else use(it) }
             } } }
         }
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- a window opens in the page's own colour (Theme.kt `surface`), not in the system's grey until the first picture -->
+  <color name="page">#FFFFFF</color>
+  <style name="Phone" parent="App">
+    <item name="android:windowBackground">@color/page</item>
+  </style>
+</resources>

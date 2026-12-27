@@ -120,6 +120,8 @@ class PicturesTest {
             NoteActions(base = { listOf(BaseView("By kind", rows, 12), BaseView("Recent", rows, 12)) }), {}, {}, {})
     }
     @Test fun `a film`() = picture("film", true, shown("films/Example.md", "---\ntype: movie\nyear: 2020\ndirector:\n  - '[[Jane Doe]]'\ngenres:\n  - '[[Drama]]'\nduration: 1h 42m\nstatus: '[[watched]]'\nrating: 8\nposter: https://films.example.org/p.jpg\n---\n\n```view\ntype: catalog.item\n```\n\nTwo people talk about examples.\n"))
+    @Test fun vault() = picture("vault") { VaultsScreen(listOf("Notes" to "/storage/emulated/0/Notes"), emptyList(), "/storage/emulated/0/Notes", true, {}, {}, {}, {},
+        Sync("notes.example.org answers · Atlas syncs every file · in step 4 min ago", false, true, false, "/storage/emulated/0/Notes"), {}, {}) }
     @Test fun vaults() = picture("vaults") { VaultsScreen(emptyList(), listOf("Notes" to "/storage/emulated/0/Notes"), null, true, {}, {}, {}, null) }
 
     @Test fun `a formula is drawn, and one it cannot read is left as text`() {

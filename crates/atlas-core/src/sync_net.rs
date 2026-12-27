@@ -204,10 +204,15 @@ fn read_piece(file: &mut std::fs::File, offset: u64) -> std::io::Result<Vec<u8>>
     Ok(out)
 }
 
+/// Where what `holder` sends is gathered: two devices may send the same file at the same moment.
+fn sent(folder: &Folder, holder: &str, path: &str, version: &ContentHash) -> PathBuf {
+    folder.parcel(&format!("{holder}\n{path}"), version)
+}
+
 pub fn part(root: &Path, q: &PartBody) -> Result<PartAnswer> {
     check(&q.path)?;
     let bytes = B64.decode(&q.bytes).map_err(|e| Error::BadRequest(format!("part: {e}")))?;
-    let parcel = Folder::of(root).parcel(&q.path, &q.version);
+    let parcel = sent(&Folder::of(root), &q.holder, &q.path, &q.version);
     locked(&parcel, || {
         let have = std::fs::metadata(&parcel).map_or(0, |m| m.len());
         // the first question makes the parcel: an empty file has no part to make it with
@@ -236,9 +241,9 @@ pub fn change(root: &Path, abs: &Path, leases: &Leases<ContentHash>, q: &ChangeB
     if let (Some(bytes), Some(version)) = (&q.bytes, &q.version) {
         // the whole file in one request, over whatever an earlier one cut off left of it
         let bytes = B64.decode(bytes).map_err(|e| Error::BadRequest(format!("{}: {e}", q.path)))?;
-        cache::write(&folder.parcel(&q.path, version), &bytes)?;
+        cache::write(&sent(&folder, &q.holder, &q.path, version), &bytes)?;
     }
-    let parcel = q.version.as_ref().map(|v| folder.parcel(&q.path, v));
+    let parcel = q.version.as_ref().map(|v| sent(&folder, &q.holder, &q.path, v));
     if let (Some(parcel), Some(version)) = (&parcel, &q.version) {
         if ContentHash::of_file(parcel)? != Some(*version) {
             // the file changed while it was read, or a part went wrong: sent again whole

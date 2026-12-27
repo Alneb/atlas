@@ -244,9 +244,18 @@ fun plain(s: String): String = spans(s).joinToString("") { when (it) { is Span.T
 
 /** The vaults: those this phone knows, those found in its folders, a server's. */
 @Composable
-fun VaultsScreen(known: List<Pair<String, String>>, found: List<Pair<String, String>>?, current: String?, mayRead: Boolean, use: (String) -> Unit, allow: () -> Unit, server: () -> Unit, back: (() -> Unit)?) = Column(Modifier.fillMaxSize()) {
+fun VaultsScreen(known: List<Pair<String, String>>, found: List<Pair<String, String>>?, current: String?, mayRead: Boolean, use: (String) -> Unit, allow: () -> Unit, server: () -> Unit, back: (() -> Unit)?, sync: Sync? = null, syncNow: () -> Unit = {}, settings: (() -> Unit)? = null) = Column(Modifier.fillMaxSize()) {
     Bar(if (back == null) "Choose your vault" else "Vaults", back)
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp)) {
+        if (settings != null) {
+            item { Part("This vault", if (sync?.own == true && !sync.busy) "Sync now" else "", syncNow) }
+            if (sync != null) item { Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 9.dp)) {
+                val color = if (sync.trouble) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant
+                Icon(Icons.Sync, null, Modifier.padding(end = 14.dp).size(20.dp), tint = color)
+                Text(sync.words, style = MaterialTheme.typography.bodyMedium, color = if (sync.trouble) color else MaterialTheme.colorScheme.onSurface)
+            } }
+            item { Line("Settings", icon = Icons.Settings) { settings() } }
+        }
         if (known.isNotEmpty()) { item { Part("On this phone") }; items(known) { (name, path) -> Line(name, path, Icons.Vault, if (path == current) "Open" else "", 1) { use(path) } } }
         val others = found.orEmpty().filter { f -> known.none { it.second == f.second } }
         if (others.isNotEmpty()) { item { Part("Found in your folders") }; items(others) { (name, path) -> Line(name, path, Icons.Folder, "", 1) { use(path) } } }

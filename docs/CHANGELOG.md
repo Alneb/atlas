@@ -5,11 +5,12 @@ and versions follow [Semantic Versioning](https://semver.org/) once 1.0 is out.
 
 ## [Unreleased]
 
+## [0.6.5] - 2026-12-27
+
 ### Added
 - **Other apps can ask Atlas what a link means, search one kind of file, and open a note in the Android app** (`/api/resolve`, `kind=` and `limit=` in `/api/search`, the intent `org.atlas.action.OPEN`); every refused call says why in words. The calls that stay the same are in the guide "Connecting another app to Atlas".
 - **Atlas can sync a vault with its server by itself**, without Syncthing: every file, large ones too, whatever program changed it, offline changes included. Where both sides changed, both versions are kept to choose from; a round that would delete much asks first. Off until switched on per vault and device (Settings → Vaults & sync); the server needs this version too, and Syncthing must not share the folder.
 - **Projects, the first tool of the side panel** (beside Files and Search) in a vault that has any: a list of them, the last worked on first; one opens to its note, code folder and terminal, then its runs by study, its notes and its papers, each part searchable by its heading.
-
 - **The Library opens on what you are in the middle of** (Catalog 0.18.0): a Start tab with what to go on with, what to take next and why ("By its director: you gave another film ★ 5"), your last ratings and reviews, and what each of your servers holds. The reasons come from your own ratings; nothing is sent anywhere.
 
 ### Changed

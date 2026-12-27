@@ -26,6 +26,8 @@ data class Project(val key: String, val title: String, val note: String?, val fo
 data class Hit(val path: String, val line: Int, val text: String)
 data class Hits(val files: List<String>, val lines: List<Hit>)
 data class Today(val overdue: List<Task>, val today: List<Task>, val soon: List<Task>, val events: List<Event>, val recent: List<String>, val noCalendar: String?)
+/** The vault's sync in the core's own line; `own`: Atlas carries the files, so it can be asked to do it now. */
+data class Sync(val words: String, val trouble: Boolean, val own: Boolean, val busy: Boolean, val path: String)
 data class Mention(val path: String, val text: String)
 
 fun q(s: String): String = URLEncoder.encode(s, "UTF-8").replace("+", "%20")
@@ -93,6 +95,9 @@ class Vault(private val wire: Wire, private val zone: ZoneId = ZoneId.systemDefa
         .filter { !it.optBoolean("done") && it.optJSONObject("props")?.text("from") != "event" && it.text("path").isNotEmpty() }
         .map { Task(it.text("title"), it.text("path"), it.optInt("line"), runCatching { LocalDate.parse(it.text("date")) }.getOrNull(), false) }
         .distinctBy { it.path to it.line } // due and planned on two days: one row, its first
+
+    fun sync(): Sync = JSONObject(text("/api/sync/state")).let { Sync(it.text("words"), it.text("level") !in setOf("info", "success"), it.text("bytes") == "rounds", it.optBoolean("syncing"), it.text("path")) }
+    fun syncNow(s: Sync) { wire.send("POST", "/api/sync/round", JSONObject().put("path", s.path).toString()) }
 
     fun tick(t: Task) { wire.send("POST", "/api/task/tick", JSONObject().put("path", t.path).put("line", t.line).toString()) }
 

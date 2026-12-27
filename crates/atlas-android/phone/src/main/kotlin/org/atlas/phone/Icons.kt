@@ -27,5 +27,7 @@ object Icons {
     val Before = icon("before", "M15 6l-6 6l6 6")
     val Check = icon("check", "M5 12.5l4.5 4.5L19 7.5")
     val Vault = icon("vault", "M4 7l8-4l8 4l-8 4z M4 12l8 4l8-4 M4 17l8 4l8-4")
+    val Sync = icon("sync", "M20 11a8 8 0 0 0-14-4.5L4 9 M4 4v5h5 M4 13a8 8 0 0 0 14 4.5L20 15 M20 20v-5h-5")
+    val Settings = icon("settings", "M4 7h9 M17 7h3 M15 5v4 M4 17h3 M11 17h9 M9 15v4")
     val Close = icon("close", "M6 6l12 12 M18 6L6 18")
 }

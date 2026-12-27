@@ -109,8 +109,8 @@ test("manga: the library, a series, a .cbz read in the page, and where you are s
   await page.screenshot({ path: test.info().outputPath("series.png") });
   // "Its note": the one note, opened beside — the same note the place went into
   await pane.getByRole("button", { name: "Its note" }).click();
-  // the note's tab (the series pane is the Libraries page, a place of the left bar, not a tab), the series still beside
-  await expect(page.getByTestId("sidebar").locator(".tab", { hasText: "Blue Period" })).toHaveCount(1);
+  // the series' tab and its note's, side by side
+  await expect(page.getByTestId("sidebar").locator(".tab", { hasText: "Blue Period" })).toHaveCount(2);
   await expect(pane.getByRole("button", { name: "Read again" })).toBeVisible();
   for (const scheme of ["light", "dark"] as const) {
     await page.emulateMedia({ colorScheme: scheme }); // judged in both themes (docs/guides/UI-STYLE.md)
