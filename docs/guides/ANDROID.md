@@ -18,7 +18,16 @@ beside it as "Atlas (new)" (`org.atlas.phone`). The first app stays until this o
 - **Seen without a phone.** `.github/workflows/phone.yml` compiles it, runs its tests and draws every screen, light and
   dark, as pictures (the run's `phone-pictures`). The app itself is made after the other APKs: `build-apk.sh` with
   `ATLAS_PHONE_PARTS=<folder>` leaves the core, the plugins and the icons there, and Gradle takes them.
-- **Not there yet:** reminders, the player's bar, the pen, sharing to Atlas, the plugins' own pages.
+- **Capture over any app** (`CaptureState.kt` what it holds and does, `CaptureBox.kt` how it looks). The volume keys, the
+  accessibility button and the tile open it in a window of the accessibility service (`CaptureFloat.kt`), so the app under
+  it keeps running; a share, and whatever only a screen may ask (the microphone, the camera, a folder), opens it as
+  `CaptureActivity`, the same box moved whole. The page or video on screen is in it already, with a video's time when
+  Android lets Atlas know what is playing; one only guessed at is offered instead. A tap outside closes it and what was
+  written is kept, with the page it was about. Saving closes it at once; a refusal brings it back whole with the reason.
+  Undo is offered only when the core says which line it wrote. Speech uses the phone's own recogniser, on the device where
+  Android has it there, else the phone's speech service, which may send the sound to its maker.
+  Reading the screen, sending and the outbox are the first app's (`ScreenService`, `CaptureIn`, `CaptureSend`, `Outbox`).
+- **Not there yet:** reminders, the player's bar, the pen (in the capture box too), the plugins' own pages.
 
 ## What it is
 

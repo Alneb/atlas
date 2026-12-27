@@ -587,6 +587,12 @@ pub struct CaptureItem {
     pub pictures: Vec<String>,
 }
 
+/// `POST /api/unpack`: where the file a `.zst` holds can be read.
+#[derive(Debug, Clone, Serialize)]
+pub struct Unpacked {
+    pub path: String,
+}
+
 /// `GET /api/captures`.
 #[derive(Debug, Clone, Serialize, Deserialize, TS)]
 #[ts(export)]

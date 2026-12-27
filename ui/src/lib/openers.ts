@@ -51,6 +51,9 @@ export function resolveSpec(path: string, line?: number, anchor?: string): PaneS
   return o ? o.spec(path, line, anchor) : specForPath(path, line, anchor);
 }
 
+/** A `.zst` opens as the file it holds (dock.ts `openPath`), unless the vault names a view for the type itself. */
+export const isPacked = (path: string): boolean => /[^/]\.zst$/i.test(path) && !defaultId(path);
+
 /** Every view that can show `path`, the current default first. */
 export function openersFor(path: string): (Opener & { isDefault: boolean })[] {
   const usual = resolveSpec(path);

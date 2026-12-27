@@ -47,14 +47,33 @@ impl TurnStart {
     fn now() -> Self {
         Self { cpu: crate::platform::proc::thread_cpu(), wall: Instant::now() }
     }
-    /// Over `limit` of CPU (the clock where the CPU time cannot be read), or over the wall backstop.
-    fn over(&self, limit: Duration) -> bool {
+    /// Over `limit` of CPU (the clock where the CPU time cannot be read), or over the wall backstop: how long it took.
+    fn over(&self, limit: Duration) -> Option<Over> {
         let wall = self.wall.elapsed();
         let cpu = match (self.cpu, crate::platform::proc::thread_cpu()) {
             (Some(a), Some(b)) => b.saturating_sub(a),
             _ => wall,
         };
-        cpu > limit || wall > limit * WALL_FACTOR
+        (cpu > limit || wall > limit * WALL_FACTOR).then_some(Over { cpu, wall })
+    }
+}
+
+/// What a turn ended for its length had taken.
+#[derive(Debug, Clone, Copy)]
+struct Over {
+    cpu: Duration,
+    wall: Duration,
+}
+
+impl Over {
+    /// Which of the two limits it was: a script that runs on, or a computer that gave it no time to run.
+    fn why(&self, limit: Duration) -> String {
+        let (cpu, wall, limit_s) = (self.cpu.as_secs_f32(), self.wall.as_secs_f32(), limit.as_secs_f32());
+        if self.cpu > limit {
+            format!("it used more than {limit_s} s of CPU at once (a loop that does not end? {cpu:.1} s of CPU in {wall:.1} s)")
+        } else {
+            format!("one call took {wall:.0} s, of which it ran {cpu:.1} s: the computer was too busy, or short of memory")
+        }
     }
 }
 
@@ -136,7 +155,7 @@ pub(crate) struct Engine {
     out: UnboundedSender<Out>,
     limits: Limits,
     started: Rc<Cell<Option<TurnStart>>>,
-    tripped: Rc<Cell<bool>>,
+    tripped: Rc<Cell<Option<Over>>>,
     stop: Arc<AtomicBool>,
     timers: Timers,
 }
@@ -146,14 +165,14 @@ impl Engine {
         let rt = Runtime::new()?;
         rt.set_memory_limit(limits.memory);
         rt.set_max_stack_size(1 << 20);
-        let (started, tripped) = (Rc::new(Cell::new(None::<TurnStart>)), Rc::new(Cell::new(false)));
+        let (started, tripped) = (Rc::new(Cell::new(None::<TurnStart>)), Rc::new(Cell::new(None::<Over>)));
         let (d, t, s, limit) = (started.clone(), tripped.clone(), stop.clone(), limits.turn);
         rt.set_interrupt_handler(Some(Box::new(move || {
-            let over = d.get().is_some_and(|d| d.over(limit));
-            if over {
-                t.set(true);
+            let over = d.get().and_then(|d| d.over(limit));
+            if over.is_some() {
+                t.set(over);
             }
-            over || s.load(Ordering::Relaxed)
+            over.is_some() || s.load(Ordering::Relaxed)
         })));
         let ctx = Context::full(&rt)?;
         let timers = Rc::new(RefCell::new(BinaryHeap::new()));
@@ -264,7 +283,7 @@ impl Engine {
     /// Running over the time, being stopped, or memory running out where nothing could catch it ends the helper.
     fn turn(&self, f: impl for<'js> FnOnce(&Ctx<'js>) -> rquickjs::Result<()>) -> Result<Option<String>, Fatal> {
         self.started.set(Some(TurnStart::now()));
-        self.tripped.set(false);
+        self.tripped.set(None);
         let own = self.ctx.with(|ctx| f(&ctx).catch(&ctx).err().map(|e| e.to_string()));
         let mut errors: Vec<String> = own.iter().filter(|w| w.contains("out of memory")).cloned().collect();
         loop {
@@ -289,8 +308,8 @@ impl Engine {
             }
         }
         self.started.set(None);
-        if self.tripped.get() {
-            return Err(Fatal(format!("it used more than {} s of CPU at once (a loop that does not end?)", self.limits.turn.as_secs_f32())));
+        if let Some(over) = self.tripped.get() {
+            return Err(Fatal(over.why(self.limits.turn)));
         }
         if self.stop.load(Ordering::Relaxed) {
             return Err(Fatal("stopped".into()));
@@ -299,7 +318,7 @@ impl Engine {
     }
 
     fn ended(&self) -> bool {
-        self.tripped.get() || self.stop.load(Ordering::Relaxed)
+        self.tripped.get().is_some() || self.stop.load(Ordering::Relaxed)
     }
 
     /// Loads `file` and answers lines until stopped; why it ended.
@@ -463,7 +482,7 @@ mod tests {
         let limit = Duration::from_millis(100);
         let waited = TurnStart::now();
         std::thread::sleep(Duration::from_millis(250));
-        assert!(!waited.over(limit), "waiting past the limit is not running past it");
+        assert!(waited.over(limit).is_none(), "waiting past the limit is not running past it");
         let busy = TurnStart::now();
         // spin until this thread has really run past the limit by its own clock: a busy runner (CI's macOS) gives a
         // thread far less CPU than the wall time it spins, so a fixed 250 ms of spinning was not always 100 ms of
@@ -472,9 +491,9 @@ mod tests {
         while crate::platform::proc::thread_cpu().unwrap_or_default().saturating_sub(cpu0) < limit + Duration::from_millis(50) && t0.elapsed() < Duration::from_secs(10) {
             std::hint::black_box(0u64.wrapping_add(1));
         }
-        assert!(busy.over(limit), "running past it is");
+        assert!(busy.over(limit).expect("running past it is").why(limit).contains("a loop"));
         let stuck = TurnStart { cpu: crate::platform::proc::thread_cpu(), wall: Instant::now() - limit * (WALL_FACTOR + 1) };
-        assert!(stuck.over(limit), "the wall backstop");
+        assert!(stuck.over(limit).expect("the wall backstop").why(limit).contains("too busy"));
     }
 
     /// The SDK's text helpers run in QuickJS, not only in node's V8 (the helpers' own tests): Unicode classes, lookbehind.

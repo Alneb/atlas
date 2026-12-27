@@ -108,12 +108,30 @@ pub fn without_done_date(line: &str) -> String {
 /// cannot be found any more (its line changed, its id gone) is a conflict, nothing written. Gives the task's line as
 /// it was (for `notice_actions::task_done`, which withdraws the notices about it).
 pub fn tick_ref(ws: &crate::Workspace, t: &crate::api::TaskRef) -> Result<String> {
+    change_ref(ws, t, tick_task)
+}
+
+/// Opens the done task `t` points at again (`[ ]`, its ✅ date off): what a tick by mistake is taken back with.
+pub fn reopen_ref(ws: &crate::Workspace, t: &crate::api::TaskRef) -> Result<String> {
+    change_ref(ws, t, reopen_task)
+}
+
+fn reopen_task(text: &str, line: u32) -> Option<String> {
+    let mut lines: Vec<&str> = text.split('\n').collect();
+    let at = lines.get_mut((line as usize).checked_sub(1)?)?;
+    let open = untick_line(at)?;
+    *at = &open;
+    Some(lines.join("\n"))
+}
+
+/// The task `t` points at changed by `how` (its note's text and its line, the new text back); its line as it was.
+fn change_ref(ws: &crate::Workspace, t: &crate::api::TaskRef, how: fn(&str, u32) -> Option<String>) -> Result<String> {
     let p = ws.resolve(&t.path)?;
     let mut was = String::new();
     crate::vault_write::modify(&p, |text| {
         let line = locate(text, t).ok_or(crate::Error::Conflict { current: None })?;
         was = text.split('\n').nth(line as usize - 1).unwrap_or_default().to_string();
-        tick_task(text, line).ok_or(crate::Error::Conflict { current: None })
+        how(text, line).ok_or(crate::Error::Conflict { current: None })
     })?;
     Ok(was)
 }
@@ -181,7 +199,8 @@ fn with_lines(text: &str, line: u32, block: &str) -> String {
 }
 
 /// The 1-based line of `text` that holds the task `t` points at. By its block id first (`t.block`, else the one
-/// ending `t.text`), wherever the line moved; else line `t.line`, while it still holds `t.text`.
+/// ending `t.text`), wherever the line moved; else line `t.line`, while it still holds `t.text`:
+/// as written, or as a list shows it (its title, without its fields).
 pub fn locate(text: &str, t: &crate::api::TaskRef) -> Option<u32> {
     let block = t.block.as_deref().map(|b| b.trim_start_matches('^')).or_else(|| t.text.as_deref().and_then(|x| crate::tasks::split_block(x).1));
     if let Some(n) = block.filter(|b| !b.is_empty()).and_then(|b| crate::tasks::find_block(text, b)) {
@@ -189,7 +208,8 @@ pub fn locate(text: &str, t: &crate::api::TaskRef) -> Option<u32> {
     }
     let want = t.text.as_deref().map(str::trim).filter(|w| !w.is_empty());
     let at = text.split('\n').nth((t.line as usize).checked_sub(1)?)?;
-    want.is_none_or(|w| at.contains(w)).then_some(t.line)
+    let titled = |w: &str| parse_task(at).or_else(|| done_task(at)).is_some_and(|x| crate::tasks::parse(x).title == w);
+    want.is_none_or(|w| at.contains(w) || titled(w)).then_some(t.line)
 }
 
 /// The block id of the task `t` points at, given one at the end of its line when it has none — for an action the
@@ -852,6 +872,20 @@ mod tests {
         assert_eq!(locate(after, &task_ref(0, "added")), None);
         // the id gone (edited away) and the line changed: nothing to tick
         assert_eq!(locate("# Plan\n- [ ] write it\n", &r), None);
+    }
+
+    #[test]
+    fn a_task_is_known_by_its_title_and_opened_again() {
+        let text = "- [ ] 09:05 pay 📅 2026-11-20 the rent #home\n- [x] call ✅ 2026-11-15 ^t9zz\r\nend";
+        let title = crate::tasks::parse(parse_task(text.split('\n').next().unwrap()).unwrap()).title;
+        assert!(!text.contains(&title), "a title its line does not hold as it is: {title}");
+        assert_eq!(locate(text, &task_ref(1, &title)), Some(1));
+        assert_eq!(locate(text, &task_ref(2, &title)), None);
+        assert_eq!(locate(text, &task_ref(2, "call")), Some(2));
+        let open = reopen_task(text, 2).unwrap();
+        assert_eq!(open.split('\n').nth(1), Some("- [ ] call ^t9zz\r"));
+        assert!(reopen_task(text, 1).is_none(), "open already");
+        assert!(reopen_task(text, 0).is_none() && reopen_task(text, 9).is_none());
     }
 
     #[test]

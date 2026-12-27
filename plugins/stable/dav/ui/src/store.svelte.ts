@@ -185,7 +185,8 @@ export class Cal {
     const before = this.tasks;
     this.tasks = before.filter((e) => !(e.task && e.task.path === t.path && e.task.line === t.line));
     try {
-      await this.atlas.tickTask(t.path, t.line);
+      // the title guards against a line that moved; an Atlas before API 42 knew a task only by its line as written
+      await this.atlas.tickTask(t.path, t.line, (this.atlas.version ?? 0) >= 42 ? t.title : undefined);
       this.toast(`Done: “${t.title}”`, "success", undefined, { label: "Open the note", run: () => this.atlas.open(t.path, t.line ?? undefined) });
       void this.load(true); // a repeating task's next occurrence
     } catch (e) {

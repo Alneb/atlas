@@ -49,7 +49,7 @@ final class CaptureOverlay implements CaptureBox.Frame {
         o.close();
     }
 
-    private static boolean isKeyboard(Context c, String pkg) {
+    static boolean isKeyboard(Context c, String pkg) {
         String ime = android.provider.Settings.Secure.getString(c.getContentResolver(), android.provider.Settings.Secure.DEFAULT_INPUT_METHOD);
         return ime != null && ime.startsWith(pkg + "/");
     }

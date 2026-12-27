@@ -28,11 +28,11 @@ import { TOOL, sideToolOf, sideTools, toolId } from "./side-tools.svelte";
 import { emitPluginEvent } from "./plugin-events";
 import { drawingPages, editors, noteEditorActive, shownHooks, openIntent, paneFocus, explorerGo, parkOf, pdfPages, pluginAnchors, terminals } from "./registry";
 import { rememberFile } from "./recent";
-import { app } from "./state.svelte";
+import { app, toast } from "./state.svelte";
 import { iconSvg } from "./icons";
 import { setPanes } from "./context.svelte";
 import { onSettings, settings } from "./settings.svelte";
-import { resolveSpec } from "./openers";
+import { isPacked, resolveSpec } from "./openers";
 import { draggedVault, draggingVaultFile } from "./explorer/drag";
 import { nearPaneEdge } from "./drop-edge";
 import { api } from "./api";
@@ -530,6 +530,10 @@ export const openNative = (path: string): boolean => nativeOpener?.(path) ?? fal
  *  `line` is its page, which the phone's native reader is handed as `path#page=N` (openPdfAt's form). */
 export function openPath(path: string, line?: number, opts: { beside?: boolean; anchor?: string } = {}): void {
   if (openNative(line !== undefined && /\.pdf$/i.test(path) ? `${path}#page=${line}` : path)) return;
+  if (isPacked(path)) {
+    void api.unpack(path).then((r) => openPath(r.path, line, opts), (e) => toast("Not opened", e instanceof Error ? e.message : String(e), "error"));
+    return;
+  }
   openIntent.path = path;
   openIntent.t = Date.now();
   open(resolveSpec(path, line, opts.anchor), { beside: opts.beside }); // the vault's "Open with… → always", a plugin's claim, else the usual viewer

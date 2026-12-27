@@ -18,7 +18,7 @@ interface Wire {
 }
 
 data class Task(val title: String, val path: String, val line: Int, val due: LocalDate?, val high: Boolean = false)
-data class Event(val title: String, val start: LocalDateTime, val end: LocalDateTime, val allDay: Boolean, val place: String, val calendar: String, val note: String)
+data class Event(val title: String, val start: LocalDateTime, val end: LocalDateTime, val allDay: Boolean, val place: String, val calendar: String, val note: String, val about: String = "")
 data class Day(val date: LocalDate, val events: List<Event>, val tasks: List<Task>)
 data class Entry(val name: String, val path: String, val folder: Boolean)
 data class Item(val title: String, val path: String, val date: String, val status: String)
@@ -30,7 +30,7 @@ data class Today(val overdue: List<Task>, val today: List<Task>, val soon: List<
 data class Sync(val words: String, val trouble: Boolean, val own: Boolean, val busy: Boolean, val path: String)
 /** Another version of a file, set aside by a sync because both changed the same lines. */
 data class Aside(val path: String, val device: String, val made: LocalDateTime)
-data class Mention(val path: String, val text: String)
+data class Mention(val path: String, val text: String, val line: Int = 0)
 
 fun q(s: String): String = URLEncoder.encode(s, "UTF-8").replace("+", "%20")
 private fun JSONObject.text(key: String) = if (isNull(key)) "" else optString(key)
@@ -90,7 +90,7 @@ class Vault(private val wire: Wire, private val zone: ZoneId = ZoneId.systemDefa
     }
 
     fun mentions(path: String): List<Mention> = JSONObject(text("/api/backlinks?path=${q(path)}")).optJSONArray("links").objects()
-        .map { Mention(it.text("source"), it.text("context").trim()) }.distinct()
+        .map { Mention(it.text("source"), it.text("context").trim(), it.optInt("line")) }.distinctBy { it.path to it.text }
 
     /** The tasks with a date, the undone ones; the calendars' own deadlines are among the events. */
     fun dated(): List<Task> = view("type: list\nfrom: deadlines\nscheduled: true\n")
@@ -104,7 +104,9 @@ class Vault(private val wire: Wire, private val zone: ZoneId = ZoneId.systemDefa
     fun settle(a: Aside, other: Boolean) { wire.send("POST", "/api/sync/conflicts", JSONObject().put("copy", a.path).put("other", other).toString()) }
     fun syncNow(s: Sync) { wire.send("POST", "/api/sync/round", JSONObject().put("path", s.path).toString()) }
 
-    fun tick(t: Task) { wire.send("POST", "/api/task/tick", JSONObject().put("path", t.path).put("line", t.line).toString()) }
+    /** `title` tells the core which task was meant: a note changed meanwhile is refused, never another line ticked. */
+    fun tick(t: Task) { wire.send("POST", "/api/task/tick", JSONObject().put("path", t.path).put("line", t.line).put("text", t.title).toString()) }
+    fun reopen(t: Task) { wire.send("POST", "/api/task/reopen", JSONObject().put("path", t.path).put("line", t.line).put("text", t.title).toString()) }
 
     /** The day's log note, made from the vault's template when it is not there yet: its path. */
     fun log(day: LocalDate): String = JSONObject(wire.send("POST", "/api/log/day", JSONObject().put("day", day.toString()).toString())).getString("path")
@@ -113,7 +115,7 @@ class Vault(private val wire: Wire, private val zone: ZoneId = ZoneId.systemDefa
         val params = JSONObject().put("from", from.toString()).put("to", to.toString()).put("tz", zone.id)
         val r = JSONObject(wire.send("POST", "/api/plugins/@calendar/helper", JSONObject().put("method", "range").put("params", params).put("timeout_secs", 60).toString()))
         return r.optJSONArray("events").objects().filter { it.text("status") != "CANCELLED" }.map {
-            Event(it.text("summary").ifEmpty { "(no title)" }, at(it.text("start")), at(it.text("end")), it.optBoolean("all_day"), it.text("location"), it.text("calendar_name"), it.text("source"))
+            Event(it.text("summary").ifEmpty { "(no title)" }, at(it.text("start")), at(it.text("end")), it.optBoolean("all_day"), it.text("location"), it.text("calendar_name"), noteOf(it.text("source")), worded(it.text("description")))
         }.sortedWith(compareBy({ !it.allDay }, { it.start }, { it.title }))
     }
 
@@ -130,6 +132,13 @@ class Vault(private val wire: Wire, private val zone: ZoneId = ZoneId.systemDefa
         files(),
     )
 }
+
+/** Where an event came from, when that is a note: it may be a mail's id, which opens nothing here. */
+private fun noteOf(source: String) = if (source.endsWith(".md", true) && "@" !in source) source else ""
+
+/** An event's description as text: some calendars write HTML. */
+fun worded(s: String): String = (if (!Regex("""</?(p|br|a|b|i|div|span|ul|li|html)\b""", RegexOption.IGNORE_CASE).containsMatchIn(s)) s
+    else android.text.Html.fromHtml(s, android.text.Html.FROM_HTML_MODE_COMPACT).toString()).replace("\r\n", "\n").replace(Regex("\n{3,}"), "\n\n").trim()
 
 fun on(e: Event, day: LocalDate): Boolean {
     val from = day.atStartOfDay(); val to = from.plusDays(1)

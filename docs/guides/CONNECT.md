@@ -81,7 +81,7 @@ From another app on the same device, an intent with the action `org.atlas.action
 |---|---|
 | `org.atlas.open` | the file's path inside the vault, `notes/x.md` |
 | `org.atlas.vault` | the vault's name on that device, its folder or its address; without it, the vault in use |
-| `org.atlas.line` | optional, a line number (`org.atlas.app` only) |
+| `org.atlas.line` | optional, a line number |
 
 Add the flags `NEW_TASK`, `CLEAR_TOP` and `SINGLE_TOP`, so an open Atlas is brought to the front. A vault the device does
 not have is said on the screen, and nothing opens.

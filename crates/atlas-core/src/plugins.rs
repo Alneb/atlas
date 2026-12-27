@@ -438,9 +438,10 @@ pub fn permissions(root: &Path, id: &str) -> Result<Permissions> {
 /// is handed to the program by its path).
 /// v41 `atlas.dayNote(day)` / `atlas.dayNotes(from, to)` (a day's note made or found; the days with one and their timed
 /// lines: the Calendar's daily-note layer).
+/// v42 `atlas.tickTask`'s and `atlas.deleteTask`'s `text` may be the task's title, as a view's row gives it.
 /// The page's number must be the same (a test holds it). A manifest with a key this Atlas does not know and an `api`
 /// above it is refused with "update Atlas", not with the parser's error (`read_manifest`).
-pub const API_VERSION: u32 = 41;
+pub const API_VERSION: u32 = 42;
 
 /// `"1.2.3"` → `[1, 2, 3]` (missing parts are 0; anything after a non-digit part is ignored).
 fn version_parts(v: &str) -> [u64; 3] {

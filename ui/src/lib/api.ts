@@ -448,6 +448,8 @@ export const api = {
   setCaptureKey: (key: string) => request<CaptureKey>("POST", "/api/desktop/capture-key", { body: { key } }),
   revealOutside: (path: string) => request<void>("POST", "/api/fs/reveal-outside", { query: { path } }),
   /** `text`: the task as shown; the tick is refused (409) when that line now holds another one */
+  /** A `.zst` decompressed into the cache → the path of the file it holds. */
+  unpack: (path: string) => request<{ path: string }>("POST", "/api/unpack", { body: { path } }),
   tickTask: (path: string, line: number, text?: string) => request<void>("POST", "/api/task/tick", { body: { path, line, text } }),
   /** A task removed from its note with the lines indented under it → where they were and what they said (the undo's). */
   deleteTask: (path: string, line: number, text?: string) => request<{ line: number; text: string }>("POST", "/api/task/delete", { body: { path, line, text } }),

@@ -27,6 +27,8 @@ import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
@@ -61,7 +63,8 @@ import kotlinx.coroutines.withContext
 /** What a note's text may do: follow a link, tick a task, open itself in the editor, read a file of the vault. */
 class NoteActions(
     val follow: (to: String, wiki: Boolean) -> Unit = { _, _ -> },
-    val tick: (line: Int, text: String) -> Unit = { _, _ -> },
+    /** `done`: whether it is done now; `refused` puts the box back. */
+    val tick: (line: Int, done: Boolean, refused: () -> Unit) -> Unit = { _, _, _ -> },
     val edit: () -> Unit = {},
     val picture: (target: String) -> ByteArray? = { null },
     /** A catalogued thing's cover, from its address. */
@@ -160,12 +163,14 @@ private fun TableRow(cells: List<String>, head: Boolean) = Row(if (head) Modifie
 private fun ListItem(b: Block.Item) {
     val act = LocalNote.current
     val scheme = MaterialTheme.colorScheme
+    var changed by remember(b) { mutableStateOf(false) } // shown at once, before the vault has answered
+    val done = b.task != null && b.task != changed
     Row(Modifier.fillMaxWidth().padding(start = (b.depth.coerceAtMost(6) * 18).dp, top = 2.dp, bottom = 2.dp)) {
-        if (b.task != null) Tick(b.task, Modifier.padding(top = 1.dp)) { act.tick(b.line, b.text) }
+        if (b.task != null) Tick(done, Modifier.padding(top = 1.dp)) { if (!changed) { changed = true; act.tick(b.line, b.task) { changed = false } } }
         else Text(b.mark ?: "•", Modifier.widthIn(min = 22.dp).padding(end = 6.dp), style = MaterialTheme.typography.bodyLarge, color = scheme.onSurfaceVariant)
         val (words, fields) = remember(b) { if (b.task != null) taskParts(b.text) else b.text to "" }
         Column(Modifier.padding(start = if (b.task != null) 8.dp else 0.dp)) {
-            Words(words, Modifier, MaterialTheme.typography.bodyLarge, if (b.task == true) scheme.onSurfaceVariant else scheme.onSurface)
+            Words(words, Modifier, MaterialTheme.typography.bodyLarge, if (done) scheme.onSurfaceVariant else scheme.onSurface)
             if (fields.isNotEmpty()) Text(fields, style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant)
         }
     }

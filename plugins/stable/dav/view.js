@@ -385,7 +385,7 @@ var je = class {
 		let t = this.tasks;
 		this.tasks = t.filter((t) => !(t.task && t.task.path === e.path && t.task.line === e.line));
 		try {
-			await this.atlas.tickTask(e.path, e.line), this.toast(`Done: “${e.title}”`, "success", void 0, {
+			await this.atlas.tickTask(e.path, e.line, (this.atlas.version ?? 0) >= 42 ? e.title : void 0), this.toast(`Done: “${e.title}”`, "success", void 0, {
 				label: "Open the note",
 				run: () => this.atlas.open(e.path, e.line ?? void 0)
 			}), this.load(!0);

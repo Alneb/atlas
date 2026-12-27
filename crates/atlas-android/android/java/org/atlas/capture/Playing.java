@@ -29,7 +29,11 @@ final class Playing {
     /** The address came from a search, not from the session (for a video: a checked one, Onscreen.youtubeMatch). */
     final boolean searched;
 
-    private Playing(String title, String artist, String app, String pkg, int seconds, String url, boolean searched) {
+    /** Where it is now, in seconds; 0 when the session does not say. */
+    final int at;
+
+    private Playing(String title, String artist, String app, String pkg, int seconds, int at, String url, boolean searched) {
+        this.at = at;
         this.title = title; this.artist = artist; this.app = app; this.pkg = pkg; this.seconds = seconds; this.url = url; this.searched = searched;
     }
 
@@ -95,7 +99,14 @@ final class Playing {
             md.getDescription() == null ? null : md.getDescription().getMediaId(),
         };
         long ms = md.getLong(MediaMetadata.METADATA_KEY_DURATION);
-        return new Playing(title, artist, app, pkg, ms > 0 ? (int) Math.round(ms / 1000.0) : 0, link(pkg, carried), false);
+        return new Playing(title, artist, app, pkg, ms > 0 ? (int) Math.round(ms / 1000.0) : 0, at(m.getPlaybackState()), link(pkg, carried), false);
+    }
+
+    /** The session says where it was at its last change: moved on since, while it plays. */
+    private static int at(PlaybackState s) {
+        if (s == null || s.getPosition() < 0) return 0;
+        long since = s.getState() == PlaybackState.STATE_PLAYING ? android.os.SystemClock.elapsedRealtime() - s.getLastPositionUpdateTime() : 0;
+        return (int) ((s.getPosition() + (long) (since * s.getPlaybackSpeed())) / 1000);
     }
 
     private static boolean youtube(String pkg) { return pkg != null && pkg.contains("youtube"); }
@@ -112,7 +123,7 @@ final class Playing {
         String u = pkg.contains("music")
             ? Onscreen.youtubeSearch(artist == null ? title : title + " " + artist, true)
             : Onscreen.youtubeMatch(title, artist, seconds);
-        return u == null ? this : new Playing(title, artist, app, pkg, seconds, u, true); // none: the chip says there is no link
+        return u == null ? this : new Playing(title, artist, app, pkg, seconds, at, u, true); // none: the chip says there is no link
     }
 
     /** The session of the app on screen (its package), if it has one: what that app is showing. */

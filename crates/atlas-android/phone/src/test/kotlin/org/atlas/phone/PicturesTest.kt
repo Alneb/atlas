@@ -7,6 +7,10 @@ import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsOff
+import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
@@ -52,7 +56,7 @@ class PicturesTest {
     )
     private val recent = listOf("notes/Green function.md", "notes/log/2026-11-16.md", "notes/Trip to Lisbon.md")
 
-    @Composable private fun Today() = TodayScreen(day, Loaded(todayOf(day, java.time.LocalTime.of(9, 0), tasks, events, recent, null)), "Notes", {}, {}, {}, {}, {})
+    @Composable private fun Today() = TodayScreen(day, Loaded(todayOf(day, java.time.LocalTime.of(9, 0), tasks, events, recent, null)), "Notes", { _, _ -> }, {}, {}, {}, {})
     @Test fun today() = picture("today") { Today() }
     @Test fun `today in the dark`() = picture("today-dark", true) { Today() }
 
@@ -65,8 +69,8 @@ class PicturesTest {
 
     @Test fun search() = picture("search") { SearchScreen("hubbard", {}, Loaded(Hits(listOf("refs/papers/Hubbard 1963.md"), listOf(Hit("notes/Lecture 7.md", 10, "# Lecture 7, the Fermi–Hubbard model"), Hit("notes/Lattice.md", 3, "The Hubbard model keeps one orbital per site.")))), {}) }
 
-    @Test fun calendar() = picture("calendar") { CalendarScreen(day, day, Loaded(days(day, 42, day, events, tasks)), null, {}, {}, {}, {}) }
-    @Test fun `calendar in the dark`() = picture("calendar-dark", true) { CalendarScreen(day.plusDays(1), day, Loaded(days(day, 42, day, events, tasks)), "No calendar in this vault: your dated tasks are shown.", {}, {}, {}, {}) }
+    @Test fun calendar() = picture("calendar") { CalendarScreen(day, day, Loaded(days(day, 42, day, events, tasks)), null, {}, { _, _ -> }, {}, {}) }
+    @Test fun `calendar in the dark`() = picture("calendar-dark", true) { CalendarScreen(day.plusDays(1), day, Loaded(days(day, 42, day, events, tasks)), "No calendar in this vault: your dated tasks are shown.", {}, { _, _ -> }, {}, {}) }
 
     private val note = """
         ---
@@ -113,6 +117,35 @@ class PicturesTest {
     @Test fun `a note with a second version`() = picture("note-versions") { NoteScreen("notes/Green function.md", Loaded(readNote(note)), emptyList(), NoteActions(), {}, {}, {},
         listOf(Aside("notes/Green function.sync-conflict-20261116-101500-LAPTOP.md", "LAPTOP", java.time.LocalDateTime.of(2026, 11, 16, 10, 15)))) }
     @Test fun `the end of a note`() = picture("note-end") { NoteScreen("notes/Green function.md", Loaded(readNote(note.substringAfter("## To check").trim())), listOf(Mention("notes/Lattice.md", "See [[Green function]]")), NoteActions(), {}, {}, {}) }
+    @Test fun `a note opens where a link points`() {
+        val long = "# Green function\n\n" + (1..40).joinToString("\n\n") { "Paragraph $it, with some words in it." } + "\n\n## To check\n\nThe tail.\n\n" + (1..30).joinToString("\n\n") { "After $it." }
+        picture("note-at-heading") { NoteScreen("notes/Green function.md", Loaded(readNote(long)), emptyList(), NoteActions(), {}, {}, {}, at = Spot.Part("To check")) }
+        rule.onNodeWithText("The tail.").assertIsDisplayed()
+        rule.onNodeWithText("Paragraph 1, with some words in it.").assertDoesNotExist()
+    }
+    @Test fun `a search result opens its line`() {
+        var went: Pair<String, Int>? = null
+        rule.setContent { AtlasTheme { SearchScreen("tail", {}, Loaded(Hits(emptyList(), listOf(Hit("notes/G.md", 12, "The tail.")))), {}) { p, l -> went = p to l } } }
+        rule.onNodeWithText("The tail.").performClick()
+        assertEquals("notes/G.md" to 12, went)
+    }
+    @Test fun `an event opened`() {
+        val talk = Event("Group meeting", day.atTime(10, 0), day.atTime(11, 30), false, "https://meet.example.org/abc", "Work", "notes/Meeting.md", "What to decide:\n- the next run\n- who writes")
+        var went = ""
+        rule.setContent { AtlasTheme { Surface(Modifier.fillMaxSize()) { CalendarScreen(day, day, Loaded(days(day, 42, day, listOf(talk) + events.drop(1), tasks)), null, {}, { _, _ -> }, { went = it }, {}) } } }
+        rule.onNodeWithText("Group meeting").performClick()
+        rule.waitForIdle()
+        rule.onRoot().captureRoboImage("build/pictures/event.png")
+        rule.onNodeWithText("Open its note").performClick()
+        assertEquals("notes/Meeting.md", went)
+    }
+    @Test fun `a task ticked is shown so at once, and back when refused`() {
+        var refuse = {}
+        rule.setContent { AtlasTheme { TodayScreen(day, Loaded(todayOf(day, java.time.LocalTime.of(9, 0), tasks.take(1), emptyList(), emptyList(), null)), "Notes", { _, no -> refuse = no }, {}, {}, {}, {}) } }
+        rule.onNode(isToggleable()).assertIsOff().performClick().assertIsOn()
+        rule.runOnIdle { refuse() }
+        rule.onNode(isToggleable()).assertIsOff()
+    }
     private fun shown(path: String, text: String) = @Composable { NoteScreen(path, Loaded(readNote(text)), emptyList(), NoteActions(files = listOf("log/2026-11-13.md", "log/2026-11-17.md", "refs/doe2020/doe2020.pdf")), {}, {}, {}) }
     @Test fun `a day`() = picture("day", content = shown("log/2026-11-16.md", "```view\ntype: daily.header\n```\n\n## Journal\nA quiet day.\n\n## Log\n- Read a paper\n\n```view\ntype: activity\n```\n"))
     @Test fun `a paper`() = picture("paper", content = shown("refs/doe2020/doe2020.md", "---\nauthors:\n  - Doe, Jane\n  - Roe, Richard\nyear: 2020\npublicationTitle: Journal of Examples\n---\n# An example of a paper\n\n```view\ntype: library.paper\n```\n\n## What it says\nThat examples help.\n"))

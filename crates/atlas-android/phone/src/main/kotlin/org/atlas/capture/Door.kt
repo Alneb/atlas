@@ -61,7 +61,13 @@ class Door(context: Context) {
     fun send(vault: String, method: String, path: String, json: String): String =
         String(VaultFiles.OnServer(app, vault).send(method, path, "application/json", json.toByteArray()))
 
+    /** Capture over any app: whether its service is on, and whether Android tells what is playing (a video's exact address and time). */
+    fun captures() = CaptureService.float != null
+    fun hearsPlayers() = Playing.allowed(app)
+    fun askForPlayers(from: Activity) = from.startActivity(Playing.setup(from))
+
     /** Whether one of the app's readers (books, PDFs, comics, drawings) shows this file. */
     fun reads(path: String) = Natives.forPath(path) { true } != null
-    fun read(from: Activity, path: String) { Natives.forPath(path) { true }?.let { PluginActivity.start(from, it.id(), path) } }
+    /** `part`: the place in it a link names (`page=3`). */
+    fun read(from: Activity, path: String, part: String = "") { Natives.forPath(path) { true }?.let { PluginActivity.start(from, it.id(), if (part.isEmpty()) path else "$path#$part") } }
 }

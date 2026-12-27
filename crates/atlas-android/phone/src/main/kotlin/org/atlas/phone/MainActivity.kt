@@ -24,6 +24,7 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -77,17 +78,17 @@ class Kept(private val dir: File, private val wire: Wire) : Wire {
 }
 
 /** What a place shows, kept by the back stack: `kind` and what it is of. */
-private data class Place(val kind: Kind, val of: String = "")
+private data class Place(val kind: Kind, val of: String = "", val at: Spot? = null)
 private enum class Kind { TODAY, NOTES, SEARCH, CALENDAR, FOLDER, PROJECT, NOTE, VAULTS }
 private data class Tab(val kind: Kind, val name: String, val icon: ImageVector)
 private val TABS = listOf(Tab(Kind.TODAY, "Today", Icons.Today), Tab(Kind.NOTES, "Notes", Icons.Notes), Tab(Kind.SEARCH, "Search", Icons.Search), Tab(Kind.CALENDAR, "Calendar", Icons.Calendar))
 
 /** A note another app asks for (docs/guides/CONNECT.md): the vault by its name here, its folder or its address. */
-class Asked(val vault: String?, val path: String)
+class Asked(val vault: String?, val path: String, val line: Int)
 
 class MainActivity : ComponentActivity() {
     private var asked by mutableStateOf<Asked?>(null)
-    private fun ask(i: Intent) { i.getStringExtra("org.atlas.open")?.let { asked = Asked(i.getStringExtra("org.atlas.vault"), it) } }
+    private fun ask(i: Intent) { i.getStringExtra("org.atlas.open")?.let { asked = Asked(i.getStringExtra("org.atlas.vault"), it, i.getIntExtra("org.atlas.line", 0)) } }
     override fun onNewIntent(intent: Intent) { super.onNewIntent(intent); ask(intent) }
 
     override fun onCreate(state: Bundle?) {
@@ -121,7 +122,7 @@ private fun App(door: Door, from: ComponentActivity, asked: Asked?, taken: () ->
         if (of == null) { Toast.makeText(from, "This phone has no vault called ${asked.vault}", Toast.LENGTH_LONG).show(); taken() }
         else if (of != vault) use(of)
     }
-    val here = asked?.takeIf { it.vault == null || of == chosen }?.path
+    val here = asked?.takeIf { it.vault == null || of == chosen }
     if (chosen == null) Box(Modifier.windowInsetsPadding(WindowInsets.safeDrawing)) { Vaults(door, from, null, null, use = ::use) }
     else key(chosen) { Open(door, from, chosen, ::use, here, taken) }
 }
@@ -129,18 +130,21 @@ private fun App(door: Door, from: ComponentActivity, asked: Asked?, taken: () ->
 @Composable
 private fun Vaults(door: Door, from: ComponentActivity, current: String?, back: (() -> Unit)?, sync: Sync? = null, syncNow: () -> Unit = {}, settings: (() -> Unit)? = null, use: (String) -> Unit) {
     var may by remember { mutableStateOf(door.mayReadFolders()) }
+    var capture by remember { mutableStateOf(door.captures() to door.hearsPlayers()) }
     var found by remember { mutableStateOf<List<Pair<String, String>>?>(null) }
     LifecycleResumeEffect(Unit) {
         may = door.mayReadFolders()
+        capture = door.captures() to door.hearsPlayers()
         if (may) door.find { all -> found = all.map { it.name to it.path } }
         door.current?.let { if (back == null) use(it) } // signed in to a server in another window
         onPauseOrDispose { }
     }
-    VaultsScreen(door.all().map { it.name to it.path }, found, current, may, use, { door.askForFolders(from) }, { door.askForServer(from, use) }, back, sync, syncNow, settings)
+    VaultsScreen(door.all().map { it.name to it.path }, found, current, may, use, { door.askForFolders(from) }, { door.askForServer(from, use) }, back, sync, syncNow, settings,
+        if (current == null) null else CaptureSetup(capture.first, capture.second, { from.startActivity(Intent(android.provider.Settings.ACTION_ACCESSIBILITY_SETTINGS)) }, { door.askForPlayers(from) }))
 }
 
 @Composable
-private fun Open(door: Door, from: ComponentActivity, vault: String, use: (String) -> Unit, asked: String?, taken: () -> Unit) {
+private fun Open(door: Door, from: ComponentActivity, vault: String, use: (String) -> Unit, asked: Asked?, taken: () -> Unit) {
     val context = LocalContext.current
     val kept = remember { Kept(File(context.cacheDir, "answers/" + vault.hashCode().toUInt().toString(16)), DoorWire(door, vault)) }
     val live = remember { Vault(kept) }
@@ -167,40 +171,42 @@ private fun Open(door: Door, from: ComponentActivity, vault: String, use: (Strin
     fun say(what: String) = Toast.makeText(context, what, Toast.LENGTH_LONG).show()
     fun go(p: Place) { if (stack.lastOrNull() != p) stack.add(p) }
     fun edit(path: String) = context.startActivity(Intent(context, EditorActivity::class.java).putExtra(EditorActivity.VAULT, vault).putExtra(EditorActivity.PATH, path))
-    fun open(path: String) = when {
-        path.endsWith(".md") || path.endsWith(".base") -> go(Place(Kind.NOTE, path))
-        door.reads(path) -> door.read(from, path)
+    fun goTo(path: String, at: Spot?) = when {
+        path.endsWith(".md") || path.endsWith(".base") -> go(Place(Kind.NOTE, path, at))
+        door.reads(path) -> door.read(from, path, (at as? Spot.Part)?.name.orEmpty())
         else -> edit(path)
     }
-    LaunchedEffect(asked) { if (asked != null) { taken(); open(asked) } }
-    fun follow(to: String, wiki: Boolean) {
+    fun open(path: String) = goTo(path, null)
+    fun openAt(path: String, line: Int) = goTo(path, if (line > 0) Spot.Line(line) else null)
+    LaunchedEffect(asked) { if (asked != null) { taken(); openAt(asked.path, asked.line) } }
+    fun follow(within: String, to: String, wiki: Boolean) {
         if (!wiki) { runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(to))) }.onFailure { say("No app here opens $to") }; return }
-        val path = resolve(to, files)
-        if (path == null) say("No note is called “${shownName(to)}” yet") else open(path)
+        val path = if (to.startsWith("#")) within.ifEmpty { null } else resolve(to, files)
+        if (path == null) say("No note is called “${shownName(to)}” yet") else goTo(path, spotOf(to))
     }
-    fun change(what: String, act: () -> Unit) { work.launch { withContext(Dispatchers.IO) { runCatching(act) }.onFailure { say("$what: ${it.message}") }; again++ } }
-    val tick = { t: Task -> change("Not ticked") { live.tick(t) } }
+    fun change(what: String, refused: () -> Unit = {}, act: () -> Unit) { work.launch { withContext(Dispatchers.IO) { runCatching(act) }.onFailure { refused(); say("$what: ${said(it)}") }; again++ } }
+    val tick: (Task, () -> Unit) -> Unit = { t, refused -> change("Not ticked", refused) { live.tick(t) } }
     val retry = { again++; Unit }
 
     BackHandler(stack.isNotEmpty() || tab != Kind.TODAY) { if (stack.isNotEmpty()) stack.removeAt(stack.lastIndex) else tab = Kind.TODAY }
     val at = stack.lastOrNull() ?: Place(tab)
     Column(Modifier.fillMaxSize()) {
         Box(Modifier.weight(1f).windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal))) {
-            held.SaveableStateProvider("${stack.size} ${at.kind} ${at.of}") { key(at) { when (at.kind) {
+            held.SaveableStateProvider("${stack.size} ${at.kind} ${at.of} ${at.at}") { key(at) { CompositionLocalProvider(LocalNote provides NoteActions({ to, wiki -> follow("", to, wiki) })) { when (at.kind) {
                 Kind.TODAY -> TodayScreen(today, loaded(kept, again to today) { v ->
                     val events = runCatching { v.events(today, today) }
                     todayOf(today, LocalTime.now(), v.dated(), events.getOrDefault(emptyList()), v.recent(), events.exceptionOrNull()?.let(::calendarSays))
-                }, door.name(vault), tick, ::open, { work.launch { withContext(Dispatchers.IO) { runCatching { live.log(today) } }.fold(::edit) { say("The log could not be opened: ${it.message}") } } }, { go(Place(Kind.VAULTS)) }, retry)
+                }, door.name(vault), tick, ::open, { work.launch { withContext(Dispatchers.IO) { runCatching { live.log(today) } }.fold(::edit) { say("The log could not be opened: ${it.message}") } } }, { go(Place(Kind.VAULTS)) }, retry, ::openAt) { context.startActivity(Intent(context, CaptureActivity::class.java)) }
                 Kind.NOTES -> NotesScreen(loaded(kept, again) { it.projects() }, loaded(kept, again) { it.folder("") }, { go(Place(Kind.PROJECT, it.key)) }, { go(Place(Kind.FOLDER, it)) }, ::open,
                     { context.startActivity(Intent(context, EditorActivity::class.java).putExtra(EditorActivity.VAULT, vault).putExtra(EditorActivity.COMMAND, "ui.new")) }, retry)
-                Kind.SEARCH -> SearchScreen(words, { words = it }, found(live, words, again), ::open)
+                Kind.SEARCH -> SearchScreen(words, { words = it }, found(live, words, again), ::open, ::openAt)
                 Kind.CALENDAR -> {
                     val first = day.minusDays((day.dayOfWeek.value - 1).toLong())
                     val got = loaded(kept, again to first) { v ->
                         val events = runCatching { v.events(first, first.plusDays(41)) }
                         Month(first, days(first, 42, today, events.getOrDefault(emptyList()), v.dated()), events.exceptionOrNull()?.let(::calendarSays))
                     }
-                    CalendarScreen(day, today, Loaded(got.value?.takeIf { it.first == first }?.days, got.error), got.value?.missing, { day = it }, tick, ::open, retry)
+                    CalendarScreen(day, today, Loaded(got.value?.takeIf { it.first == first }?.days, got.error), got.value?.missing, { day = it }, tick, ::open, retry, ::openAt)
                 }
                 Kind.FOLDER -> FolderScreen(at.of, loaded(kept, again) { it.folder(at.of) }, { stack.removeAt(stack.lastIndex) }, { go(Place(Kind.FOLDER, it)) }, ::open, retry)
                 Kind.PROJECT -> {
@@ -213,17 +219,21 @@ private fun Open(door: Door, from: ComponentActivity, vault: String, use: (Strin
                     // the editor takes seconds to load the first time: begun while the note is read, once a note stays open
                     LaunchedEffect(Unit) { delay(1500); EditorActivity.Page.of(context, vault) }
                     val mentions = loaded(kept, again) { it.mentions(at.of) }.value.orEmpty()
-                    val actions = NoteActions(::follow, { line, _ -> change("Not ticked") { live.tick(Task("", at.of, line, null)) } }, { edit(at.of) }, { t -> resolve(t, files)?.let(live::bytes) }, { webPicture(File(context.cacheDir, "covers"), it) }, files,
+                    val actions = NoteActions({ to, wiki -> follow(at.of, to, wiki) }, { line, done, refused ->
+                        // the line as it was read, whole: the core changes no other
+                        val t = Task(note.value?.source?.getOrNull(line - 1)?.trim().orEmpty(), at.of, line, null)
+                        change(if (done) "Not opened again" else "Not ticked", refused) { if (done) live.reopen(t) else live.tick(t) }
+                    }, { edit(at.of) }, { t -> resolve(t, files)?.let(live::bytes) }, { webPicture(File(context.cacheDir, "covers"), it) }, files,
                         { t -> resolve(t, files)?.let { f -> runCatching { live.base(f, at.of) }.getOrElse { Vault(kept.before).base(f, at.of) } } })
                     NoteScreen(at.of, note, mentions, actions, { stack.removeAt(stack.lastIndex) }, ::open, retry,
-                        loaded(kept, again) { it.asides(at.of) }.value.orEmpty()) { a, other -> change("Not settled") { live.settle(a, other) } }
+                        loaded(kept, again) { it.asides(at.of) }.value.orEmpty(), { a, other -> change("Not settled") { live.settle(a, other) } }, at.at, ::openAt)
                 }
                 Kind.VAULTS -> Vaults(door, from, vault, { stack.removeAt(stack.lastIndex) },
                     // asked again while it is looked at: a round runs, or ends
                     produceState<Sync?>(null, again) { while (true) { withContext(Dispatchers.IO) { runCatching { live.sync() }.getOrNull() }?.let { value = it }; delay(3000) } }.value,
                     { change("Not synced") { live.syncNow(live.sync()) } },
                     { context.startActivity(Intent(context, EditorActivity::class.java).putExtra(EditorActivity.VAULT, vault).putExtra(EditorActivity.COMMAND, "ui.settings")) }) { if (it == vault) stack.clear() else use(it) }
-            } } }
+            } } } }
         }
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
         NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {

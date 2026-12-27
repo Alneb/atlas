@@ -82,7 +82,6 @@ final class CaptureBox extends android.content.ContextWrapper {
     /** "Catalogue it" (server vaults): the capture's links also go to the vault's catalog, whose plugins act on them —
      *  TubeArchivist archives a video, the Downloader sends a song ( hand-off). Off until chosen. */
     private boolean catalogOn;
-    private java.util.List<String> catalogLinks = java.util.Collections.emptyList(); // read on the main thread at Save
     private final Handler ui = new Handler(Looper.getMainLooper());
     /** This box's timings (logcat, tag AtlasCapture). */
     private CaptureClock clock;
@@ -240,33 +239,16 @@ final class CaptureBox extends android.content.ContextWrapper {
 
     /** SEND / SEND_MULTIPLE with files: each copied into the cache off the main thread, then a chip. */
     private void takeFiles(Intent i) {
-        java.util.List<Uri> uris = new java.util.ArrayList<>();
-        if (Intent.ACTION_SEND.equals(i.getAction()) && i.getParcelableExtra(Intent.EXTRA_STREAM) instanceof Uri) uris.add(i.getParcelableExtra(Intent.EXTRA_STREAM));
-        if (Intent.ACTION_SEND_MULTIPLE.equals(i.getAction()) && i.getParcelableArrayListExtra(Intent.EXTRA_STREAM) != null) {
-            for (Object o : i.getParcelableArrayListExtra(Intent.EXTRA_STREAM)) if (o instanceof Uri) uris.add((Uri) o);
-        }
+        java.util.List<Uri> uris = CaptureIn.files(i);
         if (uris.isEmpty()) return;
         new Thread(() -> {
-            File dir = new File(getCacheDir(), "shared");
-            dir.mkdirs();
-            java.util.Set<String> taken = new java.util.HashSet<>(); // two shared files of one name (or none) must not overwrite each other
+            java.util.Set<String> taken = new java.util.HashSet<>();
             for (Uri u : uris) {
-                String name = "shared";
-                try (android.database.Cursor c = getContentResolver().query(u, new String[] {android.provider.OpenableColumns.DISPLAY_NAME}, null, null, null)) {
-                    if (c != null && c.moveToFirst() && c.getString(0) != null) name = c.getString(0);
-                } catch (Exception e) { /* the plain name */ }
-                name = name.replace('/', '_');
-                int dot = name.lastIndexOf('.') > 0 ? name.lastIndexOf('.') : name.length();
-                String base = name.substring(0, dot), ext = name.substring(dot);
-                for (int k = 2; !taken.add(name); k++) name = base + " (" + k + ")" + ext;
-                File f = new File(dir, name);
-                try (java.io.InputStream in = getContentResolver().openInputStream(u); java.io.FileOutputStream out = new java.io.FileOutputStream(f)) {
-                    byte[] b = new byte[65536];
-                    for (int n; (n = in.read(b)) > 0; ) out.write(b, 0, n);
-                    Piece p = new Piece(Piece.Kind.SHARED, Look.shownName(f.getName()), f, true);
-                    p.thumb(); // decoded here, off the main thread
-                    ui.post(() -> { pieces.add(p); drawChips(); refresh(); });
-                } catch (Exception e) { /* not readable: left out */ }
+                File f = CaptureIn.copy(this, u, taken);
+                if (f == null) continue; // not readable: left out
+                Piece p = new Piece(Piece.Kind.SHARED, Look.shownName(f.getName()), f, true);
+                p.thumb(); // decoded here, off the main thread
+                ui.post(() -> { pieces.add(p); drawChips(); refresh(); });
             }
         }).start();
     }
@@ -277,11 +259,8 @@ final class CaptureBox extends android.content.ContextWrapper {
         String s = i.getStringExtra("screen");
         if (s != null) { drop(Piece.Kind.SCREEN); screenAsked = s; screen(s); }
         if (s != null || i.getStringExtra("link") != null) { link = i.getStringExtra("link"); linkOn = link != null; linkSearched = false; } // a new screen, a new thing
-        find = null;
+        find = CaptureIn.wanted(i);
         screenPkg = i.getStringExtra("pkg");
-        try {
-            if (i.getStringExtra("site") != null) find = new Onscreen.Found(Onscreen.Site.valueOf(i.getStringExtra("site")), null, i.getStringExtra("query"), i.getStringExtra("query"), i.getStringExtra("year"), null, false);
-        } catch (IllegalArgumentException e) { /* a site this version does not know */ }
         if (s != null || i.getStringExtra("link") != null || i.getStringExtra("seen") != null) { seen = i.getStringExtra("seen"); seenOn = false; }
         app = i.getStringExtra("app");
     }
@@ -316,13 +295,10 @@ final class CaptureBox extends android.content.ContextWrapper {
             boolean sure = true; // a search from a title guessed on the screen is offered off; the session's title is the app's own
             if (want != null) {
                 Playing mine = Playing.of(all, pkg);
-                if (mine != null && mine.url != null) {
-                    all.remove(mine);
-                    got = want.withUrl(mine.url, mine.label(), mine.searched);
-                } else {
-                    got = Onscreen.resolve(want, languages());
-                    sure = !got.searched;
-                }
+                if (mine != null && mine.url != null) all.remove(mine); else mine = null;
+                CaptureIn.Shown s = CaptureIn.shown(want, mine);
+                got = s.found;
+                sure = s.sure;
             }
             final Onscreen.Found found = got;
             final boolean on = sure;
@@ -339,15 +315,6 @@ final class CaptureBox extends android.content.ContextWrapper {
                 refresh();
             });
         }).start();
-    }
-
-    /** Wikipedia's languages to try: the phone's, then English. */
-    private static java.util.List<String> languages() {
-        java.util.List<String> out = new java.util.ArrayList<>();
-        android.os.LocaleList l = android.os.LocaleList.getDefault();
-        for (int k = 0; k < l.size(); k++) if (!out.contains(l.get(k).getLanguage())) out.add(l.get(k).getLanguage());
-        if (!out.contains("en")) out.add("en");
-        return out;
     }
 
     private void drop(Piece.Kind kind) {
@@ -990,11 +957,10 @@ final class CaptureBox extends android.content.ContextWrapper {
         if ((t.isEmpty() && on.isEmpty()) || vault == null || saving) return;
         saving = true;
         if (t.isEmpty()) t = on.get(0).label;
-        final String typed = t, to = vault, mirror = Server.is(vault) ? null : vaults.mirror(vault);
-        final String token = vaults.token(mirror != null ? mirror : vault);
+        final String typed = t, to = vault;
         // a folder on the phone's storage is written only with "All files access", which a reinstall takes away while
         // the chosen vault stays: say so and open the system's screen, the text kept, instead of a bare io error
-        if (!Server.is(to) && mirror == null && needsStorage(to) && !VaultChoice.canWriteStorage(this)) {
+        if (!CaptureSend.mayWrite(this, vaults, to)) {
             saving = false;
             status.setVisibility(View.VISIBLE);
             status.setTextColor(look.red);
@@ -1002,45 +968,16 @@ final class CaptureBox extends android.content.ContextWrapper {
             askStorage();
             return;
         }
-        catalogLinks = catalogOn ? links() : java.util.Collections.emptyList();
+        final java.util.List<String> catalog = catalogOn ? links() : java.util.Collections.emptyList(); // read on the main thread
         final java.util.List<String> attach = new java.util.ArrayList<>();
         for (Piece p : on) attach.add(p.file.getPath());
         status.setText("Saving…");
         final long asked = CaptureClock.now();
         clock.mark("saving (" + attach.size() + " files)");
         new Thread(() -> {
-            String r = Server.is(to) ? toServer(to, token, typed, attach)
-                : mirror != null ? toMirror(to, mirror, token, typed, attach)
-                : toFolder(to, typed, attach);
+            JSONObject r = CaptureSend.send(this, vaults, to, typed, attach, catalog);
             ui.post(() -> { clock.mark("saved in " + (CaptureClock.now() - asked) + " ms"); saved(r); });
         }, "capture-save").start();
-    }
-
-    /** Whether a folder vault lies outside the app's own storage (there no permission is needed). */
-    private boolean needsStorage(String folder) {
-        String own = getFilesDir().getParent();
-        return own == null || !new File(folder).getAbsolutePath().startsWith(own);
-    }
-
-    /** A mirrored folder's capture goes to the server first, so the other devices have it at once (Syncthing brings
-     *  it back here); only when the server cannot be reached does the in-app core write it (DESIGN-android.md). */
-    private String toMirror(String folder, String server, String token, String text, java.util.List<String> attach) {
-        Sent s = send(server, token, text, attach);
-        if (!s.answer.optBoolean("retry")) return s.answer.toString();
-        // the files already sent stay embedded (they arrive with Syncthing); the rest are attached here
-        String here = toFolder(folder, s.text, s.left);
-        try { return new JSONObject(here).put("here", s.answer.optString("error")).toString(); } catch (Exception e) { return here; }
-    }
-
-    private static String toFolder(String vault, String text, java.util.List<String> attach) {
-        for (String shot : attach) {
-            try {
-                JSONObject a = new JSONObject(Core.attach(vault, new File(shot).getName(), shot));
-                if (a.has("error")) return a.toString();
-                text = text + "\n" + a.getString("embed");
-            } catch (Exception e) { /* the text alone */ }
-        }
-        return Core.save(vault, text);
     }
 
     private static final java.util.regex.Pattern URL = java.util.regex.Pattern.compile("https?://[^\\s<>\"')\\]]+");
@@ -1054,70 +991,10 @@ final class CaptureBox extends android.content.ContextWrapper {
         return new java.util.ArrayList<>(out);
     }
 
-    /** Each address to the server's catalog (its `add` tool): → what it made, or why not, for the status line. */
-    /** The links to the catalog's `add` tool (Outbox too, for a capture kept offline): what came of them, in words. */
-    static String catalogue(String server, String token, java.util.List<String> urls) {
-        java.util.List<String> made = new java.util.ArrayList<>();
-        for (String u : urls) {
-            try {
-                JSONObject r = Server.post(server, token, "/api/plugins/catalog/tools/add", "application/json", new JSONObject().put("text", u).toString().getBytes("UTF-8"));
-                if (r.has("error")) {
-                    String why = r.optString("error");
-                    return made.isEmpty() ? (why.contains("403") ? "this phone's sign-in may only capture: catalogue from the full app" : why) : "catalogued " + made.size() + ", then: " + why;
-                }
-                String path = r.optString("path", "");
-                made.add(path.isEmpty() ? u : Look.shownName(path));
-            } catch (Exception e) { return String.valueOf(e.getMessage()); }
-        }
-        return "catalogued: " + String.join(", ", made);
-    }
-
-    /** What a send to a server came to: its answer, the text with the embeds of the files it took, the files left. */
-    private static final class Sent {
-        final JSONObject answer; final String text; final java.util.List<String> left;
-        Sent(JSONObject answer, String text, java.util.List<String> left) { this.answer = answer; this.text = text; this.left = left; }
-    }
-
-    /** The files, then the text, to a server — behind captures still in its Outbox, so they arrive in the order made. */
-    private Sent send(String server, String token, String text, java.util.List<String> attach) {
-        java.util.List<String> left = new java.util.ArrayList<>(attach);
-        JSONObject r = new JSONObject();
-        if (Outbox.waiting(this, server) > 0) Outbox.send(this);
-        if (Outbox.waiting(this, server) > 0) r = queued("older captures are still waiting");
-        while (!r.has("error") && !left.isEmpty()) {
-            JSONObject a = Server.attach(server, token, new File(left.get(0)));
-            if (a.has("error")) { r = a; break; }
-            text = text + "\n" + a.optString("embed");
-            left.remove(0);
-        }
-        if (!r.has("error")) r = Server.capture(server, token, text);
-        if (!r.has("error") && catalogOn) {
-            try { r.put("catalog", catalogue(server, token, catalogLinks)); } catch (Exception e) { /* the capture stands */ }
-        }
-        return new Sent(r, text, left);
-    }
-
-    /** To a server vault; when it cannot be reached (or wants a sign-in), the capture waits in the Outbox. */
-    private String toServer(String server, String token, String text, java.util.List<String> attach) {
-        Sent s = send(server, token, text, attach);
-        if (!s.answer.optBoolean("retry")) return s.answer.toString();
-        try {
-            Outbox.keep(this, server, s.text, s.left, catalogOn ? catalogLinks : java.util.Collections.emptyList()); // catalogued when sent
-            return new JSONObject().put("queued", s.answer.optString("error")).toString();
-        } catch (Exception e) {
-            return s.answer.toString(); // not even kept: said as the error it is
-        }
-    }
-
-    private static JSONObject queued(String why) {
-        try { return new JSONObject().put("error", why).put("retry", true); } catch (Exception e) { return new JSONObject(); }
-    }
-
-    private void saved(String json) {
+    private void saved(JSONObject o) {
         guides.setVisibility(View.GONE);
         status.setVisibility(View.VISIBLE);
         try {
-            JSONObject o = new JSONObject(json);
             if (o.has("error")) {
                 saving = false;
                 status.setTextColor(look.red);
@@ -1140,7 +1017,7 @@ final class CaptureBox extends android.content.ContextWrapper {
             ui.postDelayed(frame::close, later ? 2200 : 650); // long enough to read where it went
         } catch (Exception e) {
             saving = false;
-            status.setText("Not saved: " + json);
+            status.setText("Not saved: " + o);
         }
     }
 

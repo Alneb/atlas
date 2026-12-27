@@ -85,10 +85,14 @@ fn config_of(vault: &Path) -> Option<atlas_core::config::Config> {
     Some(cfg)
 }
 
-/// Writes the capture: `{path, line}` or `{error}`.
+/// Writes the capture: `{path, line, source}` or `{error}`. `source`, the line as written, is what taking it back needs
+/// (`captures::undo`); left out when it is not known, so that a box offers no Undo.
 pub fn save(vault: &Path, text: &str) -> Value {
     match atlas_capture::send::capture(vault, text) {
-        Ok((path, line)) => json!({ "path": path, "line": line }),
+        Ok(r) => match r.source {
+            Some(source) => json!({ "path": r.path, "line": r.line, "source": source }),
+            None => json!({ "path": r.path, "line": r.line }),
+        },
         Err(e) => json!({ "error": e.to_string() }),
     }
 }
@@ -151,6 +155,7 @@ mod tests {
         assert_eq!(suggest(&d.join("Notes"), "call @tom", 9)[0]["insert"], "tomorrow ");
         let saved = save(&d.join("Notes"), "[] call x");
         assert!(saved["path"].as_str().unwrap().starts_with("log/"), "{saved}");
+        assert!(saved["source"].as_str().unwrap().contains("call x"), "{saved}");
         std::fs::write(d.join("shot.png"), b"png").unwrap();
         let a = attach(&d.join("Notes"), "shot.png", &d.join("shot.png"));
         assert_eq!(a["embed"], "![[shot.png]]", "{a}");

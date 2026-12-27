@@ -20,7 +20,7 @@ import type { EmbedRender } from "./embed-registry";
 import type { Live, LiveHandlers } from "./live";
 import type { Player } from "./player.svelte";
 
-export const PLUGIN_API_VERSION = 41;
+export const PLUGIN_API_VERSION = 42;
 
 /** (v41) A day's note and its timed lines (the core's `day_notes::DayNote`). */
 export interface DayNote { day: string; path: string; slots: { start: string; end: string; title: string; line: number }[] }
@@ -129,7 +129,7 @@ export interface PluginApi {
   view(src: string, path?: string): Promise<import("./gen/ViewResult").ViewResult>;
   /** (v31) Ticks the open task at `path`:`line` (1-based) as Home does: its done date, the next occurrence of a
    *  repeating one, the notices about it withdrawn (`POST /api/task/tick`). `text`, the task as listed, guards against
-   *  a line that moved; a view's row (`view()`) gives `path` and `line`. */
+   *  a line that moved (v42: its title too); a view's row (`view()`) gives `path`, `line` and `title`. */
   tickTask(path: string, line: number, text?: string): Promise<void>;
   /** (v38) Removes the task at `path`:`line` from its note, at the person's ask, with the lines indented under it (its
    *  description, its subtasks); `text` guards as for `tickTask`. Answers what `restoreTask` takes back: the undo. */

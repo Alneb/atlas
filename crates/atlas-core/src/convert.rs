@@ -261,6 +261,48 @@ pub fn djvu_to_pdf(root: &Path, id: &str, rel: &str) -> Result<String, String> {
 /// copy edited by mistake is not kept over the .zst), with every frame the file holds, skippable frames skipped — what
 /// `zstd -d` gives. In Rust, not the `zstd` program: the phone has none.
 pub fn unzstd(root: &Path, id: &str, rel: &str) -> Result<String, String> {
+    unzstd_under(root, &format!(".atlas/cache/plugins/{id}"), rel)
+}
+
+/// Where the copies of the `.zst` files opened in Atlas are.
+const OPENED: &str = ".atlas/cache/unpacked";
+/// A copy not opened for this long is deleted at the next open.
+const KEPT_FOR: std::time::Duration = std::time::Duration::from_secs(24 * 3600);
+/// Past this many bytes, the copies opened longest ago are deleted.
+const KEPT_BYTES: u64 = 500 * 1024 * 1024;
+
+/// `x.tsv.zst` opened as the file it holds: decompressed under its own name → the copy's vault path. The `.zst` is
+/// never written; a copy is made afresh on each open, so its time is its last open, which the clearing goes by.
+pub fn open_zst(root: &Path, rel: &str) -> Result<String, String> {
+    let made = unzstd_under(root, OPENED, rel)?;
+    clear_copies(&root.join(OPENED), &root.join(&made), std::time::SystemTime::now(), KEPT_BYTES);
+    Ok(made)
+}
+
+/// Deletes the copies under `dir` last opened more than [`KEPT_FOR`] before `now`, then the oldest until the rest weighs
+/// at most `most`; never `keep`. One that cannot be deleted costs nothing but its place: it is tried again next time.
+fn clear_copies(dir: &Path, keep: &Path, now: std::time::SystemTime, most: u64) {
+    use crate::vault_write::cache;
+    let mut copies: Vec<(std::time::SystemTime, u64, PathBuf)> = walkdir::WalkDir::new(dir)
+        .into_iter()
+        .flatten()
+        .filter(|e| e.file_type().is_file() && e.path() != keep)
+        .filter_map(|e| e.metadata().ok().and_then(|m| Some((m.modified().ok()?, m.len(), e.into_path()))))
+        .collect();
+    copies.sort();
+    let mut total = std::fs::metadata(keep).map_or(0, |m| m.len()) + copies.iter().map(|c| c.1).sum::<u64>();
+    for (opened, size, path) in copies {
+        let old = now.duration_since(opened).is_ok_and(|d| d > KEPT_FOR);
+        if !old && total <= most {
+            break; // the oldest first: the rest are newer
+        }
+        if cache::remove_file(&path).is_ok() {
+            total -= size;
+        }
+    }
+}
+
+fn unzstd_under(root: &Path, dir: &str, rel: &str) -> Result<String, String> {
     use std::io::BufRead;
     // `.zst` in any case, as the plugin names the copy
     let cut = rel.len().checked_sub(4).filter(|&i| rel.is_char_boundary(i) && rel[i..].eq_ignore_ascii_case(".zst"));
@@ -268,7 +310,7 @@ pub fn unzstd(root: &Path, id: &str, rel: &str) -> Result<String, String> {
         return Err(format!("not a .zst file: {rel}"));
     };
     let src = crate::paths::safe_join(root, rel).map_err(|e| e.to_string())?;
-    let out_rel = format!(".atlas/cache/plugins/{id}/{stem}");
+    let out_rel = format!("{dir}/{stem}");
     let out = crate::paths::safe_join(root, &out_rel).map_err(|e| e.to_string())?;
     let mut input = std::io::BufReader::new(std::fs::File::open(&src).map_err(|e| format!("{rel}: {e}"))?);
     made(&out, |part| {
@@ -323,6 +365,29 @@ mod tests {
         assert!(!d.path().join(".atlas/cache/plugins/zstd/a.tsv").exists());
         assert!(unzstd(d.path(), "zstd", "a.tsv").unwrap_err().contains("not a .zst"));
         assert!(unzstd(d.path(), "zstd", "../x.zst").is_err());
+    }
+
+    #[test]
+    fn opened_copies_are_cleared_the_old_then_the_oldest_never_the_one_just_opened() {
+        use std::time::{Duration, SystemTime};
+        let d = tempfile::tempdir().unwrap();
+        let bytes = ruzstd::encoding::compress_to_vec(&b"a\tb\n"[..], ruzstd::encoding::CompressionLevel::Fastest);
+        std::fs::create_dir_all(d.path().join("data")).unwrap();
+        std::fs::write(d.path().join("data/run.tsv.zst"), &bytes).unwrap();
+        let dir = d.path().join(OPENED);
+        std::fs::create_dir_all(dir.join("old")).unwrap();
+        let now = SystemTime::now();
+        for (name, hours) in [("old/week.tsv", 170), ("first.tsv", 3), ("second.tsv", 2)] {
+            std::fs::write(dir.join(name), [b'x'; 100]).unwrap();
+            std::fs::File::options().write(true).open(dir.join(name)).unwrap().set_modified(now - Duration::from_secs(hours * 3600)).unwrap();
+        }
+        assert_eq!(open_zst(d.path(), "data/run.tsv.zst").unwrap(), ".atlas/cache/unpacked/data/run.tsv");
+        let there = |n: &str| dir.join(n).is_file();
+        assert!(!there("old/week.tsv") && there("first.tsv") && there("second.tsv") && there("data/run.tsv"), "only the one not opened for a day goes");
+        clear_copies(&dir, &dir.join("data/run.tsv"), now, 120);
+        assert!(!there("first.tsv") && there("second.tsv"), "past the size, the one opened longest ago");
+        clear_copies(&dir, &dir.join("data/run.tsv"), now, 0);
+        assert!(!there("second.tsv") && there("data/run.tsv"));
     }
 
     fn png() -> Vec<u8> {

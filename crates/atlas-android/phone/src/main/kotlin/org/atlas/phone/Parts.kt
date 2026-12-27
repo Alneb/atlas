@@ -23,6 +23,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
@@ -43,12 +44,12 @@ fun Bar(title: String, back: (() -> Unit)? = null, under: String = "", actions: 
 }
 
 @Composable
-fun Line(title: String, detail: String = "", icon: ImageVector? = null, end: String = "", lines: Int = 2, lead: (@Composable () -> Unit)? = null, click: (() -> Unit)? = null) {
+fun Line(title: String, detail: String = "", icon: ImageVector? = null, end: String = "", lines: Int = 2, lead: (@Composable () -> Unit)? = null, faint: Boolean = false, click: (() -> Unit)? = null) {
     Row(Modifier.fillMaxWidth().then(if (click != null) Modifier.clickable(onClick = click) else Modifier).heightIn(min = 52.dp).padding(horizontal = 20.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {
         lead?.invoke()
         if (icon != null) Icon(icon, null, Modifier.padding(end = 14.dp).size(20.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
         Column(Modifier.weight(1f)) {
-            Text(title, style = MaterialTheme.typography.bodyLarge, maxLines = lines, overflow = TextOverflow.Ellipsis)
+            Text(title, style = MaterialTheme.typography.bodyLarge, color = if (faint) MaterialTheme.colorScheme.onSurfaceVariant else Color.Unspecified, maxLines = lines, overflow = TextOverflow.Ellipsis)
             if (detail.isNotEmpty()) Text(detail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
         }
         if (end.isNotEmpty()) Text(end, Modifier.padding(start = 12.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)

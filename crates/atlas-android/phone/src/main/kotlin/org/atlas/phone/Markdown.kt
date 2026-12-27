@@ -22,8 +22,30 @@ sealed interface Block {
     data object Rule : Block
 }
 
-/** A note taken apart: its properties as written (name to values) and its blocks. */
-data class Note(val properties: List<Pair<String, List<String>>>, val blocks: List<Block>)
+/** Where in a note a link, a search or a task points. */
+sealed interface Spot {
+    data class Line(val line: Int) : Spot
+    /** What follows `#` in a link: a heading, or a marked block (`^id`). */
+    data class Part(val name: String) : Spot
+}
+
+/** A note taken apart: its properties as written (name to values), its blocks, the file's line each begins at and the
+ *  lines of the marked ones (`^id`). */
+data class Note(val properties: List<Pair<String, List<String>>>, val blocks: List<Block>, val lines: List<Int> = emptyList(), val marked: Map<String, Int> = emptyMap(), val source: List<String> = emptyList()) {
+    /** The block a spot is in; null when the note has no such place (or it is in the properties). */
+    fun blockAt(spot: Spot): Int? = when (spot) {
+        is Spot.Line -> lines.indexOfLast { it <= spot.line }.takeIf { it >= 0 }
+        is Spot.Part -> if (spot.name.startsWith("^")) marked[spot.name.drop(1).lowercase()]?.let { blockAt(Spot.Line(it)) } else {
+            // `#Chapter#Section`: the last one named; Obsidian leaves out what a link cannot hold
+            val want = headingKey(spot.name.substringAfterLast('#'))
+            blocks.indexOfFirst { it is Block.Heading && headingKey(plain(it.text)) == want }.takeIf { it >= 0 }
+        }
+    }
+}
+private fun headingKey(s: String) = s.lowercase().replace(Regex("""[\[\]|#^:]"""), " ").replace(Regex("""\s+"""), " ").trim()
+
+/** What a link asks for inside its file: `[[note#Part]]`; null for the whole. */
+fun spotOf(target: String): Spot? = target.substringAfter('#', "").trim().takeIf { it.isNotEmpty() }?.let { Spot.Part(it) }
 
 /** Fences Atlas draws itself on the desktop: named here, opened there. */
 private val CODE_ONLY = Regex("""^[A-Za-z0-9+#_.-]*$""")
@@ -37,13 +59,18 @@ private val CALLOUT = Regex("""^\[!([\w-]+)][+-]?\s*(.*)$""")
 private val WIKI_EMBED = Regex("""^!\[\[([^\]]+)]]$""")
 private val MD_EMBED = Regex("""^!\[([^\]]*)]\(<?([^)>]+)>?\)$""")
 private val BLOCK_ID = Regex("""\s+\^[A-Za-z0-9-]+$""")
+private val MARK = Regex("""(?:^|\s)\^([A-Za-z0-9-]+)\s*$""")
+private val MARK_ALONE = Regex("""^\^[A-Za-z0-9-]+$""")
 private val TABLE_RULE = Regex("""^\s*\|?\s*:?-+:?\s*(\|\s*:?-+:?\s*)*\|?\s*$""")
 
 fun readNote(text: String): Note {
     val lines = text.replace("\r\n", "\n").split("\n")
-    if (lines.firstOrNull()?.trimEnd() != "---") return Note(emptyList(), blocks(lines, 1))
-    val end = (1 until lines.size).firstOrNull { lines[it].trimEnd() == "---" } ?: return Note(emptyList(), blocks(lines, 1))
-    return Note(properties(lines.subList(1, end)), blocks(lines.subList(end + 1, lines.size), end + 2))
+    val end = if (lines.firstOrNull()?.trimEnd() != "---") 0 else (1 until lines.size).firstOrNull { lines[it].trimEnd() == "---" } ?: 0
+    val body = if (end == 0) lines else lines.subList(end + 1, lines.size)
+    val first = if (end == 0) 1 else end + 2
+    val placed = placed(body, first)
+    val marked = body.withIndex().mapNotNull { (i, l) -> MARK.find(l)?.let { it.groupValues[1].lowercase() to first + i } }.toMap()
+    return Note(if (end == 0) emptyList() else properties(lines.subList(1, end)), placed.map { it.second }, placed.map { it.first }, marked, lines)
 }
 
 /** The simple half of YAML notes use: `key: value`, `key: [a, b]` and a list under a key. */
@@ -86,14 +113,18 @@ private fun cells(line: String): List<String> {
     return out
 }
 
-private fun blocks(lines: List<String>, first: Int): List<Block> {
-    val out = mutableListOf<Block>()
+private fun blocks(lines: List<String>, first: Int): List<Block> = placed(lines, first).map { it.second }
+
+/** The blocks of `lines`, each with the line it begins at; `first`: the file's number of the first of them. */
+private fun placed(lines: List<String>, first: Int): List<Pair<Int, Block>> {
+    val out = mutableListOf<Pair<Int, Block>>()
     val para = StringBuilder()
+    var paraAt = 0
     fun flush() {
         val t = para.toString().trim(); para.clear()
         if (t.isEmpty()) return
         val wiki = WIKI_EMBED.find(t); val md = MD_EMBED.find(t)
-        out.add(when {
+        out.add(first + paraAt to when {
             wiki != null -> wiki.groupValues[1].split("|").let { Block.Embed(it[0], it.getOrElse(1) { "" }) }
             md != null -> Block.Embed(md.groupValues[2], md.groupValues[1])
             else -> Block.Paragraph(t.replace(BLOCK_ID, ""))
@@ -105,56 +136,60 @@ private fun blocks(lines: List<String>, first: Int): List<Block> {
         val fence = FENCE.find(l)
         if (fence != null) {
             flush()
+            var from = first + i
             val mark = fence.groupValues[1]; val info = fence.groupValues[2].trim()
             val body = mutableListOf<String>(); i++
             while (i < lines.size && !(lines[i].trim().startsWith(mark) && lines[i].trim().all { it == mark[0] })) body.add(lines[i++])
             i++
             val lang = info.substringBefore(' ').trim('{', '}', '.')
-            out.add(when {
+            val block = when {
                 lang == "math" || lang == "latex" -> Block.Formula(body.joinToString("\n"))
                 lang in ATLAS_BLOCKS || !CODE_ONLY.matches(lang) -> {
                     val type = body.firstNotNullOfOrNull { VIEW_TYPE.find(it) }?.groupValues?.get(1) ?: lang
-                    if (type in OWN_VIEWS) Block.View(type) else Block.Other((out.lastOrNull() as? Block.Other)?.let { out.removeAt(out.lastIndex); it.names }.orEmpty() + type)
+                    if (type in OWN_VIEWS) Block.View(type) else Block.Other((out.lastOrNull()?.second as? Block.Other)?.let { from = out.removeAt(out.lastIndex).first; it.names }.orEmpty() + type)
                 }
                 else -> Block.Code(lang, body.joinToString("\n"))
-            })
+            }
+            out.add(from to block)
             continue
         }
         val t = l.trim()
         if (t.startsWith("$$")) {
             flush()
+            val from = first + i
             val body = StringBuilder(t.removePrefix("$$"))
             while (!body.contains("$$") && i + 1 < lines.size) { i++; body.append('\n').append(lines[i]) }
             val whole = body.toString()
             val close = whole.indexOf("$$")
-            out.add(Block.Formula((if (close >= 0) whole.substring(0, close) else whole).trim()))
-            if (close >= 0) para.append(whole.substring(close + 2).trim()) // what follows it on the line
+            out.add(from to Block.Formula((if (close >= 0) whole.substring(0, close) else whole).trim()))
+            if (close >= 0) { paraAt = i; para.append(whole.substring(close + 2).trim()) } // what follows it on the line
             i++; continue
         }
-        if (t.isEmpty()) { flush(); i++; continue }
+        if (t.isEmpty() || MARK_ALONE.matches(t)) { flush(); i++; continue } // `^id` under a table marks it
         if (t.startsWith("%%")) { // a comment: to its end, not shown
             flush()
             if (!(t.length > 2 && t.endsWith("%%"))) { i++; while (i < lines.size && !lines[i].trim().endsWith("%%")) i++ }
             i++; continue
         }
         val h = HEADING.find(l)
-        if (h != null) { flush(); out.add(Block.Heading(h.groupValues[1].length, h.groupValues[2].replace(BLOCK_ID, ""))); i++; continue }
-        if (RULE.matches(l)) { flush(); out.add(Block.Rule); i++; continue }
+        if (h != null) { flush(); out.add(first + i to Block.Heading(h.groupValues[1].length, h.groupValues[2].replace(BLOCK_ID, ""))); i++; continue }
+        if (RULE.matches(l)) { flush(); out.add(first + i to Block.Rule); i++; continue }
         if (t.startsWith(">")) {
             flush()
             val from = i; val inner = mutableListOf<String>()
             while (i < lines.size && lines[i].trimStart().startsWith(">")) { inner.add(lines[i].trimStart().removePrefix(">").removePrefix(" ")); i++ }
             val c = CALLOUT.find(inner[0])
-            if (c != null) out.add(Block.Callout(c.groupValues[1].lowercase(), c.groupValues[2], blocks(inner.drop(1), first + from + 1)))
-            else out.add(Block.Quote(blocks(inner, first + from)))
+            if (c != null) out.add(first + from to Block.Callout(c.groupValues[1].lowercase(), c.groupValues[2], blocks(inner.drop(1), first + from + 1)))
+            else out.add(first + from to Block.Quote(blocks(inner, first + from)))
             continue
         }
         if (t.contains('|') && i + 1 < lines.size && lines[i + 1].contains('-') && TABLE_RULE.matches(lines[i + 1])) {
             flush()
+            val from = first + i
             val head = cells(l); i += 2
             val rows = mutableListOf<List<String>>()
             while (i < lines.size && lines[i].isNotBlank() && lines[i].contains('|')) { val r = cells(lines[i]); rows.add(List(head.size) { r.getOrElse(it) { "" } }); i++ }
-            out.add(Block.Table(head, rows)); continue
+            out.add(from to Block.Table(head, rows)); continue
         }
         val item = ITEM.find(l)
         if (item != null) {
@@ -166,12 +201,13 @@ private fun blocks(lines: List<String>, first: Int): List<Block> {
             val body = StringBuilder(task?.groupValues?.get(2) ?: item.groupValues[3])
             // its next lines, written under it without a mark of their own
             while (i + 1 < lines.size && lines[i + 1].startsWith("  ") && lines[i + 1].isNotBlank() && ITEM.find(lines[i + 1]) == null && FENCE.find(lines[i + 1]) == null && !lines[i + 1].trim().startsWith("$$")) { i++; body.append(' ').append(lines[i].trim()) }
-            out.add(Block.Item(depth, mark, task?.let { it.groupValues[1] != " " }, body.toString().replace(BLOCK_ID, ""), at))
+            out.add(at to Block.Item(depth, mark, task?.let { it.groupValues[1] != " " }, body.toString().replace(BLOCK_ID, ""), at))
             i++; continue
         }
         // each embed on a line of its own is a block of its own
-        if (WIKI_EMBED.matches(t) || MD_EMBED.matches(t)) { flush(); para.append(t); flush(); i++; continue }
-        if (para.isNotEmpty()) para.append(if (lines[i - 1].endsWith("  ")) "\n" else " ")
+        if (WIKI_EMBED.matches(t) || MD_EMBED.matches(t)) { flush(); paraAt = i; para.append(t); flush(); i++; continue }
+        if (para.isEmpty()) paraAt = i
+        else para.append(if (lines[i - 1].endsWith("  ")) "\n" else " ")
         para.append(t); i++
     }
     flush()

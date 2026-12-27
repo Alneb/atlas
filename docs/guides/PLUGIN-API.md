@@ -417,7 +417,7 @@ Every `register…` / `on…` returns a function that undoes it (rarely needed).
 | `await atlas.writeProperty(path, key, value)` | one frontmatter key (an array → a YAML list) |
 | `await atlas.query(basesYaml, thisPath?)` | Bases filters / views over all notes → `{ views: [{ rows: [{ path, cells, edit }] }] }` |
 | `await atlas.view(src, path?)` | the rows a ```` ```view ```` block of this YAML gets (`type: task-list\nfrom: tasks\ndue: today`) → `{ kind, rows: [{ path, line, title, date, done, props }] }` |
-| `await atlas.tickTask(path, line, text?)` (v31) | ticks the open task at `path`:`line` (a view's row gives both) as Home does: its `✅` date, a repeating task's next occurrence, the notices about it withdrawn (`POST /api/task/tick`); `text` guards against a line that moved. The Calendar's agenda ticks its tasks with it |
+| `await atlas.tickTask(path, line, text?)` (v31) | ticks the open task at `path`:`line` (a view's row gives both) as Home does: its `✅` date, a repeating task's next occurrence, the notices about it withdrawn (`POST /api/task/tick`); `text` guards against a line that moved: the task as written, or (v42) its title as the row gives it. The Calendar's agenda ticks its tasks with it |
 | `await atlas.deleteTask(path, line, text?)` (v38) | removes the task at `path`:`line` from its note — its line and the lines indented under it (description, subtasks) — at the person's ask (`POST /api/task/delete`); `text` guards as for `tickTask`; answers `{ line, text }`, what `restoreTask` puts back. The notices about the task go. The Calendar's Delete on a task |
 | `await atlas.restoreTask(path, line, text)` (v38) | the undo of `deleteTask`: the lines put back at `line` (`POST /api/task/restore`) |
 | `await atlas.table(path)` | a TSV / CSV parsed |
@@ -681,7 +681,7 @@ types are `crates/atlas-core/sdk/js/atlas-helper.d.ts`.
   path), → `to`; `fence: true` sizes the page to what it holds, as a ```typst fence is drawn (`typst_doc.rs`; Export
   uses it); (API 34) `convert.unzstd(path)`: a vault `x/y.tsv.zst` decompressed by the core's decoder (Rust, every
   frame, made afresh on each call) into `.atlas/cache/plugins/<id>/x/y.tsv` — the name without `.zst`, so the copy opens
-  in that file's view — → that path; no `zstd` program needed, so it works on the phone too (Zstandard uses it);
+  in that file's view — → that path; no `zstd` program needed, so it works on the phone too (a `.zst` clicked in Atlas is opened by the app itself, `POST /api/unpack`);
   `url.quote`, `url.resolve`, `text.title` in script.
 - **Programs** (API 17): `await atlas.exec(program, args, { stdin, cwd, timeout, locale })` → `{ status, stdout, stderr }`
   (`timedOut`, `truncated` when so). Only a program the manifest names, `[permissions] exec = ["pandoc"]`, found on

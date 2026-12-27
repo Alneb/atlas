@@ -1,6 +1,7 @@
 //! Writing a capture: through the Atlas open on that vault (its window updates, and one core runs the
 //! vault's schedules), else straight to the files — what `atlas capture` does.
 use anyhow::{anyhow, Context, Result};
+use atlas_core::api::CaptureResult;
 use std::io::{Read, Write};
 use std::path::Path;
 
@@ -34,10 +35,10 @@ impl From<atlas_core::Error> for NotSaved {
     }
 }
 
-/// → (path, line) of what was written. An Atlas that is listed as serving the vault but takes no connection (it
+/// → what was written, and where. An Atlas that is listed as serving the vault but takes no connection (it
 /// crashed, or is closing) is passed by: the files are written directly, so the capture is never lost. Once the
 /// request is sent, a failure is `Unsure` instead — the open Atlas may have written it already.
-pub fn capture(root: &Path, text: &str) -> std::result::Result<(String, u64), NotSaved> {
+pub fn capture(root: &Path, text: &str) -> std::result::Result<CaptureResult, NotSaved> {
     if let Some(base) = atlas_core::vaults::running_server(root) {
         let body = serde_json::json!({ "args": { "text": text } }).to_string();
         match post(&base, "/api/cmd/capture", &body) {
@@ -48,13 +49,16 @@ pub fn capture(root: &Path, text: &str) -> std::result::Result<(String, u64), No
                     return Err(anyhow!("{}", v["error"].as_str().unwrap_or("the open Atlas refused it")).into());
                 }
                 let r = &v["result"];
-                return Ok((r["path"].as_str().unwrap_or("").to_string(), r["line"].as_u64().unwrap_or(0)));
+                return Ok(CaptureResult {
+                    path: r["path"].as_str().unwrap_or("").to_string(),
+                    line: r["line"].as_u64().unwrap_or(0) as u32,
+                    source: r["source"].as_str().map(str::to_string),
+                });
             }
         }
     }
     let ws = atlas_core::Workspace::open(root)?;
-    let r = atlas_core::capture::capture_unserved(ws.root(), &ws.config()?, text)?;
-    Ok((r.path.to_string(), r.line as u64))
+    Ok(atlas_core::capture::capture_unserved(ws.root(), &ws.config()?, text)?)
 }
 
 /// Copies a file (the screen, a picture, a shared file) beside today's log note, where captures go → (path, embed).

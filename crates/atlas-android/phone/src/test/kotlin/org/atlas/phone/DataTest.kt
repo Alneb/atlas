@@ -55,6 +55,12 @@ class DataTest {
         assertEquals(true to false, on(e[0], LocalDate.of(2026, 11, 16)) to on(e[0], LocalDate.of(2026, 11, 17)))
     }
 
+    @Test fun `an event says what it says as text, and opens only a note`() {
+        fun one(more: String) = Vault(Told(mapOf("/api/plugins/@calendar/helper" to """{"events":[{"summary":"Talk","start":"2026-11-16","end":"2026-11-17","all_day":true,$more}]}"""))).events(LocalDate.of(2026, 11, 16), LocalDate.of(2026, 11, 16)).single()
+        assertEquals("" to "Bring 2 < 3 copies", one(""""source":"abc@mail.example.org","description":"Bring 2 < 3 copies"""").let { it.note to it.about })
+        assertEquals("notes/Talk.md" to "Join\nhere", one(""""source":"notes/Talk.md","description":"Join<br>here"""").let { it.note to it.about })
+    }
+
     @Test fun `projects gather their notes, runs and papers`() {
         val p = groupProjects(listOf(
             Props("p/Sub-bath diagrams.md", "Sub-bath diagrams", "project", "", "", ""),

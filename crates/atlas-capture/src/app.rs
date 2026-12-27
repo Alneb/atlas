@@ -249,7 +249,7 @@ impl Capture {
         let (phase, ctx) = (self.phase.clone(), ctx.clone());
         std::thread::spawn(move || {
             let next = match compose(&path, typed, parts).map_err(send::NotSaved::from).and_then(|text| send::capture(&path, &text)) {
-                Ok((file, line)) => Phase::Saved(format!("{name} · {file}:{line}"), Instant::now()),
+                Ok(r) => Phase::Saved(format!("{name} · {}:{}", r.path, r.line), Instant::now()),
                 Err(e @ send::NotSaved::Unsure(_)) => Phase::Unsure(e.to_string()),
                 Err(e @ send::NotSaved::No(_)) => Phase::Failed(e.to_string()),
             };

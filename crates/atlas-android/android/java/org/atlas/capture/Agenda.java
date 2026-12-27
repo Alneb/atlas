@@ -74,7 +74,7 @@ final class Agenda {
     /** Ticks the task as Home does (its ✅ date, a repeating one's next occurrence); null when done, else why not. */
     static String tick(Context c, String vault, AgendaRows.Item t) {
         try {
-            JSONObject ref = new JSONObject().put("path", t.path).put("line", t.line);
+            JSONObject ref = new JSONObject().put("path", t.path).put("line", t.line).put("text", t.title);
             new VaultFiles.OnServer(c, vault).send("POST", "/api/task/tick", "application/json", ref.toString().getBytes(StandardCharsets.UTF_8));
             return null;
         } catch (Exception e) {

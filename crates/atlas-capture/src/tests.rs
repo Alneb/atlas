@@ -428,7 +428,7 @@ fn a_capture_goes_to_the_files_when_the_listed_atlas_does_not_answer() {
     let file = serde_json::json!({ "port": port, "pid": std::process::id(), "root": root.to_string_lossy(), "path": "" });
     std::fs::write(root.join(".atlas/cache/server.json"), file.to_string()).unwrap();
     assert_eq!(atlas_core::vaults::running_server(&root), None, "nothing answers: the listed server is not live");
-    let (path, _) = crate::send::capture(&root, "kept anyway").expect("written to the files");
+    let path = crate::send::capture(&root, "kept anyway").expect("written to the files").path;
     let text = std::fs::read_to_string(root.join(&path)).unwrap();
     assert!(text.contains("kept anyway"), "{text:?}");
     std::fs::remove_dir_all(&root).unwrap();

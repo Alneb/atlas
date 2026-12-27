@@ -1105,6 +1105,12 @@ async fn resolve_get(State(st): S, Query(q): Query<crate::api::ResolveQuery>) ->
     Ok(Json(with_ws(&st, move |ws| Ok(crate::api::Resolved { path: crate::links::resolve(ws.root(), &ws.config()?, &q) })).await?))
 }
 
+/// `{path: "x.tsv.zst"}` → `{path}` of the file it holds, decompressed into the cache (convert.rs `open_zst`).
+async fn unpack_post(State(st): S, Json(q): Json<PathQuery>) -> Result<Json<crate::api::Unpacked>> {
+    let path = required_path(q)?;
+    Ok(Json(with_ws(&st, move |ws| crate::convert::open_zst(ws.root(), &path).map(|path| crate::api::Unpacked { path }).map_err(Error::BadRequest)).await?))
+}
+
 async fn backlinks_get(State(st): S, Query(q): Query<PathQuery>) -> Result<Json<Backlinks>> {
     let path = required_path(q)?;
     Ok(Json(with_ws(&st, move |ws| Ok(crate::links::backlinks(ws.root(), &ws.config()?, &path))).await?))
@@ -1287,6 +1293,14 @@ async fn task_tick(State(st): S, Json(t): Json<TaskRef>) -> Result<StatusCode> {
     let was = with_ws(&st, move |ws| crate::today::tick_ref(&ws, &t)).await?;
     st.bus.publish(Event::Fs { paths: vec![path.clone()] });
     crate::notice_actions::task_done(&st.bus, &path, &was);
+    Ok(StatusCode::NO_CONTENT)
+}
+
+/// A done task opened again (`today::reopen_ref`).
+async fn task_reopen(State(st): S, Json(t): Json<TaskRef>) -> Result<StatusCode> {
+    let path = t.path.clone();
+    with_ws(&st, move |ws| crate::today::reopen_ref(&ws, &t)).await?;
+    st.bus.publish(Event::Fs { paths: vec![path] });
     Ok(StatusCode::NO_CONTENT)
 }
 
@@ -3007,6 +3021,7 @@ fn router(state: Arc<AppState>) -> Router {
         .route("/api/backlinks", get(backlinks_get))
         .route("/api/link-targets", get(link_targets_get))
         .route("/api/resolve", get(resolve_get))
+        .route("/api/unpack", post(unpack_post))
         .route("/api/base", get(base_get))
         .route("/api/base/row", post(base_row_post))
         .route("/api/base/query", post(base_query_post))
@@ -3041,6 +3056,7 @@ fn router(state: Arc<AppState>) -> Router {
         .route("/api/task/schedule", post(task_schedule))
         .route("/api/device", get(device_get))
         .route("/api/task/tick", post(task_tick))
+        .route("/api/task/reopen", post(task_reopen))
         .route("/api/task/line", post(task_line))
         .route("/api/task/delete", post(task_delete))
         .route("/api/task/restore", post(task_restore))

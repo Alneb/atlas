@@ -28,6 +28,17 @@ class MarkdownTest {
         assertEquals(Block.Embed("img/cat.jpg", "A cat"), b[2])
     }
 
+    @Test fun `a link, a search or a task finds its block`() {
+        val n = readNote("---\ntype: log\n---\n# Day\n\nFirst line\nsecond line ^two\n\n## The \$G_0\$ [[Wick|theorem]]\n| a |\n|---|\n| 1 |\n^tab\n\n```python\nx\n```\n> [!note] T\n> - [ ] inside\n")
+        assertEquals(listOf(4, 6, 9, 10, 15, 18), n.lines)
+        fun at(s: Spot) = n.blockAt(s)
+        assertEquals(1, at(Spot.Line(7))); assertEquals(1, at(Spot.Part("^two")))
+        assertEquals(3, at(Spot.Part("^tab"))); assertEquals(5, at(Spot.Line(19)))
+        assertEquals(0, at(Spot.Part("day"))); assertEquals(2, at(Spot.Part("Day#The G_0 theorem")))
+        assertNull(at(Spot.Line(2))); assertNull(at(Spot.Part("Nowhere"))); assertNull(at(Spot.Part("^none")))
+        assertEquals(Spot.Part("page=3"), spotOf("a.pdf#page=3")); assertNull(spotOf("a"))
+    }
+
     @Test fun `a line's links, formulas and emphasis`() {
         assertEquals(
             listOf(Span.Text("See "), Span.Link("the theorem", "Wick's theorem", true), Span.Text(" for "), Span.Math("G_0^{-1}"), Span.Text(" and "), Span.Text("all", bold = true), Span.Text(" "), Span.Tag("#qft")),
@@ -48,6 +59,7 @@ class MarkdownTest {
     @Test fun `blocks the phone draws itself, and the others in one line`() {
         val b = readNote("```view\ntype: library.paper\n```\n\n```view\ntype: runs.setup\n```\n\n```view\nsort: x\ntype: runs.files\n```\nText").blocks
         assertEquals(listOf(Block.View("library.paper"), Block.Other(listOf("runs.setup", "runs.files")), Block.Paragraph("Text")), b)
+        assertEquals(listOf(1, 2), readNote("a\n```tasks\n```\n```view\ntype: x.y\n```\n```view\ntype: x.z\n```\n").lines)
     }
 
     @Test fun `the logs before and after, across months and years`() {

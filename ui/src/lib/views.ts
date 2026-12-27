@@ -18,7 +18,7 @@ export type ViewRenderer = (host: HTMLElement, d: ViewData) => () => void;
 
 const tick = (d: ViewData) => (r: ViewRow) => {
   if (!r.path || !r.line) return;
-  api.tickTask(r.path, r.line).then(() => d.refresh?.(), (e) => toast("Could not tick the task", errText(e), "error"));
+  api.tickTask(r.path, r.line, r.title).then(() => d.refresh?.(), (e) => toast("Could not tick the task", errText(e), "error"));
 };
 const svelte = (C: typeof ListView | typeof CalendarView, extra: Record<string, unknown> = {}): ViewRenderer => (host, d) => {
   const app = mount(C as typeof ListView, { target: host, props: { rows: d.rows, ontick: tick(d), ...extra } });
