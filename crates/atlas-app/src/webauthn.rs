@@ -83,18 +83,21 @@ pub fn get(origin: &str, ask: &Ask) -> Result<Signed, String> {
     let data = client_data(origin, &ask.challenge);
     let hash: [u8; 32] = Sha256::digest(&data).into();
     let allow = ask.allow.iter().map(|a| unb64u(a)).collect::<Result<Vec<_>, _>>()?;
-    let keys = devices();
-    if keys.is_empty() {
-        return Err("no security key is plugged in".into());
-    }
+    let a = sign(&ask.rp_id, &hash, &allow, || {}).map_err(|e| e.to_string())?;
+    let id = a.credential.or_else(|| (allow.len() == 1).then(|| allow[0].clone())).ok_or("the key named no credential")?;
+    Ok(Signed { id: b64u(&id), client_data_json: b64u(&data), authenticator_data: b64u(&a.auth_data), signature: b64u(&a.signature), user_handle: a.user.as_deref().map(b64u) })
+}
+
+/// The signature of a key plugged in now, `touch` told when it blinks. Blocks until it is touched (or times out).
+fn sign(rp_id: &str, hash: &[u8; 32], allow: &[Vec<u8>], touch: impl FnOnce()) -> Result<Assertion, Failure> {
     // first, silently, which key holds one of the credentials (no touch asked); then that key, with the touch
     let mut chosen = None;
-    let mut last = String::new();
-    for path in &keys {
+    let mut last = Failure::NoKey;
+    for path in &devices() {
         let mut dev = match Device::open(path) {
             Ok(d) => d,
             Err(e) => {
-                last = format!("{}: {e}", path.display());
+                last = e;
                 continue;
             }
         };
@@ -102,19 +105,51 @@ pub fn get(origin: &str, ask: &Ask) -> Result<Signed, String> {
             chosen = Some(dev);
             break;
         }
-        match dev.get_assertion(&ask.rp_id, &hash, &allow, false) {
+        match dev.get_assertion(rp_id, hash, allow, false) {
             Ok(_) => {
                 chosen = Some(dev);
                 break;
             }
-            Err(Failure::Status(NO_CREDENTIALS)) => last = "this key is not registered with this site".into(),
-            Err(e) => last = e.to_string(),
+            Err(e) => last = e,
         }
     }
     let Some(mut dev) = chosen else { return Err(last) };
-    let a = dev.get_assertion(&ask.rp_id, &hash, &allow, true).map_err(|e| e.to_string())?;
-    let id = a.credential.or_else(|| (allow.len() == 1).then(|| allow[0].clone())).ok_or("the key named no credential")?;
-    Ok(Signed { id: b64u(&id), client_data_json: b64u(&data), authenticator_data: b64u(&a.auth_data), signature: b64u(&a.signature), user_handle: a.user.as_deref().map(b64u) })
+    touch();
+    dev.get_assertion(rp_id, hash, allow, true)
+}
+
+/// A key on USB for the login without a page (atlas-core gate_login.rs). It waits for one to be plugged in; a PIN it cannot
+/// ask for yet.
+pub struct Usb;
+
+impl authelia_login::SecurityKeys for Usb {
+    fn sign(&self, q: &authelia_login::KeyQuestion, person: &mut dyn authelia_login::Person, cancel: &authelia_login::Cancel) -> Result<authelia_login::Signed, authelia_login::KeyTrouble> {
+        use authelia_login::{KeyNotice, KeyTrouble as No};
+        let pin = || No::Failed(atlas_core::gate_login::PIN_WANTED.into());
+        if q.verification == authelia_login::Verification::Required {
+            return Err(pin());
+        }
+        person.notice(KeyNotice::Looking);
+        let until = std::time::Instant::now() + q.timeout;
+        while devices().is_empty() {
+            if cancel.is_cancelled() {
+                return Err(No::Cancelled);
+            }
+            if std::time::Instant::now() > until {
+                return Err(No::TimedOut);
+            }
+            std::thread::sleep(std::time::Duration::from_millis(300));
+        }
+        let a = sign(&q.rp_id, &q.client_data_hash, &q.allow, || person.notice(KeyNotice::Touch)).map_err(|e| match e {
+            Failure::Status(NO_CREDENTIALS) => No::NotKnown,
+            Failure::Status(OPERATION_DENIED) => No::Cancelled,
+            Failure::Status(USER_ACTION_TIMEOUT) | Failure::NoKey => No::TimedOut,
+            Failure::Status(PIN_REQUIRED) => pin(),
+            e => No::Failed(e.to_string()),
+        })?;
+        let credential_id = a.credential.or_else(|| (q.allow.len() == 1).then(|| q.allow[0].clone())).ok_or(No::Unreadable)?;
+        Ok(authelia_login::Signed { credential_id, authenticator_data: a.auth_data, signature: a.signature, user_handle: a.user, app_id_used: None })
+    }
 }
 
 /// The FIDO keys plugged in: each hidraw device whose report descriptor declares the FIDO usage page (0xF1D0).
@@ -136,6 +171,8 @@ fn is_fido(descriptor: &[u8]) -> bool {
 
 #[derive(Debug)]
 enum Failure {
+    /// None is plugged in.
+    NoKey,
     Io(std::io::Error),
     /// The key's CTAP2 status.
     Status(u8),
@@ -146,6 +183,7 @@ enum Failure {
 impl std::fmt::Display for Failure {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
+            Failure::NoKey => f.write_str("no security key is plugged in"),
             Failure::Io(e) => write!(f, "the key: {e}"),
             Failure::Status(NO_CREDENTIALS) => f.write_str("this key is not registered with this site"),
             Failure::Status(OPERATION_DENIED) => f.write_str("refused on the key"),

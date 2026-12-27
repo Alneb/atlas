@@ -116,9 +116,10 @@ final class VaultChoice {
                 runs.add(() -> SignIn.atlasInBrowser(a, server));
                 break;
             default:
+                boolean own = Edition.of(a) == Edition.ATLAS; // the phone app asks a security key itself (Edition.login)
                 says = "A sign-in stands in front of this server" + (p.host == null ? "" : " (" + p.host + ")")
-                    + ". Here, in the app: its password and a one-time code. In the browser: a security key too.";
-                ways.add(new String[] {"check", "Sign in here", "password, code"});
+                    + (own ? ". Here, in the app: its password, then a security key or a one-time code." : ". Here, in the app: its password and a one-time code. In the browser: a security key too.");
+                ways.add(new String[] {"check", "Sign in here", own ? "password, then key or code" : "password, code"});
                 runs.add(() -> web(a, server));
                 ways.add(new String[] {"link", "Sign in in the browser", "security key"});
                 runs.add(() -> SignIn.atlasInBrowser(a, server));

@@ -4,6 +4,7 @@
   // the same thing from one endpoint (`GET /api/sync/state`). Read again every 30 s while shown. Under it, the vault's
   // scheduled jobs and where each runs — here, on its server, on the devices (`GET /api/schedules`, the scheduler's own rules).
   import { onMount } from "svelte";
+  import { openDoor } from "../../lib/signin-door";
   import { api } from "../../lib/api";
   import { errReason } from "../../lib/text";
   import { confirmDialog } from "../../lib/confirm";
@@ -67,7 +68,7 @@
     } catch (e) { error = `${r.name}: ${errReason(e)}`; }
   }
   const files = (n: number) => `${n} file${n === 1 ? "" : "s"}`;
-  const signIn = (address: string) => window.open(`/signin/door?url=${encodeURIComponent(new URL(address).origin + "/")}`, "_blank");
+  const signIn = (address: string) => void openDoor(new URL(address).origin + "/");
   const home = (p: string) => p.replace(/^\/home\/[^/]+/, "~");
   const PLACE: Record<JobPlace, string> = { here: "here", server: "on the server", devices: "on the devices", other_computers: "on other computers", off: "off" };
   /** "3 here, 2 on the server" — the places in the order they come. */

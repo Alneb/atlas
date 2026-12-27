@@ -148,6 +148,15 @@ impl Extras {
         });
     }
 
+    /// Ctrl+V: a copied picture goes with the capture at once (copied text is the text field's).
+    pub fn paste_picture(&self) {
+        self.job(|offer| {
+            if let Some(p) = context::copied_picture() {
+                offer(Offer { kind: Kind::Clipboard, what: What::Picture(p), on: true });
+            }
+        });
+    }
+
     /// Runs `find` in its own thread; each offer it makes shows as soon as it is made.
     fn job(&self, find: impl FnOnce(&dyn Fn(Offer)) + Send + 'static) {
         let (found, pending) = (self.found.clone(), self.pending.clone());

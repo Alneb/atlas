@@ -105,7 +105,7 @@
 
   <section class="settings-panel" aria-labelledby="signins-services">
     <h3 id="signins-services">Your services</h3>
-    <p class="desc">Atlas signs in the way a browser does: your login page (Authelia…) in a window, its cookies kept and renewed. A service behind it may also want its own login — the same page again, its token kept.</p>
+    <p class="desc">Atlas signs in the way a browser does: at your login page (Authelia's in its own form, any other in a window), its cookies kept and renewed. A service behind it may also want its own login — the same page again, its token kept.</p>
     {#if services.length}
       <ul class="items" aria-label="Services">
         {#each services as sv (sv.plugin.id)}

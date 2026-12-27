@@ -25,6 +25,7 @@ pub mod events;
 pub mod file_stamp;
 pub mod files;
 pub mod frontmatter;
+pub mod gate_login;
 pub mod git;
 pub mod git_read;
 pub mod guest;

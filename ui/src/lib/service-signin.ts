@@ -1,7 +1,6 @@
 // Sign-ins to the services plugins reach (core service_signin.rs, docs/design/SERVICE-SIGNIN.md). When a plugin's request
-// meets a gate (Authelia, Authentik…) the core says so; this offers the sign-in once per host and minute. The desktop
-// app catches `/signin/door` and shows the gate's page in a window, the phone app signs in in its own; a browser lands on
-// a page explaining why not.
+// meets a gate (Authelia, Authentik…) the core says so; this offers the sign-in once per host and minute, through the one
+// way to a gate (signin-door.ts).
 // A service that wants an OpenID token (`token`) gets the plugin's sign-in, its provider found from the service.
 import { errText } from "./text";
 import { on } from "./bus";
@@ -9,21 +8,14 @@ import { api, apiBase } from "./api";
 import { signIn } from "./signin";
 import { toast } from "./state.svelte";
 import type { Needed } from "./gen/Needed";
-import { nativeSignInDoor } from "./native-bridge";
+import { openDoor } from "./signin-door";
 
 const offered = new Map<string, number>();
 const QUIET_MS = 60_000;
 
+/** Signed in for the plugins: the session is kept by the core that runs them (a server's, for a vault on one). */
 export function openServiceSignin(page: string): void {
-  if (nativeSignInDoor(page)) return; // the phone app: its own window, the session handed to the in-app core
-  // The desktop app: open the gate in a window of Atlas's own, by a direct command — not a `window.open` the shell
-  // has to intercept, which was leaking to the system browser (where Atlas's own-apps guard then blocks it). The
-  // fallback popup is for an older desktop without the command, and for a plain browser tab (which the core answers
-  // with the page that explains why a browser cannot do this).
-  const tauri = (globalThis as { __TAURI_INTERNALS__?: { invoke(cmd: string, args?: unknown): Promise<unknown> } }).__TAURI_INTERNALS__;
-  const popup = () => void window.open(`${apiBase()}/signin/door?url=${encodeURIComponent(page)}`, "_blank");
-  if (tauri?.invoke) void tauri.invoke("open_signin_door", { url: page }).catch(popup);
-  else popup();
+  void openDoor(page, apiBase());
 }
 
 /** The plugin's OpenID sign-in `name`, its provider found from the service at `page` (plugin_oauth.rs). */

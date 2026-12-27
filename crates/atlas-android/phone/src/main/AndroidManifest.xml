@@ -19,6 +19,8 @@
   <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
   <!-- the box's microphone: asked for at its first use -->
   <uses-permission android:name="android.permission.RECORD_AUDIO" />
+  <!-- a security key asked for in the name of the login's address, as a browser asks (../authelia SecurityKeys.kt) -->
+  <uses-permission android:name="android.permission.CREDENTIAL_MANAGER_SET_ORIGIN" />
   <queries>
     <intent><action android:name="android.speech.RecognitionService" /></intent>
     <intent><action android:name="android.media.action.IMAGE_CAPTURE" /></intent>
@@ -95,6 +97,7 @@
     </service>
     <service android:name="org.atlas.capture.OutboxJob" android:exported="false" android:permission="android.permission.BIND_JOB_SERVICE" />
     <activity android:name="org.atlas.capture.PluginActivity" android:exported="false" android:theme="@style/App" android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden" />
+    <activity android:name=".SignInActivity" android:exported="false" android:windowSoftInputMode="adjustResize" android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|uiMode" />
     <activity android:name="org.atlas.capture.SignInWebActivity" android:exported="false" android:theme="@style/App" />
     <activity android:name="org.atlas.capture.SignedInActivity" android:exported="true" android:launchMode="singleTask" android:theme="@android:style/Theme.Translucent.NoTitleBar">
       <intent-filter>

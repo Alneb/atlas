@@ -507,6 +507,33 @@ async fn signin_door_post(State(st): S, Json(r): Json<DoorReturn>) -> Result<()>
 }
 
 /// The kept sign-ins, for Settings (hosts and dates, never a cookie's value).
+#[derive(serde::Deserialize)]
+struct GateAsk {
+    url: String,
+}
+
+/// The login at an Authelia without its web page (gate_login.rs): found, then step by step, by the id `find` gave.
+async fn signin_gate_find(Json(a): Json<GateAsk>) -> Result<Json<Option<crate::gate_login::Found>>> {
+    Ok(Json(crate::gate_login::find(&a.url).await?))
+}
+
+async fn signin_gate_step(State(st): S, UrlPath(id): UrlPath<String>, Json(step): Json<crate::gate_login::Step>) -> Result<Json<crate::gate_login::After>> {
+    let store = with_ws(&st, |ws| Ok(crate::secrets::Store::for_vault(ws.root()))).await?;
+    let (after, host) = crate::gate_login::step(&store, &id, step).await;
+    if let Some(host) = host {
+        let _ = st.bus.emit(Event::SignedIn { host });
+    }
+    Ok(Json(after))
+}
+
+async fn signin_gate_key(UrlPath(id): UrlPath<String>) -> Json<crate::gate_login::AtKey> {
+    Json(crate::gate_login::at_key(&id))
+}
+
+async fn signin_gate_cancel(UrlPath(id): UrlPath<String>) {
+    crate::gate_login::cancel(&id);
+}
+
 async fn signin_doors_get(State(st): S) -> Result<Json<Vec<crate::service_signin::Kept>>> {
     Ok(Json(with_ws(&st, |ws| {
         let plugins: Vec<(String, Vec<String>)> = crate::plugins::list(ws.root()).into_iter().map(|p| (p.id, p.permissions.net)).collect();
@@ -560,9 +587,9 @@ async fn signin_door_page() -> Response {
     axum::response::Html(concat!(
         "<!doctype html><meta charset=utf-8><title>Sign in — Atlas</title>",
         "<body style=\"font:15px system-ui;max-width:34em;margin:4em auto;padding:0 1em\">",
-        "<h1 style=\"font-size:1.3em\">Signing in for plugins needs the desktop app</h1>",
-        "<p>A plugin reached a service with a sign-in in front of it. Atlas keeps that sign-in for its plugins, ",
-        "but only the desktop app's sign-in window can hand it over — a browser tab keeps it to itself. ",
+        "<h1 style=\"font-size:1.3em\">This sign-in needs the desktop app</h1>",
+        "<p>The service has a sign-in in front of it that Atlas cannot carry out itself (it can at an Authelia). ",
+        "The desktop app can, in a window of its own; a browser tab would keep the session to itself. ",
         "Open this vault in the Atlas app and sign in from there.</p></body>"
     ))
     .into_response()
@@ -2977,6 +3004,8 @@ fn router(state: Arc<AppState>) -> Router {
         .route("/api/cmd/{id}", post(cmd_post))
         .route("/api/signin", post(signin_post))
         .route("/api/signin/door", post(signin_door_post))
+        .route("/api/signin/gate", post(signin_gate_find))
+        .route("/api/signin/gate/{id}", get(signin_gate_key).post(signin_gate_step).delete(signin_gate_cancel))
         .route("/api/signin/doors", get(signin_doors_get))
         .route("/api/signin/doors/{host}", delete(signin_door_delete))
         .route("/api/signin/bypass", get(signin_bypass_get).put(signin_bypass_put).delete(signin_bypass_delete))

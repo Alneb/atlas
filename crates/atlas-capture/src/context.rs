@@ -51,7 +51,10 @@ pub enum Clip {
 pub fn scratch() -> PathBuf {
     // under `atlas/` of the runtime folder: the one the Flatpak shares with the host (`xdg-run/atlas`), so a tool run on
     // the host (Spectacle) can write into it
-    atlas_core::platform::dirs::atlas(atlas_core::platform::dirs::Base::Runtime).join(format!("capture-{}", std::process::id()))
+    // a box opened over another removes only its own: in the Flatpak every box has the same process id, so the time too
+    static NAME: std::sync::OnceLock<String> = std::sync::OnceLock::new();
+    let name = NAME.get_or_init(|| format!("capture-{}-{}", std::process::id(), chrono::Local::now().timestamp_micros()));
+    atlas_core::platform::dirs::atlas(atlas_core::platform::dirs::Base::Runtime).join(name)
 }
 
 /// What is playing (MPRIS: a music player, a browser's video through Plasma's integration): the first player that
@@ -115,7 +118,7 @@ pub fn playing_page(title: &str, artists: &[String], url: &str) -> Option<Page> 
 }
 
 /// The window you were on: asked of KWin with a one-line script that calls back over D-Bus. The box's own window is
-/// skipped by its process id, so it does not matter whether the box is already on screen.
+/// skipped by its process id and its name (KWin sees another id than ours inside the Flatpak), so it does not matter whether the box is already on screen.
 #[cfg(target_os = "linux")]
 pub fn window_under() -> Option<Window> {
     use dbus::blocking::Connection;
@@ -125,7 +128,7 @@ pub fn window_under() -> Option<Window> {
     let me = conn.unique_name().to_string();
     let pid = std::process::id();
     let script = format!(
-        r#"const pick = (w) => w && w.pid !== {pid} && w.normalWindow && !w.minimized;
+        r#"const pick = (w) => w && w.pid !== {pid} && String(w.resourceClass) !== "atlas-capture" && w.normalWindow && !w.minimized;
 let w = workspace.activeWindow;
 if (!pick(w)) {{ w = null; const s = workspace.stackingOrder; for (let i = s.length - 1; i >= 0; i--) if (pick(s[i])) {{ w = s[i]; break; }} }}
 callDBus("{me}", "/", "org.atlas.Capture", "window", w ? String(w.caption) : "", w ? String(w.resourceClass) : "", w ? String(w.internalId) : "");"#
@@ -134,7 +137,7 @@ callDBus("{me}", "/", "org.atlas.Capture", "window", w ? String(w.caption) : "",
     std::fs::create_dir_all(&dir).ok()?;
     let file = dir.join("window.js");
     std::fs::write(&file, script).ok()?;
-    let name = format!("atlas-capture-{pid}");
+    let name = format!("atlas-{}", dir.file_name()?.to_string_lossy());
     let got: Arc<Mutex<Option<Window>>> = Arc::default();
     let put = got.clone();
     conn.start_receive(
@@ -195,6 +198,7 @@ fn application_dirs() -> Vec<PathBuf> {
     let system = std::env::var("XDG_DATA_DIRS").unwrap_or_else(|_| "/usr/local/share:/usr/share".into());
     dirs.extend(system.split(':').filter(|d| !d.is_empty()).map(|d| Path::new(d).join("applications")));
     dirs.push(PathBuf::from("/var/lib/flatpak/exports/share/applications"));
+    dirs.push(PathBuf::from("/run/host/usr/share/applications")); // the system's, seen from inside the Flatpak
     dirs
 }
 
@@ -391,6 +395,24 @@ pub fn clipboard() -> Option<Clip> {
     board.text(&types).map(Clip::Text)
 }
 
+/// The clipboard's picture when a picture is all it holds: what Ctrl+V in the box means then, the text field taking text only.
+pub fn copied_picture() -> Option<PathBuf> {
+    let types = Board::here(Sel::Clipboard)?.types()?;
+    if !picture_alone(&types) {
+        return None;
+    }
+    match clipboard()? {
+        Clip::Image(p) => Some(p),
+        _ => None,
+    }
+}
+
+/// Whether the types offered (one per line) are a picture's, with no text beside it (a spreadsheet's cells come as both).
+fn picture_alone(types: &str) -> bool {
+    let has = |m: &str| types.lines().any(|t| t.trim() == m);
+    PICTURES.iter().any(|(m, _)| has(m)) && !TEXTS.iter().any(|t| has(t))
+}
+
 /// The text last selected in any window (the primary selection, pasted by a middle click), when there is some.
 pub fn selection() -> Option<String> {
     let board = Board::here(Sel::Primary)?;
@@ -469,7 +491,9 @@ impl Board {
                 c
             }
         };
-        run(&mut cmd, limit)
+        // the desktop's own, also from inside the Flatpak: its sandbox has neither program, and a compositor may keep the
+        // clipboard from a sandboxed one
+        run(&mut atlas_core::platform::host::std_command(cmd)?, limit)
     }
 }
 
@@ -644,6 +668,13 @@ fn run(cmd: &mut Command, limit: Duration) -> Result<Vec<u8>> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_picture_is_pasted_only_when_there_is_no_text_beside_it() {
+        assert!(picture_alone("image/png\napplication/x-qt-image\n"));
+        assert!(!picture_alone("image/png\ntext/plain;charset=utf-8\n"));
+        assert!(!picture_alone("text/plain\n"));
+    }
 
     #[test]
     fn copied_files_are_the_local_ones_that_exist() {

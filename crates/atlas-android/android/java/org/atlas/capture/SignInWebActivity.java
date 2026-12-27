@@ -12,12 +12,14 @@ import android.widget.Toast;
  * Signing in inside the app: the server's `/auth/app` in a WebView, through whatever sign-in is in front (its password,
  * a one-time code — a key's code from its authenticator app) and Atlas's own; the cookies stay with the app (requests
  * carry them, Server.headers) and the redirect to `org.atlas.…://signed-in` brings the device token. Security keys
- * (WebAuthn) do not work in a WebView: the browser sign-in is for them.
+ * (WebAuthn) do not work in a WebView: the browser sign-in is for them, and the phone app's own login (Edition.login).
  */
 public final class SignInWebActivity extends Activity {
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
+        android.content.Intent login = Edition.login(this, getIntent());
+        if (login != null) { startActivity(login); finish(); return; }
         String service = getIntent().getStringExtra("service");
         if (service != null) { serviceSignIn(service); return; }
         String oauth = getIntent().getStringExtra("oauth");

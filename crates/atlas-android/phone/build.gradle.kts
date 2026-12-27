@@ -47,11 +47,12 @@ android {
         ndk { abiFilters += "arm64-v8a" }
     }
     sourceSets["main"].apply {
-        java.srcDirs(listOf("../android/java", generated.path) + pluginJava)
+        java.srcDirs(listOf("../android/java", "../authelia/src/main/kotlin", generated.path) + pluginJava)
         launchers?.let { manifest.srcFile(it.resolve("AndroidManifest.xml")) }
         res.srcDirs(listOfNotNull("../android/res", parts?.resolve("res")?.path, launchers?.resolve("res")?.path))
         parts?.let { assets.srcDirs(it.resolve("assets")); jniLibs.srcDirs(it.resolve("lib")) }
     }
+    sourceSets["test"].java.srcDirs("../authelia/src/test/kotlin")
     signingConfigs {
         val key = repo.resolve("local/toolchains/atlas-debug.keystore")
         if (key.exists()) create("atlas") { storeFile = key; storePassword = "atlas-debug"; keyAlias = "atlas"; keyPassword = "atlas-debug" }
@@ -68,7 +69,10 @@ android {
     // the core runs the plugins' engines from the app's library folder: they must be files there
     packaging { jniLibs { useLegacyPackaging = true } }
     lint { checkReleaseBuilds = false }
-    testOptions { unitTests { isIncludeAndroidResources = true; all { it.testLogging.exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL } } }
+    testOptions { unitTests { isIncludeAndroidResources = true; all {
+        it.testLogging.exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
+        it.systemProperty("sun.net.http.allowRestrictedHeaders", "true") // off a phone, Java drops a browser's own headers
+    } } }
 }
 kotlin { compilerOptions { jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17) } }
 
@@ -79,7 +83,10 @@ dependencies {
     implementation("androidx.activity:activity-compose:1.11.0")
     implementation("androidx.lifecycle:lifecycle-runtime-compose:2.9.4")
     implementation("ru.noties:jlatexmath-android:0.2.0") // formulas drawn on the phone, no page and no network
+    implementation("androidx.annotation:annotation:1.9.1")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")
     testImplementation("junit:junit:4.13.2")
+    testImplementation("org.json:json:20240303") // Android's own is empty off a phone
     testImplementation("org.robolectric:robolectric:4.16")
     testImplementation(platform("androidx.compose:compose-bom:2025.10.01"))
     testImplementation("androidx.compose.ui:ui-test-junit4")

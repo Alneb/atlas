@@ -100,4 +100,12 @@ class DataTest {
             {"id":"manga","title":"Manga","view":"v.js","rail":false},{"id":"rnote","title":"Rnote","view":"v.js","rail":false},{"id":"finance","title":"Finance","view":"v.js","rail":true,"blocked":"off in this vault"}]""")))
         assertEquals(listOf(PluginPage("email", "Email"), PluginPage("catalog", "Library"), PluginPage("manga", "Manga", "manga:library")), v.apps(mapOf("manga" to "manga:library", "audiobookshelf" to "audiobookshelf:library")))
     }
+
+    @Test fun `a session is kept for the domain it opens`() {
+        val whole = { u: String -> u.endsWith("example.org/") }
+        assertEquals("example.org", domainOf("https://notes.example.org/", whole))
+        assertEquals(null, domainOf("https://notes.example.org/") { false })
+        assertEquals(null, domainOf("http://127.0.0.1:8080/") { true })
+        assertEquals("example.co.uk", domainOf("https://notes.example.co.uk/") { it == "https://example.co.uk/" })
+    }
 }

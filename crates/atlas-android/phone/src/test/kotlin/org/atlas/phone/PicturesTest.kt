@@ -160,7 +160,7 @@ class PicturesTest {
     @Test fun vault() = picture("vault") { VaultsScreen(listOf("Notes" to "/storage/emulated/0/Notes"), emptyList(), "/storage/emulated/0/Notes", true, {}, {}, {}, {},
         Sync("notes.example.org answers · Atlas syncs every file · in step 4 min ago", false, true, false, "/storage/emulated/0/Notes"), {}, {}) }
     @Test fun player() = picture("player") { PlayerBar(Playing("An example of a long title that has to be cut somewhere", "Chapter two", true, 0.4f, "books", ""), {}, {}, {}) }
-    @Test fun sketch() = picture("sketch") { org.atlas.capture.Sketch({}, {}, {}) }
+    @Test fun sketch() = picture("sketch") { org.atlas.capture.Sketch({}, {}) {} }
     @Test fun `drawing on a screenshot`() {
         val f = java.io.File.createTempFile("shot", ".png")
         val shot = android.graphics.Bitmap.createBitmap(540, 1200, android.graphics.Bitmap.Config.ARGB_8888).apply { eraseColor(android.graphics.Color.rgb(200, 220, 240)) }
@@ -189,6 +189,9 @@ class PicturesTest {
         assertEquals(1, asked)
         rule.onNodeWithText("Lisbon").assertIsDisplayed() // what was read before stays
     }
+    private fun login() = Login(io.github.alneb.authelia.Authelia("https://auth.example.org", "https://notes.example.org/"), kotlinx.coroutines.MainScope(), null) {}
+    @Test fun `the login in front of a server`() = picture("signin") { SignInScreen(login().apply { user = "alice"; password = "secret"; wrong = "Wrong name or password." }, "notes.example.org", {}, {}) }
+    @Test fun `the login's second step`() = picture("signin-second", true) { SignInScreen(login().apply { ways = io.github.alneb.authelia.Ways(true, true, false, true) }, "notes.example.org", {}, {}) }
     @Test fun reminders() = picture("reminders") { VaultsScreen(listOf("Notes" to "/storage/emulated/0/Notes"), emptyList(), "/storage/emulated/0/Notes", true, {}, {}, {}, {}, reminders = ReminderSetup(true, false, {}, {})) }
     @Test fun vaults() = picture("vaults") { VaultsScreen(emptyList(), listOf("Notes" to "/storage/emulated/0/Notes"), null, true, {}, {}, {}, null) }
 

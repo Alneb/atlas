@@ -4,9 +4,9 @@ name: Phone screens
 on:
   push:
     branches: [main]
-    paths: ["crates/atlas-android/phone/**", "crates/atlas-android/android/java/**", ".github/workflows/phone.yml"]
+    paths: ["crates/atlas-android/phone/**", "crates/atlas-android/authelia/**", "crates/atlas-android/android/java/**", ".github/workflows/phone.yml"]
   pull_request:
-    paths: ["crates/atlas-android/phone/**", "crates/atlas-android/android/java/**", ".github/workflows/phone.yml"]
+    paths: ["crates/atlas-android/phone/**", "crates/atlas-android/authelia/**", "crates/atlas-android/android/java/**", ".github/workflows/phone.yml"]
   workflow_dispatch:
 concurrency:
   group: phone-${{ github.ref }}

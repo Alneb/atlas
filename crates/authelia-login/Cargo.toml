@@ -1,0 +1,26 @@
+[package]
+name = "authelia-login"
+description = "Signs in at an Authelia from a program: password, one-time code, security key"
+version = "1.0.2"
+edition = "2024"
+rust-version = "1.88"
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+publish = false
+
+# Shared with chorus, the author's own music server (docs/THIRD-PARTY.md): `src/` is its copy, without its USB part.
+# Atlas brings its own way to a key on USB (crates/atlas-app/src/webauthn.rs).
+[dependencies]
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls"] }
+serde_json = "1"
+sha2 = "0.11"
+thiserror = "2"
+url = "2"
+data-encoding = "2"
+
+[dev-dependencies]
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "time"] }
+
+[lints.clippy]
+struct_excessive_bools = "warn"

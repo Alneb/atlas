@@ -4,6 +4,7 @@
   // vault, reaching a server. A folder and its copy on a server are one row (docs/design/DESIGN-mirror-v2.md).
   import Icon from "./Icon.svelte";
   import Dialog from "./Dialog.svelte";
+  import { openDoor } from "../lib/signin-door";
   import { errText } from "../lib/text";
   import { toast } from "../lib/state.svelte";
   import { askFolder, askServer, forgetVault, openVault, openVaultWindow, setAlwaysOn, setMirror, vaultListing, type VaultEntry } from "../lib/vaults";
@@ -168,7 +169,7 @@
                 <button class="act" class:on={e.alwaysOn} role="switch" aria-checked={e.alwaysOn} data-testid="switcher-always-on" onclick={() => void toggleAlwaysOn(e)}
                   title={e.alwaysOn ? `${e.name} starts with the app and keeps running with no window on it (its schedules, plugin rounds, notices) — click to start it only when opened` : `Start ${e.name} with the app and keep it running in the background: its schedules, plugin rounds and notices go on with no window on it`}>{e.alwaysOn ? "Always on ✓" : "Always on"}</button>
               {/if}
-              {#if e.mirror && reached[e.mirror] === "signin"}<button class="act" onclick={() => { window.open(`/signin/door?url=${encodeURIComponent(new URL(e.mirror!).origin + "/")}`, "_blank"); }} title="The mirror's sign-in page, in a window of Atlas">Sign in</button>{/if}
+              {#if e.mirror && reached[e.mirror] === "signin"}<button class="act" onclick={() => { void openDoor(new URL(e.mirror!).origin + "/"); }} title="Sign in at the server this folder is a copy of">Sign in</button>{/if}
               {#if e.managed && e.kind === "folder"}<button class="act" onclick={() => void startLinking(e)} title="Link this folder to its copy on a server">{e.mirror ? "Mirror…" : "Link mirror…"}</button>{/if}
               {#if serverOf(e)}
                 {@const k = keyFor(serverOf(e))}

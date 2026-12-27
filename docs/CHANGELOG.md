@@ -6,6 +6,7 @@ and versions follow [Semantic Versioning](https://semver.org/) once 1.0 is out.
 ## [Unreleased]
 
 ### Added
+- **Signing in at an Authelia happens in Atlas itself** (the desktop, a browser tab and the new phone app), for a vault on a server and for the plugins' services: name and password, then your security key or a code, without its web page (still one click away).
 - The new phone app says when two devices changed the same lines of a note, and lets you read the other version and choose.
 - **In the new phone app a note opens where you asked for it**: a search result, a task, a link to a heading or a marked block (`[[note#Part]]`, `[[note#^id]]`), a mention in another note, a paper's page (`#page=3`), and a line another app names. The place is tinted for a moment.
 - **Quick capture in the new phone app**: hold both volume keys (or the accessibility button, the tile, a share) and a small box comes up over what you were doing, with the page or video already linked. Write or speak, make it a task with its day, link a note, add the screenshot or a photo, and save; Undo and today's log are one tap away. A tap outside closes it and keeps what you wrote.
@@ -20,6 +21,7 @@ and versions follow [Semantic Versioning](https://semver.org/) once 1.0 is out.
 - In the new phone app a tap on an event shows the rest of it: its place, what it says, its calendar and its note, with links that open.
 
 ### Fixed
+- The capture box in the Flatpak finds the clipboard again (pictures, files, text), the page you were on, a picture of its window and what is playing: the sandbox kept them from it. Ctrl+V adds a copied picture.
 - A task ticked in a list is the one you saw: if its note changed meanwhile (another device), Atlas says so instead of ticking the line that is there now (the Calendar too: 1.19.6). In the new phone app a tick shows at once, and a done task in a note can be opened again.
 - A plugin installed on the phone can be updated from the PC too: where the folder it came from is not on this device, the release is used. An update that cannot put back one of a plugin's own files still puts back the others, and says which.
 - Sync conflicts: a PDF or a picture can be settled too, and the version you don't choose always goes to the trash.

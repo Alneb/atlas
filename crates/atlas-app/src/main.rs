@@ -583,6 +583,8 @@ fn main() -> anyhow::Result<()> {
         }
     }
     // Tauri's async runtime is tokio; the server task keeps running on it after block_on returns.
+    #[cfg(target_os = "linux")]
+    atlas_core::gate_login::set_keys(|| Box::new(webauthn::Usb));
     let server = tauri::async_runtime::block_on(desktop_core(root.clone()))?;
     // the vault list (docs/guides/SHELL.md) is written here only: `atlas serve` on a throwaway folder leaves no trace
     if let Err(e) = atlas_core::vaults::remember_now(&server.info().root) {

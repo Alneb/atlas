@@ -81,7 +81,7 @@ struct Entry {
     ended: bool,
 }
 
-fn now() -> u64 {
+pub(crate) fn now() -> u64 {
     SystemTime::now().duration_since(UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or_default()
 }
 
@@ -220,7 +220,7 @@ async fn touch_at(store: &Store, host: &str, address: &str) -> Result<()> {
 
 /// A `Set-Cookie` line as a cookie of `host`: its name and value, Domain, Path, Secure, and its end from Max-Age (or
 /// Expires, an HTTP date). None for a line with no `name=value`.
-fn parse_set_cookie(line: &str, host: &str) -> Option<Cookie> {
+pub(crate) fn parse_set_cookie(line: &str, host: &str) -> Option<Cookie> {
     let mut parts = line.split(';').map(str::trim);
     let (name, value) = parts.next()?.split_once('=')?;
     let mut c = Cookie { name: name.trim().to_string(), value: value.trim().to_string(), domain: host.to_string(), host_only: true, path: root_path(), secure: false, expires: None };

@@ -1,5 +1,6 @@
 // Typed client for the Atlas HTTP + WebSocket API v0 (docs/ARCHITECTURE.md).
 // Every HTTP request carries `x-atlas: 1` (the server's CSRF guard); WebSockets rely on Origin.
+import { openDoor } from "./signin-door";
 import type { CaptureKey } from "./gen/CaptureKey";
 import type {
   ApiErrorBody, CaptureResult, CmdResult, CommandInfo, FileDoc, PtyPreset, PtyControl,
@@ -59,7 +60,7 @@ let bridgeAsked = 0;
 function signInThroughBridge(page: string): void {
   if (Date.now() - bridgeAsked < 60_000) return;
   bridgeAsked = Date.now();
-  window.open(`/signin/door?url=${encodeURIComponent(page)}`, "_blank"); // the desktop app catches it (its own core)
+  void openDoor(page); // kept by the desktop's own core, which the bridge is part of
   const t = setInterval(() => {
     void fetch(url("/api/workspace"), { headers: { "x-atlas": "1" } }).then((r) => { if (r.ok) { clearInterval(t); location.reload(); } }, () => {});
   }, 2500);

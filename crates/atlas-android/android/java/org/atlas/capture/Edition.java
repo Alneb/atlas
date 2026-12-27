@@ -34,6 +34,12 @@ enum Edition {
         return of(c) == ATLAS ? new Intent().setClassName(c, SCREENS + "CaptureActivity") : new Intent(c, CaptureActivity.class);
     }
 
+    /** The app's own login for a sign-in in front (an Authelia), which comes back to SignInWebActivity once past it; null in
+     *  the apps that only have the web page. */
+    static Intent login(Context c, Intent asked) {
+        return of(c) == ATLAS && !asked.hasExtra("oauth") && !asked.hasExtra("passed") ? new Intent().putExtras(asked).setClassName(c, SCREENS + "SignInActivity") : null;
+    }
+
     /** The box's window over other apps, for as long as the screen service is on; null where CaptureOverlay is it. */
     static ScreenBox window(ScreenService s) {
         if (of(s) != ATLAS) return null;

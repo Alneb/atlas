@@ -4,6 +4,7 @@
 // `⇄ host` chip), and offers the server's sign-in. The desktop reaches the server through its bridge (core
 // remote_bridge.rs), which only goes to servers on the vault list or named as a mirror.
 import { api, apiBase } from "./api";
+import { openDoor } from "./signin-door";
 
 /** Where a server vault's API is through the desktop's bridge: `https://host/v/notes/` → `/remote/host/v/notes`. */
 export function bridgeBase(address: string): string {
@@ -76,12 +77,12 @@ export function forgetMirrorState(): void {
   window.dispatchEvent(new Event("atlas-mirror-unlinked"));
 }
 
-/** The mirror's gate wants a sign-in (the core's leases and live rooms go through it): its page in a window of the app
- *  (the plugins' sign-in window: core service_signin.rs keeps the cookies the bridge then sends), asked again once done. */
+/** The mirror's gate wants a sign-in (the core's leases and live rooms go through it): the one way to a gate
+ *  (signin-door.ts; the core keeps the cookies the bridge then sends), asked again once done. */
 export function signInToMirror(): void {
   const address = known?.address;
   if (!address) return;
-  window.open(`/signin/door?url=${encodeURIComponent(new URL(address).origin + "/")}`, "_blank");
+  void openDoor(new URL(address).origin + "/");
   const t = setInterval(() => void refresh().then(() => { if (known?.state === "online") clearInterval(t); }), 3000);
   setTimeout(() => clearInterval(t), 300_000);
 }

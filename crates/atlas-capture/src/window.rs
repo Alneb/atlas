@@ -35,6 +35,15 @@ struct Run {
     frames: u32,
 }
 
+/// Ctrl+V pressed (Cmd+V on a Mac), as egui-winit reads it. It keeps the key to itself and gives only text, so a copied picture
+/// is asked for here.
+fn is_paste(event: &WindowEvent, held: egui::Modifiers) -> bool {
+    use winit::keyboard::{Key, NamedKey};
+    let WindowEvent::KeyboardInput { event, .. } = event else { return false };
+    let v = matches!(&event.logical_key, Key::Character(c) if c.eq_ignore_ascii_case("v"));
+    event.state.is_pressed() && !event.repeat && ((held.command && v) || event.logical_key == Key::Named(NamedKey::Paste))
+}
+
 pub fn run(cap: Capture, started: Instant, timing: bool) -> anyhow::Result<()> {
     let events = EventLoop::new()?;
     let mut run = Run { cap, ctx: egui::Context::default(), canvas: Canvas::default(), shown: None, next: None, started, timing, frames: 0 };
@@ -182,6 +191,10 @@ impl ApplicationHandler for Run {
             _ => {}
         }
         let Some(s) = self.shown.as_mut() else { return };
+        if is_paste(&event, s.input.egui_input().modifiers) {
+            self.cap.extras.paste_picture();
+            s.window.request_redraw();
+        }
         if s.input.on_window_event(&s.window, &event).repaint {
             s.window.request_redraw();
         }
