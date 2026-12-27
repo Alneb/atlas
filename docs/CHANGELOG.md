@@ -5,6 +5,14 @@ and versions follow [Semantic Versioning](https://semver.org/) once 1.0 is out.
 
 ## [Unreleased]
 
+### Added
+- The new phone app says when two devices changed the same lines of a note, and lets you read the other version and choose.
+
+### Fixed
+- Sync conflicts: a PDF or a picture can be settled too, and the version you don't choose always goes to the trash.
+- A letter typed right after opening Search while Atlas starts no longer lands in Home's capture box.
+- `[[note#^` lists the note's marked blocks also when typed slowly: the list of headings, open since the `#`, stayed in the way.
+
 ## [0.6.5] - 2026-12-27
 
 ### Added

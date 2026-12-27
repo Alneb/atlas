@@ -14,8 +14,8 @@ path: string,
  */
 original: string, 
 /**
- * The device whose version the copy is: the short form of its Syncthing device ID (the ID's first 7
- * characters, as Syncthing → Actions → Show ID begins).
+ * The device whose version the copy is: the first letters of its name (Atlas's own sync), or of its Syncthing
+ * device ID (as Syncthing → Actions → Show ID begins).
  */
 device: string, 
 /**

@@ -91,7 +91,9 @@ test("[[ finds aliases, previews the note, offers a new note, and lists block id
   await page.keyboard.press("Enter");
   await expect.poll(text).toContain("[[zzq brand new]]");
 
-  await page.keyboard.type(" [[lt-impurity#^");
+  await page.keyboard.type(" [[lt-impurity#");
+  await page.waitForTimeout(400); // the headings answered first, as at a person's pace: `^` asks again
+  await page.keyboard.type("^");
   await expect(list.locator("li").first()).toContainText("^claim1");
   await expect(list.locator("li").first()).toContainText("A key claim");
   await page.waitForTimeout(120);

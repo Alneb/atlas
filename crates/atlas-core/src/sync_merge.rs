@@ -21,8 +21,8 @@ pub struct ConflictCopy {
     pub path: String,
     /// The file it is a copy of.
     pub original: String,
-    /// The device whose version the copy is: the short form of its Syncthing device ID (the ID's first 7
-    /// characters, as Syncthing → Actions → Show ID begins).
+    /// The device whose version the copy is: the first letters of its name (Atlas's own sync), or of its Syncthing
+    /// device ID (as Syncthing → Actions → Show ID begins).
     pub device: String,
     /// When that device's version was set aside, in Syncthing's own clock reading: `2026-10-20T23:15:29`.
     pub made: String,
@@ -272,6 +272,39 @@ pub fn settle(ws: &Workspace, copy: &str) -> crate::Result<Settled> {
             Ok(Settled::Merged)
         }
     }
+}
+
+/// The user's choice on a copy that is left, as `POST /api/sync/conflicts` takes it: any kind of file.
+#[derive(Debug, Clone, serde::Deserialize)]
+pub struct Choice {
+    /// The copy, vault-relative.
+    pub copy: String,
+    /// The copy's version becomes the file; false: the file stays as it is.
+    pub other: bool,
+}
+
+/// Settles a copy as the user chose; the version not chosen goes to `.atlas/trash/`. Answers the file's path.
+pub fn choose(ws: &Workspace, c: &Choice) -> crate::Result<String> {
+    let Some(orig) = original_of(&c.copy) else { return Err(crate::Error::BadRequest(format!("{} is not another version of a file", c.copy))) };
+    let (copy, file) = (ws.resolve(&c.copy)?, ws.resolve(&orig)?);
+    if !copy.is_file() {
+        return Err(crate::Error::NotFound(c.copy.clone()));
+    }
+    if c.other {
+        vault_write::locked(&file, || {
+            if file.exists() {
+                // kept first, then replaced: a stop in between leaves both
+                let kept = ws.root().join(crate::files::trash_slot(ws.root(), &orig)?);
+                if let Some(dir) = kept.parent() {
+                    vault_write::mkdir(dir)?;
+                }
+                vault_write::copy(&file, &kept)?;
+            }
+            vault_write::copy(&copy, &file)
+        })?;
+    }
+    to_trash(ws, &c.copy)?;
+    Ok(orig)
 }
 
 /// Whether `rel` is in a folder of the vault's own files: not another program's hidden folder (`.obsidian/`, Obsidian's
@@ -641,6 +674,35 @@ mod tests {
         assert!(matches!(settle(&ws, copy).unwrap(), Settled::Left(_)));
         assert!(!d.path().join("log.md").exists(), "not brought back");
         assert!(d.path().join(copy).exists());
+    }
+
+    #[test]
+    fn the_choice_takes_any_file_and_trashes_the_version_not_chosen() {
+        let d = tempfile::tempdir().unwrap();
+        let ws = Workspace::open(d.path()).unwrap();
+        let copy = "pics/a.sync-conflict-20261020-231529-H3IIIUW.png";
+        let trashed = || {
+            let mut all: Vec<Vec<u8>> = walkdir::WalkDir::new(d.path().join(".atlas/trash")).into_iter().flatten().filter(|e| e.file_type().is_file()).map(|e| std::fs::read(e.path()).unwrap()).collect();
+            all.sort();
+            all
+        };
+        std::fs::create_dir_all(d.path().join("pics")).unwrap();
+        std::fs::write(d.path().join("pics/a.png"), [1u8, 255]).unwrap();
+        std::fs::write(d.path().join(copy), [2u8, 254]).unwrap();
+        assert_eq!(choose(&ws, &Choice { copy: copy.into(), other: true }).unwrap(), "pics/a.png");
+        assert_eq!(std::fs::read(d.path().join("pics/a.png")).unwrap(), [2, 254]);
+        assert!(!d.path().join(copy).exists());
+        assert_eq!(trashed(), [vec![1u8, 255], vec![2, 254]], "the version not chosen is recoverable");
+        // the file as it is; then a file that is gone comes back as its other version
+        std::fs::write(d.path().join(copy), [3u8]).unwrap();
+        choose(&ws, &Choice { copy: copy.into(), other: false }).unwrap();
+        assert_eq!(std::fs::read(d.path().join("pics/a.png")).unwrap(), [2, 254]);
+        std::fs::remove_file(d.path().join("pics/a.png")).unwrap();
+        std::fs::write(d.path().join(copy), [4u8]).unwrap();
+        choose(&ws, &Choice { copy: copy.into(), other: true }).unwrap();
+        assert_eq!(std::fs::read(d.path().join("pics/a.png")).unwrap(), [4]);
+        assert!(choose(&ws, &Choice { copy: "pics/a.png".into(), other: false }).is_err(), "only a copy");
+        assert!(choose(&ws, &Choice { copy: copy.into(), other: false }).is_err(), "settled already");
     }
 
     #[test]

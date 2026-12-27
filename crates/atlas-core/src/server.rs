@@ -202,6 +202,14 @@ async fn sync_conflicts_get(State(st): S, Query(q): Query<PathQuery>) -> Result<
     }).await?))
 }
 
+/// `POST /api/sync/conflicts {copy, other}`: a copy settled as the user chose (sync_merge.rs `choose`), any kind of file.
+async fn sync_conflicts_post(State(st): S, Json(q): Json<crate::sync_merge::Choice>) -> Result<StatusCode> {
+    let copy = q.copy.clone();
+    let file = with_ws(&st, move |ws| crate::sync_merge::choose(&ws, &q)).await?;
+    st.bus.publish(Event::Fs { paths: vec![file, copy] });
+    Ok(StatusCode::NO_CONTENT)
+}
+
 /// `GET /api/sync/state` (sync_state.rs): this vault's sync state in plain words, or with `?path=` that of another vault
 /// on this device's list (Settings → Vaults & sync shows one line per vault). A path not on the list is refused.
 async fn sync_state_get(State(st): S, Query(q): Query<PathQuery>) -> Result<Json<crate::sync_state::SyncStatus>> {
@@ -3044,7 +3052,7 @@ fn router(state: Arc<AppState>) -> Router {
         .route("/api/fs/upload", post(fs_upload).layer(DefaultBodyLimit::max(1024 * 1024 * 1024)))
         .route("/api/fs/move", post(fs_move))
         .route("/api/fs/trash", post(fs_trash))
-        .route("/api/sync/conflicts", get(sync_conflicts_get))
+        .route("/api/sync/conflicts", get(sync_conflicts_get).post(sync_conflicts_post))
         .route("/api/sync/state", get(sync_state_get))
         .route("/api/schedules", get(schedules_get))
         .route("/api/fs/reveal-outside", post(fs_reveal_outside))

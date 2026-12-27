@@ -1,5 +1,5 @@
 <script lang="ts">
-  // The other device's version of a note that Syncthing kept beside it (`name.sync-conflict-<date>-<time>-<device>.md`)
+  // Another version of a note that a sync kept beside it (`name.sync-conflict-<date>-<time>-<device>.md`)
   // and the core could not merge: both changed the same lines (core sync_merge.rs; DESIGN-mirror-v2.md §4). Said on the
   // note, with the ways out: compare the two line by line and choose per difference, look at it beside this one, keep
   // this one, or take the other.
@@ -42,7 +42,7 @@
 
 {#each copies as copy (copy)}
   <div class="banner banner-warn" role="alert" data-testid="sync-copy">
-    <span>Another device changed the same lines of this note while the two were apart. Its version is kept as <strong>{shownPath(copy)}</strong>.</span>
+    <span>Two devices changed the same lines of this note while apart. This is one version; the other is kept as <strong>{shownPath(copy)}</strong>.</span>
     <span class="banner-actions">
       <button class="btn btn-ghost" onclick={() => void compare(copy)} title="The two versions line by line: choose for each difference">Compare…</button>
       <button class="btn btn-ghost" onclick={() => openPath(copy, undefined, { beside: true })}>Show it beside</button>

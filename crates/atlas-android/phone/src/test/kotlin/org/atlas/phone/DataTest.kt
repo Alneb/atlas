@@ -34,6 +34,16 @@ class DataTest {
         assertEquals(listOf("""POST /api/sync/round {"path":"\/n"}"""), core.sent)
     }
 
+    @Test fun `a note's second version is listed and settled`() {
+        val copy = "n/a.sync-conflict-20261116-101500-LAPTOP.md"
+        val core = Told(mapOf("/api/sync/conflicts?path=n%2Fa.md" to """[{"path":"$copy","original":"n/a.md","device":"LAPTOP","made":"2026-11-16T10:15:00"}]""", "/api/sync/conflicts" to ""))
+        val a = Vault(core).asides("n/a.md").single()
+        assertEquals("LAPTOP" to LocalTime.of(10, 15), a.device to a.made.toLocalTime())
+        Vault(core).settle(a, true)
+        assertEquals(1, core.sent.size)
+        assert("\"other\":true" in core.sent.single() && core.sent.single().startsWith("POST /api/sync/conflicts "))
+    }
+
     @Test fun `events are told in the phone's own time, all-day ones first`() {
         val v = Vault(Told(mapOf("/api/plugins/@calendar/helper" to """{"events":[
             {"summary":"Seminar","start":"2026-11-16T10:00:00-05:00","end":"2026-11-16T11:00:00-05:00","all_day":false,"location":"Room 2","calendar_name":"Work"},

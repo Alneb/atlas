@@ -28,6 +28,8 @@ data class Hits(val files: List<String>, val lines: List<Hit>)
 data class Today(val overdue: List<Task>, val today: List<Task>, val soon: List<Task>, val events: List<Event>, val recent: List<String>, val noCalendar: String?)
 /** The vault's sync in the core's own line; `own`: Atlas carries the files, so it can be asked to do it now. */
 data class Sync(val words: String, val trouble: Boolean, val own: Boolean, val busy: Boolean, val path: String)
+/** Another version of a file, set aside by a sync because both changed the same lines. */
+data class Aside(val path: String, val device: String, val made: LocalDateTime)
 data class Mention(val path: String, val text: String)
 
 fun q(s: String): String = URLEncoder.encode(s, "UTF-8").replace("+", "%20")
@@ -97,6 +99,9 @@ class Vault(private val wire: Wire, private val zone: ZoneId = ZoneId.systemDefa
         .distinctBy { it.path to it.line } // due and planned on two days: one row, its first
 
     fun sync(): Sync = JSONObject(text("/api/sync/state")).let { Sync(it.text("words"), it.text("level") !in setOf("info", "success"), it.text("bytes") == "rounds", it.optBoolean("syncing"), it.text("path")) }
+    fun asides(path: String): List<Aside> = JSONArray(text("/api/sync/conflicts?path=${q(path)}")).objects().map { Aside(it.getString("path"), it.text("device"), LocalDateTime.parse(it.getString("made"))) }
+    /** `other`: that version becomes the file; the one not chosen goes to the vault's trash. */
+    fun settle(a: Aside, other: Boolean) { wire.send("POST", "/api/sync/conflicts", JSONObject().put("copy", a.path).put("other", other).toString()) }
     fun syncNow(s: Sync) { wire.send("POST", "/api/sync/round", JSONObject().put("path", s.path).toString()) }
 
     fun tick(t: Task) { wire.send("POST", "/api/task/tick", JSONObject().put("path", t.path).put("line", t.line).toString()) }

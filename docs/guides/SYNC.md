@@ -8,7 +8,9 @@ and per device.
 - **When**: a round starts when the vault opens, then every minute while a window shows it, every 10 when none does.
   **Sync now** in Settings → Vaults starts one at once. What you save in Atlas reaches the server at once, as before.
 - **Two devices changed one file**: the lines are merged when they differ in different places. Otherwise both versions
-  stay, the second as `name.sync-conflict-…`, listed under Sync conflicts.
+  stay, the second as `name.sync-conflict-…` on the device that wrote it. The note says so there, on the computer and
+  on the phone, and Sync conflicts lists every one, pictures and PDFs too: keep this one, use the other, or (a text, on
+  the computer) put the two together line by line. The version you don't choose goes to `.atlas/trash/`.
 - **Deletions** go to `.atlas/trash/` on every copy. When a round would delete much (a quarter of the files, 250 of
   them, or all a copy has), it does the rest and waits for your answer about those.
 - **Cut off** (no network, a restart): it goes on where it stopped.

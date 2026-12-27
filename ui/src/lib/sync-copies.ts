@@ -1,4 +1,4 @@
-// The ways out of a Syncthing conflict copy the core could not merge (core sync_merge.rs; DESIGN-mirror-v2.md §4),
+// The ways out of a version a sync set aside and the core could not merge (core sync_merge.rs; DESIGN-mirror-v2.md §4),
 // shared by the banner on a note (components/SyncCopies.svelte, the note held by its editor) and the Sync conflicts
 // view (components/views/SyncConflicts.svelte, the note on disk). Which files are copies is the core's one rule
 // (`GET /api/sync/conflicts`), never matched here.
@@ -24,10 +24,13 @@ export const openSyncConflicts = (): void => void open({ kind: "block", src: "ty
 /** The copies left: every one, or `of` one file's; none while the core cannot say. */
 export const leftCopies = (of?: string): Promise<ConflictCopy[]> => api.syncConflicts(of).catch(() => []);
 
+const settled = async (copy: string, other: boolean): Promise<boolean> => {
+  try { await api.settleConflict(copy, other); return true; } catch (e) { toast(`${shownPath(copy)} is not settled`, errText(e), "error"); return false; }
+};
 /** Keep this one: the copy goes to `.atlas/trash/`. */
-export async function keepThis(copy: string): Promise<boolean> {
-  try { await api.trash(copy); return true; } catch (e) { toast(`Could not remove ${shownPath(copy)}`, errText(e), "error"); return false; }
-}
+export const keepThis = (copy: string): Promise<boolean> => settled(copy, false);
+/** Take the other, no editor holding the file: any kind of file, its version until now in the trash. */
+export const takeOtherFile = (copy: string): Promise<boolean> => settled(copy, true);
 
 /** The note's text set to `text` (the other version, or the two composed), then the copy trashed. */
 export async function settleWith(copy: string, text: string, note: NoteSide): Promise<boolean> {
@@ -35,7 +38,7 @@ export async function settleWith(copy: string, text: string, note: NoteSide): Pr
   return keepThis(copy);
 }
 
-/** Take the other: the note's text becomes the copy's. */
+/** Take the other in the editor holding the note: its text becomes the copy's (its undo brings it back). */
 export async function takeOther(copy: string, note: NoteSide): Promise<boolean> {
   const text = await readText(copy);
   if (text === null) { toast(`Could not read ${shownPath(copy)}`, "", "error"); return false; }

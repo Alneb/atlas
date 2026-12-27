@@ -129,10 +129,11 @@ async function placesIn(note: string, after: string, from: number, closing: stri
       const k = blocks.findIndex((c) => c.label === `^${id}`);
       if (k >= 0) blocks[k] = { ...blocks[k], detail: `Figure ${n}. ${blocks[k].detail ?? ""}`.slice(0, 70), type: "figure" };
     }
-    return { from, options: blocks, validFor: /^\^?[\w:-]*$/ };
+    return { from, options: blocks, validFor: /^\^[\w:-]*$/ };
   }
   const heads = noteHeadings(text.split("\n")).map((h) => h.text);
-  return { from, options: heads.map((h) => ({ label: h, type: "heading", apply: h + closing })), validFor: /^[^\]\n]*$/ };
+  // not for a `^`: the block ids are asked for then (kept, this list stood empty in their place unless `#^` came at once)
+  return { from, options: heads.map((h) => ({ label: h, type: "heading", apply: h + closing })), validFor: /^(?!\^)[^\]\n]*$/ };
 }
 
 /** The selected row's note, its first lines (frontmatter left out), beside the list. */

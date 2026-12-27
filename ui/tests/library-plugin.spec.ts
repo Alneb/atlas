@@ -75,8 +75,8 @@ test("an old layout's Library panes become the one Libraries page, the Catalog's
     if (n.data.activeView === "plugin:catalog") n.data.activeView = "libraries";
   };
   asOld(saved.grid.root);
+  await page.close(); // first: it saves its own layout a moment after a change, over the one written here
   await request.put("/api/file", { headers: { "x-atlas": "1" }, data: { path: ".atlas/cache/layout.json", text: JSON.stringify(saved) } });
-  await page.close();
   const fresh = await context.newPage(); // a new window reads the file (a reload keeps its own tabs)
   await fresh.goto("/");
   await fresh.getByText("Finish the GW notes.").waitFor();

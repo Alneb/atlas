@@ -7,7 +7,7 @@ import { mount, unmount } from "svelte";
 import type { DockviewPanelApi, GroupPanelPartInitParameters, IContentRenderer } from "dockview-core";
 import type { PaneKind, PaneSpec, SpecOf } from "./panes";
 import { errText } from "./text";
-import { superOf } from "./keys";
+import { holdKeys } from "./held-keys";
 import { app } from "./state.svelte";
 import { keepScroll, type ScrollKeeper } from "./pane-scroll";
 import { register, startsAsleep, type SleeperHandle } from "./hibernate";
@@ -21,36 +21,6 @@ export type AnyLoader = () => Promise<{ default: Component<PaneProps<PaneKind>> 
 /** The panel `open()` is creating and activating right now (its init runs inside addPanel). */
 let opening: string | null = null;
 export const setOpening = (id: string | null): void => { opening = id; };
-
-/** Swallows plain characters typed until `release`, then types them into the given text box
- *  (dropped if it is not one: better lost than typed into another note). */
-function holdKeys(): { release(into: EventTarget | Element | null): void } {
-  let text = "";
-  // the focus the shortcut was pressed in (Home's capture box): keys typed there now are the new pane's
-  const before = document.activeElement;
-  const grab = (e: KeyboardEvent) => {
-    if (e.key.length !== 1 || e.ctrlKey || superOf(e) || e.altKey) return;
-    // a text field focused since (the palette, opened while the pane loads): the keys are its
-    const a = document.activeElement as HTMLElement | null;
-    if (a && a !== before && (a instanceof HTMLInputElement || a instanceof HTMLTextAreaElement || a.isContentEditable)) return;
-    e.preventDefault();
-    e.stopPropagation();
-    text += e.key;
-  };
-  window.addEventListener("keydown", grab, true);
-  const timer = setTimeout(() => window.removeEventListener("keydown", grab, true), 3000);
-  return {
-    release(box) {
-      clearTimeout(timer);
-      window.removeEventListener("keydown", grab, true);
-      const t = text;
-      text = ""; // once: the first release wins
-      if (!t || !(box instanceof HTMLInputElement || box instanceof HTMLTextAreaElement)) return;
-      box.setRangeText(t, box.selectionStart ?? box.value.length, box.selectionEnd ?? box.value.length, "end");
-      box.dispatchEvent(new Event("input", { bubbles: true }));
-    },
-  };
-}
 
 /** Mounts a Svelte component as a dockview panel body; unmounts it when the panel goes — or while it sleeps. */
 export class SveltePane implements IContentRenderer {

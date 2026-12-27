@@ -5,6 +5,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -211,8 +213,20 @@ fun CalendarScreen(at: LocalDate, today: LocalDate, from: Loaded<List<Day>>, mis
     }
 }
 
+/** A second version of the note: read it, then choose. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun NoteScreen(path: String, from: Loaded<Note>, mentions: List<Mention>, actions: NoteActions, back: () -> Unit, open: (String) -> Unit, retry: () -> Unit) = Column(Modifier.fillMaxSize()) {
+private fun AsideCard(a: Aside, read: () -> Unit, choose: (Boolean) -> Unit) = Column(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceVariant).padding(start = 20.dp, end = 12.dp, top = 12.dp, bottom = 4.dp)) {
+    Text("Two devices changed the same lines of this note. The other version is kept: from ${a.device}, ${dayMonth(a.made.toLocalDate())} at ${a.made.format(DateTimeFormatter.ofPattern("HH:mm"))}.", style = MaterialTheme.typography.bodyMedium)
+    FlowRow {
+        TextButton(read, contentPadding = PaddingValues(end = 16.dp)) { Text("Read the other") }
+        TextButton({ choose(false) }) { Text("Keep this one") }
+        TextButton({ choose(true) }) { Text("Use the other") }
+    }
+}
+
+@Composable
+fun NoteScreen(path: String, from: Loaded<Note>, mentions: List<Mention>, actions: NoteActions, back: () -> Unit, open: (String) -> Unit, retry: () -> Unit, asides: List<Aside> = emptyList(), settle: (Aside, Boolean) -> Unit = { _, _ -> }) = Column(Modifier.fillMaxSize()) {
     val views = remember(from.value) { from.value?.blocks.orEmpty().filterIsInstance<Block.View>().map { it.type } }
     Bar(if ("daily.header" in views) dayTitle(path) else shownName(path), back, path.substringBeforeLast('/', "")) { IconButton(actions.edit) { Icon(Icons.Edit, "Edit") } }
     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
@@ -221,6 +235,7 @@ fun NoteScreen(path: String, from: Loaded<Note>, mentions: List<Mention>, action
         LazyScreen(from, retry) { n ->
             // a note that begins with its own name: the bar has said it
             val body = if ((n.blocks.firstOrNull() as? Block.Heading)?.text == shownName(path)) n.blocks.drop(1) else n.blocks
+            items(asides, key = { it.path }) { AsideCard(it, { open(it.path) }) { other -> settle(it, other) } }
             if (n.properties.isNotEmpty()) item { Column(Modifier.fillMaxWidth().clickable { props = !props }.padding(horizontal = 20.dp, vertical = 10.dp)) {
                 // a paper's or a film's own block says these already
                 if (!props) Text(if ("library.paper" in views || "catalog.item" in views) "Properties" else n.properties.take(3).joinToString(" · ") { (k, v) -> v.joinToString(", ", transform = ::plain).ifEmpty { k } }, maxLines = 1, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)

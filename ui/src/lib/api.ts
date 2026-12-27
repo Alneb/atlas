@@ -433,8 +433,10 @@ export const api = {
     }
     return r;
   },
-  /** The Syncthing conflict copies left for the user (core sync_merge.rs `left_copies`): all, or `of` one file's. */
+  /** The versions a sync set aside, left for the user (core sync_merge.rs `left_copies`): all, or `of` one file's. */
   syncConflicts: (of?: RelPath) => request<import("./gen/ConflictCopy").ConflictCopy[]>("GET", "/api/sync/conflicts", { query: { path: of || undefined } }),
+  /** One settled: `other`, its version becomes the file; else the file stays. The version not chosen goes to the trash. */
+  settleConflict: (copy: RelPath, other: boolean) => request<void>("POST", "/api/sync/conflicts", { body: { copy, other } }),
   trash: async (path: string) => {
     const t = await request<import("./types").Trashed>("POST", "/api/fs/trash", { query: { path } });
     emitPluginEvent({ type: "file:delete", path });

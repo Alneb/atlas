@@ -2,6 +2,7 @@
   // Today's parts — greeting, capture box (Enter sends), focus, today's log, open tasks, activity.
   // The Today pane shows them all; each is also a view type for ```view blocks (the home document,
   // any note), so `parts` picks which. Data comes from the shared, cached today-store.
+  import { holdingKeys } from "../lib/held-keys";
   import { errText, escapeRegExp } from "../lib/text";
   import { listVault } from "../lib/vault";
   import { basename, dirOf, isNote, shownName } from "../lib/paths";
@@ -305,7 +306,7 @@
     let acted = false;
     const act = () => (acted = true);
     const claim = () => { acted = false; requestAnimationFrame(() => {
-      if (touchOnly() || acted) return;
+      if (touchOnly() || acted || holdingKeys()) return;
       const a = document.activeElement;
       if (!a || a === document.body || (a.classList.contains("cm-content") && box?.closest(".cm-editor")?.contains(a))) box?.focus();
     }); };

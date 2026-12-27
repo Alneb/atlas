@@ -19,8 +19,10 @@ export interface Opener {
 }
 
 const TEXTISH = /\.(md|markdown|txt|tsv|csv|tab|dat|json|ya?ml|toml|base|page|svg|tex|bib|py|rs|js|ts|sh|log|ini|cfg|xml|html|css|lua)$/i;
+/** Whether a file is read and compared as text. */
+export const isText = (path: string): boolean => TEXTISH.test(path) || !/\.[^/]+$/.test(path);
 const builtins: Opener[] = [
-  { id: "editor", title: "Text editor", icon: "file-text", accepts: (p) => TEXTISH.test(p) || !/\.[^/]+$/.test(p), spec: (path, line) => (line === undefined ? { kind: "editor", path } : { kind: "editor", path, line }) },
+  { id: "editor", title: "Text editor", icon: "file-text", accepts: isText, spec: (path, line) => (line === undefined ? { kind: "editor", path } : { kind: "editor", path, line }) },
   { id: "table", title: "Table", icon: "table", accepts: (p) => TABLE_RE.test(p) || /\.(dat|txt)$/i.test(p), spec: (path, _line, anchor) => ({ kind: "table", path, view: tableViewIn(anchor) }) },
   { id: "base", title: "Database (Bases)", icon: "table", accepts: (p) => /\.base$/i.test(p), spec: (path) => ({ kind: "base", path }) },
   { id: "page", title: "Page", icon: "today", accepts: (p) => /\.page$/i.test(p), spec: (path) => ({ kind: "page", path }) },

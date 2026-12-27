@@ -110,6 +110,8 @@ class PicturesTest {
     """.trimIndent()
     @Test fun note() = picture("note") { NoteScreen("notes/Green function.md", Loaded(readNote(note)), emptyList(), NoteActions(), {}, {}, {}) }
     @Test fun `note in the dark`() = picture("note-dark", true) { NoteScreen("notes/Green function.md", Loaded(readNote(note)), listOf(Mention("notes/Lattice.md", "See [[Green function]]")), NoteActions(), {}, {}, {}) }
+    @Test fun `a note with a second version`() = picture("note-versions") { NoteScreen("notes/Green function.md", Loaded(readNote(note)), emptyList(), NoteActions(), {}, {}, {},
+        listOf(Aside("notes/Green function.sync-conflict-20261116-101500-LAPTOP.md", "LAPTOP", java.time.LocalDateTime.of(2026, 11, 16, 10, 15)))) }
     @Test fun `the end of a note`() = picture("note-end") { NoteScreen("notes/Green function.md", Loaded(readNote(note.substringAfter("## To check").trim())), listOf(Mention("notes/Lattice.md", "See [[Green function]]")), NoteActions(), {}, {}, {}) }
     private fun shown(path: String, text: String) = @Composable { NoteScreen(path, Loaded(readNote(text)), emptyList(), NoteActions(files = listOf("log/2026-11-13.md", "log/2026-11-17.md", "refs/doe2020/doe2020.pdf")), {}, {}, {}) }
     @Test fun `a day`() = picture("day", content = shown("log/2026-11-16.md", "```view\ntype: daily.header\n```\n\n## Journal\nA quiet day.\n\n## Log\n- Read a paper\n\n```view\ntype: activity\n```\n"))

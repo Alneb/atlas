@@ -22,7 +22,7 @@ test("the other device's version: taken into the note, the copy gone", async ({ 
   await request.put("/api/file", { headers: H, data: { path: COPY, text: "# Apart\n\nwritten on the phone\n" } });
   await openNote(page);
   const banner = page.getByTestId("sync-copy");
-  await expect(banner).toContainText("Another device changed the same lines");
+  await expect(banner).toContainText("Two devices changed the same lines");
   await banner.getByRole("button", { name: "Take the other" }).click();
   await expect(page.locator(".cm-content")).toContainText("written on the phone");
   await expect.poll(() => read(request, NOTE), { timeout: 15_000 }).toBe("# Apart\n\nwritten on the phone\n");

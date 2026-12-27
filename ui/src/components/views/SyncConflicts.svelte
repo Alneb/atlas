@@ -1,14 +1,16 @@
 <script lang="ts">
-  // The `sync-conflicts` block: every Syncthing conflict copy the core could not merge and left for the user (core
+  // The `sync-conflicts` block: every version a sync set aside that the core could not merge and left for the user (core
   // sync_merge.rs `left_copies`, `GET /api/sync/conflicts`), one row each — the note, the device whose version it is,
   // when — with the ways out a note's own banner offers (lib/sync-copies.ts, shared with components/SyncCopies.svelte).
-  // Here no editor holds the note: it is read from disk and written back only if unchanged since.
+  // Here no editor holds the file: the core settles it, whatever its kind; a text can be compared, then is written back
+  // only if unchanged since.
   //   type: sync-conflicts
   import { onMount } from "svelte";
   import { openPath } from "../../lib/nav";
   import { reloadOnChange } from "../../lib/reload-on-change";
   import { dirOf, shownName, shownPath } from "../../lib/paths";
-  import { leftCopies, keepThis, takeOther, bothTexts, settleWith, onDisk, madeLabel } from "../../lib/sync-copies";
+  import { isText } from "../../lib/openers";
+  import { leftCopies, keepThis, takeOtherFile, bothTexts, settleWith, onDisk, madeLabel } from "../../lib/sync-copies";
   import Icon from "../Icon.svelte";
   import SyncCompare from "../SyncCompare.svelte";
   import type { ConflictCopy } from "../../lib/gen/ConflictCopy";
@@ -52,9 +54,9 @@
     {#if copies.length}<span class="n">{copies.length}</span>{/if}
   </header>
   {#if loaded && !copies.length}
-    <p class="empty">No conflict copies left: every version Syncthing set aside has been merged or settled.</p>
+    <p class="empty">No conflict copies left: every version set aside has been merged or settled.</p>
   {:else if copies.length}
-    <p class="why">Two devices changed the same lines of these notes while apart. Each copy is the other device's version, kept beside the note.</p>
+    <p class="why">Two devices changed these files while apart. Each has a second version, kept beside it: choose one, or put the two together.</p>
     <ul>
       {#each copies as c (c.path)}
         <li class="row" class:busy={busy.has(c.path)} data-testid="sync-conflict">
@@ -63,14 +65,14 @@
             {#if dirOf(c.original)}<span class="dir">{dirOf(c.original)}</span>{/if}
           </button>
           <span class="meta">
-            <span class="device" title="The device whose version this is: the start of its Syncthing device ID (Syncthing → Actions → Show ID)">{c.device}</span>
+            <span class="device" title="The device whose version was set aside: its name (Atlas's own sync), or the start of its Syncthing device ID">{c.device}</span>
             <span class="made" title={shownPath(c.path)}>{madeLabel(c.made)}</span>
           </span>
           <span class="acts">
-            <button class="btn btn-ghost" onclick={() => void compare(c)} title="The two versions line by line: choose for each difference">Compare…</button>
+            {#if isText(c.original)}<button class="btn btn-ghost" onclick={() => void compare(c)} title="The two versions line by line: choose for each difference">Compare…</button>{/if}
             <button class="btn btn-ghost" onclick={() => showBeside(c)}>Show beside</button>
             <button class="btn btn-ghost" onclick={() => void act(c, () => keepThis(c.path))} title="The other version goes to the trash">Keep this one</button>
-            <button class="btn primary" onclick={() => void act(c, () => takeOther(c.path, onDisk(c.original)))} title="The note's text becomes the other version's; the copy goes to the trash">Take the other</button>
+            <button class="btn primary" onclick={() => void act(c, () => takeOtherFile(c.path))} title="The other version becomes the file; this one goes to the trash">Take the other</button>
           </span>
         </li>
       {/each}

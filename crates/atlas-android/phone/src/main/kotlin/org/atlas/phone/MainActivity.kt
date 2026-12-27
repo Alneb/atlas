@@ -215,7 +215,8 @@ private fun Open(door: Door, from: ComponentActivity, vault: String, use: (Strin
                     val mentions = loaded(kept, again) { it.mentions(at.of) }.value.orEmpty()
                     val actions = NoteActions(::follow, { line, _ -> change("Not ticked") { live.tick(Task("", at.of, line, null)) } }, { edit(at.of) }, { t -> resolve(t, files)?.let(live::bytes) }, { webPicture(File(context.cacheDir, "covers"), it) }, files,
                         { t -> resolve(t, files)?.let { f -> runCatching { live.base(f, at.of) }.getOrElse { Vault(kept.before).base(f, at.of) } } })
-                    NoteScreen(at.of, note, mentions, actions, { stack.removeAt(stack.lastIndex) }, ::open, retry)
+                    NoteScreen(at.of, note, mentions, actions, { stack.removeAt(stack.lastIndex) }, ::open, retry,
+                        loaded(kept, again) { it.asides(at.of) }.value.orEmpty()) { a, other -> change("Not settled") { live.settle(a, other) } }
                 }
                 Kind.VAULTS -> Vaults(door, from, vault, { stack.removeAt(stack.lastIndex) },
                     // asked again while it is looked at: a round runs, or ends
