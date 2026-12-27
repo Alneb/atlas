@@ -216,8 +216,9 @@ pub fn change(root: &Path, abs: &Path, leases: &Leases<ContentHash>, q: &ChangeB
     check(&q.path)?;
     let folder = Folder::of(root);
     if let (Some(bytes), Some(version)) = (&q.bytes, &q.version) {
-        // the whole file in one request: a part and its change
-        part(root, &PartBody { path: q.path.clone(), holder: q.holder.clone(), version: *version, offset: 0, bytes: bytes.clone() })?;
+        // the whole file in one request, over whatever an earlier one cut off left of it
+        let bytes = B64.decode(bytes).map_err(|e| Error::BadRequest(format!("{}: {e}", q.path)))?;
+        cache::write(&folder.parcel(version), &bytes)?;
     }
     let parcel = q.version.as_ref().map(|v| folder.parcel(v));
     if let (Some(parcel), Some(version)) = (&parcel, &q.version) {

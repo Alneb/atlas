@@ -34,3 +34,19 @@ test("the guide's example adds a task and answers a change", async ({ request, b
     await request.post("/api/fs/trash?path=notes/Watched.md", { headers: H });
   }
 });
+
+test("a link is resolved, a search is of one kind, and a refusal says why in words", async ({ request }) => {
+  const get = async (path: string) => { const r = await request.get(path, { headers: H }); return { status: r.status(), body: await r.json() }; };
+  await request.put("/api/file", { headers: H, data: { path: "notes/Zirconium plan.md", text: "# Plan\nzirconium at dawn\n", only_new: true } });
+  try {
+    await expect.poll(async () => (await get(`/api/resolve?target=${encodeURIComponent("Zirconium plan#Plan|the plan")}&from=notes/x.md`)).body).toEqual({ path: "notes/Zirconium plan.md" });
+    expect((await get("/api/resolve?target=No%20such%20thing")).body).toEqual({ path: null });
+    expect((await get("/api/search?q=zirconium&kind=note&limit=1")).body).toMatchObject({ files: ["notes/Zirconium plan.md"], lines: [{ path: "notes/Zirconium plan.md", line: 2 }] });
+    expect((await get("/api/search?q=zirconium&kind=pdf")).body).toMatchObject({ files: [], lines: [] });
+    const bad = await get("/api/search?q=x&kind=nonsense");
+    expect(bad.status).toBe(400);
+    expect(bad.body.error).toContain("nonsense");
+  } finally {
+    await request.post(`/api/fs/trash?path=${encodeURIComponent("notes/Zirconium plan.md")}`, { headers: H });
+  }
+});
