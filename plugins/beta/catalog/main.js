@@ -640,7 +640,7 @@ function librarySource(atlas, title = null) {
             flags: [...(rating > 0 ? [{ label: outOf(rating) === 5 ? `★ ${rating}` : `★ ${rating}/${outOf(rating)}` }] : []), ...(liked ? [{ label: "♥", tone: "red" }] : [])],
             sub: (k.library?.key ?? []).map((/** @type {string} */ p) => cellText(value(row, vaultName(k, p)))).filter(Boolean).join(" · "),
             rating: rating > 0 ? (rating / outOf(rating)) * 5 : undefined, scale: rating > 0 ? outOf(rating) : 5, stage,
-            traits: TRAITS.flatMap(([p, as]) => names(value(row, vaultName(k, p))).map((name) => ({ as, name }))),
+            traits: TRAITS.flatMap(([p, as]) => names(value(row, vaultName(k, p))).map((/** @type {string} */ name) => ({ as, name }))),
             doneAt: Date.parse(cellText(value(row, vaultName(k, "watched")))) || undefined,
             // a series' own place, written by its reader (Suwayomi)
             lastUsed: read || undefined, place: cellText(value(row, "reading_chapter")) || undefined,

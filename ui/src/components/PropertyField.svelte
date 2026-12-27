@@ -162,7 +162,7 @@
     {/if}
     {#if inner(text).length}
     <div class="inner-links">
-      {#each inner(text) as l (l)}<button type="button" class="inner-link" title={isUrl(l) ? `Open ${l} in the browser` : `Open ${linkTarget(l)}`} onclick={() => follow(l)}>{isUrl(l) ? l.replace(/^https?:\/\/(www\.)?/, "") : linkLabel(l)}</button>{/each}
+      {#each inner(text) as l, i (i)}<button type="button" class="inner-link" title={isUrl(l) ? `Open ${l} in the browser` : `Open ${linkTarget(l)}`} onclick={() => follow(l)}>{isUrl(l) ? l.replace(/^https?:\/\/(www\.)?/, "") : linkLabel(l)}</button>{/each}
     </div>
     {/if}
   </div>

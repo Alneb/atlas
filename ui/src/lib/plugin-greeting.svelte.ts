@@ -1,6 +1,6 @@
 // What plugins add to Today's greeting (`atlas.shell.greetingItem`): short chips under the date — the weather and the
 // place (Weather), the week and the moon, what is due (Home). The greeting draws this list, in `order`.
-import { guard } from "./plugin-log.svelte";
+import { act } from "./plugin-log.svelte";
 export interface GreetingChip { key: string; plugin: string; text: string; icon?: string; title?: string; order: number; run?: () => void | Promise<void> }
 export const greetingChips = $state<GreetingChip[]>([]);
 
@@ -12,7 +12,7 @@ export function addGreetingChip(plugin: string, it: Item): { set(text: string, t
   const remove = () => { const i = greetingChips.findIndex((c) => c.key === key); if (i >= 0) greetingChips.splice(i, 1); };
   remove();
   greetingChips.push({ key, plugin, text: String(it.text), icon: it.icon, title: it.title, order: it.order ?? 50,
-    run: it.run && (() => guard(plugin, `greeting chip “${it.id}”`, () => it.run!(), undefined)) });
+    run: it.run && (() => act(plugin, `greeting chip “${it.id}”`, () => it.run!())) });
   greetingChips.sort((a, b) => a.order - b.order);
   return {
     set: (text, title) => { const c = greetingChips.find((x) => x.key === key); if (c) { c.text = String(text); if (title !== undefined) c.title = title; } },

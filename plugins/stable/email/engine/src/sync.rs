@@ -113,6 +113,10 @@ async fn account_inner(m: &Mail, acc: &Account, only: Option<&[String]>) -> Resu
         m.event("changed", json!({ "account": acc.name }));
     }
     let mut c = m.conn(acc).await?;
+    if let Err(e) = crate::waiting::send(m, &mut c, acc).await {
+        m.rt.spawn(c.logout());
+        return Err(e);
+    }
     let first = m.index.folders(Some(&acc.name)).is_empty();
     let round = {
         let mut r = m.rounds.lock().unwrap();
@@ -351,6 +355,7 @@ pub async fn whole(m: &Mail, id: i64) -> Result<Vec<u8>, String> {
 
 /// One message from its server (and kept, slim).
 async fn fetch(m: &Mail, id: i64) -> Result<Vec<u8>, String> {
+    crate::waiting::settle(m, &[id]).await; // one moved offline has no uid until the server is told
     let msg = m.index.msg(id).ok_or("that message is gone")?;
     let acc = m.account(Some(&msg.account))?;
     let mut c = m.conn(&acc).await?;
@@ -414,6 +419,10 @@ async fn idle_loop(m: Arc<Mail>, name: String) {
         let Ok(acc) = m.account(Some(&name)) else { return };
         let r: Result<(), Fail> = async {
             let mut c = m.sign_in(&acc).await?;
+            if pause > 5 {
+                // back after a failure: what waited is sent and what came meanwhile read now, not at the next round
+                let _ = account(&m, &acc, None).await;
+            }
             let inbox = m.index.role(&acc.name, "inbox").map(|f| f.path).unwrap_or_else(|| "INBOX".into());
             if !c.has("IDLE") {
                 c.logout().await;

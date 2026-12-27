@@ -4,7 +4,7 @@ import { actions, type Action } from "./command-list";
 import { open } from "./nav";
 import { keymap } from "./keymap.svelte";
 import { toast } from "./state.svelte";
-import { guard } from "./plugin-log.svelte";
+import { act } from "./plugin-log.svelte";
 import type { PluginCommand } from "./plugin-api";
 import { pluginOn, pluginSpec, starting, type Plugin } from "./plugin-registry.svelte";
 
@@ -14,7 +14,7 @@ export const ACTION_PREFIX = "plugin.";
 const commandRuns = new Map<string, (arg?: unknown) => unknown>();
 export function addCommand(id: string, c: PluginCommand): () => void {
   const key = `${id}.${c.id}`;
-  const run = (arg?: unknown) => guard(id, `command “${c.id}”`, () => c.run(arg), undefined);
+  const run = (arg?: unknown) => act(id, `command “${c.id}”`, () => c.run(arg));
   const a: Action = { id: `${ACTION_PREFIX}${key}`, title: c.title, keys: c.keys, run: () => run() };
   if (actions.some((x) => x.id === a.id)) {
     toast(`Plugin ${id}`, `It registered the command “${c.id}” twice; the second is ignored.`, "error", 9000);

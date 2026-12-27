@@ -4,7 +4,7 @@
   // or side by side when they start together). Drag on empty space makes an event, drag an event moves it
   // (across days too), drag its lower edge resizes it — 15-minute steps; Esc cancels; a click selects.
   import { onMount } from "svelte";
-  import { addDays, evEnd, evStart, sameDay, startOfDay, timeText, notePath, type Ev, type TaskRow } from "./api";
+  import { addDays, evEnd, evKey, evStart, sameDay, startOfDay, timeText, notePath, type Ev, type TaskRow } from "./api";
   import DayNote from "./DayNote.svelte";
   import { dayColumns, laneBars } from "./layout";
   import type { Cal } from "./store.svelte";
@@ -192,7 +192,7 @@
     <div class="gutter label">all-day</div>
     <div class="lanecols">
       {#each days as _d, i (i)}<div class="lanecell" role="button" tabindex="-1" aria-label="New all-day event" style:grid-column={i + 1} onclick={(ev) => laneClick(ev, i)} onkeydown={() => {}}></div>{/each}
-      {#each bars as b (b.e.calendar + b.e.uid + (b.e.rid ?? "") + b.from)}
+      {#each bars as b (evKey(b.e) + b.from)}
         <button class="bar ev" class:task={!!b.e.task} class:sel={isSel(b.e)} class:clipl={b.clippedStart} class:clipr={b.clippedEnd} class:cancel={b.e.status === "CANCELLED"} style:--c={color(b.e)}
           style:grid-column="{b.from + 1} / {b.to + 2}" style:grid-row={b.row + 1}
           onpointerdown={(ev) => taskDown(ev, b.e)} oncontextmenu={(ev) => onmenu(b.e, ev)}
@@ -211,7 +211,7 @@
       <div class="cols" bind:this={cols} role="grid" tabindex="-1" aria-label="Hours" onpointermove={move} onpointerup={up} onpointercancel={() => (drag = null)}>
         {#each days as d, i (i)}
           <div class="col" class:today={sameDay(d, cal.now)} class:weekend={d.getDay() === 0 || d.getDay() === 6} role="gridcell" tabindex="-1" onpointerdown={(ev) => down(ev, "create")}>
-            {#each placed[i] as p (p.e.calendar + p.e.uid + (p.e.rid ?? ""))}
+            {#each placed[i] as p (evKey(p.e))}
               {@const short = p.bottom - p.top < 40}
               <div class="ev" class:sel={isSel(p.e)} class:short class:over={p.depth > 0} class:ro={!p.e.writable} class:cancel={p.e.status === "CANCELLED"} class:free={p.e.free} class:dayline={!!p.e.day}
                 class:ghosted={drag?.e === p.e && drag.moved}

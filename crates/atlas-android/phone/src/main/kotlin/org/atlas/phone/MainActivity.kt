@@ -1,0 +1,222 @@
+package org.atlas.phone
+
+import android.content.Intent
+import android.net.Uri
+import android.os.Bundle
+import android.widget.Toast
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.compose.LifecycleResumeEffect
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import org.atlas.capture.Door
+import java.io.File
+import java.security.MessageDigest
+import java.time.LocalDate
+import java.time.LocalTime
+
+/** The vault through the app's door; the core is started by the first thing asked. */
+private class DoorWire(private val door: Door, private val vault: String) : Wire {
+    private val up by lazy { door.start(vault) }
+    override fun get(path: String): ByteArray { up; return door.get(vault, path) }
+    override fun send(method: String, path: String, json: String): String { up; return door.send(vault, method, path, json) }
+}
+
+/** The last answers of the vault, kept on the phone: what the app shows at once while the core starts. */
+class Kept(private val dir: File, private val wire: Wire) : Wire {
+    init { dir.mkdirs() }
+    private fun file(what: String) = File(dir, MessageDigest.getInstance("SHA-256").digest(what.toByteArray()).take(16).joinToString("") { "%02x".format(it) })
+    private fun <T : Any> keep(what: String, got: T, bytes: ByteArray): T { runCatching { val f = file(what); val n = File(f.path + ".new"); n.writeBytes(bytes); n.renameTo(f) }; return got }
+    override fun get(path: String) = wire.get(path).let { if (path.startsWith("/api/raw")) it else keep(path, it, it) }
+    override fun send(method: String, path: String, json: String) = wire.send(method, path, json).let { if (path == "/api/view" || path.endsWith("/helper")) keep(path + json, it, it.toByteArray()) else it }
+
+    /** The same questions answered from what is kept only; one never asked before throws. */
+    val before = object : Wire {
+        override fun get(path: String) = file(path).readBytes()
+        override fun send(method: String, path: String, json: String) = String(file(path + json).readBytes())
+    }
+}
+
+/** What a place shows, kept by the back stack: `kind` and what it is of. */
+private data class Place(val kind: Kind, val of: String = "")
+private enum class Kind { TODAY, NOTES, SEARCH, CALENDAR, FOLDER, PROJECT, NOTE, VAULTS }
+private data class Tab(val kind: Kind, val name: String, val icon: ImageVector)
+private val TABS = listOf(Tab(Kind.TODAY, "Today", Icons.Today), Tab(Kind.NOTES, "Notes", Icons.Notes), Tab(Kind.SEARCH, "Search", Icons.Search), Tab(Kind.CALENDAR, "Calendar", Icons.Calendar))
+
+class MainActivity : ComponentActivity() {
+    override fun onCreate(state: Bundle?) {
+        super.onCreate(state)
+        enableEdgeToEdge()
+        val door = Door(this)
+        setContent { AtlasTheme { Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) { App(door, this) } } }
+    }
+}
+
+/** Shown from what was kept, then read afresh; `again` changes to read once more, keeping what is shown. */
+@Composable
+private fun <T> loaded(kept: Kept, again: Any?, read: (Vault) -> T): Loaded<T> {
+    val state by produceState(Loaded<T>(), again) {
+        if (value.value == null) withContext(Dispatchers.IO) { runCatching { read(Vault(kept.before)) }.getOrNull() }?.let { value = Loaded(it) }
+        value = withContext(Dispatchers.IO) { runCatching { read(Vault(kept)) } }.fold({ Loaded(it) }, { Loaded(value.value, it.message ?: it.toString()) })
+    }
+    return state
+}
+
+@Composable
+private fun App(door: Door, from: ComponentActivity) {
+    var vault by remember { mutableStateOf(door.current) }
+    val chosen = vault
+    fun use(v: String) { door.use(v); vault = v }
+    if (chosen == null) Box(Modifier.windowInsetsPadding(WindowInsets.safeDrawing)) { Vaults(door, from, null, null, ::use) }
+    else key(chosen) { Open(door, from, chosen, ::use) }
+}
+
+@Composable
+private fun Vaults(door: Door, from: ComponentActivity, current: String?, back: (() -> Unit)?, use: (String) -> Unit) {
+    var may by remember { mutableStateOf(door.mayReadFolders()) }
+    var found by remember { mutableStateOf<List<Pair<String, String>>?>(null) }
+    LifecycleResumeEffect(Unit) {
+        may = door.mayReadFolders()
+        if (may) door.find { all -> found = all.map { it.name to it.path } }
+        door.current?.let { if (back == null) use(it) } // signed in to a server in another window
+        onPauseOrDispose { }
+    }
+    VaultsScreen(door.all().map { it.name to it.path }, found, current, may, use, { door.askForFolders(from) }, { door.askForServer(from, use) }, back)
+}
+
+@Composable
+private fun Open(door: Door, from: ComponentActivity, vault: String, use: (String) -> Unit) {
+    val context = LocalContext.current
+    val kept = remember { Kept(File(context.cacheDir, "answers/" + vault.hashCode().toUInt().toString(16)), DoorWire(door, vault)) }
+    val live = remember { Vault(kept) }
+    var tab by rememberSaveable { mutableStateOf(Kind.TODAY) }
+    val stack = remember { mutableStateListOf<Place>() }
+    val held = rememberSaveableStateHolder()
+    val work = rememberCoroutineScope()
+    var again by remember { mutableIntStateOf(0) }
+    var today by remember { mutableStateOf(LocalDate.now()) }
+    var files by remember { mutableStateOf<List<String>>(emptyList()) }
+    var words by rememberSaveable { mutableStateOf("") }
+    var day by remember { mutableStateOf(today) }
+
+    // back from the editor or another app: what is shown read again (the editor may still be saving: once more after)
+    LifecycleResumeEffect(Unit) {
+        val now = LocalDate.now()
+        if (now != today) { if (day == today) day = now; today = now }
+        again++
+        val later = work.launch { delay(1500); again++ }
+        onPauseOrDispose { later.cancel() }
+    }
+    LaunchedEffect(again) { withContext(Dispatchers.IO) { runCatching { live.files() }.getOrNull() ?: runCatching { Vault(kept.before).files() }.getOrNull() }?.let { files = it } }
+
+    fun say(what: String) = Toast.makeText(context, what, Toast.LENGTH_LONG).show()
+    fun go(p: Place) { if (stack.lastOrNull() != p) stack.add(p) }
+    fun edit(path: String) = context.startActivity(Intent(context, EditorActivity::class.java).putExtra(EditorActivity.VAULT, vault).putExtra(EditorActivity.PATH, path))
+    fun open(path: String) = when {
+        path.endsWith(".md") -> go(Place(Kind.NOTE, path))
+        door.reads(path) -> door.read(from, path)
+        else -> edit(path)
+    }
+    fun follow(to: String, wiki: Boolean) {
+        if (!wiki) { runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(to))) }.onFailure { say("No app here opens $to") }; return }
+        val path = resolve(to, files)
+        if (path == null) say("No note is called “${shownName(to)}” yet") else open(path)
+    }
+    fun change(what: String, act: () -> Unit) { work.launch { withContext(Dispatchers.IO) { runCatching(act) }.onFailure { say("$what: ${it.message}") }; again++ } }
+    val tick = { t: Task -> change("Not ticked") { live.tick(t) } }
+    val retry = { again++; Unit }
+
+    BackHandler(stack.isNotEmpty() || tab != Kind.TODAY) { if (stack.isNotEmpty()) stack.removeAt(stack.lastIndex) else tab = Kind.TODAY }
+    val at = stack.lastOrNull() ?: Place(tab)
+    Column(Modifier.fillMaxSize()) {
+        Box(Modifier.weight(1f).windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal))) {
+            held.SaveableStateProvider("${stack.size} ${at.kind} ${at.of}") { key(at) { when (at.kind) {
+                Kind.TODAY -> TodayScreen(today, loaded(kept, again to today) { v ->
+                    val events = runCatching { v.events(today, today) }
+                    todayOf(today, LocalTime.now(), v.dated(), events.getOrDefault(emptyList()), v.recent(), events.exceptionOrNull()?.let(::calendarSays))
+                }, door.name(vault), tick, ::open, { work.launch { withContext(Dispatchers.IO) { runCatching { live.log(today) } }.fold(::edit) { say("The log could not be opened: ${it.message}") } } }, { go(Place(Kind.VAULTS)) }, retry)
+                Kind.NOTES -> NotesScreen(loaded(kept, again) { it.projects() }, loaded(kept, again) { it.folder("") }, { go(Place(Kind.PROJECT, it.key)) }, { go(Place(Kind.FOLDER, it)) }, ::open,
+                    { context.startActivity(Intent(context, EditorActivity::class.java).putExtra(EditorActivity.VAULT, vault).putExtra(EditorActivity.COMMAND, "ui.new")) }, retry)
+                Kind.SEARCH -> SearchScreen(words, { words = it }, found(live, words, again), ::open)
+                Kind.CALENDAR -> {
+                    val first = day.minusDays((day.dayOfWeek.value - 1).toLong())
+                    val got = loaded(kept, again to first) { v ->
+                        val events = runCatching { v.events(first, first.plusDays(41)) }
+                        Month(first, days(first, 42, today, events.getOrDefault(emptyList()), v.dated()), events.exceptionOrNull()?.let(::calendarSays))
+                    }
+                    CalendarScreen(day, today, Loaded(got.value?.takeIf { it.first == first }?.days, got.error), got.value?.missing, { day = it }, tick, ::open, retry)
+                }
+                Kind.FOLDER -> FolderScreen(at.of, loaded(kept, again) { it.folder(at.of) }, { stack.removeAt(stack.lastIndex) }, { go(Place(Kind.FOLDER, it)) }, ::open, retry)
+                Kind.PROJECT -> {
+                    val p = loaded(kept, again) { it.projects() }.value?.firstOrNull { it.key == at.of }
+                    if (p != null) ProjectScreen(p, { stack.removeAt(stack.lastIndex) }, { go(Place(Kind.FOLDER, it)) }, ::open) else Quiet("Reading…")
+                }
+                Kind.NOTE -> {
+                    val note = loaded(kept, again) { readNote(it.note(at.of)) }
+                    val mentions = loaded(kept, again) { it.mentions(at.of) }.value.orEmpty()
+                    val actions = NoteActions(::follow, { line, _ -> change("Not ticked") { live.tick(Task("", at.of, line, null)) } }, { edit(at.of) }, { t -> resolve(t, files)?.let(live::bytes) })
+                    NoteScreen(at.of, note, mentions, actions, { stack.removeAt(stack.lastIndex) }, ::open, retry)
+                }
+                Kind.VAULTS -> Vaults(door, from, vault, { stack.removeAt(stack.lastIndex) }) { if (it == vault) stack.clear() else use(it) }
+            } } }
+        }
+        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+        NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
+            for (t in TABS) NavigationBarItem(tab == t.kind, { stack.clear(); tab = t.kind }, { Icon(t.icon, null) }, label = { Text(t.name) })
+        }
+    }
+}
+
+private data class Month(val first: LocalDate, val days: List<Day>, val missing: String?)
+
+/** Why there are no events, in words: a vault without a calendar is not a fault. */
+private fun calendarSays(e: Throwable): String {
+    val why = e.message ?: e.toString()
+    return if (why.contains("provides the role")) "No calendar in this vault: your dated tasks are shown." else "The calendar could not be read: ${why.take(160)}"
+}
+
+/** The hits of what is typed, a moment after the last letter. */
+@Composable
+private fun found(v: Vault, words: String, again: Int): Loaded<Hits> {
+    val state by produceState(Loaded<Hits>(), words, again) {
+        if (words.isBlank()) { value = Loaded(); return@produceState }
+        delay(180)
+        value = withContext(Dispatchers.IO) { runCatching { v.search(words.trim()) } }.fold({ Loaded(it) }, { Loaded(value.value, it.message ?: it.toString()) })
+    }
+    return state
+}

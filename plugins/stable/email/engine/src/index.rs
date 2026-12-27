@@ -198,7 +198,7 @@ impl Index {
         let v: i64 = db.query_row("PRAGMA user_version", [], |r| r.get(0)).map_err(e)?;
         if v != SCHEMA {
             db.execute_batch(
-                "DROP TABLE IF EXISTS bodies; DROP TABLE IF EXISTS fts; DROP TABLE IF EXISTS names; DROP TABLE IF EXISTS msgids; DROP TABLE IF EXISTS messages;
+                "DROP TABLE IF EXISTS waiting; DROP TABLE IF EXISTS bodies; DROP TABLE IF EXISTS fts; DROP TABLE IF EXISTS names; DROP TABLE IF EXISTS msgids; DROP TABLE IF EXISTS messages;
                  DROP TABLE IF EXISTS threads; DROP TABLE IF EXISTS folders; DROP TABLE IF EXISTS contacts; DROP TABLE IF EXISTS prefs;",
             )
             .map_err(e)?;
@@ -233,10 +233,11 @@ impl Index {
             ))
             .map_err(e)?;
         }
+        db.execute_batch(crate::waiting::TABLE).map_err(e)?;
         Ok(Index { db: Mutex::new(db) })
     }
 
-    fn db(&self) -> std::sync::MutexGuard<'_, Connection> {
+    pub(crate) fn db(&self) -> std::sync::MutexGuard<'_, Connection> {
         self.db.lock().unwrap_or_else(|e| e.into_inner())
     }
 

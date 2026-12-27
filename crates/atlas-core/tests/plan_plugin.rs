@@ -18,6 +18,9 @@ fn vault(root: &Path) {
     for f in ["plugin.toml", "helper.js"] {
         std::fs::copy(repo.join(f), plugin.join(f)).unwrap();
     }
+    // the measured budget (0), not one a day; a tool reads the vault's settings, whatever its call says
+    std::fs::create_dir_all(root.join(".atlas/plugin-settings")).unwrap();
+    std::fs::write(root.join(".atlas/plugin-settings/plan.toml"), "digest = false\nmax_per_day = 0\n").unwrap();
     std::fs::create_dir_all(root.join("notes")).unwrap();
     std::fs::write(
         root.join("notes/Thesis.md"),
@@ -62,7 +65,7 @@ async fn nudges_are_planned_recorded_and_done_is_never_nudged() {
     vault(dir.path());
     let handle = atlas_core::serve(dir.path().to_path_buf(), 0).await.unwrap();
     let core = Core { base: format!("http://127.0.0.1:{}", handle.port()), http: reqwest::Client::new() };
-    let clock = |h, m| json!({ "now": at(h, m), "offset": 60, "settings": { "digest": false, "max_per_day": 0 } }); // 0: the measured budget, not one a day
+    let clock = |h, m| json!({ "now": at(h, m), "offset": 60 });
 
     // the core's pieces the plugin reads
     let tasks = core.call(reqwest::Method::GET, "/api/tasks", None).await;

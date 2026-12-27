@@ -109,6 +109,15 @@ cargo run -q -p atlas-android --bin android-res -- "$work/res"
 "$bt/aapt2" compile --dir "$work/res" -o "$work/res.zip"
 key=$tc/atlas-debug.keystore
 [ -f "$key" ] || keytool -genkeypair -keystore "$key" -storepass atlas-debug -keypass atlas-debug -alias atlas -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Atlas debug" >/dev/null 2>&1
+# What the new app (phone/, built by Gradle after this) takes from here: the core, the carried plugins, the icons
+if [ -n "${ATLAS_PHONE_PARTS:-}" ] && [ -d "$work/lib-atlas-arm64-v8a" ]; then
+  mkdir -p "$ATLAS_PHONE_PARTS/assets"
+  cp -r "$work/lib-atlas-arm64-v8a/lib" "$ATLAS_PHONE_PARTS/"
+  cp -r "$work/assets-atlas-arm64-v8a/." "$ATLAS_PHONE_PARTS/assets/"
+  # the icons made here; the resources of android/res are the new app's already
+  mkdir -p "$ATLAS_PHONE_PARTS/res/drawable"
+  for f in "$work"/res/drawable/ic_*.xml; do [ -e "$repo/crates/atlas-android/android/res/drawable/$(basename "$f")" ] || cp "$f" "$ATLAS_PHONE_PARTS/res/drawable/"; done
+fi
 # One APK per ABI: the phone's arm64 one is <name>.apk, the emulator's
 # x86_64 one <name>-x86_64.apk — neither carries the other's libraries.
 for app in $apps; do

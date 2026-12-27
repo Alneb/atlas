@@ -17,7 +17,7 @@
     <span class="title">{monthName(budget.month)}{#if pace < 1}<span class="faint"> · {Math.round(pace * 100)} % through</span>{/if}</span>
     <span class="total">{money(spent, cur, { whole: true })} <span class="faint">of {money(total, cur, { whole: true })}</span></span>
   </div>
-  {#each lines as l (l.account)}
+  {#each lines as l, i (i)}
     {@const g = goal(l)}
     {@const s = num(l.spent)}
     {@const over = s > g * 1.05 && s - g > 1}

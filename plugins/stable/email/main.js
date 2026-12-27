@@ -481,59 +481,59 @@ function Z(t, n) {
 	var k = Ae(), M = P(k), F = g(M, !0), I = A(M, 2), L = P(I), ie = A(L);
 	S(I);
 	var ae = A(I, 2);
-	B(ae, 17, () => c(h), e, (e, t, a) => {
-		var s = Y();
-		let l;
-		var f = P(s), m = P(f);
-		let h;
-		var y = g(m, !0), ee = A(m, 2), E = g(ee, !0), D = A(ee, 2), k = g(D, !0);
-		S(f);
-		var j = A(f, 2), M = (e) => {
-			var r = J(), a = P(r), o = (e) => {
-				var n = W(), r = g(n);
-				x(() => u(r, `to ${c(t).to ?? ""}${c(t).cc ? ` · cc ${c(t).cc}` : ""}`)), i(e, n);
+	B(ae, 17, () => c(h), e, (t, a, s) => {
+		var l = Y();
+		let f;
+		var m = P(l), h = P(m);
+		let y;
+		var ee = g(h, !0), E = A(h, 2), D = g(E, !0), k = A(E, 2), j = g(k, !0);
+		S(m);
+		var M = A(m, 2), F = (t) => {
+			var r = J(), o = P(r), s = (e) => {
+				var t = W(), n = g(t);
+				x(() => u(n, `to ${c(a).to ?? ""}${c(a).cc ? ` · cc ${c(a).cc}` : ""}`)), i(e, t);
 			};
-			d(a, (e) => {
-				c(t).to && e(o);
+			d(o, (e) => {
+				c(a).to && e(s);
 			});
-			var s = A(a, 2), l = (e) => {
+			var l = A(o, 2), f = (e) => {
 				N(e, {
 					get html() {
-						return c(t).html;
+						return c(a).html;
 					},
 					get atlas() {
 						return n.atlas;
 					}
 				});
-			}, f = (e) => {
-				var n = ke(), r = g(n, !0);
-				x(() => u(r, c(t).text)), i(e, n);
+			}, m = (e) => {
+				var t = ke(), n = g(t, !0);
+				x(() => u(n, c(a).text)), i(e, t);
 			};
-			d(s, (e) => {
-				c(t).html ? e(l) : e(f, -1);
+			d(l, (e) => {
+				c(a).html ? e(f) : e(m, -1);
 			});
-			var m = A(s, 2), h = (e) => {
+			var h = A(l, 2), _ = (t) => {
 				var r = K();
-				B(r, 20, () => c(t).files, (e) => e, (e, t) => {
-					var r = G(), a = P(r);
-					z(a, {
+				B(r, 21, () => c(a).files, e, (e, t, r, a) => {
+					var o = G(), s = P(o);
+					z(s, {
 						name: "attach",
 						size: 13
 					});
-					var o = A(a, 1, !0);
-					S(r), x((e) => u(o, e), [() => t.split("/").at(-1)]), p("click", r, () => n.atlas.open(t, void 0, { beside: !0 })), i(e, r);
-				}), S(r), i(e, r);
+					var l = A(s, 1, !0);
+					S(o), x((e) => u(l, e), [() => c(t).split("/").at(-1)]), p("click", o, () => n.atlas.open(c(t), void 0, { beside: !0 })), i(e, o);
+				}), S(r), i(t, r);
 			};
-			d(m, (e) => {
-				c(t).files.length && e(h);
+			d(h, (e) => {
+				c(a).files.length && e(_);
 			});
-			var _ = A(m, 2), v = (e) => {
-				var n = q(), r = P(n), a = P(r);
-				z(a, {
+			var v = A(h, 2), y = (e) => {
+				var t = q(), n = P(t), r = P(n);
+				z(r, {
 					name: "reply",
 					size: 14
-				}), C(), S(r);
-				var o = A(r, 2), s = P(o);
+				}), C(), S(n);
+				var o = A(n, 2), s = P(o);
 				z(s, {
 					name: "replyall",
 					size: 14
@@ -542,26 +542,26 @@ function Z(t, n) {
 				z(u, {
 					name: "forward",
 					size: 14
-				}), C(), S(l), S(n), p("click", r, () => O("reply", c(t))), p("click", o, () => O("all", c(t))), p("click", l, () => O("forward", c(t))), i(e, n);
+				}), C(), S(l), S(t), p("click", n, () => O("reply", c(a))), p("click", o, () => O("all", c(a))), p("click", l, () => O("forward", c(a))), i(e, t);
 			};
-			d(_, (e) => {
-				c(t).message_id && e(v);
-			}), S(r), i(e, r);
-		}, F = R(() => c(b).includes(a));
-		d(j, (e) => {
-			c(F) && e(M);
-		}), S(s), x((e, n, i, a, d) => {
-			l = o(s, 1, "msg svelte-cekzj3", null, l, { unread: !c(t).seen }), T(f, "aria-expanded", e), h = r(m, "", h, { "--h": n }), u(y, i), u(E, a), u(k, d);
+			d(v, (e) => {
+				c(a).message_id && e(y);
+			}), S(r), i(t, r);
+		}, I = R(() => c(b).includes(s));
+		d(M, (e) => {
+			c(I) && e(F);
+		}), S(l), x((e, t, n, i, s) => {
+			f = o(l, 1, "msg svelte-cekzj3", null, f, { unread: !c(a).seen }), T(m, "aria-expanded", e), y = r(h, "", y, { "--h": t }), u(ee, n), u(D, i), u(j, s);
 		}, [
-			() => c(b).includes(a),
-			() => ne(c(t).from),
+			() => c(b).includes(s),
+			() => ne(c(a).from),
 			() => te({
-				name: w(c(t).from),
-				addr: c(t).from
+				name: w(c(a).from),
+				addr: c(a).from
 			}),
-			() => w(c(t).from),
-			() => re(c(t).date)
-		]), p("click", f, () => v(_, c(b).includes(a) ? c(b).filter((e) => e !== a) : [...c(b), a], !0)), i(e, s);
+			() => w(c(a).from),
+			() => re(c(a).date)
+		]), p("click", m, () => v(_, c(b).includes(s) ? c(b).filter((e) => e !== s) : [...c(b), s], !0)), i(t, l);
 	}), S(k), x(() => {
 		u(F, c(ee) || "(no subject)"), u(L, `${n.note.props.account ?? "" ?? ""}${n.note.props.folder ? ` · ${n.note.props.folder}` : ""} · ${c(h).length ?? ""} message${c(h).length === 1 ? "" : "s"} `);
 	}), p("click", ie, () => n.note.showNote()), i(t, k), j();

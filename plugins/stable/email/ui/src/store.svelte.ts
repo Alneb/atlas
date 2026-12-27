@@ -3,6 +3,7 @@
 // changes at once, the engine is asked behind), each one with an Undo and a rollback with the reason when it fails.
 import { Steps } from "../../../../../ui/src/lib/pane-nav";
 import { askYes, call, setting, snoozeTimes, type Account, type Draft, type Folder, type Moved, type PluginApi, type Row, type Thread } from "./api";
+import { BEAT, forget, keep, left, newId } from "./kept";
 
 export type ViewName = "inbox" | "unimportant" | "starred" | "snoozed" | "drafts" | "sent" | "scheduled" | "attachments" | "folder" | "all";
 export interface View { name: ViewName; account: string | null; folder: string | null; label: string }
@@ -12,7 +13,9 @@ export type Quick = "" | "unread" | "starred" | "attachments" | "mentions";
 export type Kind = "" | "person" | "newsletter" | "notification";
 /** What a message offers: a way back, or what follows from it. `ms`: how long it stands. */
 export interface Said { undo?: () => Promise<void>; action?: { label: string; run: () => void }; ms?: number }
-export interface Composer { key: number; draft: Draft; inline: boolean; saving: boolean; savedAt: number | null; sending: boolean; error: string; dirty: boolean }
+export interface Composer { key: number; draft: Draft; inline: boolean; saving: boolean; savedAt: number | null; sending: boolean; error: string; dirty: boolean;
+  /** its entry among the mails kept on this device (kept.ts) */
+  kept: string }
 
 const PAGE = 100;
 
@@ -91,6 +94,7 @@ export class Mail {
       this.accounts = a.accounts;
       this.own = a.own;
     } catch (e) { this.error = (e as Error).message; }
+    this.takeUp();
     await Promise.all([this.loadFolders(), this.load()]);
     this.loadCounts();
   }
@@ -531,10 +535,10 @@ export class Mail {
     const account = d.account ?? this.view.account ?? this.accounts.find((a) => a.main)?.name ?? this.accounts[0]?.name ?? "";
     const draft: Draft = { account, from: "", to: "", cc: "", bcc: "", subject: "", body: "", reply_to: null, forward: null, files: [], draft: null, send_at: null, ...d };
     // one inline reply per conversation: a second r goes to the one there
-    if (inline) this.composers = this.composers.filter((c) => !c.inline);
-    const c: Composer = { key: this.seq++, draft, inline, saving: false, savedAt: null, sending: false, error: "", dirty: false };
+    if (inline) for (const c of this.composers.filter((c) => c.inline)) void this.putAway(c);
+    const c: Composer = { key: this.seq++, draft, inline, saving: false, savedAt: null, sending: false, error: "", dirty: false, kept: newId() };
     this.composers = [...this.composers, c];
-    return c;
+    return this.composers.at(-1)!; // the reactive one
   }
 
   /** A meeting about the open conversation: the Calendar's new-event dialog with its subject and everyone in it but
@@ -574,7 +578,82 @@ export class Mail {
   }
 
   closeComposer(key: number) { this.composers = this.composers.filter((c) => c.key !== key); }
+
+  /** The saves on their way, by composer: Send waits for one, so the draft it makes is the one Send takes out of Drafts. */
+  private saves = new Map<number, Promise<void>>();
+
+  /** The composer's mail saved in the server's Drafts, when it changed since. */
+  saveDraft(c: Composer): Promise<void> {
+    const on = this.saves.get(c.key);
+    if (on) return on;
+    const p = this.saveNow(c).finally(() => this.saves.delete(c.key));
+    this.saves.set(c.key, p);
+    return p;
+  }
+  private async saveNow(c: Composer) {
+    if (!c.dirty || c.sending || !written(c.draft)) return;
+    c.saving = true;
+    c.dirty = false; // what is typed meanwhile makes it dirty again
+    try {
+      const r = await this.call<{ id: number | null }>("save_draft", { ...c.draft });
+      c.draft.draft = r.id;
+      c.savedAt = Date.now();
+      c.error = "";
+      if (!c.dirty && !c.sending) this.letGo(c.kept);
+    } catch (e) {
+      c.dirty = true;
+      c.error = `Not saved in Drafts yet: ${(e as Error).message}. It is kept on this device.`;
+    } finally { c.saving = false; }
+  }
+
+  /** Mails written here that the server does not have yet, by their entry in kept.ts. */
+  private writing = new Map<string, Composer>();
+  private keeping: ReturnType<typeof setTimeout> | undefined;
+  private beat: ReturnType<typeof setInterval> | undefined;
+
+  /** The composer changed: kept on this device, whatever the server says later. */
+  touched(c: Composer) {
+    c.dirty = true;
+    if (!written(c.draft)) return;
+    this.writing.set(c.kept, c);
+    clearTimeout(this.keeping);
+    this.keeping = setTimeout(() => this.keepAll(), 300);
+    // an entry written again says it is still in hand, so another window does not take it up
+    this.beat ??= setInterval(() => this.keepAll(), BEAT);
+  }
+  private keepAll(at = Date.now()) { for (const c of this.writing.values()) keep(c.kept, c.draft, at); }
+  /** The server has it, or it was thrown away. */
+  letGo(kept: string) { this.writing.delete(kept); forget(kept); }
+
+  /** Close, the mail staying in Drafts. The window goes at once; it comes back, saying why, when it could not be saved. */
+  async putAway(c: Composer) {
+    this.closeComposer(c.key);
+    await this.saves.get(c.key); // one that began before the last words
+    await this.saveDraft(c);
+    if (!c.dirty || !written(c.draft)) return;
+    c.inline = false;
+    this.composers = [...this.composers, c];
+  }
+
+  /** Mails a window left when it closed, crashed or had no network: open again. */
+  private takeUp() {
+    for (const k of left()) {
+      const c = this.compose(k.draft);
+      c.error = "Atlas closed before this mail was saved. If you had pressed Send, look in Sent first.";
+      this.touched(c);
+    }
+  }
+  /** The pane or its window goes: what is still being written may be taken up at once; a mail on its way out may not. */
+  leaving() {
+    clearInterval(this.beat);
+    this.beat = undefined;
+    this.keepAll();
+    for (const c of this.writing.values()) if (!c.sending) keep(c.kept, c.draft, 0);
+  }
 }
+
+/** Something worth keeping was written. */
+const written = (d: Draft) => !!(d.body.trim() || d.subject.trim() || d.to.trim());
 
 /** A note linked with the open conversation: `to` when its note links there, else it links to the mail. */
 export type Linked = { source: string; line: number; context: string; to: boolean; kind: "note" | "event" | "mail" };

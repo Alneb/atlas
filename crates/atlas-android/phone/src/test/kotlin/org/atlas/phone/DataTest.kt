@@ -1,0 +1,60 @@
+package org.atlas.phone
+
+import org.junit.Assert.assertEquals
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import java.io.File
+import java.time.LocalDate
+import java.time.LocalTime
+import java.time.ZoneId
+
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [35], application = android.app.Application::class)
+class DataTest {
+    /** A core that answers what it is told to. */
+    private class Told(val answers: Map<String, String>) : Wire {
+        val sent = mutableListOf<String>()
+        override fun get(path: String) = (answers[path] ?: error("no answer for $path")).toByteArray()
+        override fun send(method: String, path: String, json: String): String { sent.add("$method $path $json"); return answers[path] ?: error("no answer for $path") }
+    }
+
+    @Test fun `the core's rows become tasks, one per line of a note`() {
+        val row = """{"path":"a.md","line":3,"title":"Call","date":"2026-11-16","done":false,"props":{"from":"task"}}"""
+        val v = Vault(Told(mapOf("/api/view" to """{"rows":[$row,$row,{"path":"","title":"A talk","date":"2026-11-16","props":{"from":"event"}}]}""")))
+        assertEquals(listOf(Task("Call", "a.md", 3, LocalDate.of(2026, 11, 16))), v.dated())
+    }
+
+    @Test fun `events are told in the phone's own time, all-day ones first`() {
+        val v = Vault(Told(mapOf("/api/plugins/@calendar/helper" to """{"events":[
+            {"summary":"Seminar","start":"2026-11-16T10:00:00-05:00","end":"2026-11-16T11:00:00-05:00","all_day":false,"location":"Room 2","calendar_name":"Work"},
+            {"summary":"Gone","start":"2026-11-16T10:00:00-05:00","end":"2026-11-16T11:00:00-05:00","status":"CANCELLED"},
+            {"summary":"Holiday","start":"2026-11-16","end":"2026-11-17","all_day":true}]}""")), ZoneId.of("Europe/Madrid"))
+        val e = v.events(LocalDate.of(2026, 11, 16), LocalDate.of(2026, 11, 16))
+        assertEquals(listOf("Holiday", "Seminar"), e.map { it.title })
+        assertEquals(LocalTime.of(16, 0), e[1].start.toLocalTime())
+        assertEquals(true to false, on(e[0], LocalDate.of(2026, 11, 16)) to on(e[0], LocalDate.of(2026, 11, 17)))
+    }
+
+    @Test fun `projects gather their notes, runs and papers`() {
+        val p = groupProjects(listOf(
+            Props("p/Sub-bath diagrams.md", "Sub-bath diagrams", "project", "", "", ""),
+            Props("n/a.md", "A", "note", "[[Sub-bath diagrams]]", "", "2026-11-01"),
+            Props("r/1.md", "Run 1", "run", "Sub-bath diagrams", "done", "2026-11-03"),
+            Props("r/2.md", "Run 2", "run", "Sub-bath diagrams", "running", "2026-11-02"),
+            Props("refs/x.md", "Paper", "", "Other, [[p/Sub-bath diagrams|that]]", "", ""),
+        ), listOf("projects/subbath-diagrams/main.py"))
+        assertEquals(listOf("Sub-bath diagrams", "Other"), p.map { it.title })
+        assertEquals(listOf("Run 2", "Run 1"), p[0].runs.map { it.title })
+        assertEquals("projects/subbath-diagrams", p[0].folder)
+        assertEquals(listOf("Paper"), p[0].papers.map { it.title })
+    }
+
+    @Test fun `what was answered is there before the core is`() {
+        val dir = File.createTempFile("kept", "").let { it.delete(); it }
+        Vault(Kept(dir, Told(mapOf("/api/recent" to """["a.md"]""")))).recent()
+        assertEquals(listOf("a.md"), Vault(Kept(dir, Told(emptyMap())).before).recent())
+        dir.deleteRecursively()
+    }
+}

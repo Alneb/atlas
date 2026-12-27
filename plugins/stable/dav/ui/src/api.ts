@@ -24,6 +24,10 @@ export interface Ev {
   /** a timed line of a day's note (`- 10:00–11:00 Seminar`), of the Daily notes layer: opens the note at its line */
   day?: { path: string; line: number };
 }
+/** What tells one shown event from another: a calendar may hold the same meeting twice, or occurrences with no id. */
+export const evKey = (e: Ev) => `${e.calendar}|${e.uid}|${e.rid ?? ""}|${e.start}`;
+/** Each event once: a list with the same key twice cannot be drawn. */
+export const distinct = (evs: Ev[]): Ev[] => [...new Map(evs.map((e) => [evKey(e), e])).values()];
 /** A deadline as the core's `from: deadlines` view gives it (a task with its line, or a note with `due:`). */
 export interface TaskRow { path: string; line: number | null; title: string; date: string; done: boolean | null; props: Record<string, string> }
 /** A link of an event's note, resolved by the engine (event_note.rs `Linked`). */

@@ -10,7 +10,7 @@
   import { hueColor, localAccount, type Account, type Source } from "./api";
 
   type Secrets = { set(name: string, value: string): Promise<void>; has(name: string): Promise<boolean> };
-  let { ctx, secrets }: { ctx: SettingsSectionContext; secrets?: Secrets } = $props();
+  let { ctx, secrets, ask }: { ctx: SettingsSectionContext; secrets?: Secrets; ask: (question: string, opts: { ok: string; hint: string; danger: boolean }) => Promise<boolean> } = $props();
   const PALETTE = ["#3b82f6", "#0ea5e9", "#14b8a6", "#22c55e", "#eab308", "#f97316", "#ef4444", "#ec4899", "#a855f7", "#64748b"];
   type Card = Record<string, unknown> & { name?: string; server?: string; url?: string; user?: string; folder?: string; color?: string; refresh?: number };
   type Kind = "local" | "google" | "exchange" | "caldav" | "subscribe";
@@ -181,7 +181,8 @@
   });
   const remove = (p: Place) => run(async () => {
     const what = p.kind === "local" ? "Its .ics files stay in the vault." : "Nothing on the server is touched.";
-    if (!confirm(`Remove “${p.card.name}” from Atlas? ${what}`)) return "";
+    // the app's own question: the desktop window has no `confirm()` (it answers a promise, which reads as yes)
+    if (!(await ask(`Remove “${p.card.name}” from Atlas?`, { ok: "Remove", hint: what, danger: true }))) return "";
     if (p.sub) await ctx.save({ subscriptions: subs().filter((c) => c.name !== p.card.name) });
     else await ctx.save({ accounts: cards().filter((c) => c.name !== p.card.name) });
     return `“${p.card.name}” removed.`;

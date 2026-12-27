@@ -3,7 +3,7 @@
   // phone's native agenda shows the same), or the coming 60 days with only the days that have something; also the
   // search's results (each event once, at its next occurrence). The one view beside the day at phone width. A task of
   // the Tasks & deadlines layer has a box that ticks it through the core (Cal.tick).
-  import { addDays, evEnd, evStart, notePath, sameDay, SPANS, startOfDay, timeText, type Ev } from "./api";
+  import { addDays, evEnd, evKey, evStart, notePath, sameDay, SPANS, startOfDay, timeText, type Ev } from "./api";
   import { onDay } from "./layout";
   import type { Cal } from "./store.svelte";
   import Icon from "./Icon.svelte";
@@ -57,7 +57,7 @@
       </button>
       <ul>
         {#if !g.evs.length}<li class="free">Nothing planned</li>{/if}
-        {#each g.evs as e (e.calendar + e.uid + (e.rid ?? ""))}
+        {#each g.evs as e (evKey(e))}
           <li class:task={!!e.task}>
             {#if e.task && cal.canTick && e.task.line != null}
               {@const t = e.task}

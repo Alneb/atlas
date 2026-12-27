@@ -35,7 +35,7 @@
     {#each days as d (iso(d))}
       <div class="day" class:out={d.getMonth() !== month.getMonth()} class:today={iso(d) === today}>
         <span class="n">{d.getDate()}</span>
-        {#each byDay.get(iso(d)) ?? [] as r (`${r.path}:${r.line}:${r.title}`)}
+        {#each byDay.get(iso(d)) ?? [] as r, i (`${r.path}:${r.line}:${r.title}:${i}`)}
           <div class="item" class:done={r.done}>
             {#if r.done === false}<input type="checkbox" aria-label="Done: {r.title}" onchange={() => ontick(r)} />{/if}
             <button data-path={r.path} data-line={r.line} onclick={() => r.path && openPath(r.path, r.line ?? undefined)} title="{r.title} — {r.path}">{r.title}</button>

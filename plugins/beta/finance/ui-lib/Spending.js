@@ -2453,7 +2453,7 @@ function na(e, t) {
 	var h = R(d, 2), g = I(h), _ = L(R(g));
 	D(h), D(u);
 	var v = R(u, 2);
-	Rr(v, 17, () => Y(i), (e) => e.account, (e, n) => {
+	Rr(v, 17, () => Y(i), Pr, (e, n) => {
 		let i = /* @__PURE__ */ A(() => r(Y(n))), o = /* @__PURE__ */ A(() => Ai(Y(n).spent)), s = /* @__PURE__ */ A(() => Y(o) > Y(i) * 1.05 && Y(o) - Y(i) > 1);
 		var l = Zi(), u = I(l), d = I(u, !0), f = R(d), p = (e) => {
 			Q(e, Ji());

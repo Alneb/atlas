@@ -34,6 +34,8 @@ pub struct Mail {
     pool: Mutex<HashMap<String, Vec<(Imap, Instant)>>>,
     /// accounts being synced now (a second sync of one waits for nothing: it is skipped)
     syncing: Mutex<HashSet<String>>,
+    /// one sender at a time of what waited for a server (waiting.rs)
+    pub settling: tokio::sync::Mutex<()>,
     /// accounts whose IDLE / polling loop runs
     pub watching: Mutex<HashSet<String>>,
     /// how many syncs each account has had (every tenth also checks every flag)
@@ -59,6 +61,7 @@ impl Mail {
             params: Mutex::new(json!({})),
             pool: Mutex::new(HashMap::new()),
             syncing: Mutex::new(HashSet::new()),
+            settling: tokio::sync::Mutex::new(()),
             watching: Mutex::new(HashSet::new()),
             rounds: Mutex::new(HashMap::new()),
             statuses: Mutex::new(HashMap::new()),

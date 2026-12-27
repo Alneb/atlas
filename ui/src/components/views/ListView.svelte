@@ -8,7 +8,7 @@
 
 {#if !rows.length}<p class="empty">Nothing here yet.</p>{/if}
 <ul class="list" class:table>
-  {#each rows as r (`${r.path}:${r.line ?? ""}:${r.title}`)}
+  {#each rows as r, i (`${r.path}:${r.line ?? ""}:${r.title}:${i}`)}
     <li class:done={r.done}>
       {#if r.done !== null}<input type="checkbox" class="atlas-check" checked={r.done} disabled={r.done} aria-label="Done: {r.title}" onchange={() => ontick(r)} />{/if}
       <button class="title" data-path={r.path} data-line={r.line} onclick={() => r.path && openPath(r.path, r.line ?? undefined)} title={r.path ?? ""}>{r.title}</button>

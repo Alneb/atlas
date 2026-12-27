@@ -47,7 +47,11 @@
 
   const groups = $derived.by(() => {
     const m = new Map<string, Backlink[]>();
-    for (const l of links) m.set(l.source, [...(m.get(l.source) ?? []), l]);
+    // a line that links here twice is one line to show
+    for (const l of links) {
+      const of = m.get(l.source) ?? [];
+      if (!of.some((x) => x.line === l.line && x.context === l.context)) m.set(l.source, [...of, l]);
+    }
     return [...m];
   });
   /** Typed links: the notes that name this one as the value of a property (`up: "[[This]]"`). */
@@ -103,7 +107,7 @@
         {/each}
         {#if unlinked.length}
           <h4 class="sub">Unlinked mentions <span class="n soft">{unlinked.length}</span> <span class="hint">— the name appears, but not as a link</span></h4>
-          {#each unlinked as u (u.source + ":" + u.line)}
+          {#each unlinked as u, i (`${u.source}:${u.line}:${i}`)}
             <div class="urow">
               <button class="ctx" onclick={() => openPath(u.source, u.line)} title="{u.source}:{u.line}"><span class="usrc">{shownName(u.source)}</span> {u.context}</button>
               <button class="linkbtn" onclick={() => link(u)} title="Turn this mention into [[{stem(path)}]]">Link</button>

@@ -2,7 +2,7 @@
   // The Home card (` ```view ` / `type: dav.upcoming`): today, tomorrow and the rest of the week as a compact agenda,
   // in local time, from the engine's cache; a click opens that day in the Calendar pane, an event from a note the note.
   import { onMount } from "svelte";
-  import { addDays, call, evStart, notePath, sameDay, startOfDay, timeText, hourCycle, ymd, type Ev, type PluginApi } from "./api";
+  import { addDays, call, distinct, evKey, evStart, notePath, sameDay, startOfDay, timeText, hourCycle, ymd, type Ev, type PluginApi } from "./api";
   import { onDay } from "./layout";
 
   let { atlas, options, onopen }: { atlas: PluginApi; options: Record<string, unknown>; onopen: (date: string) => void } = $props();
@@ -17,7 +17,7 @@
   async function load() {
     try {
       const r = await call<{ events: Ev[] }>(atlas, "range", { from: ymd(today), to: ymd(addDays(today, days - 1)), notes: atlas.plugin.settings.show_notes !== false }, 30);
-      events = r.events;
+      events = distinct(r.events);
       error = "";
     } catch (e) { error = (e as Error).message; }
     loaded = true;
@@ -48,7 +48,7 @@
       <section>
         <button class="day" onclick={() => open(null, g.d)}>{label(g.d)}</button>
         {#if !g.evs.length}<div class="atlas-empty">Nothing.</div>{/if}
-        {#each g.evs.slice(0, 6) as e (e.calendar + e.uid + (e.rid ?? ""))}
+        {#each g.evs.slice(0, 6) as e (evKey(e))}
           <button class="ev" style:--c={e.color ?? "var(--accent)"} onclick={() => open(e, g.d)} title={e.calendar_name}>
             <span class="bar" aria-hidden="true"></span>
             <span class="t">{e.all_day ? "all day" : timeText(evStart(e), h12)}</span>

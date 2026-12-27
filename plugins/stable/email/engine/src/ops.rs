@@ -1,10 +1,11 @@
 //! What the pane does to mail (DESIGN-mail-ui §5): read / unread, star, labels, move, archive, delete, spam, snooze.
 //! Optimistic: the index changes first (the list answers at once), then the server; a server that refuses puts the
-//! index back and says why. Every move answers what Undo needs: where each message was, and where it is now.
+//! index back and says why. A server that cannot be reached is told later (waiting.rs). Every move answers what Undo needs: where each message was, and where it is now.
 
 use crate::account::Account;
 use crate::index::Msg;
 use crate::mail::Mail;
+use crate::trouble::{Fail, Trouble};
 use serde::Serialize;
 use std::collections::BTreeMap;
 
@@ -39,11 +40,15 @@ pub fn expand_threads(m: &Mail, ids: &[i64]) -> Vec<i64> {
 
 /// Sets or clears a flag (\Seen, \Flagged, a keyword) on messages.
 pub async fn flag(m: &Mail, ids: &[i64], flag: &str, on: bool) -> Result<(), String> {
+    let away = crate::waiting::settle(m, ids).await;
     let before: Vec<(i64, bool)> = ids.iter().filter_map(|id| m.index.msg(*id)).map(|x| (x.id, has_flag(&x, flag))).collect();
     m.index.flag(ids, flag, on)?;
     let groups: Vec<_> = groups(m, ids).into_iter().collect();
     for (i, ((account, folder), msgs)) in groups.iter().enumerate() {
-        let r = async {
+        let r: Result<(), Fail> = async {
+            if away.contains(account) {
+                return Err(Fail::connection("offline"));
+            }
             let acc = m.account(Some(account))?;
             let mut c = m.conn(&acc).await?;
             let uids: Vec<u32> = msgs.iter().filter(|x| x.uid > 0).map(|x| x.uid).collect();
@@ -59,12 +64,16 @@ pub async fn flag(m: &Mail, ids: &[i64], flag: &str, on: bool) -> Result<(), Str
                 }
                 Err(e) => {
                     m.rt.spawn(c.logout());
-                    Err(e)
+                    Err(Fail::from(e))
                 }
             }
         }
         .await;
         if let Err(e) = r {
+            if e.trouble == Trouble::Connection {
+                crate::waiting::flagged(m, msgs, flag, on)?;
+                continue;
+            }
             // the groups the server already changed keep it; this one and those not yet sent go back
             let left: std::collections::HashSet<i64> = groups[i..].iter().flat_map(|(_, g)| g.iter().map(|x| x.id)).collect();
             for (id, was) in before.iter().filter(|(id, _)| left.contains(id)) {
@@ -73,7 +82,7 @@ pub async fn flag(m: &Mail, ids: &[i64], flag: &str, on: bool) -> Result<(), Str
             if i > 0 {
                 m.event("changed", serde_json::json!({}));
             }
-            return Err(e);
+            return Err(e.text);
         }
     }
     m.event("changed", serde_json::json!({}));
@@ -146,13 +155,23 @@ pub async fn folder_for(m: &Mail, acc: &Account, role: &str) -> Result<String, S
 
 /// Moves messages to a folder (a server path) of their own account. Messages already there stay.
 pub async fn move_to(m: &Mail, ids: &[i64], to: &str) -> Result<Vec<Moved>, String> {
+    let away = crate::waiting::settle(m, ids).await;
     let mut done = vec![];
     for ((account, folder), msgs) in groups(m, ids) {
         if folder == to {
             continue;
         }
         let acc = m.account(Some(&account))?;
-        let mut c = m.conn(&acc).await?;
+        let conn = if away.contains(&account) { Err(Fail::connection("offline")) } else { m.conn(&acc).await };
+        let mut c = match conn {
+            Ok(c) => c,
+            Err(e) if e.trouble == Trouble::Connection => {
+                crate::waiting::moved(m, &account, &msgs, to)?;
+                done.extend(msgs.iter().map(|x| Moved { id: x.id, from: folder.clone(), to: to.to_string() }));
+                continue;
+            }
+            Err(e) => return Err(e.text),
+        };
         let uids: Vec<u32> = msgs.iter().filter(|x| x.uid > 0).map(|x| x.uid).collect();
         // at once in the index, so the list answers before the server
         for x in &msgs {
@@ -176,6 +195,11 @@ pub async fn move_to(m: &Mail, ids: &[i64], to: &str) -> Result<Vec<Moved>, Stri
                 m.index.recount(&account, &folder);
                 m.index.recount(&account, to);
             }
+            Err(e) if crate::imap::connection_lost(&e) => {
+                m.rt.spawn(c.logout());
+                crate::waiting::moved(m, &account, &msgs, to)?;
+                done.extend(msgs.iter().map(|x| Moved { id: x.id, from: folder.clone(), to: to.to_string() }));
+            }
             Err(e) => {
                 m.rt.spawn(c.logout());
                 for x in &msgs {
@@ -186,7 +210,9 @@ pub async fn move_to(m: &Mail, ids: &[i64], to: &str) -> Result<Vec<Moved>, Stri
         }
     }
     // a message moved without COPYUID has no uid there yet: the next sync of that folder finds it
-    let unknown: Vec<(String, String)> = done.iter().filter_map(|d| m.index.msg(d.id)).filter(|x| x.uid == 0).map(|x| (x.account, x.folder)).collect();
+    // (one that waits for its server is not looked for: it is not there yet)
+    let waits: Vec<i64> = done.iter().filter_map(|d| m.index.msg(d.id)).map(|x| x.account).collect::<std::collections::BTreeSet<_>>().iter().flat_map(|a| m.index.waiting(a)).map(|r| r.id).collect();
+    let unknown: Vec<(String, String)> = done.iter().filter(|d| !waits.contains(&d.id)).filter_map(|d| m.index.msg(d.id)).filter(|x| x.uid == 0).map(|x| (x.account, x.folder)).collect();
     for (account, folder) in unknown {
         if let (Ok(acc), Some(f)) = (m.account(Some(&account)), m.index.folder(&account, &folder)) {
             if let Ok(mut c) = m.conn(&acc).await {
@@ -228,6 +254,7 @@ pub async fn trash(m: &Mail, ids: &[i64]) -> Result<Vec<Moved>, String> {
 
 /// Deleted for good (no Undo: the pane asks first).
 pub async fn delete_forever(m: &Mail, ids: &[i64]) -> Result<(), String> {
+    crate::waiting::settle(m, ids).await;
     for ((account, folder), msgs) in groups(m, ids) {
         let acc = m.account(Some(&account))?;
         let mut c = m.conn(&acc).await?;
@@ -298,6 +325,7 @@ pub async fn wake_snoozed(m: &Mail, acc: &Account) -> Result<usize, String> {
 
 /// Labels added or taken off: Gmail's labels where the account is Gmail, IMAP keywords elsewhere.
 pub async fn label(m: &Mail, ids: &[i64], add: &[String], remove: &[String]) -> Result<(), String> {
+    crate::waiting::settle(m, ids).await;
     for ((account, folder), msgs) in groups(m, ids) {
         let acc = m.account(Some(&account))?;
         let mut c = m.conn(&acc).await?;

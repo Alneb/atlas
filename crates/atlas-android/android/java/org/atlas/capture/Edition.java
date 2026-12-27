@@ -9,7 +9,7 @@ enum Edition {
 
     static Edition of(Context c) {
         switch (c.getPackageName()) {
-            case "org.atlas.app": return ATLAS;
+            case "org.atlas.app": case "org.atlas.phone": return ATLAS;
             case "org.atlas.boox": return BOOX;
             default: return CAPTURE;
         }

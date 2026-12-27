@@ -2,7 +2,7 @@
   // Month (DESIGN-calendar §2): six weeks; all-day and many-day events as bars across their days, timed ones as
   // lines with their hour; what does not fit is "+n more", which opens that day. A click on a day's empty space makes
   // an all-day event there; its number opens the day.
-  import { addDays, evStart, sameDay, startOfDay, timeText, type Ev } from "./api";
+  import { addDays, evKey, evStart, sameDay, startOfDay, timeText, type Ev } from "./api";
   import { laneBars, onDay } from "./layout";
   import { laneEvent } from "./api";
   import type { Cal } from "./store.svelte";
@@ -21,7 +21,6 @@
   const month = $derived(cal.cursor.getMonth());
   const color = (e: Ev) => e.color ?? cal.colorOf(e.calendar);
   const isSel = (e: Ev) => selected !== null && selected.uid === e.uid && selected.rid === e.rid && selected.calendar === e.calendar;
-  const key = (e: Ev) => e.calendar + e.uid + (e.rid ?? "");
 
   function layout(week: Date[]) {
     const bars = laneBars(cal.shownEvents(), week);
@@ -59,12 +58,12 @@
             <DayNote {cal} {d} />
           </div>
         {/each}
-        {#each L.bars as b (key(b.e) + b.from)}
+        {#each L.bars as b (evKey(b.e) + b.from)}
           <button class="bar" class:task={!!b.e.task} class:sel={isSel(b.e)} class:clipl={b.clippedStart} class:clipr={b.clippedEnd} style:--c={color(b.e)} style:grid-column="{b.from + 1} / {b.to + 2}" style:grid-row={b.row + 2}
             onclick={(ev) => onselect(b.e, (ev.currentTarget as HTMLElement).getBoundingClientRect())} oncontextmenu={(ev) => onmenu(b.e, ev)} title={b.e.summary}>{#if b.e.task}<span class="tbox" aria-hidden="true"></span>{/if}{b.e.summary || "(no title)"}</button>
         {/each}
         {#each L.cells as c, i (i)}
-          {#each c.timed as e, k (key(e))}
+          {#each c.timed as e, k (evKey(e))}
             <button class="line" class:sel={isSel(e)} class:cancel={e.status === "CANCELLED"} style:--c={color(e)} style:grid-column={i + 1} style:grid-row={L.used + 2 + k}
               onclick={(ev) => onselect(e, (ev.currentTarget as HTMLElement).getBoundingClientRect())} oncontextmenu={(ev) => onmenu(e, ev)} title="{timeText(evStart(e), cal.h12)} {e.summary}">
               <span class="dot" aria-hidden="true"></span><span class="tm">{timeText(evStart(e), cal.h12)}</span><span class="tt">{e.summary || "(no title)"}</span>

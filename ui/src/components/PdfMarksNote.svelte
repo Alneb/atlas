@@ -101,7 +101,7 @@
                 <span>{m.kind === "text-box" || m.kind === "postit" ? m.text : m.kind === "bookmark" ? m.title || "" : ""}</span>
               </button>
             {/if}
-            {#if m.tags?.length}<span class="tags">{#each m.tags as t (t)}<span class="tag">#{t}</span>{/each}</span>{/if}
+            {#if m.tags?.length}<span class="tags">{#each m.tags as t, i (i)}<span class="tag">#{t}</span>{/each}</span>{/if}
           </div>
         {/each}
         {#if written(n).length}

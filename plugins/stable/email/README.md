@@ -14,6 +14,9 @@ own IMAP/SMTP accounts (a password) or Outlook / Microsoft 365 (OAuth2), several
   stored compressed and without its big attachments (32 KB and over): they stay listed with their name and size, and
   opening, saving or forwarding one fetches it from the server — about an eighth of the space, so far more mail is
   readable offline in the same cap.
+- **With no network**: mail already here is read and searched as always. Archive, move, delete to the Trash, star and mark
+  read work, and reach the server when it answers again. A mail being written is kept on this device until it is saved in
+  Drafts or sent, even if Atlas closes. Sending, labels on Gmail and deleting for good need the server, and say so.
 - **Notes only on Save**: *Save as note* (⇧N, the reader's button, or a rule's `save`) writes the conversation as
   `mail/<account>/<folder>/<date> <subject>.md` with its files beside it; saving again adds new messages. Such a note
   is drawn as mail, with Reply and Forward.

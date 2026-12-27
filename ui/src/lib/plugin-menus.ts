@@ -3,7 +3,7 @@
 // only its own rows (and gets a line in its plugin's log).
 import type { MenuItem } from "./menu";
 import { isIconName } from "./icons";
-import { guard } from "./plugin-log.svelte";
+import { act, guard } from "./plugin-log.svelte";
 
 export type MenuPlace = "file" | "tab" | "editor" | "block" | "terminal" | "task";
 /** What was right-clicked. `file`: path (+ dir: true for a folder) · `tab`: path?, kind · `editor`: path,
@@ -33,7 +33,7 @@ export function registerMenu(plugin: string, where: MenuPlace, fn: Builder["fn"]
 export const pluginRow = (plugin: string, it: PluginMenuItem): MenuItem => ({
   label: String(it.label), hint: it.hint, detail: it.detail, danger: it.danger, disabled: it.disabled,
   icon: it.icon && isIconName(it.icon) ? it.icon : undefined,
-  run: () => { void guard(plugin, `menu row “${it.label}”`, () => it.run(), undefined); },
+  run: () => { void act(plugin, `menu row “${it.label}”`, () => it.run()); },
 });
 
 /** The plugins' rows for this place and target: `top` ones to open the menu (a separator after them), the others to

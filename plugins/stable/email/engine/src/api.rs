@@ -881,7 +881,14 @@ fn account_status(m: &Arc<Mail>, _: &Value) -> Result<Value, String> {
                 match st["state"].as_str() {
                     Some("error") => ("error", st["error"].as_str().unwrap_or("the server refused").to_string()),
                     // the way to the server, not the account: nothing to fix on the card
-                    Some("offline") => ("warn", format!("offline, trying again · {}", st["error"].as_str().unwrap_or("no answer"))),
+                    Some("offline") => ("warn", {
+                        let waiting = match m.index.waiting_count(&a.name) {
+                            0 => String::new(),
+                            1 => " · 1 message changed here, sent when it answers".into(),
+                            n => format!(" · {n} messages changed here, sent when it answers"),
+                        };
+                        format!("offline, trying again{waiting} · {}", st["error"].as_str().unwrap_or("no answer"))
+                    }),
                     Some("idle") if st["errors"].as_array().is_some_and(|e| !e.is_empty()) => ("warn", format!("{} folder(s) failed", st["errors"].as_array().map_or(0, Vec::len))),
                     Some("idle") => ("ok", if unread > 0 { format!("connected · {unread} unread") } else { "connected".into() }),
                     _ => ("warn", "not checked yet".into()),

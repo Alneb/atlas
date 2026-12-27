@@ -2,6 +2,24 @@
 
 The requirements: a native Rust app for Android, built without downloading the whole Android SDK; the app is simple — the capture part, a small UI to find the vault, and plugins. It must be very fast and reachable by a shortcut like the screenshot one, offering the last screen as a screenshot, the clipboard, typed text, or all of them; sharing files into it stays important. Android came first.
 
+## The new app
+
+`crates/atlas-android/phone` is the app that will take the place of the full app below: Kotlin and Compose, installed
+beside it as "Atlas (new)" (`org.atlas.phone`). The first app stays until this one does what it does.
+
+- **One design.** Today, Notes (projects, then folders), Search and Calendar are native screens made of the few pieces
+  in `Parts.kt`; one look (`Theme.kt`). A note opens to read natively (`Markdown.kt` takes it apart, `NoteText.kt` draws
+  it, formulas included); only writing opens the page's editor (`EditorActivity`), loaded once and kept.
+- **One core.** `Door.kt` is the only way to what is under the screens: the vaults, the core inside the app or the
+  server, the sign-ins, the readers of books and PDFs, which are the first app's Java compiled in. `Data.kt` asks the
+  core and decides nothing it decides.
+- **There at once, and offline.** A folder's vault is on the phone. What the core last answered is kept (`Kept`) and
+  shown while it starts; a fault is said beside what is known, never instead of it.
+- **Seen without a phone.** `.github/workflows/phone.yml` compiles it, runs its tests and draws every screen, light and
+  dark, as pictures (the run's `phone-pictures`). The app itself is made after the other APKs: `build-apk.sh` with
+  `ATLAS_PHONE_PARTS=<folder>` leaves the core, the plugins and the icons there, and Gradle takes them.
+- **Not there yet:** reminders, the player's bar, the pen, sharing to Atlas, the plugins' own pages.
+
 ## What it is
 
 `crates/atlas-android`: the **capture box of the desktop** (`crates/atlas-capture`, egui painted on the CPU into a softbuffer surface), run by Android's `NativeActivity` through winit's `android-native-activity`. The same `Capture` code, the same short forms (`[] ` a to-do, `@fri` a date, `[[` a link, `#` a tag), the same file writing (`atlas_core::capture`). `atlas-capture` became a library for it (`src/lib.rs`; the desktop binary is `src/main.rs`), with `window::run` taking the event loop its caller made, and the Wayland input region a no-op on Android (`region_none.rs`).

@@ -247,7 +247,7 @@
             </span>
             {#if c.pictures.length}
               <span class="pics">
-                {#each c.pictures as t (t)}
+                {#each c.pictures as t, i (i)}
                   {@const at = pictureAt(c, t)}
                   {#if at}<button class="pic" title="Open {t} (Ctrl over it: large)" onclick={() => openPath(at)}>{#await thumbUrl(at, 320) then src}<img {src} alt={t} data-peek={at} />{/await}</button>{/if}
                 {/each}

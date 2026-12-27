@@ -221,8 +221,9 @@
   const pickedItems = $derived(sorted.filter((i) => pickedSet.has(i.id)));
   const isPicked = (i: LibraryItem) => (picked.length > 1 ? pickedSet.has(i.id) : sheet?.id === i.id);
   function click(e: MouseEvent, i: LibraryItem) {
-    // on a phone a tap on the cover opens it (the most common thing, one tap); on its words, the card
-    if (narrow && source.open && !e.ctrlKey && !e.metaKey && !e.shiftKey && (e.target as HTMLElement).closest(".wrap")) { source.open(i); return; }
+    // on a phone a tap on the cover opens it (the most common thing, one tap); on its words, the card. Never with a
+    // mouse: in a narrow column of a note a click picks, as in the wide page (a double click opens)
+    if (narrow && matchMedia("(pointer: coarse)").matches && source.open && !e.ctrlKey && !e.metaKey && !e.shiftKey && (e.target as HTMLElement).closest(".wrap")) { source.open(i); return; }
     if (e.ctrlKey || e.metaKey) {
       const base = picked.length ? picked : sel ? [sel.id] : [];
       picked = base.includes(i.id) ? base.filter((x) => x !== i.id) : [...base, i.id];
@@ -519,7 +520,7 @@
         {#if sel.cover || detail.fields?.length}
           <div class="facts" class:pic={!!sel.cover}>
             {#if sel.cover}<div class="facts-pic">{#key sel.id}<LibraryCover {atlas} cover={sel.cover} title={sel.title} big />{/key}</div>{/if}
-            {#if detail.fields?.length}<dl>{#each detail.fields as [k, v] (k)}<dt>{k}</dt><dd>{v}</dd>{/each}</dl>{/if}
+            {#if detail.fields?.length}<dl>{#each detail.fields as [k, v], n (n)}<dt>{k}</dt><dd>{v}</dd>{/each}</dl>{/if}
           </div>
         {/if}
         {#if detail.choice}
@@ -529,12 +530,12 @@
           </div>
         {/if}
         {#if detail.links?.length}
-          <div class="links">{#each detail.links as l (l.url)}<a href={l.url} target="_blank" rel="noreferrer"><Icon name="link" size={13} /> {l.label}</a>{/each}</div>
+          <div class="links">{#each detail.links as l, n (n)}<a href={l.url} target="_blank" rel="noreferrer"><Icon name="link" size={13} /> {l.label}</a>{/each}</div>
         {/if}
         {#if sel.groups?.length || sel.tags?.length}
           <div class="tags">
-            {#each sel.groups ?? [] as name (name)}<button class="tag coll" onclick={() => (scope = { kind: "group", name })}><Icon name="folder" size={12} />{name}</button>{/each}
-            {#each sel.tags ?? [] as name (name)}<button class="tag" onclick={() => (scope = { kind: "tag", name })}>#{name}</button>{/each}
+            {#each sel.groups ?? [] as name, n (n)}<button class="tag coll" onclick={() => (scope = { kind: "group", name })}><Icon name="folder" size={12} />{name}</button>{/each}
+            {#each sel.tags ?? [] as name, n (n)}<button class="tag" onclick={() => (scope = { kind: "tag", name })}>#{name}</button>{/each}
           </div>
         {/if}
         {#if detail.body}<h3>{detail.body.title}</h3><p class="abstract">{detail.body.text}</p>{/if}

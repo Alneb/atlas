@@ -344,10 +344,10 @@ test("Suwayomi: its library in its own tab, a chapter read from it, where you ar
     await page.getByTestId("palette").getByText("Manga: library", { exact: true }).first().click();
     const libs = page.locator(".libraries");
     await expect(libs.locator(".card", { hasText: "Blue Period" })).toBeVisible(); // the vault's
-    // the server's series are listed after the vault's, under its name; its own tab is behind the header's button
+    // the server's series are listed after the vault's, under its name; its own tab is behind that heading's button
     await expect(libs.locator(".from-head", { hasText: "Suwayomi" })).toBeVisible();
     await expect(libs.locator(".card", { hasText: "BLAME!" })).toBeVisible();
-    await libs.getByRole("button", { name: "Suwayomi", exact: false }).first().click();
+    await libs.locator(".from-head").getByRole("button", { name: "Suwayomi" }).click();
     const pane = page.locator(".manga");
     const blame = pane.locator(".m-found", { hasText: "BLAME!" });
     await expect(blame.locator(".m-found-in")).toHaveText("2 unread"); // the server's unread count

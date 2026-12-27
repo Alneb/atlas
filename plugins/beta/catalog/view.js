@@ -3341,7 +3341,7 @@ function hs(e, t) {
 		}
 	}), k = /* @__PURE__ */ P(I([])), A = null, Ge = /* @__PURE__ */ M(() => new Set(U(k))), Je = /* @__PURE__ */ M(() => U(w).filter((e) => U(Ge).has(e.id))), Ye = (e) => U(k).length > 1 ? U(Ge).has(e.id) : U(Ae)?.id === e.id;
 	function Xe(e, n) {
-		if (U(Oe) && t.source.open && !e.ctrlKey && !e.metaKey && !e.shiftKey && e.target.closest(".wrap")) t.source.open(n);
+		if (U(Oe) && matchMedia("(pointer: coarse)").matches && t.source.open && !e.ctrlKey && !e.metaKey && !e.shiftKey && e.target.closest(".wrap")) t.source.open(n);
 		else {
 			if (e.ctrlKey || e.metaKey) {
 				let e = U(k).length ? U(k) : U(T) ? [U(T).id] : [];
@@ -4168,7 +4168,7 @@ function hs(e, t) {
 			});
 			var o = z(i, 2), s = (e) => {
 				var t = $o();
-				X(t, 21, () => U(O).fields, ([e, t]) => e, (e, t) => {
+				X(t, 21, () => U(O).fields, ei, (e, t) => {
 					var n = /* @__PURE__ */ M(() => h(U(t), 2));
 					let r = () => U(n)[0], i = () => U(n)[1];
 					var a = Qo(), o = ln(a), s = R(o, !0), c = R(z(o), !0);
@@ -4202,7 +4202,7 @@ function hs(e, t) {
 		});
 		var ce = z(oe, 2), le = (e) => {
 			var t = rs();
-			X(t, 21, () => U(O).links, (e) => e.url, (e, t) => {
+			X(t, 21, () => U(O).links, ei, (e, t) => {
 				var n = ns(), r = L(n);
 				$(r, {
 					name: "link",
@@ -4219,22 +4219,22 @@ function hs(e, t) {
 		});
 		var ue = z(ce, 2), de = (e) => {
 			var t = os(), n = L(t);
-			X(n, 16, () => U(T).groups ?? [], (e) => e, (e, t) => {
+			X(n, 17, () => U(T).groups ?? [], ei, (e, t) => {
 				var n = is(), r = L(n);
 				$(r, {
 					name: "folder",
 					size: 12
 				});
 				var i = z(r, 1, !0);
-				D(n), B(() => J(i, t)), G("click", n, () => F(l, {
+				D(n), B(() => J(i, U(t))), G("click", n, () => F(l, {
 					kind: "group",
-					name: t
+					name: U(t)
 				}, !0)), q(e, n);
-			}), X(z(n, 2), 16, () => U(T).tags ?? [], (e) => e, (e, t) => {
+			}), X(z(n, 2), 17, () => U(T).tags ?? [], ei, (e, t) => {
 				var n = as(), r = R(n);
-				B(() => J(r, `#${t ?? ""}`)), G("click", n, () => F(l, {
+				B(() => J(r, `#${U(t) ?? ""}`)), G("click", n, () => F(l, {
 					kind: "tag",
-					name: t
+					name: U(t)
 				}, !0)), q(e, n);
 			}), D(t), q(e, t);
 		};

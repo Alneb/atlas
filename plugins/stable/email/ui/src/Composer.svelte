@@ -82,7 +82,7 @@
   });
 
   function changed() {
-    c.dirty = true;
+    mail.touched(c);
     clearTimeout(timer);
     timer = setTimeout(save, 2000);
   }
@@ -95,23 +95,8 @@
     untrack(changed);
   });
 
-  /** The save on its way, if any: Send waits for it, so the draft it makes is the one Send takes out of Drafts. */
-  let saving: Promise<void> | null = null;
-  function save(): Promise<void> {
-    return (saving ??= saveNow().finally(() => { saving = null; }));
-  }
-  async function saveNow() {
-    if (!c.dirty || c.sending || !(d.body.trim() || d.subject.trim() || d.to.trim())) return;
-    c.saving = true;
-    try {
-      const r = await mail.call<{ id: number | null }>("save_draft", { ...d });
-      d.draft = r.id;
-      c.savedAt = Date.now();
-      c.dirty = false;
-      c.error = "";
-    } catch (e) { c.error = `Not saved: ${(e as Error).message}`; }
-    finally { c.saving = false; }
-  }
+  const save = () => mail.saveDraft(c);
+  function close() { clearTimeout(timer); void mail.putAway(c); }
 
   // ----- Markdown helpers: the selection wrapped, or a line prefix
 
@@ -246,17 +231,20 @@
     c.sending = true;
     // a save started before Send makes a draft of its own: wait for it, so that draft's id goes with the mail and is
     // taken out of Drafts once it is sent (else it stayed in the thread as a "Draft")
-    await saving;
+    await save();
     const payload = { ...d, send_at: at };
+    const kept = c.kept;
+    mail.touched(c); // kept here until it is sent
     // read before closing: after it, this composer's state may be gone (an inline one's is)
     const inline = c.inline;
     mail.closeComposer(c.key);
     if (at) {
       try {
         await mail.call("send", payload);
+        mail.letGo(kept);
         mail.toast(`Will be sent ${new Date(at * 1000).toLocaleString(undefined, { weekday: "short", day: "numeric", month: "short", hour: "2-digit", hourCycle: "h23", minute: "2-digit" })}`, "success");
         mail.later();
-      } catch (e) { reopen(e as Error, payload, inline); }
+      } catch (e) { reopen(e as Error, payload, inline, kept); }
       return;
     }
     const wait = Number(setting(mail.atlas, "undo_send", 10)) * 1000;
@@ -266,23 +254,26 @@
       gone = true; // the notice may stand a moment longer than the wait
       try {
         const r = await mail.call<{ refused: { address: string; why: string }[] }>("send", payload, 300);
+        mail.letGo(kept);
         if (r.refused?.length) mail.toast(`Sent, but refused for ${r.refused.map((x) => x.address).join(", ")}`, "error");
         else mail.toast("Sent", "success");
         mail.later();
-      } catch (e) { reopen(e as Error, payload, inline); }
+      } catch (e) { reopen(e as Error, payload, inline, kept); }
     };
     const t = setTimeout(go, wait);
     mail.toast("Sending…", "info", {
       ms: wait,
       undo: async () => {
         if (gone) return mail.toast("It was already sent", "error");
-        undone = true; clearTimeout(t);
+        undone = true; clearTimeout(t); mail.letGo(kept);
         mail.compose({ ...payload, send_at: null }, inline);
       },
     });
   }
-  function reopen(e: Error, was: typeof d, inline: boolean | undefined) {
+  function reopen(e: Error, was: typeof d, inline: boolean | undefined, kept: string) {
+    mail.letGo(kept);
     const again = mail.compose({ ...was, send_at: null }, inline);
+    mail.touched(again);
     again.error = `Not sent: ${e.message}`;
     mail.toast(`Not sent: ${e.message}`, "error");
   }
@@ -302,6 +293,7 @@
     if ((c.dirty || d.draft) && (d.body.trim() || d.subject.trim()) && !(await askYes(mail.atlas, "Discard this message?", { ok: "Discard", danger: true }))) return;
     clearTimeout(timer);
     const draft = d.draft; // read before closing (the composer's state may go with it)
+    mail.letGo(c.kept);
     mail.closeComposer(c.key);
     if (draft) {
       try { await mail.call("discard_draft", { id: draft }); mail.later(); } catch { /* it stays in Drafts */ }
@@ -313,13 +305,13 @@
     if (e.defaultPrevented) return; // the text's editor took it (its own Ctrl+Enter, Ctrl+B…)
     const ctrl = e.ctrlKey || e.metaKey;
     if (ctrl && e.key === "Enter") { e.preventDefault(); send(); }
-    else if (ctrl && e.key.toLowerCase() === "s") { e.preventDefault(); c.dirty = true; save(); }
+    else if (ctrl && e.key.toLowerCase() === "s") { e.preventDefault(); mail.touched(c); save(); }
     else if (ctrl && e.key.toLowerCase() === "b" && inBody(e.target)) { e.preventDefault(); wrap("**"); }
     else if (ctrl && e.key.toLowerCase() === "i" && inBody(e.target)) { e.preventDefault(); wrap("*"); }
     else if (ctrl && e.key.toLowerCase() === "k" && inBody(e.target)) { e.preventDefault(); link(); }
     else if (ctrl && e.shiftKey && e.key.toLowerCase() === "c") { e.preventDefault(); showCc = true; }
     else if (ctrl && e.shiftKey && e.key.toLowerCase() === "b") { e.preventDefault(); showBcc = true; }
-    else if (e.key === "Escape" && !inline) { e.preventDefault(); save(); mail.closeComposer(c.key); }
+    else if (e.key === "Escape" && !inline) { e.preventDefault(); close(); }
   }
   function autosize() {
     if (!text) return;
@@ -337,7 +329,7 @@
       <b>{d.subject || (d.reply_to ? "Reply" : d.forward ? "Forward" : "New message")}</b>
       <span class="grow"></span>
       <button class="icon-btn" onclick={() => (big = !big)} title={big ? "Smaller" : "Full size"}><Icon name="layout" size={15} /></button>
-      <button class="icon-btn" onclick={() => { save(); mail.closeComposer(c.key); }} title="Close (kept in Drafts)"><Icon name="x" size={15} /></button>
+      <button class="icon-btn" onclick={close} title="Close (kept in Drafts)"><Icon name="x" size={15} /></button>
     </header>
   {/if}
   <div class="fields">

@@ -35,6 +35,7 @@ Two more boundaries:
 | run a script from the palette, on a key, or on a schedule | a command | `.atlas/commands/<id>.toml` | shell |
 | a small tweak in code, no ceremony | the vault's startup script | `.atlas/init.js` | JavaScript |
 | a new block, command, mention kind, or a whole pane | a plugin | `.atlas/plugins/<id>/` | JavaScript (+ any language for its data) |
+| another app or script reading, adding to or following this vault | a file it writes, or four calls | [CONNECT.md](CONNECT.md) | any language |
 
 JavaScript is the only scripting language (decision D23); there is no Lua.
 

@@ -2337,23 +2337,23 @@ function Mi(e) {
 // ui/node_modules/svelte/src/internal/disclose-version.js
 typeof window < "u" && ((window.__svelte ??= {}).v ??= /* @__PURE__ */ new Set()).add("5");
 // plugins/stable/dav/ui/src/api.ts
-var Ni = "tasks", Pi = "days", Fi = /https:\/\/(?:teams\.microsoft\.com\/(?:l\/meetup-join|meet)\/|teams\.live\.com\/meet\/|[\w.-]*zoom\.us\/(?:j|my|w)\/|meet\.google\.com\/[a-z]|[\w.-]*webex\.com\/(?:meet|join|[\w.-]+\/j\.php)|meet\.jit\.si\/)[^\s<>"')\]]*/i;
-function Ii(e) {
+var Ni = (e) => `${e.calendar}|${e.uid}|${e.rid ?? ""}|${e.start}`, Pi = (e) => [...new Map(e.map((e) => [Ni(e), e])).values()], Fi = "tasks", Ii = "days", Li = /https:\/\/(?:teams\.microsoft\.com\/(?:l\/meetup-join|meet)\/|teams\.live\.com\/meet\/|[\w.-]*zoom\.us\/(?:j|my|w)\/|meet\.google\.com\/[a-z]|[\w.-]*webex\.com\/(?:meet|join|[\w.-]+\/j\.php)|meet\.jit\.si\/)[^\s<>"')\]]*/i;
+function Ri(e) {
 	for (let t of [
 		e.location,
 		e.url,
 		e.description
 	]) {
-		let e = t?.match(Fi);
+		let e = t?.match(Li);
 		if (e) return e[0].replace(/[.,;]+$/, "");
 	}
 	return null;
 }
-var Li = Intl.DateTimeFormat().resolvedOptions().timeZone;
-async function Ri(e, t, n = {}, r = 120) {
+var zi = Intl.DateTimeFormat().resolvedOptions().timeZone;
+async function Bi(e, t, n = {}, r = 120) {
 	try {
 		return await e.helper.call(t, {
-			tz: Li,
+			tz: zi,
 			...n,
 			settings: e.plugin.settings
 		}, { timeout: r });
@@ -2361,16 +2361,16 @@ async function Ri(e, t, n = {}, r = 120) {
 		throw Error(String(e?.message ?? e).replace(/^.*?plugin [\w-]+: \w+: /s, "").replace(/^.*?(method|error): /i, ""));
 	}
 }
-var zi = 864e5, $ = (e) => new Date(e.getFullYear(), e.getMonth(), e.getDate()), Bi = (e, t) => new Date(e.getFullYear(), e.getMonth(), e.getDate() + t, e.getHours(), e.getMinutes()), Vi = (e, t) => new Date(e.getFullYear(), e.getMonth() + t, Math.min(e.getDate(), 28)), Hi = (e, t) => e.getFullYear() === t.getFullYear() && e.getMonth() === t.getMonth() && e.getDate() === t.getDate(), Ui = (e) => String(e).padStart(2, "0"), Wi = (e) => `${e.getFullYear()}-${Ui(e.getMonth() + 1)}-${Ui(e.getDate())}`, Gi = (e) => `${Wi(e)}T${Ui(e.getHours())}:${Ui(e.getMinutes())}`;
-function Ki(e) {
+var Vi = 864e5, $ = (e) => new Date(e.getFullYear(), e.getMonth(), e.getDate()), Hi = (e, t) => new Date(e.getFullYear(), e.getMonth(), e.getDate() + t, e.getHours(), e.getMinutes()), Ui = (e, t) => new Date(e.getFullYear(), e.getMonth() + t, Math.min(e.getDate(), 28)), Wi = (e, t) => e.getFullYear() === t.getFullYear() && e.getMonth() === t.getMonth() && e.getDate() === t.getDate(), Gi = (e) => String(e).padStart(2, "0"), Ki = (e) => `${e.getFullYear()}-${Gi(e.getMonth() + 1)}-${Gi(e.getDate())}`, qi = (e) => `${Ki(e)}T${Gi(e.getHours())}:${Gi(e.getMinutes())}`;
+function Ji(e) {
 	if (e.length === 10) {
 		let [t, n, r] = e.split("-").map(Number);
 		return new Date(t, n - 1, r);
 	}
 	return new Date(e);
 }
-var qi = (e) => Ki(e.start), Ji = (e) => Ki(e.end), Yi = (e) => e.all_day || Ji(e).getTime() - qi(e).getTime() >= 864e5;
-function Xi(e) {
+var Yi = (e) => Ji(e.start), Xi = (e) => Ji(e.end), Zi = (e) => e.all_day || Xi(e).getTime() - Yi(e).getTime() >= 864e5;
+function Qi(e) {
 	let t = {
 		sunday: 0,
 		monday: 1,
@@ -2383,60 +2383,60 @@ function Xi(e) {
 	} catch {}
 	return 1;
 }
-function Zi(e, t) {
+function $i(e, t) {
 	let n = $(e);
-	return Bi(n, -((n.getDay() - t + 7) % 7));
+	return Hi(n, -((n.getDay() - t + 7) % 7));
 }
-var Qi = [
+var ea = [
 	["day", "Day"],
 	["3days", "3 days"],
 	["week", "Week"],
 	["60days", "60 days"]
-], $i = (e) => Qi.some(([t]) => t === e);
-function ea(e, t, n) {
+], ta = (e) => ea.some(([t]) => t === e);
+function na(e, t, n) {
 	if (e === "week") {
-		let e = Zi(t, n);
+		let e = $i(t, n);
 		return {
 			from: e,
-			to: Bi(e, 6)
+			to: Hi(e, 6)
 		};
 	}
 	return {
 		from: t,
-		to: Bi(t, e === "day" ? 0 : e === "3days" ? 2 : 59)
+		to: Hi(t, e === "day" ? 0 : e === "3days" ? 2 : 59)
 	};
 }
-var ta = (e) => e === "day" ? 1 : e === "3days" ? 3 : e === "week" ? 7 : 30;
-function na(e) {
+var ra = (e) => e === "day" ? 1 : e === "3days" ? 3 : e === "week" ? 7 : 30;
+function ia(e) {
 	return e === "12h";
 }
-var ra = (e) => e ? { hour12: !0 } : { hourCycle: "h23" };
-function ia(e, t) {
+var aa = (e) => e ? { hour12: !0 } : { hourCycle: "h23" };
+function oa(e, t) {
 	return e.toLocaleTimeString(void 0, {
 		hour: "2-digit",
 		minute: "2-digit",
-		...ra(t)
+		...aa(t)
 	});
 }
-function aa(e, t) {
-	let n = qi(e), r = Ji(e), i = (e) => e.toLocaleDateString(void 0, {
+function sa(e, t) {
+	let n = Yi(e), r = Xi(e), i = (e) => e.toLocaleDateString(void 0, {
 		weekday: "short",
 		day: "numeric",
 		month: "short"
 	});
 	if (e.all_day) {
-		let e = Bi(r, -1);
-		return Hi(n, e) ? `${i(n)} · all day` : `${i(n)} – ${i(e)}`;
+		let e = Hi(r, -1);
+		return Wi(n, e) ? `${i(n)} · all day` : `${i(n)} – ${i(e)}`;
 	}
-	return Hi(n, r) || r.getHours() === 0 && r.getMinutes() === 0 && r.getTime() - n.getTime() < 864e5 ? `${i(n)} · ${ia(n, t)} – ${ia(r, t)}` : `${i(n)} ${ia(n, t)} – ${i(r)} ${ia(r, t)}`;
+	return Wi(n, r) || r.getHours() === 0 && r.getMinutes() === 0 && r.getTime() - n.getTime() < 864e5 ? `${i(n)} · ${oa(n, t)} – ${oa(r, t)}` : `${i(n)} ${oa(n, t)} – ${i(r)} ${oa(r, t)}`;
 }
-function oa(e) {
+function ca(e) {
 	let t = 0;
 	for (let n of e) t = (t * 31 + n.charCodeAt(0)) % 360;
 	return `hsl(${t} 62% 52%)`;
 }
-var sa = (e) => e.source && !e.source.includes("@") && /\.md$/i.test(e.source) ? e.source : null;
-function ca(e) {
+var la = (e) => e.source && !e.source.includes("@") && /\.md$/i.test(e.source) ? e.source : null;
+function ua(e) {
 	let t = [
 		"SU",
 		"MO",
@@ -2476,7 +2476,7 @@ function ca(e) {
 		}
 	];
 }
-function la(e) {
+function da(e) {
 	if (!e) return "";
 	let t = Object.fromEntries(e.split(";").map((e) => e.split("="))), n = {
 		DAILY: "day",
@@ -2486,11 +2486,11 @@ function la(e) {
 	}[t.FREQ] ?? t.FREQ?.toLowerCase(), r = Number(t.INTERVAL ?? 1), i = r > 1 ? `Every ${r} ${n}s` : `Every ${n}`;
 	return t.BYDAY && (i += ` on ${t.BYDAY.split(",").map((e) => e.slice(-2)).join(", ")}`), t.COUNT && (i += `, ${t.COUNT} times`), t.UNTIL && (i += `, until ${t.UNTIL.slice(0, 4)}-${t.UNTIL.slice(4, 6)}-${t.UNTIL.slice(6, 8)}`), i;
 }
-var ua = JSON.stringify({ dialog: "new-event" }), da = (e = {}) => JSON.stringify({
+var fa = JSON.stringify({ dialog: "new-event" }), pa = (e = {}) => JSON.stringify({
 	dialog: "new-event",
 	...e
 });
-function fa(e) {
+function ma(e) {
 	try {
 		let t = typeof e == "string" ? JSON.parse(e) : null;
 		return t?.dialog === "new-event" ? {
@@ -2502,7 +2502,7 @@ function fa(e) {
 		return null;
 	}
 }
-async function pa(e, t) {
+async function ha(e, t) {
 	let n = Array.isArray(e.accounts) ? e.accounts : [], r = n.find((e) => e.server === "local");
 	if (r?.name) return String(r.name);
 	let i = new Set(n.map((e) => String(e.name ?? ""))), a = "local";
@@ -2514,7 +2514,7 @@ async function pa(e, t) {
 	}] }), a;
 }
 // ui/src/lib/icons.ts
-var ma = {
+var ga = {
 	superscript: "<path d=\"m4 7 9 11M13 7l-9 11\"/><path d=\"M20 10h-4c0-1.5 4-2.2 4-4.2a1.9 1.9 0 0 0-3.6-.6\"/>",
 	subscript: "<path d=\"m4 5 9 11M13 5 4 16\"/><path d=\"M20 20h-4c0-1.5 4-2.2 4-4.2a1.9 1.9 0 0 0-3.6-.6\"/>",
 	mic: "<rect x=\"9\" y=\"3\" width=\"6\" height=\"11\" rx=\"3\"/><path d=\"M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7\"/>",
@@ -2637,26 +2637,26 @@ var ma = {
 	stamp: "<path d=\"m12 2.5 2.9 5.9 6.6 1-4.8 4.6 1.1 6.5L12 17.4l-5.8 3.1 1.1-6.5-4.8-4.6 6.6-1z\"/>",
 	share: "<path d=\"M12 3v12M7.5 7.5 12 3l4.5 4.5\"/><path d=\"M5 12v6.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V12\"/>"
 };
-function ha(e, t = 16) {
-	return `<svg xmlns="http://www.w3.org/2000/svg" width="${t}" height="${t}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ma[e] ?? ma.plugin ?? ""}</svg>`;
+function _a(e, t = 16) {
+	return `<svg xmlns="http://www.w3.org/2000/svg" width="${t}" height="${t}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ga[e] ?? ga.plugin ?? ""}</svg>`;
 }
 // ui/src/components/Icon.svelte
-var ga = /* @__PURE__ */ yr("<span class=\"icon svelte-1yrfdk4\"></span>"), _a = {
+var va = /* @__PURE__ */ yr("<span class=\"icon svelte-1yrfdk4\"></span>"), ya = {
 	hash: "svelte-1yrfdk4",
 	code: "\n  /* sized by the interface's scale (Settings → font size, a tab's zoom), as the text beside it */.icon.svelte-1yrfdk4 {display:inline-flex;align-items:center;justify-content:center;flex:none;line-height:0;}.icon.svelte-1yrfdk4 svg {width:100%;height:100%;}"
 };
-function va(e, t) {
-	qe(t, !0), Xr(e, _a);
+function ba(e, t) {
+	qe(t, !0), Xr(e, ya);
 	let n = ji(t, "size", 3, 16);
-	var r = ga();
+	var r = va();
 	let i;
-	Yr(r, () => ha(t.name, n()), !0), De(r), En(() => i = ii(r, "", i, {
+	Yr(r, () => _a(t.name, n()), !0), De(r), En(() => i = ii(r, "", i, {
 		width: `calc(${n() ?? ""}px * var(--ui-scale, 1))`,
 		height: `calc(${n() ?? ""}px * var(--ui-scale, 1))`
 	})), wr(e, r), Je();
 }
 // plugins/stable/dav/ui/src/Icon.svelte
-var ya = {
+var xa = {
 	calendar: "calendar",
 	right: "chevron",
 	search: "search",
@@ -2675,7 +2675,7 @@ var ya = {
 	gear: "settings",
 	mail: "mail",
 	link: "link"
-}, ba = {
+}, Sa = {
 	back: "M15 18l-6-6 6-6",
 	keyboard: "M3 6h18v12H3zM7 10h.01M11 10h.01M15 10h.01M7 14h10",
 	video: "M3 7h12v10H3zM15 10.5l6-3.5v10l-6-3.5",
@@ -2683,27 +2683,27 @@ var ya = {
 	rss: "M5 19h.01M5 12a7 7 0 0 1 7 7M5 5a14 14 0 0 1 14 14",
 	backlink: "M21 3L11 13M11 7v6h6M19 14v6H4V5h6",
 	sparkle: "M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"
-}, xa = /* @__PURE__ */ xr("<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path></path></svg>"), Sa = /* @__PURE__ */ yr("<span class=\"icon svelte-16m1c18\"><!></span>"), Ca = {
+}, Ca = /* @__PURE__ */ xr("<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path></path></svg>"), wa = /* @__PURE__ */ yr("<span class=\"icon svelte-16m1c18\"><!></span>"), Ta = {
 	hash: "svelte-16m1c18",
 	code: ".icon.svelte-16m1c18 {display:inline-flex;flex:none;line-height:0;}"
 };
-function wa(e, t) {
-	Xr(e, Ca);
+function Ea(e, t) {
+	Xr(e, Ta);
 	let n = ji(t, "size", 3, 16), r = ji(t, "title", 3, "");
-	var i = Sa(), a = on(i), o = (e) => {
-		var r = xa();
+	var i = wa(), a = on(i), o = (e) => {
+		var r = Ca();
 		let i;
 		var a = cn(r);
 		En(() => {
 			i = ii(r, "", i, {
 				width: `calc(${n() ?? ""}px * var(--ui-scale, 1))`,
 				height: `calc(${n() ?? ""}px * var(--ui-scale, 1))`
-			}), _i(a, "d", ba[t.name]);
+			}), _i(a, "d", Sa[t.name]);
 		}), wr(e, r);
 	}, s = (e) => {
 		{
-			let r = /* @__PURE__ */ gt(() => ya[t.name] ?? "calendar");
-			va(e, {
+			let r = /* @__PURE__ */ gt(() => xa[t.name] ?? "calendar");
+			ba(e, {
 				get name() {
 					return Z(r);
 				},
@@ -2714,16 +2714,16 @@ function wa(e, t) {
 		}
 	};
 	Ir(a, (e) => {
-		ba[t.name] ? e(o) : e(s, -1);
+		Sa[t.name] ? e(o) : e(s, -1);
 	}), De(i), En(() => {
 		_i(i, "role", r() ? "img" : void 0), _i(i, "aria-label", r() || void 0), _i(i, "aria-hidden", r() ? void 0 : "true");
 	}), wr(e, i);
 }
-function Ta(e, t, n = 30, r = 14) {
-	let i = $(t).getTime(), a = Bi($(t), 1).getTime(), o = new Da(), s = e.filter((e) => !Yi(e)).map((e) => ({
+function Da(e, t, n = 30, r = 14) {
+	let i = $(t).getTime(), a = Hi($(t), 1).getTime(), o = new ka(), s = e.filter((e) => !Zi(e)).map((e) => ({
 		e,
-		s: qi(e).getTime(),
-		t: Math.max(Ji(e).getTime(), qi(e).getTime() + 9e5)
+		s: Yi(e).getTime(),
+		t: Math.max(Xi(e).getTime(), Yi(e).getTime() + 9e5)
 	})).filter((e) => e.s < a && e.t > i).map((e) => ({
 		e: e.e,
 		top: (Math.max(e.s, i) - i) / 6e4,
@@ -2735,9 +2735,9 @@ function Ta(e, t, n = 30, r = 14) {
 		col: 0,
 		span: 1,
 		cols: 1,
-		box: Ea,
+		box: Oa,
 		among: o,
-		over: new Da()
+		over: new ka()
 	})).sort((e, t) => e.top - t.top || t.bottom - e.bottom), c = [];
 	for (let e of s) {
 		c = c.filter((t) => t.bottom > e.top);
@@ -2753,7 +2753,7 @@ function Ta(e, t, n = 30, r = 14) {
 			xpx: e.host.box.xpx + r,
 			w: e.host.box.w,
 			wpx: e.host.box.wpx - r
-		} : Ea, n = e.col / e.cols, i = e.span / e.cols;
+		} : Oa, n = e.col / e.cols, i = e.span / e.cols;
 		e.box = {
 			x: t.x + n * t.w,
 			xpx: t.xpx + n * t.wpx,
@@ -2771,12 +2771,12 @@ function Ta(e, t, n = 30, r = 14) {
 		endsAfter: e.endsAfter
 	}));
 }
-var Ea = {
+var Oa = {
 	x: 0,
 	xpx: 0,
 	w: 1,
 	wpx: 0
-}, Da = class {
+}, ka = class {
 	cluster = [];
 	ends = [];
 	end = -Infinity;
@@ -2794,13 +2794,13 @@ var Ea = {
 		for (let n of this.cluster) {
 			n.cols = e;
 			let r = n.col + 1;
-			for (; r < e && !Oa(t[r], n);) r++;
+			for (; r < e && !Aa(t[r], n);) r++;
 			n.span = r - n.col;
 		}
 		this.cluster = [], this.ends = [], this.end = -Infinity;
 	}
 };
-function Oa(e, t) {
+function Aa(e, t) {
 	let n = 0, r = e.length;
 	for (; n < r;) {
 		let i = n + r >> 1;
@@ -2808,10 +2808,10 @@ function Oa(e, t) {
 	}
 	return n < e.length && e[n].top < t.bottom;
 }
-function ka(e, t) {
+function ja(e, t) {
 	if (!t.length) return [];
-	let n = $(t[0]).getTime(), r = (e) => Math.round((e - n) / zi), i = e.filter(Yi).map((e) => {
-		let t = qi(e).getTime(), n = Ji(e).getTime() - 1;
+	let n = $(t[0]).getTime(), r = (e) => Math.round((e - n) / Vi), i = e.filter(Zi).map((e) => {
+		let t = Yi(e).getTime(), n = Xi(e).getTime() - 1;
 		return {
 			e,
 			a: r($(new Date(t)).getTime()),
@@ -2830,11 +2830,11 @@ function ka(e, t) {
 		};
 	});
 }
-function Aa(e, t) {
-	let n = $(t).getTime(), r = Bi($(t), 1).getTime();
+function Ma(e, t) {
+	let n = $(t).getTime(), r = Hi($(t), 1).getTime();
 	return e.filter((e) => {
-		let t = qi(e).getTime(), i = Math.max(Ji(e).getTime(), t + 1);
+		let t = Yi(e).getTime(), i = Math.max(Xi(e).getTime(), t + 1);
 		return t < r && i > n;
 	});
 }
-export { Ir as $, Zi as A, De as At, xi as B, fa as C, Jt as Ct, Hi as D, Je as Dt, la as E, it as Et, Mi as F, ci as G, _i as H, ji as I, ni as J, si as K, Oi as L, Gi as M, Xi as N, aa as O, qe as Ot, Wi as P, Rr as Q, Ei as R, da as S, N as St, ca as T, rt as Tt, gi as U, hi as V, li as W, Ur as X, Xr as Y, zr as Z, oa as _, sn as _t, Pi as a, yr as at, pa as b, Zt as bt, Ni as c, fr as ct, ea as d, Z as dt, Ar as et, ta as f, rr as ft, na as g, on as gt, qi as h, en as ht, wa as i, Cr as it, ia as j, m as jt, $ as k, Oe as kt, Bi as l, dr as lt, Ji as m, bn as mt, ka as n, Pr as nt, ua as o, xr as ot, Ri as p, En as pt, ii as q, Aa as r, wr as rt, Qi as s, Sr as st, Ta as t, kr as tt, Vi as u, ur as ut, $i as v, cn as vt, sa as w, gt as wt, Ii as x, P as xt, Yi as y, ln as yt, Si as z };
+export { zr as $, sa as A, qe as At, Ei as B, Ri as C, P as Ct, ua as D, rt as Dt, la as E, gt as Et, Qi as F, gi as G, xi as H, Ki as I, si as J, li as K, Mi as L, $i as M, De as Mt, oa as N, m as Nt, da as O, it as Ot, qi as P, Ur as Q, ji as R, ha as S, Zt as St, ma as T, Jt as Tt, hi as U, Si as V, _i as W, ni as X, ii as Y, Xr as Z, Yi as _, en as _t, Ii as a, wr as at, ta as b, cn as bt, Fi as c, xr as ct, na as d, dr as dt, Rr as et, ra as f, ur as ft, Ni as g, bn as gt, Xi as h, En as ht, Ea as i, Pr as it, $ as j, Oe as jt, Wi as k, Je as kt, Hi as l, Sr as lt, Pi as m, rr as mt, ja as n, Ar as nt, fa as o, Cr as ot, Bi as p, Z as pt, ci as q, Ma as r, kr as rt, ea as s, yr as st, Da as t, Ir as tt, Ui as u, fr as ut, ia as v, on as vt, pa as w, N as wt, Zi as x, ln as xt, ca as y, sn as yt, Oi as z };

@@ -2,7 +2,7 @@
 // the view and the day it is on, and every change — made on screen first (optimistic), written behind, with an Undo
 // in the toast and a roll-back with the reason when the server refuses (UI-STYLE §4).
 import { Steps } from "../../../../../ui/src/lib/pane-nav";
-import { addDays, addMonths, agendaRange, agendaStep, call, evEnd, evStart, hourCycle, hueColor, isSpan, localAccount, sameDay, startOfDay, startOfWeek, wall, weekStart, ymd, DAYS, TASKS, type Account, type Answer, type Ev, type PluginApi, type Source, type Span, type TaskRow } from "./api";
+import { addDays, addMonths, agendaRange, agendaStep, call, distinct, evEnd, evStart, hourCycle, hueColor, isSpan, localAccount, sameDay, startOfDay, startOfWeek, wall, weekStart, ymd, DAYS, TASKS, type Account, type Answer, type Ev, type PluginApi, type Source, type Span, type TaskRow } from "./api";
 
 export type View = "day" | "week" | "workweek" | "month" | "agenda" | "year";
 export type Scope = "this" | "following" | "all";
@@ -127,7 +127,7 @@ export class Cal {
         this.dayNotes(ymd(from), ymd(to)),
       ]);
       if (ask !== this.seq) return; // a newer range was asked meanwhile
-      this.events = r.events;
+      this.events = distinct(r.events);
       this.tasks = tasks;
       this.dayPaths = Object.fromEntries(days.map((d) => [d.day, d.path]));
       this.daySlots = this.isHidden(DAYS, "Daily notes") ? [] : days.flatMap((d) => d.slots.map((s) => ({
@@ -423,7 +423,8 @@ export class Cal {
       this.toast(`Added “${temp.summary}”`, undefined, this.undoer(r.undo, "Adding"));
       return true;
     } catch (e) {
-      this.toast(`Not added: ${(e as Error).message}`, "error");
+      // the form is closed: what was typed lives on in this button (with no network, press it once there is one)
+      this.toast(`“${temp.summary}” was not added: ${(e as Error).message}`, "error", undefined, { label: "Try again", run: () => this.create(c) });
       return false;
     } finally { await this.load(true); }
   }
@@ -440,7 +441,7 @@ export class Cal {
       const r = await call<{ undo: number }>(this.atlas, "update", { ...c, calendar: e.calendar, href: e.href, uid: e.uid, rid: e.rid, scope, from_start: c.from_start ?? e.start });
       this.toast(`${what} “${c.summary ?? e.summary}”`, undefined, this.undoer(r.undo, what));
     } catch (err) {
-      this.toast(`Not saved: ${(err as Error).message}`, "error");
+      this.toast(`“${c.summary ?? e.summary}” was not saved: ${(err as Error).message}`, "error", undefined, { label: "Try again", run: () => this.change(e, c, scope, what) });
     } finally { await this.load(true); }
   }
 

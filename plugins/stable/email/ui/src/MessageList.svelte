@@ -119,7 +119,7 @@
             <div class="line2"><span class="subject">{r.subject || "(no subject)"}</span></div>
             <div class="line3">
               {#if mail.view.name !== "folder" && mail.view.account === null && mail.accounts.length > 1}<span class="chip acct">{r.account}</span>{/if}
-              {#each r.labels.slice(0, 3) as l (l)}<span class="chip" style:--h={labelHue(l)}>{l.replace(/^\$/, "")}</span>{/each}
+              {#each r.labels.slice(0, 3) as l, i (i)}<span class="chip" style:--h={labelHue(l)}>{l.replace(/^\$/, "")}</span>{/each}
               <span class="snip">{r.snippet_missing ? "…" : r.snippet}</span>
             </div>
           {/if}

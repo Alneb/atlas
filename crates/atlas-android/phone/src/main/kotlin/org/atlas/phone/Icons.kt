@@ -1,0 +1,29 @@
+package org.atlas.phone
+
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.vector.addPathNodes
+import androidx.compose.ui.unit.dp
+
+/** The app's icons: strokes on a 24-unit square, as the desktop's. */
+object Icons {
+    private fun icon(name: String, d: String) = ImageVector.Builder(name, 24.dp, 24.dp, 24f, 24f).addPath(
+        addPathNodes(d), stroke = SolidColor(Color.Black), strokeLineWidth = 1.8f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round,
+    ).build()
+
+    val Today = icon("today", "M12 7v5l3 2 M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18")
+    val Notes = icon("notes", "M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z")
+    val Search = icon("search", "M11 4a7 7 0 1 0 0 14a7 7 0 1 0 0-14 M20 20l-4-4")
+    val Calendar = icon("calendar", "M5 5h14a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z M3 10h18 M8 3v4 M16 3v4")
+    val Back = icon("back", "M19 12H5 M11 6l-6 6l6 6")
+    val Edit = icon("edit", "M4 20h4L19 9l-4-4L4 16z M13 7l4 4")
+    val File = icon("file", "M6 3h8l5 5v12a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z M14 3v5h5")
+    val Folder = Notes
+    val Project = icon("project", "M4 5h6v6H4z M14 5h6v6h-6z M4 15h6v4H4z M14 15h6v4h-6z")
+    val Next = icon("next", "M9 6l6 6l-6 6")
+    val Vault = icon("vault", "M4 7l8-4l8 4l-8 4z M4 12l8 4l8-4 M4 17l8 4l8-4")
+    val Close = icon("close", "M6 6l12 12 M18 6L6 18")
+}

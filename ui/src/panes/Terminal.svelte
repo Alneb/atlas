@@ -291,6 +291,7 @@
     // the keys into this terminal; a pane just switched to may still be hidden for a frame (another
     // terminal of its group was in front), and a hidden textarea refuses focus: try again then
     const focus = () => {
+      if (disposed || !host) return; // the pane closed while the focus was on its way
       term.focus();
       if (!host.contains(document.activeElement)) requestAnimationFrame(() => { if (!disposed && !typingElsewhere()) term.focus(); });
     };

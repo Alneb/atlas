@@ -274,6 +274,8 @@
 
   onMount(() => {
     mail.start();
+    const leaving = () => mail.leaving();
+    window.addEventListener("pagehide", leaving);
     const offs = [
       atlas.helper.on("changed", () => mail.later()),
       atlas.helper.on("bodies", () => mail.later("list")),
@@ -281,6 +283,7 @@
         const s = d as { account: string; state: string; error?: string };
         const a = mail.accounts.find((x) => x.name === s.account);
         if (a) { a.status = s as never; a.syncing = s.state === "syncing"; }
+        else if (!s.account && s.state === "error" && s.error) mail.toast(s.error, "error"); // said of no account: nowhere else shows it
       }),
       atlas.helper.on("woke", () => { mail.toast("Snoozed mail is back in the inbox"); mail.later(); }),
       atlas.helper.on("rule", (d) => { const r = d as { rule: string; count: number }; mail.toast(`Rule “${r.rule}”: ${r.count} message${r.count === 1 ? "" : "s"}`); }),
@@ -312,6 +315,8 @@
     const pendingOpen = (window as unknown as { __atlasEmailOpen?: unknown }).__atlasEmailOpen;
     if (pendingOpen) { openAsk(new CustomEvent("x", { detail: pendingOpen })); (window as unknown as { __atlasEmailOpen?: unknown }).__atlasEmailOpen = undefined; }
     return () => {
+      leaving();
+      window.removeEventListener("pagehide", leaving);
       offs.forEach((o) => o());
       theme.disconnect();
       window.removeEventListener("atlas-email:new-folder", newFolder);
@@ -353,7 +358,7 @@
               <button class="icon-btn" onclick={palette} title="All commands (Ctrl+K)"><Icon name="keyboard" /></button>
             </div>
             {#if mail.chips.length || mail.query}
-              <div class="chips">{#each mail.chips as [op, v] (op + v)}<span class="chip"><b>{op}:</b>{v}</span>{/each}{#if mail.query}<button class="link" onclick={toggleOrder} title="The newest first, or the best matches first (the words in the subject or the people weigh most, newer above older)">{mail.byDate ? "Newest first" : "Best match"}</button><button class="link" onclick={searchServer}>Search the servers too ↵</button>{/if}</div>
+              <div class="chips">{#each mail.chips as [op, v], i (i)}<span class="chip"><b>{op}:</b>{v}</span>{/each}{#if mail.query}<button class="link" onclick={toggleOrder} title="The newest first, or the best matches first (the words in the subject or the people weigh most, newer above older)">{mail.byDate ? "Newest first" : "Best match"}</button><button class="link" onclick={searchServer}>Search the servers too ↵</button>{/if}</div>
             {/if}
             {#if mail.checked.length}
               <div class="selbar" role="toolbar" aria-label="Checked conversations">

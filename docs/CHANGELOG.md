@@ -32,6 +32,14 @@ and versions follow [Semantic Versioning](https://semver.org/) once 1.0 is out.
 - **A synced vault no longer sends passwords and private keys to its server**: `.env`, `.netrc`, `.ssh/`, `*.pem`, SSH keys and any file that opens with a private-key line stay on the device they are on. The server refuses them from older devices too. (Syncthing, where it shares the vault, follows its own `.stignore`.)
 
 ### Fixed
+- **A mail being written was lost when its window was closed with no network.** It is now kept on this device until it is saved in Drafts or sent, also when Atlas closes, and opens again (Email 1.14.0).
+- **Mail done offline is no longer undone**: archive, move, delete to the Trash, star and mark read stand, and reach the server when it answers again. Mail also catches up at once when the network is back, not up to five minutes later (Email 1.14.0).
+- **"Links to this note" was empty for a note linked twice on one line**: the panel stopped drawing. A line now shows once; a repeated tag, label, guest or event no longer stops a list either.
+- **Removing a calendar account from the desktop app did not wait for an answer**: it asked with a dialog the window blocks. It asks with the app's own (Calendar 1.19.5).
+- **A click on a cover opened its note** when the library sat in a narrow column of a note: it picks the item, as in the wide page.
+- **An action that fails says so**, with the reason, where nothing used to happen. The log keeps the message as well as the place.
+- An event that could not be saved was lost with its form: the notice now has **Try again**, with everything typed (Calendar 1.19.5).
+- An event's card with many guests or a long invitation ran out of the window, its last buttons out of reach: it scrolls, with Edit, Delete and Close always in view (Calendar 1.19.4).
 - **A click landed on the wrong line, up to three below**, in a note whose name takes several lines: the title grew after the editor had measured the page.
 - **A menu inside a menu's menu did nothing when clicked** (rename or delete a workspace): it closed before the click arrived. Choosing in a submenu now closes every menu it hangs from.
 - The file explorer's bar ran off a phone's screen, its ⋯ button with it; Forward and the thumbnails switch are in ⋯ there.

@@ -104,7 +104,7 @@
     {#if pluginLog[p.id]?.length}
       <details class="log" data-plugin-log={p.id}>
         <summary>{pluginLog[p.id].length} problem{pluginLog[p.id].length === 1 ? "" : "s"} since Atlas started</summary>
-        {#each pluginLog[p.id] as l (l.at + l.where)}<span class="line"><i>{new Date(l.at).toLocaleTimeString()}</i> <b>{l.where}</b> {l.message}</span>{/each}
+        {#each pluginLog[p.id] as l, i (i)}<span class="line"><i>{new Date(l.at).toLocaleTimeString()}</i> <b>{l.where}</b> {l.message}</span>{/each}
         <button class="clear" onclick={() => clearPluginLog(p.id)}>Clear</button>
       </details>
     {/if}

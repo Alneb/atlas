@@ -1,6 +1,6 @@
 // Cells a plugin puts in the status bar (`atlas.shell.statusItem`). The bar draws this list; a cell
 // with `run` is a button, one with `panel` opens a popover the plugin draws (StatusBar.svelte).
-import { guard } from "./plugin-log.svelte";
+import { act, guard } from "./plugin-log.svelte";
 import type { StatusItem } from "./plugin-api";
 export interface StatusCell { key: string; plugin: string; text: string; title?: string; run?: () => void | Promise<void>; panel?: StatusItem["panel"]; panelWidth?: number }
 export const statusCells = $state<StatusCell[]>([]);
@@ -13,7 +13,7 @@ export function addStatusCell(plugin: string, it: StatusItem): { set(text: strin
   const panel = it.panel;
   statusCells.push({
     key, plugin, text: String(it.text), title: it.title, panelWidth: it.panelWidth,
-    run: it.run && (() => guard(plugin, `status cell “${it.id}”`, () => it.run!(), undefined)),
+    run: it.run && (() => act(plugin, `status cell “${it.id}”`, () => it.run!())),
     panel: panel && ((host, close) => guard(plugin, `status panel “${it.id}”`, () => panel(host, close), undefined)),
   });
   return {

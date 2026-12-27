@@ -1,0 +1,139 @@
+package org.atlas.phone
+
+import org.json.JSONArray
+import org.json.JSONObject
+import java.net.URLEncoder
+import java.text.Normalizer
+import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.LocalTime
+import java.time.OffsetDateTime
+import java.time.ZoneId
+
+/** What the screens show, and how it is read from the core's answers. One vault, over any [Wire]: the app's (Door) or a
+ *  test's. Every call here waits for the core: never on the main thread. */
+interface Wire {
+    fun get(path: String): ByteArray
+    fun send(method: String, path: String, json: String): String
+}
+
+data class Task(val title: String, val path: String, val line: Int, val due: LocalDate?, val high: Boolean = false)
+data class Event(val title: String, val start: LocalDateTime, val end: LocalDateTime, val allDay: Boolean, val place: String, val calendar: String, val note: String)
+data class Day(val date: LocalDate, val events: List<Event>, val tasks: List<Task>)
+data class Entry(val name: String, val path: String, val folder: Boolean)
+data class Item(val title: String, val path: String, val date: String, val status: String)
+data class Project(val key: String, val title: String, val note: String?, val folder: String?, val notes: List<Item>, val runs: List<Item>, val papers: List<Item>, val newest: String)
+data class Hit(val path: String, val line: Int, val text: String)
+data class Hits(val files: List<String>, val lines: List<Hit>)
+data class Today(val overdue: List<Task>, val today: List<Task>, val soon: List<Task>, val events: List<Event>, val recent: List<String>, val noCalendar: String?)
+data class Mention(val path: String, val text: String)
+
+fun q(s: String): String = URLEncoder.encode(s, "UTF-8").replace("+", "%20")
+private fun JSONObject.text(key: String) = if (isNull(key)) "" else optString(key)
+private fun JSONArray?.objects(): List<JSONObject> = if (this == null) emptyList() else (0 until length()).mapNotNull { optJSONObject(it) }
+private fun JSONArray?.strings(): List<String> = if (this == null) emptyList() else (0 until length()).map { getString(it) }
+
+class Vault(private val wire: Wire, private val zone: ZoneId = ZoneId.systemDefault()) {
+    private fun text(path: String) = String(wire.get(path))
+    private fun view(src: String) = JSONObject(wire.send("POST", "/api/view", JSONObject().put("path", "").put("src", src).toString())).optJSONArray("rows").objects()
+
+    fun files(): List<String> = JSONArray(text("/api/files")).strings()
+    fun bytes(path: String): ByteArray = wire.get("/api/raw?path=${q(path)}")
+    fun note(path: String): String = JSONObject(text("/api/file?path=${q(path)}")).getString("text")
+    fun recent(): List<String> = JSONArray(text("/api/recent")).strings()
+
+    fun folder(path: String): List<Entry> = JSONArray(text("/api/tree?path=${q(path)}")).objects()
+        .filter { !it.optBoolean("ignored") && !it.text("name").startsWith(".") }
+        .map { Entry(it.text("name"), it.text("path"), it.text("kind") == "dir") }
+        .sortedWith(compareBy({ !it.folder }, { it.name.lowercase() }))
+
+    fun search(words: String): Hits {
+        val o = JSONObject(text("/api/search?q=${q(words)}"))
+        return Hits(o.optJSONArray("files").strings(), o.optJSONArray("lines").objects().map { Hit(it.text("path"), it.optInt("line"), it.text("text").trim()) })
+    }
+
+    fun mentions(path: String): List<Mention> = JSONObject(text("/api/backlinks?path=${q(path)}")).optJSONArray("links").objects()
+        .map { Mention(it.text("source"), it.text("context").trim()) }.distinct()
+
+    /** The tasks with a date, the undone ones; the calendars' own deadlines are among the events. */
+    fun dated(): List<Task> = view("type: list\nfrom: deadlines\nscheduled: true\n")
+        .filter { !it.optBoolean("done") && it.optJSONObject("props")?.text("from") != "event" && it.text("path").isNotEmpty() }
+        .map { Task(it.text("title"), it.text("path"), it.optInt("line"), runCatching { LocalDate.parse(it.text("date")) }.getOrNull(), false) }
+        .distinctBy { it.path to it.line } // due and planned on two days: one row, its first
+
+    fun tick(t: Task) { wire.send("POST", "/api/task/tick", JSONObject().put("path", t.path).put("line", t.line).toString()) }
+
+    /** The day's log note, made from the vault's template when it is not there yet: its path. */
+    fun log(day: LocalDate): String = JSONObject(wire.send("POST", "/api/log/day", JSONObject().put("day", day.toString()).toString())).getString("path")
+
+    fun events(from: LocalDate, to: LocalDate): List<Event> {
+        val params = JSONObject().put("from", from.toString()).put("to", to.toString()).put("tz", zone.id)
+        val r = JSONObject(wire.send("POST", "/api/plugins/@calendar/helper", JSONObject().put("method", "range").put("params", params).put("timeout_secs", 60).toString()))
+        return r.optJSONArray("events").objects().filter { it.text("status") != "CANCELLED" }.map {
+            Event(it.text("summary").ifEmpty { "(no title)" }, at(it.text("start")), at(it.text("end")), it.optBoolean("all_day"), it.text("location"), it.text("calendar_name"), it.text("source"))
+        }.sortedWith(compareBy({ !it.allDay }, { it.start }, { it.title }))
+    }
+
+    private fun at(s: String): LocalDateTime = when {
+        s.length == 10 -> LocalDate.parse(s).atStartOfDay()
+        else -> runCatching { OffsetDateTime.parse(s).atZoneSameInstant(zone).toLocalDateTime() }.getOrElse { LocalDateTime.parse(s.take(19)) }
+    }
+
+    fun projects(): List<Project> = groupProjects(
+        view("type: list\nfrom: \"folder:\"\nfilters: {or: [project, 'type == \"Project\"', 'type == \"project\"']}\ncolumns: [project, type, status, study, started]\n").map { r ->
+            val p = r.optJSONObject("props") ?: JSONObject()
+            Props(r.text("path"), r.text("title"), p.text("type").lowercase(), p.text("project"), p.text("status"), p.text("started").ifEmpty { p.text("date") })
+        },
+        files(),
+    )
+}
+
+fun on(e: Event, day: LocalDate): Boolean {
+    val from = day.atStartOfDay(); val to = from.plusDays(1)
+    val end = if (e.end.isAfter(e.start)) e.end else e.start.plusMinutes(1)
+    return e.start.isBefore(to) && end.isAfter(from)
+}
+
+/** Days with something on them, from `from` on, `today` always among them. */
+fun days(from: LocalDate, count: Int, today: LocalDate, events: List<Event>, tasks: List<Task>): List<Day> =
+    (0 until count).map { from.plusDays(it.toLong()) }.map { d -> Day(d, events.filter { on(it, d) }, tasks.filter { it.due == d }) }
+        .filter { it.date == today || it.events.isNotEmpty() || it.tasks.isNotEmpty() }
+
+fun todayOf(day: LocalDate, now: LocalTime, tasks: List<Task>, events: List<Event>, recent: List<String>, noCalendar: String?) = Today(
+    overdue = tasks.filter { it.due != null && it.due < day }.sortedBy { it.due },
+    today = tasks.filter { it.due == day },
+    soon = tasks.filter { it.due != null && it.due > day && it.due <= day.plusDays(7) }.sortedBy { it.due },
+    events = events.filter { on(it, day) && (it.allDay || it.end.isAfter(day.atTime(now)) || it.end.toLocalDate() != day) },
+    recent = recent.filter { it.endsWith(".md") }.take(6),
+    noCalendar = noCalendar,
+)
+
+data class Props(val path: String, val title: String, val type: String, val project: String, val status: String, val date: String)
+
+private fun key(name: String) = Normalizer.normalize(name.lowercase(), Normalizer.Form.NFD).replace(Regex("""[^\p{L}\p{N}]"""), "")
+private fun named(v: String) = v.trim().removePrefix("[[").removeSuffix("]]").substringBefore('|').trim().substringAfterLast('/').removeSuffix(".md")
+
+/** The vault's projects as the desktop's side panel groups them (ui/src/lib/projects-group.ts): a note of type Project,
+ *  or any name `project:` points at; the one worked on last first. */
+fun groupProjects(rows: List<Props>, files: Collection<String>): List<Project> {
+    class Making(val title: String) { var note: String? = null; var newest = ""; val notes = mutableListOf<Item>(); val runs = mutableListOf<Item>(); val papers = mutableListOf<Item>() }
+    val found = LinkedHashMap<String, Making>()
+    fun get(name: String) = found.getOrPut(key(name)) { Making(name) }
+    for (r in rows) if (r.type == "project" && r.path.isNotEmpty()) get(r.title).note = r.path
+    for (r in rows) {
+        if (r.path.isEmpty() || r.project.isEmpty()) continue
+        val names = if (found.containsKey(key(named(r.project)))) listOf(named(r.project)) else r.project.split(Regex(""",\s+""")).map(::named).filter { it.isNotEmpty() }
+        for (n in names) {
+            val p = get(n)
+            if (p.note == r.path) continue
+            if (r.date > p.newest) p.newest = r.date
+            if (r.type == "study") continue
+            (if (r.type == "run") p.runs else if (r.type == "literature" || r.path.startsWith("refs/")) p.papers else p.notes).add(Item(r.title, r.path, r.date.take(10), r.status))
+        }
+    }
+    val folders = files.mapNotNull { Regex("""^projects/([^/]+)/""").find(it)?.groupValues?.get(1) }.toSet().associateBy(::key)
+    fun going(i: Item) = i.status in setOf("ongoing", "running", "queued")
+    fun sorted(l: List<Item>) = l.sortedWith(compareByDescending<Item> { going(it) }.thenByDescending { it.date })
+    return found.map { (k, p) -> Project(k, p.title, p.note, folders[k]?.let { "projects/$it" }, sorted(p.notes), sorted(p.runs), sorted(p.papers), p.newest) }
+        .sortedWith(compareByDescending<Project> { it.newest }.thenBy { it.title })
+}

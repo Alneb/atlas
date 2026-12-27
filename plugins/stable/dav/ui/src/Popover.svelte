@@ -163,7 +163,7 @@
       <div class="line people"><Icon name="people" size={14} />
         <ul>
           {#if e.organizer}<li>{e.organizer.name ?? e.organizer.email} <span class="faint">organiser</span></li>{/if}
-          {#each (e.attendees ?? []).slice(0, 8) as a (a.email)}<li>{a.name ?? a.email} <span class="ps ps-{(a.partstat ?? 'needs-action').toLowerCase()}">{(a.partstat ?? "NEEDS-ACTION").toLowerCase().replace("needs-action", "no answer")}</span></li>{/each}
+          {#each (e.attendees ?? []).slice(0, 8) as a, i (i)}<li>{a.name ?? a.email} <span class="ps ps-{(a.partstat ?? 'needs-action').toLowerCase()}">{(a.partstat ?? "NEEDS-ACTION").toLowerCase().replace("needs-action", "no answer")}</span></li>{/each}
           {#if (e.attendees?.length ?? 0) > 8}<li class="faint">and {(e.attendees?.length ?? 0) - 8} more</li>{/if}
         </ul>
       </div>
@@ -207,10 +207,11 @@
 </div>
 
 <style>
-  .pop { position: absolute; z-index: 50; width: min(360px, calc(100% - 16px)); box-sizing: border-box; background: var(--bg-elev); border: 1px solid var(--border-strong); border-radius: var(--radius); box-shadow: var(--shadow-md, 0 10px 30px rgba(0,0,0,.3)); padding: 8px 14px 14px; display: grid; gap: 8px; animation: in 120ms var(--ease); }
+  .pop { position: absolute; z-index: 50; width: min(360px, calc(100% - 16px)); max-height: calc(100% - 16px); overflow-y: auto; overscroll-behavior: contain; box-sizing: border-box; background: var(--bg-elev); border: 1px solid var(--border-strong); border-radius: var(--radius); box-shadow: var(--shadow-md, 0 10px 30px rgba(0,0,0,.3)); padding: 8px 14px 14px; display: grid; gap: 8px; animation: in 120ms var(--ease); }
   @keyframes in { from { opacity: 0; transform: translateY(4px); } }
   @media (prefers-reduced-motion: reduce) { .pop { animation: none; } }
-  .bar { display: flex; justify-content: flex-end; gap: 2px; margin: 0 -8px -4px 0; }
+  /* Edit, Delete and Close stay in reach while a long card (many guests, a long invitation) is scrolled */
+  .bar { position: sticky; top: -8px; z-index: 1; display: flex; justify-content: flex-end; gap: 2px; margin: 0 -8px -4px 0; background: var(--bg-elev); }
   .head { display: flex; gap: 12px; align-items: flex-start; }
   .sq { width: 14px; height: 14px; border-radius: 4px; background: var(--c); flex: none; margin-top: 5px; }
   h2 { margin: 0; font-size: 1.15em; font-weight: 600; color: var(--heading); overflow-wrap: anywhere; }

@@ -186,7 +186,7 @@
         <button class="star" class:on={starred} onclick={() => mail.toggleStar()} title={starred ? "Unstar (s)" : "Star (s)"} aria-pressed={starred}><Icon name="star" size={18} filled={starred} /></button>
       </h2>
       <div class="meta">
-        {#if row}{#each row.labels as l (l)}<span class="chip" style:--h={hue(l)}>{l.replace(/^\$/, "")}</span>{/each}{/if}
+        {#if row}{#each row.labels as l, i (i)}<span class="chip" style:--h={hue(l)}>{l.replace(/^\$/, "")}</span>{/each}{/if}
         <span class="faint">{`${t.messages.length} message${t.messages.length === 1 ? "" : "s"}${t.messages.at(-1)?.folder_label ? ` · ${t.messages.at(-1)?.folder_label}` : ""}`}</span>
         {#if unsub}<button class="link" onclick={unsubscribe}>Unsubscribe</button>{/if}
       </div>

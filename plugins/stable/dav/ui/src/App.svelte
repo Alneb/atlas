@@ -290,9 +290,10 @@
   {#if narrow}<button class="fab" onclick={newEvent} aria-label="New event" title="New event (c)"><Icon name="plus" size={22} /></button>{/if}
   {#if pop}
     <div class="popscrim" role="presentation" onclick={() => (pop = null)}></div>
-    {#key pop}<Popover {cal} e={pop.e ?? null} draft={pop.draft ?? null} at={pop.at} box={box()} onedit={() => edit()} onmore={more} onclose={() => (pop = null)} />{/key}
+    <!-- `?.`: the card reads its event once more as it closes, when there is none -->
+    {#key pop}<Popover {cal} e={pop?.e ?? null} draft={pop?.draft ?? null} at={pop?.at ?? new DOMRect()} box={box()} onedit={() => edit()} onmore={more} onclose={() => (pop = null)} />{/key}
   {/if}
-  {#if editor}<Editor {cal} e={editor.e ?? null} start={editor.start} end={editor.end} allDay={editor.allDay} title={editor.title ?? ""} calendar={editor.calendar ?? ""} onclose={() => (editor = null)} />{/if}
+  {#if editor}<Editor {cal} e={editor?.e ?? null} start={editor?.start ?? ""} end={editor?.end ?? ""} allDay={editor?.allDay ?? false} title={editor?.title ?? ""} calendar={editor?.calendar ?? ""} onclose={() => (editor = null)} />{/if}
   {#if help}<Shortcuts onclose={() => (help = false)} />{/if}
 </div>
 
