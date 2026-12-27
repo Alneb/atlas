@@ -593,7 +593,7 @@ async fn plugin_remove_post(State(st): S, UrlPath(id): UrlPath<String>) -> Resul
     Ok(Json(serde_json::json!({ "to": to })))
 }
 
-#[derive(serde::Deserialize)]
+#[derive(serde::Serialize, serde::Deserialize)]
 struct HelperCall {
     method: String,
     #[serde(default)]
@@ -609,8 +609,15 @@ async fn plugin_named(st: &AppState, named: String) -> Result<String> {
 }
 
 async fn plugin_helper_post(State(st): S, UrlPath(id): UrlPath<String>, Json(c): Json<HelperCall>) -> Result<Json<serde_json::Value>> {
-    let id = plugin_named(&st, id).await?;
     let timeout = c.timeout_secs.map(std::time::Duration::from_secs).unwrap_or(crate::helper::CALL_TIMEOUT);
+    if st.served.is_none() {
+        let named = id.clone();
+        if let Some(server) = with_ws(&st, move |ws| Ok(crate::helper_elsewhere::server_for(ws.root(), &ws.config()?.plugins.off, &named))).await? {
+            let call = serde_json::to_value(&c).map_err(|e| Error::Other(e.into()))?;
+            return blocking(move || crate::helper_elsewhere::ask(&server, &id, call, timeout)).await.map(Json);
+        }
+    }
+    let id = plugin_named(&st, id).await?;
     // settings and secrets go with the call from the core (as with a tool's), so a page never holds the secrets
     let params = {
         let (ws, id) = (st.ws.clone(), id.clone());

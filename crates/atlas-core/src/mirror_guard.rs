@@ -681,6 +681,15 @@ impl Remote {
 
     /// `POST <mirror>api/<what>`, with a patience of its own: a save waits for its answer, a file on a slow line may take a while.
     pub(crate) fn post_for<B: serde::Serialize + Send + 'static>(&self, what: &str, body: B, patience: Duration) -> std::result::Result<String, Unreachable> {
+        self.send(what, body, patience, true)
+    }
+
+    /// The same for a request that may not be made twice: one lost on the way is an error.
+    pub(crate) fn post_once<B: serde::Serialize + Send + 'static>(&self, what: &str, body: B, patience: Duration) -> std::result::Result<String, Unreachable> {
+        self.send(what, body, patience, false)
+    }
+
+    fn send<B: serde::Serialize + Send + 'static>(&self, what: &str, body: B, patience: Duration, again: bool) -> std::result::Result<String, Unreachable> {
         let url = reqwest::Url::parse(&format!("{}api/{what}", self.mirror)).map_err(|e| Unreachable::new(e.to_string()))?;
         let (store, origin) = (self.store.clone(), url.origin().ascii_serialization());
         std::thread::spawn(move || {
@@ -720,7 +729,7 @@ impl Remote {
             // sent once more on a fresh one; a timeout is not (a save waits on it). Asking again is harmless: the same
             // device renewing its lease is granted, a `done` twice is the same `done`.
             let res = match send() {
-                Err(e) if !e.is_timeout() && (e.is_connect() || e.is_request()) => {
+                Err(e) if !e.is_timeout() && (e.is_connect() || again && e.is_request()) => {
                     std::thread::sleep(Duration::from_millis(300));
                     send()
                 }

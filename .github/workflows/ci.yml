@@ -121,7 +121,7 @@ jobs:
         run: node scripts/dev/ci-annotate.mjs cargo build --locked -p atlas-core -p atlas -p atlas-capture -p atlas-app
       # Git for Windows' sh, Python and tar are on the runners: the tests that start them run here, unlike under Wine
       - name: The core's tests
-        run: node scripts/dev/ci-annotate.mjs cargo test --locked -p atlas-core
+        run: node scripts/dev/ci-annotate.mjs cargo test --no-fail-fast --locked -p atlas-core
 
   # every package (Linux, macOS, Windows, the APKs) as this run's artifacts
   packages:

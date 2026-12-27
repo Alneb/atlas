@@ -30,6 +30,7 @@ pub mod git_read;
 pub mod guest;
 pub mod helper;
 pub mod helper_api;
+pub mod helper_elsewhere;
 pub mod hooks;
 pub mod js_exec;
 pub mod js_helper;

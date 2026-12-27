@@ -27,6 +27,7 @@ and versions follow [Semantic Versioning](https://semver.org/) once 1.0 is out.
 - **Nudges are one a day at most, and only for a task with a date** (Plan 0.14.0): undated tasks no longer ring, the morning digest is off, and a number in Settings → Plan → "Nudges a day" now counts important tasks too. 0 brings back the measured budget.
 - **The Library opens on the vault's fullest library**, not on the first one (often an empty Drawings page); what a server holds is listed after the vault's own things, under its name. A thing's card no longer shows how Atlas files its note (icon, topics, service ids), and Update and Delete are in its ⋯ menu (Catalog 0.17.0).
 - **The command palette leaves out commands that cannot act where you are** (a note's formatting with no note open, a PDF's export with no PDF).
+- **A film's or a book's card in its note** uses the app's own buttons, marks the shelf it is on, and names each service once (Catalog 0.18.1).
 
 ### Security
 - **A synced vault no longer sends passwords and private keys to its server**: `.env`, `.netrc`, `.ssh/`, `*.pem`, SSH keys and any file that opens with a private-key line stay on the device they are on. The server refuses them from older devices too. (Syncthing, where it shares the vault, follows its own `.stignore`.)

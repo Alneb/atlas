@@ -55,7 +55,7 @@ run() { # name, what it checks, command…
 
 for s in "${stages[@]}"; do
   case "$s" in
-    rust)   run rust   "core and CLI tests"            cargo test --workspace ;;
+    rust)   run rust   "core and CLI tests"            cargo test --workspace --no-fail-fast ;;
     clippy) run clippy "lints as errors"               cargo clippy --workspace --all-targets -- -D warnings ;;
     py)     run py     "Python tests: vault scripts and plugin helpers" bash scripts/dev/py-tests.sh ;;
     ui)     run ui     "Svelte + TypeScript types, pure-logic unit tests, @ts-check'd plugin JS, and each plugin's ui/ with its build current" sh -c "npm --prefix ui run check && npm --prefix ui run check:plugins && npm --prefix ui run unit && node scripts/dev/plugin-ui.mjs --check" ;;

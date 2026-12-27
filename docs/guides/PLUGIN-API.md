@@ -607,6 +607,10 @@ stderr and non-JSON lines go to `.atlas/cache/plugins/<id>.log`. Environment: `A
 
 A helper talks to the Rust backend over its **own pipe** rather than a web interface: the `atlas-plugin` crate does it for a compiled helper, a JavaScript helper (below) has the same calls as `atlas.*`, and any other program speaks the two lines below.
 
+**Where it runs.** On this device; when the plugin's `[platforms]` says it cannot run on this kind (a phone), the core
+asks the same plugin on the server the vault is synced with (`helper_elsewhere.rs`), with the settings and secrets kept
+there. Nothing changes for the page; with no server, or none reachable, the call fails saying so.
+
 A helper calls the core on the same pipe it answers on. It writes a call on **stdout**; the core runs it through the vault's own API **in-process** (the same routes the pages use: no socket, no port, no key — the pipe is the identity) and writes the reply to the helper's **stdin**:
 
 ```

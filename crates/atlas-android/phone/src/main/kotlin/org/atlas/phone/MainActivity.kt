@@ -168,7 +168,7 @@ private fun Open(door: Door, from: ComponentActivity, vault: String, use: (Strin
     fun go(p: Place) { if (stack.lastOrNull() != p) stack.add(p) }
     fun edit(path: String) = context.startActivity(Intent(context, EditorActivity::class.java).putExtra(EditorActivity.VAULT, vault).putExtra(EditorActivity.PATH, path))
     fun open(path: String) = when {
-        path.endsWith(".md") -> go(Place(Kind.NOTE, path))
+        path.endsWith(".md") || path.endsWith(".base") -> go(Place(Kind.NOTE, path))
         door.reads(path) -> door.read(from, path)
         else -> edit(path)
     }
@@ -208,7 +208,10 @@ private fun Open(door: Door, from: ComponentActivity, vault: String, use: (Strin
                     if (p != null) ProjectScreen(p, { stack.removeAt(stack.lastIndex) }, { go(Place(Kind.FOLDER, it)) }, ::open) else Quiet("Reading…")
                 }
                 Kind.NOTE -> {
-                    val note = loaded(kept, again) { readNote(it.note(at.of)) }
+                    // a table on its own reads as a note that holds only it
+                    val note = loaded(kept, again) { if (at.of.endsWith(".base")) readNote("![[${at.of}]]") else readNote(it.note(at.of)) }
+                    // the editor takes seconds to load the first time: begun while the note is read, once a note stays open
+                    LaunchedEffect(Unit) { delay(1500); EditorActivity.Page.of(context, vault) }
                     val mentions = loaded(kept, again) { it.mentions(at.of) }.value.orEmpty()
                     val actions = NoteActions(::follow, { line, _ -> change("Not ticked") { live.tick(Task("", at.of, line, null)) } }, { edit(at.of) }, { t -> resolve(t, files)?.let(live::bytes) }, { webPicture(File(context.cacheDir, "covers"), it) }, files,
                         { t -> resolve(t, files)?.let { f -> runCatching { live.base(f, at.of) }.getOrElse { Vault(kept.before).base(f, at.of) } } })

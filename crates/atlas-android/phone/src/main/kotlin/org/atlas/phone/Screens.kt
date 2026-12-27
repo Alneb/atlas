@@ -174,7 +174,9 @@ fun SearchScreen(words: String, type: (String) -> Unit, from: Loaded<Hits>, open
         if (words.isBlank() || h == null) return@LazyColumn
         if (h.files.isEmpty() && h.lines.isEmpty()) item { Quiet("Nothing has “$words”.") }
         if (h.files.isNotEmpty()) { item { Part("Names") }; items(h.files.take(12)) { Line(shownName(it), it.substringBeforeLast('/', ""), Icons.File, lines = 1) { open(it) } } }
-        if (h.lines.isNotEmpty()) { item { Part("Inside notes") }; items(h.lines.take(60)) { Line(shownName(it.path), it.text) { open(it.path) } } }
+        // a note once, and not again under the names
+        val inside = h.lines.filter { it.path !in h.files.take(12) }.distinctBy { it.path }.take(60)
+        if (inside.isNotEmpty()) { item { Part("Inside notes") }; items(inside) { Line(shownName(it.path), it.text) { open(it.path) } } }
     }
 }
 

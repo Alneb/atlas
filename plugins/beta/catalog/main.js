@@ -61,20 +61,32 @@ const ID_LINKS = {
 };
 /** @type {Record<string, string>} */
 const NAMES = { linkwarden: "Linkwarden", jellyfin: "Jellyfin", wikipedia: "Wikipedia", wikidata: "Wikidata", source: "Source", pdf: "PDF", imdb: "IMDb", tmdb: "TMDB", letterboxd: "Letterboxd", doi: "DOI", arxiv: "arXiv", youtube: "YouTube", musicbrainz: "MusicBrainz", discogs: "Discogs", anilist: "AniList", openlibrary: "Open Library", openalex: "OpenAlex" };
+/** The service an address is of, by the name its ID goes by; else its host. @param {string} url */
+function siteOf(url) {
+  /** @param {string} u */
+  const host = (u) => new URL(u).hostname.replace(/^www\./, "");
+  try {
+    const at = host(url);
+    const known = Object.keys(ID_LINKS).find((k) => host(ID_LINKS[k]("x", {})) === at);
+    return known ? NAMES[known] : at;
+  } catch { return null; }
+}
 /** @param {Record<string, any>} props */
 function services(props) {
   /** @type {{ label: string; url: string }[]} */
   const out = [];
   /** @type {Set<string>} */
   const seen = new Set();
+  // one link a service: its ID and its address among the sources say the same page
   /** @param {string} label @param {string} url */
-  const add = (label, url) => { if (!seen.has(url)) { seen.add(url); out.push({ label, url }); } };
+  const add = (label, url) => { if (!seen.has(label)) { seen.add(label); out.push({ label, url }); } };
   for (const [k, v] of Object.entries(props)) {
+    if (COVER_KEYS.includes(k)) continue; // a picture's address, not a page about it
     const vals = Array.isArray(v) ? v : [v];
     for (const x of vals) {
       if (typeof x !== "string" && typeof x !== "number") continue;
       const s = String(x).trim();
-      if (isUrl(s)) add(NAMES[k] ?? (() => { try { return new URL(s).hostname.replace(/^www\./, ""); } catch { return k; } })(), s);
+      if (isUrl(s)) add(NAMES[k] ?? siteOf(s) ?? k, s);
       else if (ID_LINKS[k] && s) add(NAMES[k] ?? human(k), ID_LINKS[k](s, props));
     }
   }
@@ -106,9 +118,6 @@ function style() {
 /* a press on a card, a header or a field must not put the text caret in the block (the editor would show its source) */
 .cat, .cat-item { user-select: none; -webkit-user-select: none; }
 .cat input, .cat-capture input { user-select: text; -webkit-user-select: text; }
-.cat-chip, .cat-btn { border: 1px solid var(--border); border-radius: 999px; }
-.cat-btn { border-radius: var(--radius-sm, 6px); }
-.cat-chip:hover, .cat-btn:hover { background: var(--bg-hover); color: var(--text); }
 .cat-cover { aspect-ratio: 2 / 3; width: 100%; border-radius: var(--radius-sm, 6px); background: var(--bg-alt); border: 1px solid var(--border); object-fit: cover; display: grid; place-items: center; color: var(--text-faint); font-size: 1.6em; overflow: hidden; transition: transform .12s var(--ease, ease), box-shadow .12s; }
 .cat-initial { font-size: 2.4em; font-weight: 650; border-color: transparent; }
 .cat-empty, .cat-err { color: var(--text-faint); margin: 6px 0; }
@@ -140,12 +149,11 @@ function style() {
 .cat-meta { color: var(--text-muted); font-size: .92em; }
 .cat-abstract { margin: 2px 0; font-size: .88em; color: var(--text-muted); display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
 .cat-path { font-size: .85em; overflow-wrap: anywhere; }
-.cat-go { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); padding: 5px 18px; font-weight: 600; cursor: pointer; }
-.cat-go:hover { background: var(--accent); color: var(--accent-fg); filter: brightness(1.08); }
-.cat-go:disabled { opacity: .7; cursor: progress; }
 .cat-busy::before { content: ""; display: inline-block; width: .8em; height: .8em; margin-right: 6px; vertical-align: -1px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: cat-spin .8s linear infinite; }
 @keyframes cat-spin { to { transform: rotate(360deg); } }
-@media (max-width: 560px) { .cat-item { grid-template-columns: 1fr; } .cat-item .cat-cover { max-height: 300px; justify-self: center; width: 60%; } }
+.cat-item .atlas-seg { margin: 6px 0; }
+.cat-links { gap: 4px 14px; font-size: .9em; }
+@media (max-width: 560px) { .cat-item { grid-template-columns: 96px 1fr; gap: 14px; } .cat-item h2 { font-size: 1.15em; } }
 `;
   document.head.append(s);
 }
@@ -326,15 +334,16 @@ function itemBlock(atlas) {
 
       const main = el("div");
       const h = el("h2", "", title);
-      if (props.year) h.append(el("small", "", String(props.year)));
+      if (props.year && !title.includes(String(props.year))) h.append(el("small", "", String(props.year)));
       main.append(h);
 
       // the shelves, one click each
       if (lib.group && lib.shelves?.length) {
         const now = linkText(props[lib.group]);
-        const line = el("div", "cat-line");
+        const line = el("div", "atlas-seg");
         for (const s of lib.shelves) {
-          const chip = el("button", `cat-chip${now === s ? " on" : ""}`, human(s));
+          const chip = el("button", now === s ? "on" : "", human(s));
+          chip.setAttribute("aria-pressed", String(now === s));
           chip.onclick = () => void atlas.writeProperty(block.note, lib.group, `[[${s}]]`).then(draw);
           line.append(chip);
         }
@@ -353,12 +362,12 @@ function itemBlock(atlas) {
       }
       const svc = services(props);
       if (svc.length) {
-        const line = el("div", "cat-line");
-        for (const s of svc) { const a = /** @type {HTMLAnchorElement} */ (el("a", "cat-btn", s.label)); a.href = s.url; a.target = "_blank"; a.rel = "noopener"; line.append(a); }
+        const line = el("div", "cat-line cat-links");
+        for (const s of svc) { const a = /** @type {HTMLAnchorElement} */ (el("a", "link", s.label)); a.href = s.url; a.target = "_blank"; a.rel = "noopener"; line.append(a); }
         main.append(line);
       }
       const actions = el("div", "cat-line");
-      const refresh = /** @type {HTMLButtonElement} */ (el("button", "cat-btn", "Refresh"));
+      const refresh = /** @type {HTMLButtonElement} */ (el("button", "atlas-btn", "Refresh"));
       refresh.title = "Ask the sources again; only the catalog's own properties change, never your text";
       refresh.onclick = async () => {
         refresh.disabled = true;
@@ -370,7 +379,7 @@ function itemBlock(atlas) {
         if (!gone) void draw();
       };
       actions.append(refresh);
-      if (kind) { const open = el("button", "cat-btn", `Open ${titleOf(kind)}`); open.onclick = () => atlas.open(indexOf(kind)); actions.append(open); }
+      if (kind) { const open = el("button", "atlas-btn", `Open ${titleOf(kind)}`); open.onclick = () => atlas.open(indexOf(kind)); actions.append(open); }
       main.append(actions);
       root.append(main);
       if (!gone) host.replaceChildren(root);
@@ -391,7 +400,7 @@ export function addBox(atlas, { ondone, text = "" }) {
   const capture = /** @type {HTMLFormElement} */ (el("form", "cat-capture"));
   const input = /** @type {HTMLInputElement} */ (el("input"));
   input.placeholder = "Paste a link, a DOI, an arXiv id, an ISBN… to file it in its collection";
-  const go = /** @type {HTMLButtonElement} */ (el("button", "cat-btn", "Look up"));
+  const go = /** @type {HTMLButtonElement} */ (el("button", "atlas-btn", "Look up"));
   go.type = "submit";
   capture.append(input, go);
   const preview = el("div");
@@ -404,7 +413,7 @@ export function addBox(atlas, { ondone, text = "" }) {
     list.append(el("small", "cat-empty", p.searched ? "Several things match — which one?" : "Or is it:"));
     for (const c of [p.candidate, ...(p.others ?? [])]) {
       const chosen = c === p.candidate;
-      const b = el("button", `cat-chip${chosen ? " on" : ""}`, c.label ?? `${human(c.kind)} ${Object.values(c.ids ?? {}).join(" ")}`);
+      const b = el("button", `atlas-btn${chosen ? " primary" : ""}`, c.label ?? `${human(c.kind)} ${Object.values(c.ids ?? {}).join(" ")}`);
       b.onclick = () => { if (!chosen) void look(text, { kind: c.kind, ids: c.ids }); };
       list.append(b);
     }
@@ -434,7 +443,7 @@ export function addBox(atlas, { ondone, text = "" }) {
       const facts = [p.path];
       if (p.label === "Paper" && !p.exists) facts.push(f.pdf ? "an open-access PDF will be downloaded" : "no open-access PDF found");
       info.append(el("div", "cat-empty cat-path", facts.join(" · ")));
-      const add = /** @type {HTMLButtonElement} */ (el("button", "cat-btn cat-go", p.exists ? "Open" : "Add"));
+      const add = /** @type {HTMLButtonElement} */ (el("button", "atlas-btn primary", p.exists ? "Open" : "Add"));
       add.title = p.exists ? "Open its note (Enter)" : "File it and open its note (Enter)";
       add.onclick = async () => {
         if (p.exists) return ondone(p.path);
