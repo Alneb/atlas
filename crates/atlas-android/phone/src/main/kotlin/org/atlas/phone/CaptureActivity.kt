@@ -36,10 +36,11 @@ class CaptureActivity : ComponentActivity(), CaptureHost {
     private val work by lazy { Catching(this) }
 
     private val speech = registerForActivityResult(ActivityResultContracts.RequestPermission()) { yes -> if (yes) state.hear() else Toast.makeText(this, "Android does not let Atlas use the microphone", Toast.LENGTH_LONG).show() }
-    private val camera = registerForActivityResult(ActivityResultContracts.TakePicture()) { taken -> if (taken) add { CaptureShots.taken(this) } }
-    private val pictures = registerForActivityResult(ActivityResultContracts.PickMultipleVisualMedia()) { all -> val names = HashSet<String>(); for (u in all) add { CaptureShots.copy(this, u, names) } }
+    private val camera = registerForActivityResult(ActivityResultContracts.TakePicture()) { taken -> if (taken) add(listOf { CaptureShots.taken(this) }) }
+    private val pictures = registerForActivityResult(ActivityResultContracts.PickMultipleVisualMedia()) { all -> val names = HashSet<String>(); add(all.map { u -> { CaptureShots.copy(this, u, names) } }) }
 
-    private fun add(read: () -> Picture?) { lifecycleScope.launch { withContext(Dispatchers.IO) { read() }?.let { state.files = state.files + it } } }
+    /** One after the other: two pictures of one name must not take the same one. */
+    private fun add(all: List<() -> Picture?>) { lifecycleScope.launch { for (read in all) withContext(Dispatchers.IO) { read() }?.let { state.files = state.files + it } } }
 
     override fun onCreate(saved: Bundle?) {
         super.onCreate(saved)

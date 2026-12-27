@@ -202,7 +202,7 @@ private fun Next(s: CaptureState) = Row(Modifier.fillMaxWidth().height(48.dp).ho
     when {
         s.hearing -> Wave(s.level)
         s.adding -> { Chip("Take a photo") { s.ask(Ask.PHOTO) }; Chip("Choose a picture") { s.ask(Ask.PICTURE) } }
-        naming != null && fit.isNotEmpty() -> for (n in fit) Chip(if (naming.note) shownName(n) else "#" + n.removePrefix("#")) { s.name(naming, n) }
+        naming != null && fit.isNotEmpty() -> { for (n in fit) Chip(if (naming.note) shownName(n) else "#" + n.removePrefix("#")) { s.name(naming, n) } }
         s.task -> Chip("Task" + (dayIn(words)?.let { ", ${day(it)}" } ?: ""), true) { s.toggleTask() }
         words.isBlank() -> { Chip("Diary") { s.seeToday() }; Chip("Find a note") { s.find() }; for (n in s.names.recent.take(2)) Chip(shownName(n)) { s.go(n) } }
         soundsLikeTask(words) -> Chip("Make it a task" + (dayIn(words)?.let { " for ${day(it)}" } ?: "")) { s.toggleTask() }

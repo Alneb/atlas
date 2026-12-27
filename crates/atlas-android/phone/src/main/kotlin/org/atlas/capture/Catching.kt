@@ -118,7 +118,7 @@ class Catching(context: Context) : CaptureWork {
             if (found != null) s.found(found) else if (linked == null && !seen.isNullOrBlank()) s.found(guess(seen, name))
         } else if (linked == null && !seen.isNullOrBlank()) s.found(guess(seen, name))
         i.getStringExtra("screen")?.let { path ->
-            Screens.`when`(path) { f, small -> if (f != null) scope.launch { s.screen = Picture(f, small ?: withContext(Dispatchers.IO) { small(f) }) } }
+            Screens.`when`(path) { f, ready -> if (f != null) scope.launch { s.screen = Picture(f, ready ?: withContext(Dispatchers.IO) { small(f) }) } }
         }
         val share = CaptureBox.Shared.of(i)
         if (share != null) scope.launch {
