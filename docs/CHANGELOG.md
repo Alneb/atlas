@@ -9,6 +9,7 @@ and versions follow [Semantic Versioning](https://semver.org/) once 1.0 is out.
 - The new phone app says when two devices changed the same lines of a note, and lets you read the other version and choose.
 
 ### Fixed
+- A plugin installed on the phone can be updated from the PC too: where the folder it came from is not on this device, the release is used. An update that cannot put back one of a plugin's own files still puts back the others, and says which.
 - Sync conflicts: a PDF or a picture can be settled too, and the version you don't choose always goes to the trash.
 - A letter typed right after opening Search while Atlas starts no longer lands in Home's capture box.
 - `[[note#^` lists the note's marked blocks also when typed slowly: the list of headings, open since the `#`, stayed in the way.

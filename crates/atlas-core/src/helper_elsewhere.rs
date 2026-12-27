@@ -31,7 +31,10 @@ fn only_elsewhere(plugins: &[Plugin], off: &[String], named: &str) -> bool {
 pub fn ask(server: &Remote, named: &str, call: serde_json::Value, timeout: Duration) -> Result<serde_json::Value> {
     let text = server.post_once(&format!("plugins/{named}/helper"), call, timeout + Duration::from_secs(5)).map_err(|e| match e.status {
         Some(_) => Error::Other(anyhow::anyhow!("the server says: {}", e.why)),
-        None => Error::Other(anyhow::anyhow!("this runs on the vault's server, which cannot be asked now ({})", e.why)),
+        None => {
+            eprintln!("atlas: {named} is asked on the vault's server: {}", e.why); // an address and a socket's words: for the log
+            Error::Other(anyhow::anyhow!("this runs on the vault's server, which does not answer now"))
+        }
     })?;
     serde_json::from_str(&text).map_err(|e| Error::Other(anyhow::anyhow!("the server's answer cannot be read: {e}")))
 }

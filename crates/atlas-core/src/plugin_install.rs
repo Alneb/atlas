@@ -526,14 +526,34 @@ pub fn available(root: &Path, index: &str) -> Result<Vec<Available>> {
         .collect())
 }
 
-/// Installs again from where the plugin came (`.source`).
+/// Installs again from where the plugin came (`.source`). A vault is shared between devices and a folder is one device's
+/// own: where that folder is not, the release has the plugin (and becomes its origin, which every device reaches).
 pub fn update(root: &Path, id: &str) -> Result<Installed> {
     if !plugins::valid_id(id) {
         return Err(Error::BadRequest(format!("bad plugin id {id:?}")));
     }
     let t = source_record(root, id).ok_or_else(|| Error::BadRequest(format!("plugin {id} was not installed from anywhere (no readable {SOURCE_FILE} in its folder): nothing to update from")))?;
     let from = t.get("from").and_then(|v| v.as_str()).ok_or_else(|| Error::BadRequest(format!("{SOURCE_FILE}: no `from`")))?;
-    reinstall(root, id, &Source::parse(from))
+    match Source::parse(from) {
+        Source::Folder(p) | Source::Archive(p) if !p.exists() => reinstall(root, id, &from_release(root, id, &p)?),
+        source => reinstall(root, id, &source),
+    }
+}
+
+/// The release's archive of plugin `id`, for a copy whose own origin `gone` is not on this device. Only a newer version:
+/// an update never takes a plugin back.
+fn from_release(root: &Path, id: &str, gone: &Path) -> Result<Source> {
+    let index = crate::workspace::Workspace::open(root)?.config()?.plugins.release_index;
+    let no = |why: String| Error::BadRequest(format!("plugin {id} was installed from {}, which is not on this device, and {why}", gone.display()));
+    let offered = available(root, &index).map_err(|e| no(format!("the release's list could not be read: {e}")))?;
+    let a = offered.into_iter().find(|a| a.id == id).ok_or_else(|| no("the release does not have it".into()))?;
+    if !a.runs_here {
+        return Err(no("the release's copy does not run on this platform".into()));
+    }
+    if !a.update {
+        return Err(no(format!("the release has no newer version ({} here)", a.installed.as_deref().unwrap_or("no version"))));
+    }
+    Ok(Source::parse(&a.url))
 }
 
 /// The `.source` an install left in plugin `id`'s folder, read; None when there is none or it does not parse.
@@ -563,10 +583,19 @@ fn reinstall(root: &Path, id: &str, source: &Source) -> Result<Installed> {
         }
     }
     let done = install(root, source, Some(id), true)?;
+    // every file is tried: one refused must not leave the ones after it behind
+    let mut left = vec![];
     for (rel, bytes) in own {
-        let _ = vault_write::create(&dir.join(&rel), &bytes)?; // one the new version ships wins
+        // a file the new version ships wins
+        if let Err(e) = vault_write::create(&dir.join(&rel), &bytes) {
+            left.push(format!("{}: {e}", rel.display()));
+        }
     }
-    Ok(done)
+    if left.is_empty() {
+        return Ok(done);
+    }
+    let old = done.replaced.as_deref().unwrap_or("the trash");
+    Err(Error::BadRequest(format!("plugin {id} was updated, but files of its own could not be put back (they are in {old}): {}", left.join("; "))))
 }
 
 /// One fingerprint of a plugin's files as installed (sha-256 over each path and its bytes, in order). `plugin.toml` is
@@ -1124,15 +1153,22 @@ mod tests {
 
     /// Serves `body` once on a local port; returns the port.
     fn serve_once(body: Vec<u8>) -> u16 {
+        serve_each(vec![body])
+    }
+
+    /// A local server that answers one request with each of `bodies`, in order.
+    fn serve_each(bodies: Vec<Vec<u8>>) -> u16 {
         let server = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
         let port = server.local_addr().unwrap().port();
         std::thread::spawn(move || {
             use std::io::{Read, Write};
-            let (mut c, _) = server.accept().unwrap();
-            let mut req = [0u8; 4096];
-            let _ = c.read(&mut req);
-            let _ = c.write_all(format!("HTTP/1.1 200 OK\r\nContent-Length: {}\r\nConnection: close\r\n\r\n", body.len()).as_bytes());
-            let _ = c.write_all(&body);
+            for body in bodies {
+                let (mut c, _) = server.accept().unwrap();
+                let mut req = [0u8; 4096];
+                let _ = c.read(&mut req);
+                let _ = c.write_all(format!("HTTP/1.1 200 OK\r\nContent-Length: {}\r\nConnection: close\r\n\r\n", body.len()).as_bytes());
+                let _ = c.write_all(&body);
+            }
         });
         port
     }
@@ -1206,6 +1242,32 @@ mod tests {
         let steps = auto_candidates(vault.path(), &at(serve_once(cards.to_string().into_bytes()))).unwrap();
         let [AutoStep::Leave(l)] = &steps[..] else { panic!("a hand copy is left: {steps:?}") };
         assert!(l.why.contains("by hand"), "{}", l.why);
+    }
+
+    /// A plugin another device installed from a folder of its own: updated from the release, which becomes its origin;
+    /// with nothing newer there, left as it is and said why.
+    #[test]
+    fn a_plugin_from_another_devices_folder_updates_from_the_release() {
+        let (vault, old, new) = (tempfile::tempdir().unwrap(), tempfile::tempdir().unwrap(), tempfile::tempdir().unwrap());
+        source(old.path(), "1.0.0");
+        install(vault.path(), &Source::Folder(old.path().join("dice-plugin")), Some("dice"), false).unwrap();
+        std::fs::remove_dir_all(old.path().join("dice-plugin")).unwrap();
+        source(new.path(), "1.1.0");
+        let tar = new.path().join("pack.tar.gz");
+        assert!(std::process::Command::new("tar").arg("-czf").arg(&tar).arg("-C").arg(new.path()).arg("dice-plugin").status().unwrap().success());
+        let index = serde_json::json!([{"id": "dice", "title": "Dice", "version": "1.1.0", "tier": "beta", "file": "atlas-plugin-dice.tar.gz", "platforms": "any"}]).to_string().into_bytes();
+        let port = serve_each(vec![index.clone(), std::fs::read(&tar).unwrap(), index]);
+        std::fs::write(vault.path().join(".atlas/config.toml"), format!("[plugins]\nrelease_index = \"http://127.0.0.1:{port}/plugins.json\"\n")).unwrap();
+        assert_eq!(update(vault.path(), "dice").unwrap().version.as_deref(), Some("1.1.0"));
+        let rec = source_record(vault.path(), "dice").unwrap();
+        assert_eq!(rec.get("kind").and_then(|v| v.as_str()), Some("download"), "{rec:?}");
+        // the same copy, its origin gone again: the release has nothing newer
+        let gone = Source::Folder(new.path().join("dice-plugin"));
+        reinstall(vault.path(), "dice", &gone).unwrap();
+        std::fs::remove_dir_all(new.path().join("dice-plugin")).unwrap();
+        let said = update(vault.path(), "dice").unwrap_err().to_string();
+        assert!(said.contains("no newer version"), "{said}");
+        assert_eq!(vault_version(vault.path(), "dice").as_deref(), Some("1.1.0"));
     }
 
     /// A release asset's address: fetched (here from a one-shot local server), unpacked, and kept as the source.
