@@ -136,7 +136,7 @@ class EditorActivity : ComponentActivity() {
             web.settings.apply { javaScriptEnabled = true; domStorageEnabled = true; allowFileAccess = false; textZoom = 100 }
             web.addJavascriptInterface(Bridge(), "AtlasNative")
             web.webChromeClient = object : WebChromeClient() {
-                override fun onShowFileChooser(v: WebView, to: ValueCallback<Array<Uri>>, p: FileChooserParams) = window()?.choose(p, to) ?: false
+                override fun onShowFileChooser(v: WebView, to: ValueCallback<Array<Uri>>, p: WebChromeClient.FileChooserParams) = window()?.choose(p, to) ?: false
             }
             web.webViewClient = object : WebViewClient() {
                 override fun onRenderProcessGone(v: WebView, d: RenderProcessGoneDetail): Boolean { dead = true; state = "The editor stopped. Go back and open the note again."; return true }
