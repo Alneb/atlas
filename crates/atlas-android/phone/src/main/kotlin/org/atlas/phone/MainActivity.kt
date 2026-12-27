@@ -83,13 +83,20 @@ private enum class Kind { TODAY, NOTES, SEARCH, CALENDAR, FOLDER, PROJECT, NOTE,
 private data class Tab(val kind: Kind, val name: String, val icon: ImageVector)
 private val TABS = listOf(Tab(Kind.TODAY, "Today", Icons.Today), Tab(Kind.NOTES, "Notes", Icons.Notes), Tab(Kind.SEARCH, "Search", Icons.Search), Tab(Kind.CALENDAR, "Calendar", Icons.Calendar))
 
-/** A note another app asks for (docs/guides/CONNECT.md): the vault by its name here, its folder or its address. */
-class Asked(val vault: String?, val path: String, val line: Int)
+/** A note asked for from outside this window: by another app (docs/guides/CONNECT.md), a notice, or one of the readers.
+ *  The vault by its name here, its folder or its address. With `linkFrom`, `path` is a link found in that file. */
+class Asked(val vault: String?, val path: String, val line: Int, val inEditor: Boolean = false, val linkFrom: String? = null)
 
 class MainActivity : ComponentActivity() {
     private var asked by mutableStateOf<Asked?>(null)
-    private fun ask(i: Intent) { i.getStringExtra("org.atlas.open")?.let { asked = Asked(i.getStringExtra("org.atlas.vault"), it, i.getIntExtra("org.atlas.line", 0)) } }
+    private fun ask(i: Intent) {
+        val vault = i.getStringExtra("org.atlas.vault")
+        i.getStringExtra("org.atlas.open")?.let { asked = Asked(vault, it, i.getIntExtra("org.atlas.line", 0), i.getBooleanExtra("org.atlas.web", false)) }
+        i.getStringExtra("org.atlas.link")?.let { asked = Asked(vault, it, 0, linkFrom = i.getStringExtra("org.atlas.link-from").orEmpty()) }
+    }
     override fun onNewIntent(intent: Intent) { super.onNewIntent(intent); ask(intent) }
+
+    override fun onStop() { super.onStop(); Door(this).planReminders() }
 
     override fun onCreate(state: Bundle?) {
         super.onCreate(state)
@@ -131,16 +138,21 @@ private fun App(door: Door, from: ComponentActivity, asked: Asked?, taken: () ->
 private fun Vaults(door: Door, from: ComponentActivity, current: String?, back: (() -> Unit)?, sync: Sync? = null, syncNow: () -> Unit = {}, settings: (() -> Unit)? = null, use: (String) -> Unit) {
     var may by remember { mutableStateOf(door.mayReadFolders()) }
     var capture by remember { mutableStateOf(door.captures() to door.hearsPlayers()) }
+    var reminds by remember { mutableStateOf(door.reminds()) }
+    var notifies by remember { mutableStateOf(door.mayNotify()) }
     var found by remember { mutableStateOf<List<Pair<String, String>>?>(null) }
     LifecycleResumeEffect(Unit) {
         may = door.mayReadFolders()
         capture = door.captures() to door.hearsPlayers()
+        notifies = door.mayNotify()
         if (may) door.find { all -> found = all.map { it.name to it.path } }
         door.current?.let { if (back == null) use(it) } // signed in to a server in another window
         onPauseOrDispose { }
     }
     VaultsScreen(door.all().map { it.name to it.path }, found, current, may, use, { door.askForFolders(from) }, { door.askForServer(from, use) }, back, sync, syncNow, settings,
-        if (current == null) null else CaptureSetup(capture.first, capture.second, { from.startActivity(Intent(android.provider.Settings.ACTION_ACCESSIBILITY_SETTINGS)) }, { door.askForPlayers(from) }))
+        if (current == null) null else CaptureSetup(capture.first, capture.second, { from.startActivity(Intent(android.provider.Settings.ACTION_ACCESSIBILITY_SETTINGS)) }, { door.askForPlayers(from) }),
+        // a server's vault reminds from the server, never from here
+        if (door.all().all { door.onServer(it.path) }) null else ReminderSetup(reminds, notifies, { reminds = it; door.remind(from, it) }, { door.notifySettings(from) }))
 }
 
 @Composable
@@ -178,11 +190,16 @@ private fun Open(door: Door, from: ComponentActivity, vault: String, use: (Strin
     }
     fun open(path: String) = goTo(path, null)
     fun openAt(path: String, line: Int) = goTo(path, if (line > 0) Spot.Line(line) else null)
-    LaunchedEffect(asked) { if (asked != null) { taken(); openAt(asked.path, asked.line) } }
     fun follow(within: String, to: String, wiki: Boolean) {
         if (!wiki) { runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(to))) }.onFailure { say("No app here opens $to") }; return }
         val path = if (to.startsWith("#")) within.ifEmpty { null } else resolve(to, files)
         if (path == null) say("No note is called “${shownName(to)}” yet") else goTo(path, spotOf(to))
+    }
+    // a link needs the vault's files to be found among: it waits for them
+    LaunchedEffect(asked, files.isEmpty()) {
+        if (asked == null || asked.linkFrom != null && files.isEmpty()) return@LaunchedEffect
+        taken()
+        if (asked.linkFrom != null) follow(asked.linkFrom, asked.path.removeSurrounding("[[", "]]").substringBefore('|'), true) else if (asked.inEditor) edit(asked.path) else openAt(asked.path, asked.line)
     }
     fun change(what: String, refused: () -> Unit = {}, act: () -> Unit) { work.launch { withContext(Dispatchers.IO) { runCatching(act) }.onFailure { refused(); say("$what: ${said(it)}") }; again++ } }
     val tick: (Task, () -> Unit) -> Unit = { t, refused -> change("Not ticked", refused) { live.tick(t) } }

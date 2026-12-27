@@ -32,7 +32,7 @@ public final class SignedInActivity extends Activity {
 
     private void done(String say) {
         Toast.makeText(this, say, Toast.LENGTH_LONG).show();
-        Intent i = new Intent(this, Edition.of(this).full() ? AtlasActivity.class : SettingsActivity.class).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_NEW_TASK)
+        Intent i = Edition.front(this).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_NEW_TASK)
             .putExtra(AtlasActivity.RELOAD, true);
         startActivity(i);
         finish();

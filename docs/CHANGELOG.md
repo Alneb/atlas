@@ -10,6 +10,8 @@ and versions follow [Semantic Versioning](https://semver.org/) once 1.0 is out.
 - **In the new phone app a note opens where you asked for it**: a search result, a task, a link to a heading or a marked block (`[[note#Part]]`, `[[note#^id]]`), a mention in another note, a paper's page (`#page=3`), and a line another app names. The place is tinted for a moment.
 - **Quick capture in the new phone app**: hold both volume keys (or the accessibility button, the tile, a share) and a small box comes up over what you were doing, with the page or video already linked. Write or speak, make it a task with its day, link a note, add the screenshot or a photo, and save; Undo and today's log are one tap away. A tap outside closes it and keeps what you wrote.
 - **A `.zst` file opens as the file it holds**, without a plugin: `results.tsv.zst` as its table. The `.zst` is never changed; the copies are cleared by themselves, on the phone too. The Zstandard plugin is no longer needed and can be removed.
+- The new phone app can remind you with the app closed (Vaults → Reminders; off at first, since the first app does it too).
+- In the new phone app, "open the note" from a book or a PDF, a tap on a notice or on the player, and a finished sign-in come back to the app: they had no window to open.
 - In the new phone app a tap on an event shows the rest of it: its place, what it says, its calendar and its note, with links that open.
 
 ### Fixed

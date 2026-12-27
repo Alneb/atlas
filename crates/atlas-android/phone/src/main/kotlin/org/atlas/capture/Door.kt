@@ -66,6 +66,17 @@ class Door(context: Context) {
     fun hearsPlayers() = Playing.allowed(app)
     fun askForPlayers(from: Activity) = from.startActivity(Playing.setup(from))
 
+    /** Reminders with the app closed: switched on, and whether Android lets them show. For folders on this phone only. */
+    fun reminds() = ReminderAlarms.on(app)
+    fun mayNotify() = Notices.shown(app)
+    fun remind(from: Activity, on: Boolean) {
+        if (on && android.os.Build.VERSION.SDK_INT >= 33 && !mayNotify()) from.requestPermissions(arrayOf("android.permission.POST_NOTIFICATIONS"), 4)
+        Thread { ReminderAlarms.turn(app, on) }.start()
+    }
+    fun notifySettings(from: Activity) = from.startActivity(android.content.Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, app.packageName))
+    /** The next alarms, set as the app is left. */
+    fun planReminders() { Thread { runCatching { ReminderAlarms.plan(app) } }.start() }
+
     /** Whether one of the app's readers (books, PDFs, comics, drawings) shows this file. */
     fun reads(path: String) = Natives.forPath(path) { true } != null
     /** `part`: the place in it a link names (`page=3`). */

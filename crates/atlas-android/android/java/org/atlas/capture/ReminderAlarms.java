@@ -33,7 +33,7 @@ import java.util.Set;
 public final class ReminderAlarms extends BroadcastReceiver {
     private static final String TAG = "AtlasAlarm";
     private static final String RING = "org.atlas.reminders.ring", VAULT = "org.atlas.reminders.vault";
-    private static final String PREFS = "reminders";
+    private static final String PREFS = "reminders", ON = "on";
 
     @Override
     public void onReceive(Context c, Intent intent) {
@@ -69,6 +69,22 @@ public final class ReminderAlarms extends BroadcastReceiver {
 
     /** Each folder vault's next alarm set (or taken back when nothing is planned). Reads files: never on the main thread. */
     static void plan(Context c) {
+        if (on(c)) arm(c, true);
+    }
+
+    /** Whether this app rings with its process gone: always, but in the new phone app only once switched on there. Both
+     *  apps may have the same vault, and would each ring. */
+    static boolean on(Context c) {
+        return c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(ON, !c.getPackageName().equals(Edition.PHONE));
+    }
+
+    /** Switched on or off by the person: the alarms set, or taken back. Not on the main thread. */
+    static void turn(Context c, boolean on) {
+        c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(ON, on).commit();
+        arm(c, on);
+    }
+
+    private static void arm(Context c, boolean on) {
         AlarmManager am = c.getSystemService(AlarmManager.class);
         if (am == null) return;
         Reminders.Mode mode = Reminders.mode(Build.VERSION.SDK_INT, Build.VERSION.SDK_INT < 31 || am.canScheduleExactAlarms());
@@ -81,7 +97,7 @@ public final class ReminderAlarms extends BroadcastReceiver {
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
             long at;
             List<Long> wakes = new ArrayList<>();
-            try { at = nextOf(new File(vault), now, prefs.getLong("last:" + vault, 0), wakes); }
+            try { at = on ? nextOf(new File(vault), now, prefs.getLong("last:" + vault, 0), wakes) : -1; }
             catch (Exception e) { Log.w(TAG, Vaults.name(vault) + ": its plan unreadable: " + e); continue; }
             // what was armed, for Plan's device rule (Reminders.armed): rewritten each time, empty when nothing is set
             try {

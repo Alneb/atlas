@@ -39,7 +39,7 @@ final class Notices {
         NoticeKind kind = NoticeKind.of(source);
         String channel = kind.channel;
         int id = replaces >= 0 ? replaces : next++;
-        Intent i = new Intent(c, AtlasActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        Intent i = Edition.front(c).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
         if (open != null) i.putExtra(AtlasActivity.OPEN, open);
         int icon = c.getResources().getIdentifier("ic_check", "drawable", c.getPackageName());
         Notification.Builder b = new Notification.Builder(c, channel)
@@ -103,6 +103,12 @@ final class Notices {
     /** A button of notification `id` pressed: said to the core that showed it (notices.rs). False when no core of this
      *  process knows it (the process was ended since: the press is lost, the notice's plugin plans it again). */
     static native boolean chosen(int id, String action);
+
+    /** Whether Android shows what this app notifies. */
+    static boolean shown(Context c) {
+        NotificationManager nm = c.getSystemService(NotificationManager.class);
+        return nm != null && nm.areNotificationsEnabled();
+    }
 
     /** Android 13 on: notifications need asking. Once, when the app first opens. */
     static void askOnce(Activity a) {

@@ -302,10 +302,13 @@ fun plain(s: String): String = spans(s).joinToString("") { when (it) { is Span.T
 
 /** The vaults: those this phone knows, those found in its folders, a server's. */
 /** How capture stands on this phone, and Android's own screens that change it. */
+/** Reminders with the app closed: on or off, and whether Android lets the app show them. */
+class ReminderSetup(val on: Boolean, val allowed: Boolean, val turn: (Boolean) -> Unit, val allow: () -> Unit)
+
 class CaptureSetup(val on: Boolean, val players: Boolean, val turnOn: () -> Unit, val allowPlayers: () -> Unit)
 
 @Composable
-fun VaultsScreen(known: List<Pair<String, String>>, found: List<Pair<String, String>>?, current: String?, mayRead: Boolean, use: (String) -> Unit, allow: () -> Unit, server: () -> Unit, back: (() -> Unit)?, sync: Sync? = null, syncNow: () -> Unit = {}, settings: (() -> Unit)? = null, capture: CaptureSetup? = null) = Column(Modifier.fillMaxSize()) {
+fun VaultsScreen(known: List<Pair<String, String>>, found: List<Pair<String, String>>?, current: String?, mayRead: Boolean, use: (String) -> Unit, allow: () -> Unit, server: () -> Unit, back: (() -> Unit)?, sync: Sync? = null, syncNow: () -> Unit = {}, settings: (() -> Unit)? = null, capture: CaptureSetup? = null, reminders: ReminderSetup? = null) = Column(Modifier.fillMaxSize()) {
     Bar(if (back == null) "Choose your vault" else "Vaults", back)
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp)) {
         if (settings != null) {
@@ -324,6 +327,11 @@ fun VaultsScreen(known: List<Pair<String, String>>, found: List<Pair<String, Str
             item { Part("Capture over any app") }
             item { Line(if (capture.on) "Hold both volume keys" else "Turn it on", if (capture.on) "Or press the accessibility button. Android's settings choose which." else "Android asks you to allow “Atlas (new): capture”, then holds the volume keys for it.", Icons.Plus, if (capture.on) "On" else "", 3) { capture.turnOn() } }
             if (!capture.players) item { Line("Link the exact video or song", "Android calls this notification access. Atlas only asks what is playing.", Icons.Play, "", 2) { capture.allowPlayers() } }
+        }
+        if (reminders != null) {
+            item { Part("Reminders") }
+            item { Line("Remind me with Atlas closed", if (reminders.on) "For the vaults kept on this phone. Tap to turn it off." else "For the vaults kept on this phone. The first Atlas app reminds you too: with both, each reminder may come twice.", Icons.Bell, if (reminders.on) "On" else "Off", 3) { reminders.turn(!reminders.on) } }
+            if (reminders.on && !reminders.allowed) item { Line("Android hides them", "Allow Atlas (new) to show notifications.", Icons.Settings, "", 2) { reminders.allow() } }
         }
         item { Part("Another one") }
         if (!mayRead) item { Column(Modifier.padding(horizontal = 20.dp, vertical = 8.dp)) {

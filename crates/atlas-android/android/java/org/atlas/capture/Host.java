@@ -306,7 +306,7 @@ public final class Host {
 
     /** Back to the app on a `[[note]]` link found in vault file `from` (resolved there as the desktop does). */
     public void openLink(String link, String from) {
-        activity.startActivity(new Intent(activity, AtlasActivity.class).putExtra(AtlasActivity.LINK, link).putExtra(AtlasActivity.LINK_FROM, from)
+        activity.startActivity(Edition.front(activity).putExtra(AtlasActivity.LINK, link).putExtra(AtlasActivity.LINK_FROM, from)
             .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP));
     }
 
@@ -350,12 +350,12 @@ public final class Host {
     }
 
     public void openInWeb(String path) {
-        activity.startActivity(new Intent(activity, AtlasActivity.class).putExtra(AtlasActivity.OPEN, path).putExtra(AtlasActivity.WEB, true)
+        activity.startActivity(Edition.front(activity).putExtra(AtlasActivity.OPEN, path).putExtra(AtlasActivity.WEB, true)
             .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP));
     }
 
     /** Back to the app on a vault path (a note, a drawing). */
     public void open(String path) {
-        activity.startActivity(new Intent(activity, AtlasActivity.class).putExtra(AtlasActivity.OPEN, path).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP));
+        activity.startActivity(Edition.front(activity).putExtra(AtlasActivity.OPEN, path).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP));
     }
 }

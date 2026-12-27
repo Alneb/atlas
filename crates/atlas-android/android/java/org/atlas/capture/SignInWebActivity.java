@@ -47,7 +47,7 @@ public final class SignInWebActivity extends Activity {
                     Toast.makeText(SignInWebActivity.this, "Signed in to " + Vaults.name(server), Toast.LENGTH_LONG).show();
                     Server.verify(SignInWebActivity.this, server);
                     if (Edition.of(SignInWebActivity.this).full()) // the vault's page again, now let in
-                        startActivity(new android.content.Intent(SignInWebActivity.this, AtlasActivity.class)
+                        startActivity(Edition.front(SignInWebActivity.this)
                             .addFlags(android.content.Intent.FLAG_ACTIVITY_CLEAR_TOP | android.content.Intent.FLAG_ACTIVITY_SINGLE_TOP).putExtra(AtlasActivity.RELOAD, true));
                 } else {
                     Toast.makeText(SignInWebActivity.this, "Not signed in: " + u.getQueryParameter("error"), Toast.LENGTH_LONG).show();

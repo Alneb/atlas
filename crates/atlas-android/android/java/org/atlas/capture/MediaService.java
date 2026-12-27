@@ -509,7 +509,7 @@ public final class MediaService extends Service {
     /** The notification: the book, its chapter, −30 / play-pause / +30, the session's (lock screen) style; a tap opens
      *  the app, a swipe away (paused) closes the player. */
     private Notification notification(int chapter) {
-        Intent app = new Intent(this, AtlasActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        Intent app = Edition.front(this).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
         Notification.Builder b = new Notification.Builder(this, CHANNEL)
             .setSmallIcon(playing ? android.R.drawable.ic_media_play : android.R.drawable.ic_media_pause)
             .setContentTitle(title.isEmpty() ? "Opening…" : title)

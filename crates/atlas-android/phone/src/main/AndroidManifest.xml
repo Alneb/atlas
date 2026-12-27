@@ -7,6 +7,9 @@
   <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
   <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
   <uses-permission android:name="android.permission.WAKE_LOCK" />
+  <!-- reminders on time with the phone asleep (ReminderAlarms), once switched on: exact alarms, as in the first app -->
+  <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" android:maxSdkVersion="32" />
+  <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
   <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" />
   <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="29" />
   <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />
@@ -73,6 +76,16 @@
         <data android:scheme="org.atlas.phone" />
       </intent-filter>
     </activity>
+    <!-- the reminders' alarms: exported for the system's broadcasts; a ring is checked against the app's vaults -->
+    <receiver android:name="org.atlas.capture.ReminderAlarms" android:exported="true">
+      <intent-filter>
+        <action android:name="android.intent.action.BOOT_COMPLETED" />
+        <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+        <action android:name="android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED" />
+      </intent-filter>
+    </receiver>
+    <!-- the buttons on a notice, other than Open -->
+    <receiver android:name="org.atlas.capture.NoticeActions" android:exported="false" />
     <service android:name="org.atlas.capture.MediaService" android:exported="false" android:foregroundServiceType="mediaPlayback" />
     <provider android:name="org.atlas.capture.PhotoProvider" android:authorities="org.atlas.phone.photos" android:exported="false" android:grantUriPermissions="true" />
   </application>
