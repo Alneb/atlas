@@ -707,6 +707,11 @@
   .scrim { position: absolute; inset: 0; z-index: 6; background: var(--scrim); border: 0; padding: 0; cursor: default; }
   .narrow .detail { position: absolute; left: 0; right: 0; bottom: 0; z-index: 7; max-height: 80%; padding: 18px 16px calc(24px + env(safe-area-inset-bottom, 0px));
     background: var(--bg-elev); border-top: 1px solid var(--border-strong); border-radius: 14px 14px 0 0; box-shadow: var(--shadow-pop); }
+  /* a thin pane under a mouse is no phone: the page stays in reach above the sheet */
+  @media not all and (pointer: coarse) {
+    .narrow .body .scrim { display: none; }
+    .narrow .detail { max-height: 55%; }
+  }
   .narrow .detail :global(.cover.big) { max-height: 180px; }
   /* stays at the sheet's top right while its card scrolls */
   .close { position: sticky; top: 0; float: right; z-index: 1; margin: -8px -6px 0 8px; width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%; background: var(--bg-hover); }

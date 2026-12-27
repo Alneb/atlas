@@ -487,6 +487,31 @@ mod raw {
 pub mod incoming {
     use super::*;
 
+    /// Whether `abs` is a program its owner may run (never on Windows, which has no such mark).
+    pub fn runs(abs: &Path) -> bool {
+        #[cfg(unix)]
+        {
+            std::fs::metadata(abs).is_ok_and(|m| std::os::unix::fs::PermissionsExt::mode(&m.permissions()) & 0o100 != 0)
+        }
+        #[cfg(not(unix))]
+        {
+            let _ = abs;
+            false
+        }
+    }
+
+    /// Marks `abs` as a program, for whoever may read it. Best effort: a file system without such marks refuses.
+    pub fn make_run(abs: &Path) {
+        #[cfg(unix)]
+        if let Ok(m) = std::fs::metadata(abs) {
+            use std::os::unix::fs::PermissionsExt;
+            let mode = m.permissions().mode();
+            let _ = std::fs::set_permissions(abs, std::fs::Permissions::from_mode(mode | ((mode & 0o444) >> 2)));
+        }
+        #[cfg(not(unix))]
+        let _ = abs;
+    }
+
     pub fn write(abs: &Path, bytes: &[u8]) -> Result<()> {
         raw::atomic(abs, raw::Replace::Always, |f| Ok(f.write_all(bytes)?)).map(|_| ())
     }
@@ -495,13 +520,16 @@ pub mod incoming {
         Ok(std::fs::remove_file(abs)?)
     }
 
-    /// [`write`] with the content of the file `from` (a large file brought in parts), streamed.
+    /// [`write`] with the content of the file `from` (a large file brought in parts), streamed; a program stays one.
     pub fn copy(from: &Path, to: &Path) -> Result<()> {
         raw::atomic(to, raw::Replace::Always, |f| {
             std::io::copy(&mut std::fs::File::open(from)?, f)?;
             Ok(())
-        })
-        .map(|_| ())
+        })?;
+        if runs(from) && !runs(to) {
+            make_run(to);
+        }
+        Ok(())
     }
 
     /// A file the other copy deleted, moved to this vault's trash.

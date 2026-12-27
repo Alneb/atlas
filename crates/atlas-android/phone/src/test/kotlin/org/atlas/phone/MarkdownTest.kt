@@ -17,7 +17,7 @@ class MarkdownTest {
         val b = readNote("Text\n$$\nE = mc^2\n$$\n```python\nx = 1\n```\n```tasks\nnot done\n```\n| a | b |\n|---|---|\n| `x|y` | \$|q|\$ |\n").blocks
         assertEquals(Block.Formula("E = mc^2"), b[1])
         assertEquals(Block.Code("python", "x = 1"), b[2])
-        assertEquals(Block.Other("tasks"), b[3])
+        assertEquals(Block.Other(listOf("tasks")), b[3])
         assertEquals(Block.Table(listOf("a", "b"), listOf(listOf("`x|y`", "\$|q|\$"))), b[4])
     }
 
@@ -43,5 +43,23 @@ class MarkdownTest {
         assertEquals("x/plot.png", resolve("plot.png", files))
         assertNull(resolve("Nothing", files))
         assertTrue(shownName("a/Note.md#^x1") == "Note › x1")
+    }
+
+    @Test fun `blocks the phone draws itself, and the others in one line`() {
+        val b = readNote("```view\ntype: library.paper\n```\n\n```view\ntype: runs.setup\n```\n\n```view\nsort: x\ntype: runs.files\n```\nText").blocks
+        assertEquals(listOf(Block.View("library.paper"), Block.Other(listOf("runs.setup", "runs.files")), Block.Paragraph("Text")), b)
+    }
+
+    @Test fun `the logs before and after, across months and years`() {
+        val files = listOf("notes/log/2026/12-December/2026-12-31.md", "notes/log/2027/01-January/2027-01-04.md", "notes/log/2026/12-December/2026-12-15.md", "notes/2027-01-01 A clip.md", "notes/log/README.md")
+        assertEquals("notes/log/2026/12-December/2026-12-15.md" to "notes/log/2027/01-January/2027-01-04.md", beside("notes/log/2026/12-December/2026-12-31.md", files))
+        assertEquals(null to null, beside("notes/log/README.md", files))
+    }
+
+    @Test fun `a paper's file, and what a film says of itself`() {
+        val files = listOf("refs/k/k.md", "refs/k/a.pdf", "refs/k/k.pdf", "refs/k/more/z.pdf")
+        assertEquals("refs/k/k.pdf", paperFile("refs/k/k.md", listOf("files" to listOf("k.pdf")), files))
+        assertEquals("refs/k/a.pdf", paperFile("refs/k/k.md", emptyList(), files))
+        assertEquals(listOf("By" to "[[Jane Doe]]", "Year" to "2020", "Status" to "[[watched]]"), facts(listOf("status" to listOf("[[watched]]"), "year" to listOf("2020"), "director" to listOf("[[Jane Doe]]"))))
     }
 }

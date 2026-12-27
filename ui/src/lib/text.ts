@@ -1,7 +1,10 @@
 // Small text helpers every part of the interface shares (one copy each).
 
-/** What went wrong, as text: an Error's message, anything else as written. */
-export const errText = (e: unknown): string => String(e instanceof Error ? e.message : e);
+/** What a plugin's helper or tool answered, inside the API's and the core's own words for the call. */
+const PLUGIN_CALL = /^(?:\w+ \S+: \d+ )?command failed: plugin [\w-]+: (?:[\w.-]+: )?/;
+
+/** What went wrong, as text: an Error's message (a plugin's own reason alone), anything else as written. */
+export const errText = (e: unknown): string => String(e instanceof Error ? e.message : e).replace(PLUGIN_CALL, "");
 
 /** The reason alone, without the API's "VERB /path: 500 " in front (lib/api.ts writes that prefix). */
 export const errReason = (e: unknown): string => errText(e).replace(/^\w+ \S+: \d+ /, "");

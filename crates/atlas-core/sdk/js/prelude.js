@@ -76,6 +76,11 @@
   async function fetchResponse(req) {
     return post(`${plugin}/fetch`, req);
   }
+  /** A failed call for a person: a fetch or another plugin's tool says its own reason, any other call which one it was. */
+  function reason(what, why) {
+    if (!/\/(fetch|tools\/[\w-]+)$/.test(what)) return `${what}: ${why}`;
+    return why.replace(/^bad request: (fetch: )?|^command failed: (plugin [\w-]+: [\w.-]+: )?/, "");
+  }
   async function fetchText(url, opts = {}) {
     const { method = "GET", headers = {}, body, timeout = 20, every = 0, missing = [404], waits = [2, 6], quiet = false } = opts;
     const site = hostOf(url);
@@ -95,8 +100,8 @@
       try {
         res = await fetchResponse(req);
       } catch (e) {
-        if (String(e && e.message).includes("error sending request") && attempt < waits.length) { pause = waits[attempt]; continue; }
-        throw e;
+        if (String(e && e.message).includes("error sending request") && attempt < waits.length && !(attempt && e.message.includes("cannot be reached"))) { pause = waits[attempt]; continue; }
+        throw e; // out of reach twice: offline, and more waiting only keeps the person
       }
       if (BUSY.includes(res.status) && attempt < waits.length) {
         const asked = String((res.headers || {})["retry-after"] ?? "");
@@ -190,7 +195,7 @@
       if (status >= 200 && status < 300) w.resolve(m.body ?? null);
       else {
         const why = m.body && typeof m.body === "object" ? m.body.error : m.body;
-        w.reject(new AtlasError(`${w.what}: ${why}`, status));
+        w.reject(new AtlasError(reason(w.what, String(why)), status));
       }
     } else if (m && typeof m.method === "string") {
       void dispatch(m.id, m.method, m.params);

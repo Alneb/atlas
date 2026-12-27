@@ -15,7 +15,10 @@ sealed interface Block {
     data class Table(val head: List<String>, val rows: List<List<String>>) : Block
     /** A picture or a file put in the note: `![[plot.png]]`, `![…](…)`. */
     data class Embed(val target: String, val label: String) : Block
-    data class Other(val name: String) : Block
+    /** Parts only the editor draws, one after another. */
+    data class Other(val names: List<String>) : Block
+    /** A block the phone draws from the note's properties (Views.kt). */
+    data class View(val type: String) : Block
     data object Rule : Block
 }
 
@@ -28,6 +31,7 @@ private val HEADING = Regex("""^(#{1,6})\s+(.*?)\s*#*$""")
 private val ITEM = Regex("""^(\s*)([-*+]|\d+[.)])\s+(.*)$""")
 private val TASK = Regex("""^\[(.)]\s+(.*)$""")
 private val FENCE = Regex("""^\s*(`{3,}|~{3,})\s*(.*)$""")
+private val VIEW_TYPE = Regex("""^type:\s*["']?([\w.-]+)""")
 private val RULE = Regex("""^\s*([-*_])(\s*\1){2,}\s*$""")
 private val CALLOUT = Regex("""^\[!([\w-]+)][+-]?\s*(.*)$""")
 private val WIKI_EMBED = Regex("""^!\[\[([^\]]+)]]$""")
@@ -108,7 +112,10 @@ private fun blocks(lines: List<String>, first: Int): List<Block> {
             val lang = info.substringBefore(' ').trim('{', '}', '.')
             out.add(when {
                 lang == "math" || lang == "latex" -> Block.Formula(body.joinToString("\n"))
-                lang in ATLAS_BLOCKS || !CODE_ONLY.matches(lang) -> Block.Other(lang)
+                lang in ATLAS_BLOCKS || !CODE_ONLY.matches(lang) -> {
+                    val type = body.firstNotNullOfOrNull { VIEW_TYPE.find(it) }?.groupValues?.get(1) ?: lang
+                    if (type in OWN_VIEWS) Block.View(type) else Block.Other((out.lastOrNull() as? Block.Other)?.let { out.removeAt(out.lastIndex); it.names }.orEmpty() + type)
+                }
                 else -> Block.Code(lang, body.joinToString("\n"))
             })
             continue
@@ -171,7 +178,7 @@ private fun blocks(lines: List<String>, first: Int): List<Block> {
     return out
 }
 
-val ATLAS_BLOCKS = setOf("atlas", "tasks", "list", "table", "base", "query", "dataview", "calendar", "chart", "mermaid", "tikz", "pdf-marks", "library", "agenda", "properties")
+val ATLAS_BLOCKS = setOf("atlas", "view", "tasks", "list", "table", "base", "query", "dataview", "calendar", "chart", "mermaid", "tikz", "pdf-marks", "library", "agenda", "properties")
 
 /** A piece of a line of text, as the reader draws it. */
 sealed interface Span {

@@ -56,7 +56,7 @@ android {
     // the core runs the plugins' engines from the app's library folder: they must be files there
     packaging { jniLibs { useLegacyPackaging = true } }
     lint { checkReleaseBuilds = false }
-    testOptions { unitTests { isIncludeAndroidResources = true } }
+    testOptions { unitTests { isIncludeAndroidResources = true; all { it.testLogging.exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL } } }
 }
 kotlin { compilerOptions { jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17) } }
 

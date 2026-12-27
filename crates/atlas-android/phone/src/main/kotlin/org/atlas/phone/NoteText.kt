@@ -64,6 +64,9 @@ class NoteActions(
     val tick: (line: Int, text: String) -> Unit = { _, _ -> },
     val edit: () -> Unit = {},
     val picture: (target: String) -> ByteArray? = { null },
+    /** A catalogued thing's cover, from its address. */
+    val cover: (address: String) -> ByteArray? = { null },
+    val files: List<String> = emptyList(),
 )
 val LocalNote = compositionLocalOf { NoteActions() }
 
@@ -139,7 +142,8 @@ fun NoteBlock(b: Block) {
             b.rows.forEach { HorizontalDivider(color = scheme.outlineVariant); TableRow(it, false) }
         }
         is Block.Embed -> Picture(b)
-        is Block.Other -> Elsewhere("This part, “${b.name}”, shows in the editor")
+        is Block.Other -> Elsewhere("In the editor: " + b.names.distinct().joinToString(", ") { n -> n.substringAfterLast('.').replace('-', ' ').replaceFirstChar { it.uppercase() } })
+        is Block.View -> {} // the note's screen draws it: it needs the note's properties
         Block.Rule -> HorizontalDivider(Modifier.padding(vertical = 14.dp), color = scheme.outlineVariant)
     }
 }
@@ -195,7 +199,7 @@ private fun Picture(b: Block.Embed) {
 }
 
 /** A photo at a phone's size: a 12-megapixel one is 48 MB as it is. */
-private fun smaller(bytes: ByteArray): ImageBitmap? {
+internal fun smaller(bytes: ByteArray): ImageBitmap? {
     val o = BitmapFactory.Options().apply { inJustDecodeBounds = true }
     BitmapFactory.decodeByteArray(bytes, 0, bytes.size, o)
     var by = 1

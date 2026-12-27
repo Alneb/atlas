@@ -10,7 +10,7 @@ use crate::mirror_guard::{as_holder, Holding, Remote, HOLD};
 use crate::sync_disk::{travels, Folder};
 use crate::sync_plan::Copy;
 use crate::sync_round::{Did, Far, Outcome};
-use crate::vault_write::{cache, locked, ContentHash};
+use crate::vault_write::{cache, incoming, locked, ContentHash};
 use crate::{Error, Result};
 use base64::Engine;
 use serde::{Deserialize, Serialize};
@@ -48,6 +48,9 @@ pub struct PieceAnswer {
     pub size: Option<u64>,
     #[serde(default)]
     pub bytes: String,
+    /// The file is a program (a plugin's helper): a copy that may not be run is of no use.
+    #[serde(default)]
+    pub runs: bool,
 }
 
 /// `part`: bytes of `version` from `offset`, to be put in place later. Empty: how much of it is there already?
@@ -76,6 +79,8 @@ pub struct ChangeBody {
     pub version: Option<ContentHash>,
     #[serde(default)]
     pub was: Option<ContentHash>,
+    #[serde(default)]
+    pub runs: bool,
 }
 
 #[derive(Serialize, Deserialize)]
@@ -128,7 +133,7 @@ pub fn piece(abs: &Path, path: &str, offset: u64) -> Result<PieceAnswer> {
     check(path)?;
     let mut file = match std::fs::File::open(abs) {
         Ok(f) => f,
-        Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(PieceAnswer { size: None, bytes: String::new() }),
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(PieceAnswer { size: None, bytes: String::new(), runs: false }),
         Err(e) => return Err(e.into()),
     };
     let mut head = Vec::new();
@@ -136,7 +141,7 @@ pub fn piece(abs: &Path, path: &str, offset: u64) -> Result<PieceAnswer> {
     if crate::stays_here::by_content(&head) {
         return Err(Error::BadRequest(format!("{path} is not synced")));
     }
-    Ok(PieceAnswer { size: Some(file.metadata()?.len()), bytes: B64.encode(read_piece(&mut file, offset)?) })
+    Ok(PieceAnswer { size: Some(file.metadata()?.len()), bytes: B64.encode(read_piece(&mut file, offset)?), runs: incoming::runs(abs) })
 }
 
 fn read_piece(file: &mut std::fs::File, offset: u64) -> std::io::Result<Vec<u8>> {
@@ -200,6 +205,9 @@ pub fn change(root: &Path, abs: &Path, leases: &Leases<ContentHash>, q: &ChangeB
             None => crate::files::to_vault_trash(root, &q.path).map(drop),
         })?;
         held.kept();
+        if q.runs && !incoming::runs(abs) {
+            incoming::make_run(abs);
+        }
         Ok(ChangeAnswer { done: true })
     })?;
     match &parcel {
@@ -227,7 +235,7 @@ impl Server<'_> {
 
     fn change(&self, path: &str, version: Option<&ContentHash>, was: Option<&ContentHash>) -> Outcome<Did> {
         let what = if version.is_some() { "put" } else { "drop" };
-        let body = ChangeBody { path: path.into(), holder: self.link.holder.clone(), version: version.copied(), was: was.copied() };
+        let body = ChangeBody { path: path.into(), holder: self.link.holder.clone(), version: version.copied(), was: was.copied(), runs: version.is_some() && incoming::runs(&self.root.join(path)) };
         let a: ChangeAnswer = self.ask(what, body)?;
         Ok(if a.done { Did::Done } else { Did::Changed })
     }
@@ -255,6 +263,9 @@ impl Far<ContentHash> for Server<'_> {
                 have += bytes.len() as u64;
             }
             if have >= size || bytes.is_empty() {
+                if a.runs {
+                    incoming::make_run(&parcel); // `place` copies the mark with the bytes
+                }
                 break;
             }
         }

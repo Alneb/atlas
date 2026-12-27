@@ -122,7 +122,8 @@ fun groupProjects(rows: List<Props>, files: Collection<String>): List<Project> {
     for (r in rows) if (r.type == "project" && r.path.isNotEmpty()) get(r.title).note = r.path
     for (r in rows) {
         if (r.path.isEmpty() || r.project.isEmpty()) continue
-        val names = if (found.containsKey(key(named(r.project)))) listOf(named(r.project)) else r.project.split(Regex(""",\s+""")).map(::named).filter { it.isNotEmpty() }
+        // one name may hold a comma; a list of links is several
+        val names = if ("[[" !in r.project.drop(2) && found.containsKey(key(named(r.project)))) listOf(named(r.project)) else r.project.split(Regex(""",\s+""")).map(::named).filter { it.isNotEmpty() }
         for (n in names) {
             val p = get(n)
             if (p.note == r.path) continue

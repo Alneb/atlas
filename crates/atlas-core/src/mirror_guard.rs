@@ -368,6 +368,10 @@ impl<L: LeaseLink> LeaseGuard<L> {
             if self.set_aside(&r.path) || r.path.starts_with(".atlas/cache/") || crate::stays_here::by_name(&r.path) || self.granted.lock().unwrap_or_else(|e| e.into_inner()).contains_key(&r.path) {
                 continue;
             }
+            // a plugin's files belong together, its programs marked as such: the round brings them, not one at a time
+            if self.link.rounds() && r.path.starts_with(".atlas/plugins/") {
+                continue;
+            }
             let here = self.disk(&r.path);
             if here == r.version {
                 continue;
@@ -846,12 +850,11 @@ fn catch_up_now_and_then<L: LeaseLink + 'static>(guard: std::sync::Weak<LeaseGua
         let pages = crate::notify::Presence::of_vault(&g.root);
         let asked = g.state.take_ask();
         let due = asked.is_some() || last_round.is_none_or(|t| crate::sync_rounds::due(t.elapsed(), pages.connected()));
-        if due {
-            if g.round(asked.unwrap_or_default()) {
-                last_round = Some(Instant::now());
-            }
-            failed = if g.state.round_failed() { failed + 1 } else { 0 };
+        if due && g.round(asked.unwrap_or_default()) {
+            last_round = Some(Instant::now());
         }
+        // out of reach counts too, though no round was tried: a server that starts after this device is met soon
+        failed = if !g.state.server_answers() || (due && g.state.round_failed()) { failed + 1 } else if due { 0 } else { failed };
         let state = g.state.clone();
         drop(g);
         let last = Instant::now();

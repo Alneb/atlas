@@ -71,8 +71,18 @@ async fn two_devices_and_a_server_have_the_same_files() {
     a.write("empty.md", b"");
     a.write("log.md", b"one\n");
     a.write("code/.env", b"TOKEN=1\n");
+    a.write(".atlas/plugins/demo/bin/demo", b"#!/bin/sh\n");
+    #[cfg(unix)]
+    std::fs::set_permissions(laptop.path().join(".atlas/plugins/demo/bin/demo"), std::os::unix::fs::PermissionsExt::from_mode(0o755)).unwrap();
     a.sync().await;
     b.sync().await;
+    // a program is one on every copy, and nothing else is
+    #[cfg(unix)]
+    for root in [server.path(), phone.path()] {
+        let mode = |rel: &str| std::os::unix::fs::PermissionsExt::mode(&std::fs::metadata(root.join(rel)).unwrap().permissions()) & 0o111;
+        assert_ne!(mode(".atlas/plugins/demo/bin/demo"), 0);
+        assert_eq!(mode("log.md"), 0);
+    }
     for (rel, bytes) in [("media/film.mkv", &film[..]), ("media/even.bin", &film[..PIECE]), ("empty.md", b""), ("log.md", b"one\n")] {
         assert!(read(server.path(), rel).as_deref() == Some(bytes), "{rel} on the server");
         assert!(read(&b.vault, rel).as_deref() == Some(bytes), "{rel} on the phone");

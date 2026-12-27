@@ -206,13 +206,24 @@ pub fn listen(server: &str, login: Login, topics: Vec<String>, got: impl Fn(&str
             match stream(&server, &login, &topics, &current, &got) {
                 Ok(()) => wait = 5,
                 Err(e) => {
+                    if refused(&e) {
+                        wait = REFUSED; // the same answer until its rights change: a new sign-in starts this anew
+                    }
                     eprintln!("dav: push: {e}; again in {wait} s");
                     std::thread::sleep(std::time::Duration::from_secs(wait));
-                    wait = (wait * 2).min(300);
+                    wait = (wait * 2).min(MOST);
                 }
             }
         }
     });
+}
+
+/// Seconds between two tries, at most; and after the server said no to this sign-in.
+const MOST: u64 = 300;
+const REFUSED: u64 = 3600;
+
+fn refused(why: &str) -> bool {
+    why.contains(" answered 401") || why.contains(" answered 403")
 }
 
 /// One connection to ntfy's JSON stream (`/<t1>,<t2>/json`): each `message` event's topic to `got`, until the stream

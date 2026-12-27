@@ -10,6 +10,13 @@ test("errText / errReason read an error's message, dropping the API prefix", () 
   assert.equal(errReason("no prefix here"), "no prefix here");
 });
 
+test("errText gives a plugin's own reason, without the words of the call around it", () => {
+  const said = "films.example.org cannot be reached";
+  assert.equal(errText(new Error(`POST /api/plugins/demo/helper: 500 command failed: plugin demo: look_up: ${said}`)), said);
+  assert.equal(errText(new Error(`command failed: plugin demo-two: ${said}`)), said);
+  assert.equal(errText(new Error("POST /api/run: 500 command failed: typst: no such file")), "POST /api/run: 500 command failed: typst: no such file");
+});
+
 test("escapeRegExp escapes every regex metacharacter", () => {
   assert.equal(escapeRegExp("a.b*c+?^${}()|[]\\"), "a\\.b\\*c\\+\\?\\^\\$\\{\\}\\(\\)\\|\\[\\]\\\\");
   assert.equal(new RegExp(escapeRegExp("a.b")).test("axb"), false); // the dot is literal now

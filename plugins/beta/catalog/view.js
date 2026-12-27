@@ -2537,34 +2537,34 @@ function na(e) {
 // ui/node_modules/svelte/src/internal/disclose-version.js
 typeof window < "u" && ((window.__svelte ??= {}).v ??= /* @__PURE__ */ new Set()).add("5");
 // ui/src/lib/text.ts
-var ra = (e) => String(e instanceof Error ? e.message : e);
+var ra = /^(?:\w+ \S+: \d+ )?command failed: plugin [\w-]+: (?:[\w.-]+: )?/, ia = (e) => String(e instanceof Error ? e.message : e).replace(ra, "");
 // plugins/beta/catalog/ui/src/library.ts
-function ia(e, t) {
+function aa(e, t) {
 	return typeof e == "number" && typeof t == "number" ? e - t : String(e).localeCompare(String(t), void 0, { numeric: !0 });
 }
-function aa(e, t) {
+function oa(e, t) {
 	let n = (e) => e.sort[t.id] ?? "";
-	return [...e].sort((e, r) => (t.desc ? -ia(n(e), n(r)) : ia(n(e), n(r))) || e.id.localeCompare(r.id));
+	return [...e].sort((e, r) => (t.desc ? -aa(n(e), n(r)) : aa(n(e), n(r))) || e.id.localeCompare(r.id));
 }
-function oa(e, t, n) {
+function sa(e, t, n) {
 	let r = (e) => typeof t.sort == "function" ? t.sort(e) : typeof t.sort == "string" ? e.sort[t.sort] ?? t.value(e) : t.value(e);
-	return [...e].sort((e, t) => (n ? -ia(r(e), r(t)) : ia(r(e), r(t))) || e.id.localeCompare(t.id));
+	return [...e].sort((e, t) => (n ? -aa(r(e), r(t)) : aa(r(e), r(t))) || e.id.localeCompare(t.id));
 }
-function sa(e, t) {
+function ca(e, t) {
 	return e.filter((e) => typeof e.lastUsed == "number" && e.lastUsed > 0 && (e.progress ?? 0) < 1).sort((e, t) => t.lastUsed - e.lastUsed || e.id.localeCompare(t.id)).slice(0, t);
 }
-var ca = /* @__PURE__ */ new Map(), la = /* @__PURE__ */ new Map();
-function ua(e, t) {
+var la = /* @__PURE__ */ new Map(), ua = /* @__PURE__ */ new Map();
+function da(e, t) {
 	let n = e.text.toLowerCase();
 	return t.toLowerCase().split(/\s+/).filter(Boolean).every((e) => n.includes(e));
 }
-var da = " › ", fa = (e, t) => (e ?? []).some((e) => e === t || e.startsWith(t + " › "));
-function pa(e, t) {
+var fa = " › ", pa = (e, t) => (e ?? []).some((e) => e === t || e.startsWith(t + " › "));
+function ma(e, t) {
 	let n = /* @__PURE__ */ new Map();
 	for (let [t, r] of e) {
-		let e = t.split(da);
+		let e = t.split(fa);
 		e.forEach((t, i) => {
-			let a = e.slice(0, i + 1).join(da), o = n.get(a) ?? {
+			let a = e.slice(0, i + 1).join(fa), o = n.get(a) ?? {
 				path: a,
 				name: t,
 				depth: i,
@@ -2575,17 +2575,17 @@ function pa(e, t) {
 		});
 	}
 	return [...n.values()].sort((e, t) => e.path.localeCompare(t.path)).filter((e) => {
-		let n = e.path.split(da);
-		return n.slice(0, -1).every((e, r) => t.has(n.slice(0, r + 1).join(da)));
+		let n = e.path.split(fa);
+		return n.slice(0, -1).every((e, r) => t.has(n.slice(0, r + 1).join(fa)));
 	});
 }
-function ma(e, t, n = []) {
+function ha(e, t, n = []) {
 	let r = /* @__PURE__ */ new Map();
 	for (let n of e) for (let e of t(n) ?? []) r.set(e, (r.get(e) ?? 0) + 1);
 	let i = [...r].filter(([e]) => !n.includes(e)).sort((e, t) => e[0].localeCompare(t[0]));
 	return [...n.map((e) => [e, r.get(e) ?? 0]), ...i];
 }
-function ha(e, t, n, r) {
+function ga(e, t, n, r) {
 	let i = /* @__PURE__ */ new Map(), a = (e) => i.get(e.id), o = (e) => (typeof e.tabs == "function" ? e.tabs() : e.tabs) ?? [], s = (e, t) => {
 		if (e.from) return [];
 		let n = o(e);
@@ -2679,15 +2679,15 @@ function ha(e, t, n, r) {
 		}
 	};
 }
-var ga = (e) => e.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""), _a = (e) => e.subject ?? ga(e.title), va = /* @__PURE__ */ new Map();
-function ya(e) {
+var _a = (e) => e.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""), va = (e) => e.subject ?? _a(e.title), ya = /* @__PURE__ */ new Map();
+function ba(e) {
 	let t = /* @__PURE__ */ new Map();
-	for (let n of e) t.set(_a(n), [...t.get(_a(n)) ?? [], n]);
+	for (let n of e) t.set(va(n), [...t.get(va(n)) ?? [], n]);
 	return [...t].map(([e, t]) => {
 		if (t.length === 1) return t[0];
-		let n = t.map((e) => e.id).join("\n"), r = va.get(n);
+		let n = t.map((e) => e.id).join("\n"), r = ya.get(n);
 		if (!r || t.some((e, t) => r.members[t] !== e.id)) {
-			let i = t.find((t) => ga(t.title) === e)?.title ?? t[0].title, a = t[0].icon;
+			let i = t.find((t) => _a(t.title) === e)?.title ?? t[0].title, a = t[0].icon;
 			r = {
 				id: t[0].id,
 				title: i,
@@ -2696,28 +2696,28 @@ function ya(e) {
 				subject: e,
 				members: t.map((e) => e.id),
 				from: t.every((e) => e.from) ? t[0].from : void 0,
-				source: async () => ha(t[0].id, i, a, await Promise.all(t.map((e) => e.source())))
-			}, va.set(n, r);
+				source: async () => ga(t[0].id, i, a, await Promise.all(t.map((e) => e.source())))
+			}, ya.set(n, r);
 		}
 		return r;
 	});
 }
 // ui/src/lib/keys.ts
-var ba = !1, xa = /^(Meta|OS|Super|Hyper)(Left|Right)?$/;
+var xa = !1, Sa = /^(Meta|OS|Super|Hyper)(Left|Right)?$/;
 if (typeof window < "u") {
 	let e = (e) => (t) => {
-		(xa.test(t.key) || xa.test(t.code)) && (ba = e);
+		(Sa.test(t.key) || Sa.test(t.code)) && (xa = e);
 	};
 	window.addEventListener("keydown", e(!0), !0), window.addEventListener("keyup", e(!1), !0), window.addEventListener("blur", () => {
-		ba = !1;
+		xa = !1;
 	});
 }
-function Sa(e) {
-	return e.metaKey || ba || e.getModifierState?.("Super") || e.getModifierState?.("OS") || !1;
+function Ca(e) {
+	return e.metaKey || xa || e.getModifierState?.("Super") || e.getModifierState?.("OS") || !1;
 }
 // ui/src/lib/marquee.ts
-var Ca = 5;
-function wa(e, t) {
+var wa = 5;
+function Ta(e, t) {
 	let n = t, r = null, i = null, a = {
 		x: 0,
 		y: 0
@@ -2765,7 +2765,7 @@ function wa(e, t) {
 			y: t.clientY
 		}, !i) {
 			let n = o(t.clientX, t.clientY);
-			if (Math.hypot(n.x - r.x, n.y - r.y) < Ca) return;
+			if (Math.hypot(n.x - r.x, n.y - r.y) < wa) return;
 			i = document.createElement("div"), i.className = "marquee", e.append(i), e.setPointerCapture(t.pointerId), window.getSelection()?.removeAllRanges();
 		}
 		let n = e.getBoundingClientRect();
@@ -2796,27 +2796,27 @@ function wa(e, t) {
 	};
 }
 // ui/src/lib/back.ts
-var Ta = globalThis.atlasBackStack ??= [];
-function Ea(e, t) {
+var Ea = globalThis.atlasBackStack ??= [];
+function Da(e, t) {
 	let n = {
 		close: e,
 		shown: t
 	};
-	return Ta.push(n), () => {
-		let e = Ta.lastIndexOf(n);
-		e >= 0 && Ta.splice(e, 1);
+	return Ea.push(n), () => {
+		let e = Ea.lastIndexOf(n);
+		e >= 0 && Ea.splice(e, 1);
 	};
 }
 // ui/src/components/Select.svelte
-var Da = /* @__PURE__ */ K("<span class=\"n svelte-ifm9j5\"> </span>"), Oa = /* @__PURE__ */ K("<li role=\"option\"><span class=\"l svelte-ifm9j5\"> </span><!></li>"), ka = /* @__PURE__ */ K("<ul class=\"menu svelte-ifm9j5\" role=\"listbox\" tabindex=\"-1\"></ul>"), Aa = /* @__PURE__ */ K("<div class=\"select svelte-ifm9j5\"><button type=\"button\" class=\"trigger svelte-ifm9j5\" aria-haspopup=\"listbox\"><span class=\"cur svelte-ifm9j5\"> </span> <svg viewBox=\"0 0 16 16\" width=\"12\" height=\"12\" aria-hidden=\"true\" class=\"svelte-ifm9j5\"><path d=\"M4 6l4 4 4-4\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path></svg></button> <!></div>"), ja = {
+var Oa = /* @__PURE__ */ K("<span class=\"n svelte-ifm9j5\"> </span>"), ka = /* @__PURE__ */ K("<li role=\"option\"><span class=\"l svelte-ifm9j5\"> </span><!></li>"), Aa = /* @__PURE__ */ K("<ul class=\"menu svelte-ifm9j5\" role=\"listbox\" tabindex=\"-1\"></ul>"), ja = /* @__PURE__ */ K("<div class=\"select svelte-ifm9j5\"><button type=\"button\" class=\"trigger svelte-ifm9j5\" aria-haspopup=\"listbox\"><span class=\"cur svelte-ifm9j5\"> </span> <svg viewBox=\"0 0 16 16\" width=\"12\" height=\"12\" aria-hidden=\"true\" class=\"svelte-ifm9j5\"><path d=\"M4 6l4 4 4-4\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path></svg></button> <!></div>"), Ma = {
 	hash: "svelte-ifm9j5",
 	code: ".select.svelte-ifm9j5 {position:relative;display:inline-block;min-width:180px;max-width:100%;}.trigger.svelte-ifm9j5 {display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;font:inherit;font-size:calc(13px * var(--ui-scale, 1));color:var(--text);background:var(--bg-elev);border:1px solid var(--border-strong);border-radius:var(--radius-sm);padding:5px 9px;text-align:left;}.trigger.svelte-ifm9j5:hover {border-color:var(--text-faint);}.trigger.svelte-ifm9j5:focus-visible, .trigger[aria-expanded=\"true\"].svelte-ifm9j5 {outline:none;border-color:var(--accent);}.cur.svelte-ifm9j5 {overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}svg.svelte-ifm9j5 {flex:none;color:var(--text-muted);}.menu.svelte-ifm9j5 {position:absolute;z-index:50;top:calc(100% + 4px);left:0;min-width:100%;max-width:460px;max-height:300px;overflow:auto;margin:0;padding:4px;list-style:none;background:var(--bg-elev);border:1px solid var(--border-strong);border-radius:var(--radius-sm);box-shadow:var(--shadow-pop);}li.svelte-ifm9j5 {display:flex;flex-direction:column;gap:1px;padding:5px 9px;border-radius:4px;cursor:pointer;color:var(--text);font-size:calc(13px * var(--ui-scale, 1));}li.on.svelte-ifm9j5 {background:var(--bg-hover);}li.cur.svelte-ifm9j5 .l:where(.svelte-ifm9j5) {color:var(--accent);font-weight:600;}.n.svelte-ifm9j5 {color:var(--text-muted);font-size:.86em;}"
 };
-function Ma(e, t) {
-	Ke(t, !0), ui(e, ja);
+function Na(e, t) {
+	Ke(t, !0), ui(e, Ma);
 	let n = /* @__PURE__ */ P(!1), r = /* @__PURE__ */ P(0), i, a = /* @__PURE__ */ P(void 0), o = /* @__PURE__ */ M(() => t.options.find((e) => e.value === t.value));
 	xn(() => {
-		if (U(n)) return Ea(() => F(n, !1));
+		if (U(n)) return Da(() => F(n, !1));
 	});
 	function s() {
 		F(r, Math.max(0, t.options.findIndex((e) => e.value === t.value)), !0), F(n, !0), requestAnimationFrame(() => U(a)?.querySelector(".on")?.scrollIntoView({ block: "nearest" }));
@@ -2846,15 +2846,15 @@ function Ma(e, t) {
 	function u(e) {
 		i.contains(e.relatedTarget) || F(n, !1);
 	}
-	var d = Aa(), f = L(d), p = R(L(f), !0);
+	var d = ja(), f = L(d), p = R(L(f), !0);
 	ke(2), D(f);
 	var m = z(f, 2), h = (e) => {
-		var n = ka();
+		var n = Aa();
 		X(n, 21, () => t.options, ei, (e, n, i) => {
-			var a = Oa();
+			var a = ka();
 			let o;
 			var s = L(a), l = R(s, !0), u = z(s), d = (e) => {
-				var t = Da(), r = R(t, !0);
+				var t = Oa(), r = R(t, !0);
 				B(() => J(r, U(n).note)), q(e, t);
 			};
 			Y(u, (e) => {
@@ -2883,7 +2883,7 @@ kr([
 	"mousemove"
 ]);
 // ui/src/lib/icons.ts
-var Na = {
+var Pa = {
 	superscript: "<path d=\"m4 7 9 11M13 7l-9 11\"/><path d=\"M20 10h-4c0-1.5 4-2.2 4-4.2a1.9 1.9 0 0 0-3.6-.6\"/>",
 	subscript: "<path d=\"m4 5 9 11M13 5 4 16\"/><path d=\"M20 20h-4c0-1.5 4-2.2 4-4.2a1.9 1.9 0 0 0-3.6-.6\"/>",
 	mic: "<rect x=\"9\" y=\"3\" width=\"6\" height=\"11\" rx=\"3\"/><path d=\"M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7\"/>",
@@ -3005,21 +3005,21 @@ var Na = {
 	crop: "<path d=\"M6 2.5V16a2 2 0 0 0 2 2h13.5\"/><path d=\"M18 21.5V8a2 2 0 0 0-2-2H2.5\"/>",
 	stamp: "<path d=\"m12 2.5 2.9 5.9 6.6 1-4.8 4.6 1.1 6.5L12 17.4l-5.8 3.1 1.1-6.5-4.8-4.6 6.6-1z\"/>",
 	share: "<path d=\"M12 3v12M7.5 7.5 12 3l4.5 4.5\"/><path d=\"M5 12v6.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V12\"/>"
-}, Pa = (e) => Object.hasOwn(Na, e);
-function Fa(e, t = 16) {
-	return `<svg xmlns="http://www.w3.org/2000/svg" width="${t}" height="${t}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${Na[e] ?? Na.plugin ?? ""}</svg>`;
+}, Fa = (e) => Object.hasOwn(Pa, e);
+function Ia(e, t = 16) {
+	return `<svg xmlns="http://www.w3.org/2000/svg" width="${t}" height="${t}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${Pa[e] ?? Pa.plugin ?? ""}</svg>`;
 }
 // ui/src/components/Icon.svelte
-var Ia = /* @__PURE__ */ K("<span class=\"icon svelte-1yrfdk4\"></span>"), La = {
+var La = /* @__PURE__ */ K("<span class=\"icon svelte-1yrfdk4\"></span>"), Ra = {
 	hash: "svelte-1yrfdk4",
 	code: "\n  /* sized by the interface's scale (Settings → font size, a tab's zoom), as the text beside it */.icon.svelte-1yrfdk4 {display:inline-flex;align-items:center;justify-content:center;flex:none;line-height:0;}.icon.svelte-1yrfdk4 svg {width:100%;height:100%;}"
 };
-function Ra(e, t) {
-	Ke(t, !0), ui(e, La);
+function za(e, t) {
+	Ke(t, !0), ui(e, Ra);
 	let n = ta(t, "size", 3, 16);
-	var r = Ia();
+	var r = La();
 	let i;
-	li(r, () => Fa(t.name, n()), !0), D(r), B(() => i = Si(r, "", i, {
+	li(r, () => Ia(t.name, n()), !0), D(r), B(() => i = Si(r, "", i, {
 		width: `calc(${n() ?? ""}px * var(--ui-scale, 1))`,
 		height: `calc(${n() ?? ""}px * var(--ui-scale, 1))`
 	})), q(e, r), qe();
@@ -3029,8 +3029,8 @@ function $(e, t) {
 	Ke(t, !0);
 	let n = ta(t, "size", 3, 16);
 	{
-		let r = /* @__PURE__ */ M(() => Pa(t.name) ? t.name : "library");
-		Ra(e, {
+		let r = /* @__PURE__ */ M(() => Fa(t.name) ? t.name : "library");
+		za(e, {
 			get name() {
 				return U(r);
 			},
@@ -3042,12 +3042,12 @@ function $(e, t) {
 	qe();
 }
 // plugins/beta/catalog/ui/src/LibraryCover.svelte
-var za = /* @__PURE__ */ K("<img alt=\"\"/>"), Ba = /* @__PURE__ */ K("<div aria-hidden=\"true\"> </div>"), Va = /* @__PURE__ */ K("<div><!></div>"), Ha = {
+var Ba = /* @__PURE__ */ K("<img alt=\"\"/>"), Va = /* @__PURE__ */ K("<div aria-hidden=\"true\"> </div>"), Ha = /* @__PURE__ */ K("<div><!></div>"), Ua = {
 	hash: "svelte-enia8e",
 	code: ".cover.svelte-enia8e {width:100%;aspect-ratio:2 / 3;object-fit:cover;border-radius:var(--radius-sm);background:var(--bg-alt);box-shadow:var(--shadow-sm);}.cover.big.svelte-enia8e {aspect-ratio:auto;max-height:280px;width:auto;max-width:100%;margin-bottom:10px;}.tile.svelte-enia8e {display:grid;place-items:center;font-size:2.2em;font-weight:600;box-shadow:none;background:hsl(var(--hue) 32% 50% / .22);color:hsl(var(--hue) 40% 42%);} /* literal: a hue per title */\n  /* the panel's: a tile its column's width while the picture is missing or on its way, not a blank column */.tile.big.svelte-enia8e {aspect-ratio:2 / 3;width:100%;max-height:240px;font-size:3em;}.wrap.svelte-enia8e {width:100%;min-height:1px;}"
 };
-function Ua(e, t) {
-	Ke(t, !0), ui(e, Ha);
+function Wa(e, t) {
+	Ke(t, !0), ui(e, Ua);
 	let n = ta(t, "big", 3, !1), r = /* @__PURE__ */ P(null), i = /* @__PURE__ */ P(void 0);
 	async function a(e) {
 		let r = typeof e == "function" ? await e() : e;
@@ -3068,16 +3068,16 @@ function Ua(e, t) {
 		};
 	});
 	let o = /* @__PURE__ */ M(() => t.title.replace(/[^\p{L}\p{N}]/gu, "").charAt(0).toUpperCase() || "?"), s = /* @__PURE__ */ M(() => [...t.title].reduce((e, t) => (e * 31 + t.charCodeAt(0)) % 360, 7));
-	var c = Va();
+	var c = Ha();
 	let l;
 	var u = L(c), d = (e) => {
-		var t = za();
+		var t = Ba();
 		let i;
 		B(() => {
 			i = Z(t, 1, "cover svelte-enia8e", null, i, { big: n() }), Q(t, "src", U(r));
 		}), q(e, t);
 	}, f = (e) => {
-		var t = Ba();
+		var t = Va();
 		let r, i;
 		var a = R(t, !0);
 		B(() => {
@@ -3089,18 +3089,18 @@ function Ua(e, t) {
 	}), D(c), Qi(c, (e) => F(i, e), () => U(i)), B(() => l = Z(c, 1, "wrap svelte-enia8e", null, l, { big: n() })), q(e, c), qe();
 }
 // plugins/beta/catalog/ui/src/Stars.svelte
-var Wa = /* @__PURE__ */ K("<button type=\"button\" class=\"svelte-n96ndj\">★</button>"), Ga = /* @__PURE__ */ K("<span class=\"stars svelte-n96ndj\" role=\"group\"></span>"), Ka = /* @__PURE__ */ K("<span class=\"s svelte-n96ndj\">★</span>"), qa = /* @__PURE__ */ K("<span class=\"stars svelte-n96ndj\" role=\"img\"></span>"), Ja = {
+var Ga = /* @__PURE__ */ K("<button type=\"button\" class=\"svelte-n96ndj\">★</button>"), Ka = /* @__PURE__ */ K("<span class=\"stars svelte-n96ndj\" role=\"group\"></span>"), qa = /* @__PURE__ */ K("<span class=\"s svelte-n96ndj\">★</span>"), Ja = /* @__PURE__ */ K("<span class=\"stars svelte-n96ndj\" role=\"img\"></span>"), Ya = {
 	hash: "svelte-n96ndj",
 	code: ".stars.svelte-n96ndj {display:inline-flex;line-height:1;}button.svelte-n96ndj, .s.svelte-n96ndj {padding:0;border:0;font:inherit;color:transparent;background:linear-gradient(to right, var(--accent) var(--fill), var(--border) var(--fill));background-clip:text;-webkit-background-clip:text;}button.svelte-n96ndj {padding:4px 1px;font-size:calc(19px * var(--ui-scale, 1));cursor:pointer;}"
 };
-function Ya(e, t) {
-	Ke(t, !0), ui(e, Ja);
+function Xa(e, t) {
+	Ke(t, !0), ui(e, Ya);
 	let n = /* @__PURE__ */ P(0), r = /* @__PURE__ */ M(() => U(n) || t.value), i = (e, t) => {
 		let n = e.currentTarget.getBoundingClientRect();
 		return e.detail && e.clientX - n.left < n.width / 2 ? t - .5 : t;
 	}, a = (e) => `${Math.max(0, Math.min(1, U(r) - e + 1)) * 100}%`;
 	var o = Lr(), s = ln(o), c = (e) => {
-		var r = Ga();
+		var r = Ka();
 		X(r, 20, () => [
 			1,
 			2,
@@ -3108,7 +3108,7 @@ function Ya(e, t) {
 			4,
 			5
 		], (e) => e, (e, r) => {
-			var o = Wa();
+			var o = Ga();
 			let s;
 			B((e) => {
 				Q(o, "aria-label", `${r ?? ""} of 5`), Q(o, "title", U(n) ? `${U(n)} of 5${U(n) === t.value ? " (press to take it away)" : ""}` : `${r} of 5`), s = Si(o, "", s, { "--fill": e });
@@ -3118,7 +3118,7 @@ function Ya(e, t) {
 			}), q(e, o);
 		}), D(r), B(() => Q(r, "aria-label", t.value ? `Your rating: ${t.value} of 5` : "Not rated")), q(e, r);
 	}, l = (e) => {
-		var n = qa();
+		var n = Ja();
 		X(n, 20, () => [
 			1,
 			2,
@@ -3126,7 +3126,7 @@ function Ya(e, t) {
 			4,
 			5
 		], (e) => e, (e, t) => {
-			var n = Ka();
+			var n = qa();
 			let r;
 			B((e) => r = Si(n, "", r, { "--fill": e }), [() => a(t)]), q(e, n);
 		}), D(n), B(() => Q(n, "aria-label", `${t.value ?? ""} of 5`)), q(e, n);
@@ -3137,14 +3137,14 @@ function Ya(e, t) {
 }
 kr(["mousemove", "click"]);
 // plugins/beta/catalog/ui/src/Library.svelte
-var Xa = /* @__PURE__ */ K("<button><!> </button>"), Za = /* @__PURE__ */ K("<div class=\"drop-hint svelte-7gk24t\"> </div>"), Qa = /* @__PURE__ */ K("<button role=\"radio\"> </button>"), $a = /* @__PURE__ */ K("<div class=\"atlas-seg\" role=\"radiogroup\" aria-label=\"Layout\"></div>"), eo = /* @__PURE__ */ K("<button class=\"btn svelte-7gk24t\" title=\"Row height\" aria-label=\"Row height\"><!> </button> <button class=\"btn svelte-7gk24t\" title=\"Choose columns\" aria-haspopup=\"menu\"><!> Columns</button>", 1), to = /* @__PURE__ */ K("<button class=\"btn home svelte-7gk24t\"><!> <!></button>"), no = /* @__PURE__ */ K("<form class=\"add svelte-7gk24t\"><input spellcheck=\"false\" class=\"svelte-7gk24t\"/> <button class=\"btn primary svelte-7gk24t\"> </button></form>"), ro = /* @__PURE__ */ K("<label class=\"cols-row svelte-7gk24t\"><input type=\"checkbox\" class=\"svelte-7gk24t\"/> </label>"), io = /* @__PURE__ */ K("<button class=\"scrim bare svelte-7gk24t\" aria-label=\"Close\"></button> <div class=\"cols-menu svelte-7gk24t\" role=\"menu\"><div class=\"cols-head svelte-7gk24t\">Columns</div> <!></div>", 1), ao = /* @__PURE__ */ K("<button> <span class=\"c svelte-7gk24t\"> </span></button>"), oo = /* @__PURE__ */ K("<div class=\"types svelte-7gk24t\" role=\"toolbar\" aria-label=\"Type\"><button>All <span class=\"c svelte-7gk24t\"> </span></button> <!></div>"), so = /* @__PURE__ */ K("<button class=\"btn primary svelte-7gk24t\"> </button>"), co = /* @__PURE__ */ K("<p class=\"muted pad svelte-7gk24t\"> <!></p>"), lo = /* @__PURE__ */ K("<span class=\"bar svelte-7gk24t\"></span>"), uo = /* @__PURE__ */ K("<button class=\"go svelte-7gk24t\"><!> <span class=\"t svelte-7gk24t\"></span> <!></button>"), fo = /* @__PURE__ */ K("<section class=\"continue svelte-7gk24t\" aria-label=\"Continue\"><h4 class=\"svelte-7gk24t\">Continue</h4> <div class=\"strip svelte-7gk24t\"></div></section>"), po = /* @__PURE__ */ K("<button class=\"twisty svelte-7gk24t\"><!></button>"), mo = /* @__PURE__ */ K("<span class=\"twisty svelte-7gk24t\"></span>"), ho = /* @__PURE__ */ K("<div class=\"tree-row svelte-7gk24t\"><!> <button><!><span class=\"n svelte-7gk24t\"> </span><span class=\"c svelte-7gk24t\"> </span></button></div>"), go = /* @__PURE__ */ K("<button><!><span class=\"n svelte-7gk24t\"> </span><span class=\"c svelte-7gk24t\"> </span></button>"), _o = /* @__PURE__ */ K("<h4 class=\"svelte-7gk24t\"> </h4> <!>", 1), vo = /* @__PURE__ */ K("<button><span class=\"hash svelte-7gk24t\">#</span><span class=\"n svelte-7gk24t\"> </span><span class=\"c svelte-7gk24t\"> </span></button>"), yo = /* @__PURE__ */ K("<button class=\"h4 svelte-7gk24t\"><!>Tags <span class=\"c svelte-7gk24t\"> </span></button> <!>", 1), bo = /* @__PURE__ */ K("<nav class=\"side svelte-7gk24t\"><button><!><span class=\"n svelte-7gk24t\"> </span><span class=\"c svelte-7gk24t\"> </span></button> <!> <!></nav>"), xo = /* @__PURE__ */ K("<span class=\"th-grip svelte-7gk24t\" role=\"separator\"></span>"), So = /* @__PURE__ */ K("<button role=\"columnheader\"><span class=\"th-t svelte-7gk24t\"> </span> <!> <!></button>"), Co = /* @__PURE__ */ K("<div class=\"thead svelte-7gk24t\"></div>"), wo = /* @__PURE__ */ K("<button class=\"btn from-home svelte-7gk24t\"> <!></button>"), To = /* @__PURE__ */ K("<div class=\"from-head svelte-7gk24t\" role=\"heading\" aria-level=\"3\"><!><span class=\"fh svelte-7gk24t\"> </span> <span class=\"fc svelte-7gk24t\"> </span> <!></div>"), Eo = /* @__PURE__ */ K("<span class=\"m svelte-7gk24t\"> </span>"), Do = /* @__PURE__ */ K("<button><!> <!> <span class=\"t svelte-7gk24t\"></span> <!></button>"), Oo = /* @__PURE__ */ K("<span class=\"td t svelte-7gk24t\"><!><span class=\"td-tt svelte-7gk24t\"></span></span>"), ko = /* @__PURE__ */ K("<span> </span>"), Ao = /* @__PURE__ */ K("<button></button>"), jo = /* @__PURE__ */ K("<span class=\"flags svelte-7gk24t\"></span>"), Mo = /* @__PURE__ */ K("<button><span class=\"t svelte-7gk24t\"></span> <!> <!> <!></button>"), No = /* @__PURE__ */ K("<!> <!>", 1), Po = /* @__PURE__ */ K("<p class=\"muted pad none svelte-7gk24t\"> <!></p>"), Fo = /* @__PURE__ */ K("<li class=\"svelte-7gk24t\"></li>"), Io = /* @__PURE__ */ K("<li class=\"muted svelte-7gk24t\"> </li>"), Lo = /* @__PURE__ */ K("<aside class=\"detail many svelte-7gk24t\" aria-label=\"Picked\"><div class=\"kind svelte-7gk24t\"> </div> <ul class=\"picked svelte-7gk24t\"><!><!></ul> <div class=\"actions svelte-7gk24t\"><!><button class=\"btn svelte-7gk24t\">Clear</button></div></aside>"), Ro = /* @__PURE__ */ K("<button class=\"scrim svelte-7gk24t\" aria-label=\"Close\"></button>"), zo = /* @__PURE__ */ K("<button class=\"close icon-btn svelte-7gk24t\" aria-label=\"Close\" title=\"Close\"><!></button>"), Bo = /* @__PURE__ */ K("<span class=\"hint svelte-7gk24t\"> </span>"), Vo = /* @__PURE__ */ K("<textarea class=\"svelte-7gk24t\"></textarea>"), Ho = /* @__PURE__ */ K("<input class=\"svelte-7gk24t\"/>"), Uo = /* @__PURE__ */ K("<label> <!> <!></label>"), Wo = /* @__PURE__ */ K("<form class=\"edit svelte-7gk24t\"><!> <div class=\"actions svelte-7gk24t\"><button class=\"btn primary svelte-7gk24t\">Save</button><button type=\"button\" class=\"btn svelte-7gk24t\">Cancel</button></div></form>"), Go = /* @__PURE__ */ K("<button class=\"btn more-corner svelte-7gk24t\" aria-label=\"More\"><!></button>"), Ko = /* @__PURE__ */ K("<div class=\"kind svelte-7gk24t\"> </div>"), qo = /* @__PURE__ */ K("<p> </p>"), Jo = /* @__PURE__ */ K("<span class=\"muted\"> </span>"), Yo = /* @__PURE__ */ K("<div class=\"rate svelte-7gk24t\"><!><!></div>"), Xo = /* @__PURE__ */ K("<h3 class=\"svelte-7gk24t\"> </h3><p class=\"abstract own svelte-7gk24t\"> </p>", 1), Zo = /* @__PURE__ */ K("<div class=\"facts-pic svelte-7gk24t\"><!></div>"), Qo = /* @__PURE__ */ K("<dt class=\"svelte-7gk24t\"> </dt><dd class=\"svelte-7gk24t\"> </dd>", 1), $o = /* @__PURE__ */ K("<dl class=\"svelte-7gk24t\"></dl>"), es = /* @__PURE__ */ K("<div><!> <!></div>"), ts = /* @__PURE__ */ K("<div class=\"choice svelte-7gk24t\" role=\"radiogroup\"><span class=\"svelte-7gk24t\"> </span> <!></div>"), ns = /* @__PURE__ */ K("<a target=\"_blank\" rel=\"noreferrer\" class=\"svelte-7gk24t\"><!> </a>"), rs = /* @__PURE__ */ K("<div class=\"links svelte-7gk24t\"></div>"), is = /* @__PURE__ */ K("<button class=\"tag coll svelte-7gk24t\"><!> </button>"), as = /* @__PURE__ */ K("<button class=\"tag svelte-7gk24t\"> </button>"), os = /* @__PURE__ */ K("<div class=\"tags svelte-7gk24t\"><!> <!></div>"), ss = /* @__PURE__ */ K("<h3 class=\"svelte-7gk24t\"> </h3><p class=\"abstract svelte-7gk24t\"> </p>", 1), cs = /* @__PURE__ */ K("<h3 class=\"svelte-7gk24t\">Your notes</h3><p class=\"abstract own svelte-7gk24t\"> </p><button class=\"atlas-btn more-notes svelte-7gk24t\">Open the notes</button>", 1), ls = /* @__PURE__ */ K("<div></div>"), us = /* @__PURE__ */ K("<div class=\"links-bar svelte-7gk24t\"><!></div>"), ds = /* @__PURE__ */ K("<!> <aside class=\"detail svelte-7gk24t\"><!> <!> <!> <!> <h2 class=\"svelte-7gk24t\"></h2> <!> <!> <!> <div class=\"actions svelte-7gk24t\"></div> <!> <!> <!> <!> <!> <!> <!></aside>", 1), fs = /* @__PURE__ */ K("<aside class=\"detail none svelte-7gk24t\" aria-label=\"Details\"><p> <span class=\"keys-only\"><br/>↑ ↓ move, Enter opens.</span></p></aside>"), ps = /* @__PURE__ */ K("<div tabindex=\"0\" role=\"application\"><!> <header class=\"svelte-7gk24t\"><h1 class=\"svelte-7gk24t\"><!> <span class=\"count svelte-7gk24t\"> </span></h1> <input class=\"search svelte-7gk24t\" spellcheck=\"false\"/> <!> <!> <!> <!> <!> <!></header> <!> <!> <!> <!> <div><!> <div><!> <!></div> <!></div></div>"), ms = {
+var Za = /* @__PURE__ */ K("<button><!> </button>"), Qa = /* @__PURE__ */ K("<div class=\"drop-hint svelte-7gk24t\"> </div>"), $a = /* @__PURE__ */ K("<button role=\"radio\"> </button>"), eo = /* @__PURE__ */ K("<div class=\"atlas-seg\" role=\"radiogroup\" aria-label=\"Layout\"></div>"), to = /* @__PURE__ */ K("<button class=\"btn svelte-7gk24t\" title=\"Row height\" aria-label=\"Row height\"><!> </button> <button class=\"btn svelte-7gk24t\" title=\"Choose columns\" aria-haspopup=\"menu\"><!> Columns</button>", 1), no = /* @__PURE__ */ K("<button class=\"btn home svelte-7gk24t\"><!> <!></button>"), ro = /* @__PURE__ */ K("<form class=\"add svelte-7gk24t\"><input spellcheck=\"false\" class=\"svelte-7gk24t\"/> <button class=\"btn primary svelte-7gk24t\"> </button></form>"), io = /* @__PURE__ */ K("<label class=\"cols-row svelte-7gk24t\"><input type=\"checkbox\" class=\"svelte-7gk24t\"/> </label>"), ao = /* @__PURE__ */ K("<button class=\"scrim bare svelte-7gk24t\" aria-label=\"Close\"></button> <div class=\"cols-menu svelte-7gk24t\" role=\"menu\"><div class=\"cols-head svelte-7gk24t\">Columns</div> <!></div>", 1), oo = /* @__PURE__ */ K("<button> <span class=\"c svelte-7gk24t\"> </span></button>"), so = /* @__PURE__ */ K("<div class=\"types svelte-7gk24t\" role=\"toolbar\" aria-label=\"Type\"><button>All <span class=\"c svelte-7gk24t\"> </span></button> <!></div>"), co = /* @__PURE__ */ K("<button class=\"btn primary svelte-7gk24t\"> </button>"), lo = /* @__PURE__ */ K("<p class=\"muted pad svelte-7gk24t\"> <!></p>"), uo = /* @__PURE__ */ K("<span class=\"bar svelte-7gk24t\"></span>"), fo = /* @__PURE__ */ K("<button class=\"go svelte-7gk24t\"><!> <span class=\"t svelte-7gk24t\"></span> <!></button>"), po = /* @__PURE__ */ K("<section class=\"continue svelte-7gk24t\" aria-label=\"Continue\"><h4 class=\"svelte-7gk24t\">Continue</h4> <div class=\"strip svelte-7gk24t\"></div></section>"), mo = /* @__PURE__ */ K("<button class=\"twisty svelte-7gk24t\"><!></button>"), ho = /* @__PURE__ */ K("<span class=\"twisty svelte-7gk24t\"></span>"), go = /* @__PURE__ */ K("<div class=\"tree-row svelte-7gk24t\"><!> <button><!><span class=\"n svelte-7gk24t\"> </span><span class=\"c svelte-7gk24t\"> </span></button></div>"), _o = /* @__PURE__ */ K("<button><!><span class=\"n svelte-7gk24t\"> </span><span class=\"c svelte-7gk24t\"> </span></button>"), vo = /* @__PURE__ */ K("<h4 class=\"svelte-7gk24t\"> </h4> <!>", 1), yo = /* @__PURE__ */ K("<button><span class=\"hash svelte-7gk24t\">#</span><span class=\"n svelte-7gk24t\"> </span><span class=\"c svelte-7gk24t\"> </span></button>"), bo = /* @__PURE__ */ K("<button class=\"h4 svelte-7gk24t\"><!>Tags <span class=\"c svelte-7gk24t\"> </span></button> <!>", 1), xo = /* @__PURE__ */ K("<nav class=\"side svelte-7gk24t\"><button><!><span class=\"n svelte-7gk24t\"> </span><span class=\"c svelte-7gk24t\"> </span></button> <!> <!></nav>"), So = /* @__PURE__ */ K("<span class=\"th-grip svelte-7gk24t\" role=\"separator\"></span>"), Co = /* @__PURE__ */ K("<button role=\"columnheader\"><span class=\"th-t svelte-7gk24t\"> </span> <!> <!></button>"), wo = /* @__PURE__ */ K("<div class=\"thead svelte-7gk24t\"></div>"), To = /* @__PURE__ */ K("<button class=\"btn from-home svelte-7gk24t\"> <!></button>"), Eo = /* @__PURE__ */ K("<div class=\"from-head svelte-7gk24t\" role=\"heading\" aria-level=\"3\"><!><span class=\"fh svelte-7gk24t\"> </span> <span class=\"fc svelte-7gk24t\"> </span> <!></div>"), Do = /* @__PURE__ */ K("<span class=\"m svelte-7gk24t\"> </span>"), Oo = /* @__PURE__ */ K("<button><!> <!> <span class=\"t svelte-7gk24t\"></span> <!></button>"), ko = /* @__PURE__ */ K("<span class=\"td t svelte-7gk24t\"><!><span class=\"td-tt svelte-7gk24t\"></span></span>"), Ao = /* @__PURE__ */ K("<span> </span>"), jo = /* @__PURE__ */ K("<button></button>"), Mo = /* @__PURE__ */ K("<span class=\"flags svelte-7gk24t\"></span>"), No = /* @__PURE__ */ K("<button><span class=\"t svelte-7gk24t\"></span> <!> <!> <!></button>"), Po = /* @__PURE__ */ K("<!> <!>", 1), Fo = /* @__PURE__ */ K("<p class=\"muted pad none svelte-7gk24t\"> <!></p>"), Io = /* @__PURE__ */ K("<li class=\"svelte-7gk24t\"></li>"), Lo = /* @__PURE__ */ K("<li class=\"muted svelte-7gk24t\"> </li>"), Ro = /* @__PURE__ */ K("<aside class=\"detail many svelte-7gk24t\" aria-label=\"Picked\"><div class=\"kind svelte-7gk24t\"> </div> <ul class=\"picked svelte-7gk24t\"><!><!></ul> <div class=\"actions svelte-7gk24t\"><!><button class=\"btn svelte-7gk24t\">Clear</button></div></aside>"), zo = /* @__PURE__ */ K("<button class=\"scrim svelte-7gk24t\" aria-label=\"Close\"></button>"), Bo = /* @__PURE__ */ K("<button class=\"close icon-btn svelte-7gk24t\" aria-label=\"Close\" title=\"Close\"><!></button>"), Vo = /* @__PURE__ */ K("<span class=\"hint svelte-7gk24t\"> </span>"), Ho = /* @__PURE__ */ K("<textarea class=\"svelte-7gk24t\"></textarea>"), Uo = /* @__PURE__ */ K("<input class=\"svelte-7gk24t\"/>"), Wo = /* @__PURE__ */ K("<label> <!> <!></label>"), Go = /* @__PURE__ */ K("<form class=\"edit svelte-7gk24t\"><!> <div class=\"actions svelte-7gk24t\"><button class=\"btn primary svelte-7gk24t\">Save</button><button type=\"button\" class=\"btn svelte-7gk24t\">Cancel</button></div></form>"), Ko = /* @__PURE__ */ K("<button class=\"btn more-corner svelte-7gk24t\" aria-label=\"More\"><!></button>"), qo = /* @__PURE__ */ K("<div class=\"kind svelte-7gk24t\"> </div>"), Jo = /* @__PURE__ */ K("<p> </p>"), Yo = /* @__PURE__ */ K("<span class=\"muted\"> </span>"), Xo = /* @__PURE__ */ K("<div class=\"rate svelte-7gk24t\"><!><!></div>"), Zo = /* @__PURE__ */ K("<h3 class=\"svelte-7gk24t\"> </h3><p class=\"abstract own svelte-7gk24t\"> </p>", 1), Qo = /* @__PURE__ */ K("<div class=\"facts-pic svelte-7gk24t\"><!></div>"), $o = /* @__PURE__ */ K("<dt class=\"svelte-7gk24t\"> </dt><dd class=\"svelte-7gk24t\"> </dd>", 1), es = /* @__PURE__ */ K("<dl class=\"svelte-7gk24t\"></dl>"), ts = /* @__PURE__ */ K("<div><!> <!></div>"), ns = /* @__PURE__ */ K("<div class=\"choice svelte-7gk24t\" role=\"radiogroup\"><span class=\"svelte-7gk24t\"> </span> <!></div>"), rs = /* @__PURE__ */ K("<a target=\"_blank\" rel=\"noreferrer\" class=\"svelte-7gk24t\"><!> </a>"), is = /* @__PURE__ */ K("<div class=\"links svelte-7gk24t\"></div>"), as = /* @__PURE__ */ K("<button class=\"tag coll svelte-7gk24t\"><!> </button>"), os = /* @__PURE__ */ K("<button class=\"tag svelte-7gk24t\"> </button>"), ss = /* @__PURE__ */ K("<div class=\"tags svelte-7gk24t\"><!> <!></div>"), cs = /* @__PURE__ */ K("<h3 class=\"svelte-7gk24t\"> </h3><p class=\"abstract svelte-7gk24t\"> </p>", 1), ls = /* @__PURE__ */ K("<h3 class=\"svelte-7gk24t\">Your notes</h3><p class=\"abstract own svelte-7gk24t\"> </p><button class=\"atlas-btn more-notes svelte-7gk24t\">Open the notes</button>", 1), us = /* @__PURE__ */ K("<div></div>"), ds = /* @__PURE__ */ K("<div class=\"links-bar svelte-7gk24t\"><!></div>"), fs = /* @__PURE__ */ K("<!> <aside class=\"detail svelte-7gk24t\"><!> <!> <!> <!> <h2 class=\"svelte-7gk24t\"></h2> <!> <!> <!> <div class=\"actions svelte-7gk24t\"></div> <!> <!> <!> <!> <!> <!> <!></aside>", 1), ps = /* @__PURE__ */ K("<aside class=\"detail none svelte-7gk24t\" aria-label=\"Details\"><p> <span class=\"keys-only\"><br/>↑ ↓ move, Enter opens.</span></p></aside>"), ms = /* @__PURE__ */ K("<div tabindex=\"0\" role=\"application\"><!> <header class=\"svelte-7gk24t\"><h1 class=\"svelte-7gk24t\"><!> <span class=\"count svelte-7gk24t\"> </span></h1> <input class=\"search svelte-7gk24t\" spellcheck=\"false\"/> <!> <!> <!> <!> <!> <!></header> <!> <!> <!> <!> <div><!> <div><!> <!></div> <!></div></div>"), hs = {
 	hash: "svelte-7gk24t",
-	code: ".types.svelte-7gk24t {display:flex;gap:6px;flex-wrap:wrap;padding:0 16px 10px;}.chip.svelte-7gk24t {display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;border-radius:999px;border:1px solid var(--border);color:var(--text-muted);font-size:calc(12.5px * var(--ui-scale, 1));}.chip.svelte-7gk24t:hover {background:var(--bg-hover);color:var(--text);}.chip.on.svelte-7gk24t {background:var(--accent-soft);border-color:color-mix(in srgb, var(--accent) 45%, transparent);color:var(--accent);}.chip.svelte-7gk24t .c:where(.svelte-7gk24t) {color:var(--text-faint);font-variant-numeric:tabular-nums;}.library.svelte-7gk24t {height:100%;display:flex;flex-direction:column;background:var(--bg);outline:none;position:relative;}.library.dragging.svelte-7gk24t {box-shadow:inset 0 0 0 2px var(--accent);}.drop-hint.svelte-7gk24t {position:absolute;inset:0;z-index:5;display:grid;place-items:center;pointer-events:none;background:color-mix(in srgb, var(--bg) 70%, transparent);color:var(--accent);font-size:calc(16px * var(--ui-scale, 1));font-weight:600;}header.svelte-7gk24t {display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:12px 16px;border-bottom:1px solid var(--border);}h1.svelte-7gk24t {display:inline-flex;gap:8px;align-items:center;margin:0 8px 0 0;font-size:calc(17px * var(--ui-scale, 1));color:var(--heading);}.count.svelte-7gk24t {font-size:.7em;font-weight:500;color:var(--text-faint);}input.svelte-7gk24t {font:inherit;font-size:calc(13px * var(--ui-scale, 1));color:var(--text);background:var(--bg-elev);border:1px solid var(--border-strong);border-radius:var(--radius-sm);padding:5px 9px;}input.svelte-7gk24t:focus {outline:none;border-color:var(--accent);}.search.svelte-7gk24t {flex:1;min-width:220px;}.add.svelte-7gk24t {display:flex;gap:6px;}.add.svelte-7gk24t input:where(.svelte-7gk24t) {width:270px;} /* the placeholder whole (clipped text is a bug) */.btn.svelte-7gk24t {display:inline-flex;gap:6px;align-items:center;border:1px solid var(--border-strong);}.btn.svelte-7gk24t:hover:not(:disabled) {background:var(--bg-hover);}.btn.svelte-7gk24t:disabled {opacity:.45;cursor:default;}.btn.danger.svelte-7gk24t {color:var(--red);}.edit.svelte-7gk24t {display:grid;grid-template-columns:1fr 2fr;gap:8px;margin:0 0 14px;padding:12px;border:1px solid var(--border-strong);border-radius:var(--radius-sm);background:var(--bg-alt);}.edit.svelte-7gk24t label:where(.svelte-7gk24t) {grid-column:1 / -1;display:flex;flex-direction:column;gap:3px;color:var(--text-muted);font-size:calc(12px * var(--ui-scale, 1));}.edit.svelte-7gk24t label.half:where(.svelte-7gk24t) {grid-column:auto;}.edit.svelte-7gk24t .actions:where(.svelte-7gk24t) {grid-column:1 / -1;}.edit.svelte-7gk24t textarea:where(.svelte-7gk24t) {font:inherit;font-size:calc(13px * var(--ui-scale, 1));color:var(--text);background:var(--bg-elev);border:1px solid var(--border-strong);border-radius:var(--radius-sm);padding:5px 9px;resize:vertical;}.hint.svelte-7gk24t {color:var(--text-faint);font-weight:400;}.body.svelte-7gk24t {flex:1;min-height:0;display:grid;grid-template-columns:210px minmax(300px, 1.15fr) minmax(280px, 1fr);}.body.bare.svelte-7gk24t {grid-template-columns:minmax(300px, 1.4fr) minmax(280px, 1fr);}.list.empty-list.svelte-7gk24t {grid-column:span 2;} /* nothing to list: its words get the detail's column too */.detail.none.svelte-7gk24t {display:grid;place-content:center;text-align:center;color:var(--text-faint);}.side.svelte-7gk24t {overflow:auto;border-right:1px solid var(--border);padding:8px 6px;background:var(--bg-alt);display:flex;flex-direction:column;gap:1px;}.side.svelte-7gk24t h4:where(.svelte-7gk24t), .side.svelte-7gk24t .h4:where(.svelte-7gk24t) {display:flex;align-items:center;gap:4px;margin:12px 8px 4px;padding:0;font-size:calc(10.5px * var(--ui-scale, 1));font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:var(--text-muted);text-align:left;}.side.svelte-7gk24t .h4:where(.svelte-7gk24t):hover {color:var(--text);}.item.svelte-7gk24t {display:flex;align-items:center;gap:7px;width:100%;padding:4px 8px;border-radius:var(--radius-sm);color:var(--text);text-align:left;font-size:calc(12.5px * var(--ui-scale, 1));}.item.svelte-7gk24t:hover {background:var(--bg-hover);}.item.on.svelte-7gk24t {background:var(--accent-soft);color:var(--heading);box-shadow:inset 2px 0 0 var(--accent);}.item.drop.svelte-7gk24t {outline:2px dashed var(--accent);outline-offset:-2px;background:var(--accent-soft);}.item.svelte-7gk24t .n:where(.svelte-7gk24t) {flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}.c.svelte-7gk24t {color:var(--text-faint);font-size:.85em;font-variant-numeric:tabular-nums;}.hash.svelte-7gk24t {color:var(--text-faint);width:14px;text-align:center;}.tagitem.svelte-7gk24t {color:var(--text-muted);}.tag.coll.svelte-7gk24t {display:inline-flex;gap:4px;align-items:center;color:var(--text);}.list.svelte-7gk24t {overflow:hidden auto; /* the grid wraps: a horizontal offset only ever hid the first column */border-right:1px solid var(--border);padding:6px;position:relative;user-select:none;-webkit-user-select:none;}.list.svelte-7gk24t .marquee {position:absolute;z-index:2;pointer-events:none;border:1px solid var(--accent);background:color-mix(in srgb, var(--accent) 12%, transparent);border-radius:2px;}.tree-row.svelte-7gk24t {display:flex;align-items:center;min-width:0;}.tree-row.svelte-7gk24t .item:where(.svelte-7gk24t) {flex:1;min-width:0;}.twisty.svelte-7gk24t {flex:none;width:16px;height:22px;display:grid;place-items:center;color:var(--text-faint);padding:0;}.twisty.svelte-7gk24t:hover {color:var(--text);}.picked.svelte-7gk24t {margin:8px 0 12px;padding-left:18px;font-size:.9em;color:var(--text-muted);}.picked.svelte-7gk24t li:where(.svelte-7gk24t) {overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}.list.covers.svelte-7gk24t {display:grid;grid-template-columns:repeat(auto-fill, minmax(140px, 1fr));gap:16px 14px;align-content:start;padding:14px;}\n  /* a service's things, apart from the vault's: a band across the list with the way into the service's own app */.from-head.svelte-7gk24t {grid-column:1 / -1;display:flex;align-items:center;gap:8px;margin:14px 0 2px;padding:8px 10px;border-radius:var(--radius-sm);background:var(--bg-alt);border:1px solid var(--border);color:var(--text-muted);font-size:calc(12px * var(--ui-scale, 1));}.from-head.svelte-7gk24t:first-child {margin-top:0;}.from-head.svelte-7gk24t .fh:where(.svelte-7gk24t) {font-weight:600;letter-spacing:.02em;color:var(--heading);}.from-head.svelte-7gk24t .fc:where(.svelte-7gk24t) {color:var(--text-faint);font-variant-numeric:tabular-nums;}.home.svelte-7gk24t {display:inline-flex;align-items:center;gap:6px;}.from-home.svelte-7gk24t {margin-left:auto;display:inline-flex;align-items:center;gap:5px;}.mine-none.svelte-7gk24t {grid-column:1 / -1;margin:4px 2px 0;color:var(--text-muted);}.row.svelte-7gk24t {display:grid;grid-template-columns:minmax(0, 1fr) auto;gap:2px 10px;width:100%;text-align:left;padding:8px 10px;border-radius:var(--radius-sm);}.row.svelte-7gk24t:hover {background:var(--bg-hover);}.row.sel.svelte-7gk24t {background:var(--accent-soft);box-shadow:inset 2px 0 0 var(--accent);}.card.svelte-7gk24t {display:flex;flex-direction:column;gap:4px;text-align:left;padding:4px;border-radius:var(--radius-sm);min-width:0;}\n  /* a library of thousands: items out of view are not laid out or painted (still in the page, for the marquee and keys) */.row.svelte-7gk24t {content-visibility:auto;contain-intrinsic-size:auto 52px;}\n  /* never a card: its height (a cover's 2:3 at the column's width, then two lines) is not one number, and WebKit kept\n     the guessed one for cards laid out again after the pane came back (titles drawn over the covers); covers already\n     load only near the view (LibraryCover) */.card.svelte-7gk24t:hover {background:var(--bg-hover);}.card.sel.svelte-7gk24t {background:var(--accent-soft);box-shadow:0 0 0 2px var(--accent);}.card.svelte-7gk24t .t:where(.svelte-7gk24t) {font-size:.92em;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;line-clamp:2;-webkit-box-orient:vertical;}.card.svelte-7gk24t .m:where(.svelte-7gk24t) {font-size:.8em;}.t.svelte-7gk24t {grid-column:1;color:var(--heading);font-weight:550;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}.m.svelte-7gk24t {grid-column:1;color:var(--text-muted);font-size:.9em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}\n  /* how far along: a thin bar, the done part in the accent */.bar.svelte-7gk24t {display:block;height:3px;border-radius:2px;background:linear-gradient(to right, var(--accent) calc(var(--p) * 100%), var(--border) 0);}.row.svelte-7gk24t .bar:where(.svelte-7gk24t) {grid-column:1 / -1;margin-top:3px;}.continue.svelte-7gk24t {flex:none;padding:8px 16px 10px;border-bottom:1px solid var(--border);}.continue.svelte-7gk24t h4:where(.svelte-7gk24t) {margin:0 0 6px;font-size:calc(10.5px * var(--ui-scale, 1));font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:var(--text-muted);}.strip.svelte-7gk24t {display:flex;gap:12px;overflow-x:auto;scrollbar-width:thin;padding-bottom:2px;}.go.svelte-7gk24t {flex:none;width:104px;display:flex;flex-direction:column;gap:4px;padding:3px;border-radius:var(--radius-sm);text-align:left;}.go.svelte-7gk24t:hover {background:var(--bg-hover);}.go.svelte-7gk24t .t:where(.svelte-7gk24t) {font-size:.82em;font-weight:500;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;line-clamp:2;-webkit-box-orient:vertical;}.narrow.svelte-7gk24t .continue:where(.svelte-7gk24t) {padding:6px 12px 8px;}.flags.svelte-7gk24t {grid-column:2;grid-row:1 / span 2;display:flex;gap:4px;align-items:center;}.flag.svelte-7gk24t {font-size:calc(11px * var(--ui-scale, 1));padding:1px 6px;border-radius:999px;background:var(--bg-hover);color:var(--text-muted);}.flag.red.svelte-7gk24t {color:var(--red);background:color-mix(in srgb, var(--red) 14%, transparent);}\n  /* a column; the linked mentions follow the item (at the bottom of a short card they stood apart, the column blank) */.detail.svelte-7gk24t {overflow:auto;padding:18px 22px 40px;display:flex;flex-direction:column;container-type:inline-size;}.detail.svelte-7gk24t > * {flex-shrink:0;}.facts.svelte-7gk24t {display:grid;gap:14px;margin:8px 0 4px;}\n  /* the picture a fixed, modest width: the fields get the rest (beside a 42 % picture they broke letter by letter) */.facts.pic.svelte-7gk24t {grid-template-columns:120px minmax(0, 1fr);align-items:start;}.facts-pic.svelte-7gk24t .cover.big {width:120px;}.facts-pic.svelte-7gk24t .cover.big {max-height:240px;margin:0;}.facts.svelte-7gk24t dl:where(.svelte-7gk24t) {margin:0;}.narrow.svelte-7gk24t .facts.pic:where(.svelte-7gk24t) {grid-template-columns:96px minmax(0, 1fr);}\n  /* a narrow panel (the usual ~300 px column): the picture on its own line, the fields the panel's whole width —\n     beside it the values broke inside words */\n  @container (max-width: 460px) {.facts.pic.svelte-7gk24t {grid-template-columns:minmax(0, 1fr);}.facts-pic.svelte-7gk24t .cover.big {width:auto;max-width:140px;max-height:190px;}\n  }\n  /* the mentions follow the item, open (an item's panel is where they matter), never pinned under an empty column */.links-bar.svelte-7gk24t {margin:22px -22px 0;padding-top:4px;display:flex;flex-direction:column;}\n  /* folded, the bar alone would stand mid-column over blank space: it goes to the column's foot instead; open, the\n     mentions follow the item and take the rest of the column (no third of it, as under a note) */.links-bar.svelte-7gk24t:has(.backlinks:not(.open)) {margin-top:auto;}.links-bar.svelte-7gk24t .backlinks.open {max-height:none;}.rate.svelte-7gk24t {display:flex;align-items:center;gap:8px;margin:6px 0 4px;}.abstract.own.svelte-7gk24t {white-space:pre-line;}.more-notes.svelte-7gk24t {align-self:flex-start;margin-top:4px;}.kind.svelte-7gk24t {text-transform:uppercase;letter-spacing:.07em;font-size:calc(11px * var(--ui-scale, 1));color:var(--text-faint);}h2.svelte-7gk24t {margin:4px 0 6px;font-size:calc(19px * var(--ui-scale, 1));color:var(--heading);line-height:1.3;}.authors.svelte-7gk24t {margin:0;color:var(--text);}.venue.svelte-7gk24t {margin:2px 0 0;color:var(--text-muted);font-style:italic;}dl.svelte-7gk24t {display:grid;grid-template-columns:max-content minmax(0, 1fr);gap:3px 12px;font-size:.9em;margin:10px 0;}dt.svelte-7gk24t {color:var(--text-faint);}dd.svelte-7gk24t {margin:0;overflow-wrap:anywhere;}.actions.svelte-7gk24t {display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 8px;}\n  /* in the card's corner, beside its kind line (the card is a column of rows: a float has no say in it) */.more-corner.svelte-7gk24t {align-self:flex-end;margin:-4px 0 -24px 8px;padding:0 8px;z-index:1;}.choice.svelte-7gk24t {display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:4px 0 10px;}.choice.svelte-7gk24t span:where(.svelte-7gk24t) {color:var(--text-faint);font-size:.85em;margin-right:2px;}.links.svelte-7gk24t {display:flex;flex-wrap:wrap;gap:14px;margin:6px 0;}.links.svelte-7gk24t a:where(.svelte-7gk24t) {display:inline-flex;gap:5px;align-items:center;color:var(--link, var(--accent));text-decoration:none;font-size:.92em;}.links.svelte-7gk24t a:where(.svelte-7gk24t):hover {text-decoration:underline;}.tags.svelte-7gk24t {display:flex;flex-wrap:wrap;gap:6px;margin:8px 0;}.tag.svelte-7gk24t {font-size:calc(11.5px * var(--ui-scale, 1));padding:2px 9px;border-radius:999px;border:1px solid var(--border-strong);color:var(--text-muted);}.tag.svelte-7gk24t:hover {color:var(--text);border-color:var(--accent);}h3.svelte-7gk24t {margin:18px 0 6px;font-size:calc(11px * var(--ui-scale, 1));text-transform:uppercase;letter-spacing:.07em;color:var(--text-muted);}.abstract.svelte-7gk24t {margin:0;line-height:1.6;color:var(--text);}.pad.svelte-7gk24t {padding:12px 16px;}\n  /* the covers are a grid: the \"nothing here\" line spans all its columns (on a phone it sat in one, a word a line) */.list.svelte-7gk24t .none:where(.svelte-7gk24t) {grid-column:1 / -1;} /* only the list's: the detail's empty column must stay in its own column */\n\n  /* narrow: one column; groups as a row of chips; the card as a sheet over the list */.narrow.svelte-7gk24t header:where(.svelte-7gk24t) {padding:10px 12px;gap:8px;}.narrow.svelte-7gk24t .search:where(.svelte-7gk24t) {flex:1 1 100%;min-width:0;order:1;}.narrow.svelte-7gk24t .add:where(.svelte-7gk24t) {flex:1 1 100%;order:2;}.narrow.svelte-7gk24t .add:where(.svelte-7gk24t) input:where(.svelte-7gk24t) {flex:1;width:auto;min-width:0;}.narrow.svelte-7gk24t .types:where(.svelte-7gk24t) {padding:0 12px 8px;flex-wrap:nowrap;overflow-x:auto;}.narrow.svelte-7gk24t .body:where(.svelte-7gk24t), .narrow.svelte-7gk24t .body.bare:where(.svelte-7gk24t) {display:flex;flex-direction:column;}.narrow.svelte-7gk24t .side:where(.svelte-7gk24t) {flex:none;flex-direction:row;align-items:center;gap:6px;overflow-x:auto;overflow-y:hidden;border-right:0;border-bottom:1px solid var(--border);padding:6px 12px;}.narrow.svelte-7gk24t .side:where(.svelte-7gk24t) h4:where(.svelte-7gk24t), .narrow.svelte-7gk24t .side:where(.svelte-7gk24t) .h4:where(.svelte-7gk24t) {margin:0 2px 0 6px;flex:none;}.narrow.svelte-7gk24t .side:where(.svelte-7gk24t) .item:where(.svelte-7gk24t) {width:auto;flex:none;max-width:70vw;padding:5px 10px;border-radius:999px;border:1px solid var(--border);}.narrow.svelte-7gk24t .side:where(.svelte-7gk24t) .item.on:where(.svelte-7gk24t) {box-shadow:none;border-color:color-mix(in srgb, var(--accent) 45%, transparent);}.narrow.svelte-7gk24t .list:where(.svelte-7gk24t) {flex:1;border-right:0;}.narrow.svelte-7gk24t .list.covers:where(.svelte-7gk24t) {grid-template-columns:repeat(auto-fill, minmax(104px, 1fr));gap:12px 10px;padding:10px 12px;}.scrim.svelte-7gk24t {position:absolute;inset:0;z-index:6;background:var(--scrim);border:0;padding:0;cursor:default;}.narrow.svelte-7gk24t .detail:where(.svelte-7gk24t) {position:absolute;left:0;right:0;bottom:0;z-index:7;max-height:80%;padding:18px 16px calc(24px + env(safe-area-inset-bottom, 0px));background:var(--bg-elev);border-top:1px solid var(--border-strong);border-radius:14px 14px 0 0;box-shadow:var(--shadow-pop);}.narrow.svelte-7gk24t .detail:where(.svelte-7gk24t) .cover.big {max-height:180px;}\n  /* stays at the sheet's top right while its card scrolls */.close.svelte-7gk24t {position:sticky;top:0;float:right;z-index:1;margin:-8px -6px 0 8px;width:36px;height:36px;display:grid;place-items:center;border-radius:50%;background:var(--bg-hover);}\n\n  /* ---- table layout: sortable, resizable columns (Zotero/Calibre-style) --------------------------------------- */.list.table.svelte-7gk24t {display:block;padding:0;}.thead.svelte-7gk24t {position:sticky;top:0;z-index:3;display:grid;grid-template-columns:var(--cols);background:var(--bg-alt);border-bottom:1px solid var(--border-strong);}.th.svelte-7gk24t {position:relative;display:flex;align-items:center;gap:4px;padding:7px 10px;text-align:left;min-width:0;font-size:calc(11.5px * var(--ui-scale, 1));font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:.04em;}.th.svelte-7gk24t:hover {color:var(--text);}.th.num.svelte-7gk24t {justify-content:flex-end;}.th-t.svelte-7gk24t {overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}.th-grip.svelte-7gk24t {position:absolute;right:-3px;top:0;width:7px;height:100%;cursor:col-resize;z-index:1;touch-action:none;}.th-grip.svelte-7gk24t:hover {background:linear-gradient(var(--accent), var(--accent)) center / 2px 60% no-repeat;}.trow.svelte-7gk24t {display:grid;grid-template-columns:var(--cols);align-items:center;width:100%;text-align:left;border-bottom:1px solid var(--border);content-visibility:auto;contain-intrinsic-size:auto 38px;}.trow.svelte-7gk24t:hover {background:var(--bg-hover);}.trow.sel.svelte-7gk24t {background:var(--accent-soft);box-shadow:inset 2px 0 0 var(--accent);}.td.svelte-7gk24t {padding:8px 10px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:calc(12.5px * var(--ui-scale, 1));color:var(--text-muted);}.td.num.svelte-7gk24t {text-align:right;font-variant-numeric:tabular-nums;}.td.t.svelte-7gk24t {display:flex;align-items:center;gap:6px;color:var(--heading);font-weight:550;}.td.t.svelte-7gk24t svg {flex:none;color:var(--text-faint);}.td-tt.svelte-7gk24t {overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}.list.table.compact.svelte-7gk24t .td:where(.svelte-7gk24t) {padding:4px 10px;}.list.table.compact.svelte-7gk24t .trow:where(.svelte-7gk24t) {contain-intrinsic-size:auto 28px;}.cols-menu.svelte-7gk24t {position:fixed;z-index:30;min-width:172px;max-height:70vh;overflow:auto;padding:6px;background:var(--bg-elev);border:1px solid var(--border-strong);border-radius:var(--radius-sm);box-shadow:var(--shadow-pop);display:flex;flex-direction:column;gap:1px;}.cols-head.svelte-7gk24t {font-size:calc(10.5px * var(--ui-scale, 1));text-transform:uppercase;letter-spacing:.06em;color:var(--text-faint);padding:2px 8px 5px;}.cols-row.svelte-7gk24t {display:flex;align-items:center;gap:8px;padding:5px 8px;border-radius:var(--radius-sm);font-size:calc(12.5px * var(--ui-scale, 1));color:var(--text);cursor:pointer;}.cols-row.svelte-7gk24t:hover {background:var(--bg-hover);}.scrim.bare.svelte-7gk24t {position:fixed;inset:0;z-index:29;background:transparent;border:0;padding:0;}.narrow.svelte-7gk24t .list.table:where(.svelte-7gk24t) .thead:where(.svelte-7gk24t) {display:none;} /* a phone: the title cell alone reads as a list */.narrow.svelte-7gk24t .list.table:where(.svelte-7gk24t) .trow:where(.svelte-7gk24t) {grid-template-columns:1fr;}.narrow.svelte-7gk24t .list.table:where(.svelte-7gk24t) .td:where(.svelte-7gk24t):not(.t) {display:none;}"
+	code: ".types.svelte-7gk24t {display:flex;gap:6px;flex-wrap:wrap;padding:0 16px 10px;}.chip.svelte-7gk24t {display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;border-radius:999px;border:1px solid var(--border);color:var(--text-muted);font-size:calc(12.5px * var(--ui-scale, 1));}.chip.svelte-7gk24t:hover {background:var(--bg-hover);color:var(--text);}.chip.on.svelte-7gk24t {background:var(--accent-soft);border-color:color-mix(in srgb, var(--accent) 45%, transparent);color:var(--accent);}.chip.svelte-7gk24t .c:where(.svelte-7gk24t) {color:var(--text-faint);font-variant-numeric:tabular-nums;}.library.svelte-7gk24t {height:100%;display:flex;flex-direction:column;background:var(--bg);outline:none;position:relative;}.library.dragging.svelte-7gk24t {box-shadow:inset 0 0 0 2px var(--accent);}.drop-hint.svelte-7gk24t {position:absolute;inset:0;z-index:5;display:grid;place-items:center;pointer-events:none;background:color-mix(in srgb, var(--bg) 70%, transparent);color:var(--accent);font-size:calc(16px * var(--ui-scale, 1));font-weight:600;}header.svelte-7gk24t {display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:12px 16px;border-bottom:1px solid var(--border);}h1.svelte-7gk24t {display:inline-flex;gap:8px;align-items:center;margin:0 8px 0 0;font-size:calc(17px * var(--ui-scale, 1));color:var(--heading);}.count.svelte-7gk24t {font-size:.7em;font-weight:500;color:var(--text-faint);}input.svelte-7gk24t {font:inherit;font-size:calc(13px * var(--ui-scale, 1));color:var(--text);background:var(--bg-elev);border:1px solid var(--border-strong);border-radius:var(--radius-sm);padding:5px 9px;}input.svelte-7gk24t:focus {outline:none;border-color:var(--accent);}.search.svelte-7gk24t {flex:1;min-width:220px;}.add.svelte-7gk24t {display:flex;gap:6px;}.add.svelte-7gk24t input:where(.svelte-7gk24t) {width:270px;} /* the placeholder whole (clipped text is a bug) */.btn.svelte-7gk24t {display:inline-flex;gap:6px;align-items:center;border:1px solid var(--border-strong);}.btn.svelte-7gk24t:hover:not(:disabled) {background:var(--bg-hover);}.btn.svelte-7gk24t:disabled {opacity:.45;cursor:default;}.btn.danger.svelte-7gk24t {color:var(--red);}.edit.svelte-7gk24t {display:grid;grid-template-columns:1fr 2fr;gap:8px;margin:0 0 14px;padding:12px;border:1px solid var(--border-strong);border-radius:var(--radius-sm);background:var(--bg-alt);}.edit.svelte-7gk24t label:where(.svelte-7gk24t) {grid-column:1 / -1;display:flex;flex-direction:column;gap:3px;color:var(--text-muted);font-size:calc(12px * var(--ui-scale, 1));}.edit.svelte-7gk24t label.half:where(.svelte-7gk24t) {grid-column:auto;}.edit.svelte-7gk24t .actions:where(.svelte-7gk24t) {grid-column:1 / -1;}.edit.svelte-7gk24t textarea:where(.svelte-7gk24t) {font:inherit;font-size:calc(13px * var(--ui-scale, 1));color:var(--text);background:var(--bg-elev);border:1px solid var(--border-strong);border-radius:var(--radius-sm);padding:5px 9px;resize:vertical;}.hint.svelte-7gk24t {color:var(--text-faint);font-weight:400;}.body.svelte-7gk24t {flex:1;min-height:0;display:grid;grid-template-columns:210px minmax(300px, 1.15fr) minmax(280px, 1fr);}.body.bare.svelte-7gk24t {grid-template-columns:minmax(300px, 1.4fr) minmax(280px, 1fr);}.list.empty-list.svelte-7gk24t {grid-column:span 2;} /* nothing to list: its words get the detail's column too */.detail.none.svelte-7gk24t {display:grid;place-content:center;text-align:center;color:var(--text-faint);}.side.svelte-7gk24t {overflow:auto;border-right:1px solid var(--border);padding:8px 6px;background:var(--bg-alt);display:flex;flex-direction:column;gap:1px;}.side.svelte-7gk24t h4:where(.svelte-7gk24t), .side.svelte-7gk24t .h4:where(.svelte-7gk24t) {display:flex;align-items:center;gap:4px;margin:12px 8px 4px;padding:0;font-size:calc(10.5px * var(--ui-scale, 1));font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:var(--text-muted);text-align:left;}.side.svelte-7gk24t .h4:where(.svelte-7gk24t):hover {color:var(--text);}.item.svelte-7gk24t {display:flex;align-items:center;gap:7px;width:100%;padding:4px 8px;border-radius:var(--radius-sm);color:var(--text);text-align:left;font-size:calc(12.5px * var(--ui-scale, 1));}.item.svelte-7gk24t:hover {background:var(--bg-hover);}.item.on.svelte-7gk24t {background:var(--accent-soft);color:var(--heading);box-shadow:inset 2px 0 0 var(--accent);}.item.drop.svelte-7gk24t {outline:2px dashed var(--accent);outline-offset:-2px;background:var(--accent-soft);}.item.svelte-7gk24t .n:where(.svelte-7gk24t) {flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}.c.svelte-7gk24t {color:var(--text-faint);font-size:.85em;font-variant-numeric:tabular-nums;}.hash.svelte-7gk24t {color:var(--text-faint);width:14px;text-align:center;}.tagitem.svelte-7gk24t {color:var(--text-muted);}.tag.coll.svelte-7gk24t {display:inline-flex;gap:4px;align-items:center;color:var(--text);}.list.svelte-7gk24t {overflow:hidden auto; /* the grid wraps: a horizontal offset only ever hid the first column */border-right:1px solid var(--border);padding:6px;position:relative;user-select:none;-webkit-user-select:none;}.list.svelte-7gk24t .marquee {position:absolute;z-index:2;pointer-events:none;border:1px solid var(--accent);background:color-mix(in srgb, var(--accent) 12%, transparent);border-radius:2px;}.tree-row.svelte-7gk24t {display:flex;align-items:center;min-width:0;}.tree-row.svelte-7gk24t .item:where(.svelte-7gk24t) {flex:1;min-width:0;}.twisty.svelte-7gk24t {flex:none;width:16px;height:22px;display:grid;place-items:center;color:var(--text-faint);padding:0;}.twisty.svelte-7gk24t:hover {color:var(--text);}.picked.svelte-7gk24t {margin:8px 0 12px;padding-left:18px;font-size:.9em;color:var(--text-muted);}.picked.svelte-7gk24t li:where(.svelte-7gk24t) {overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}.list.covers.svelte-7gk24t {display:grid;grid-template-columns:repeat(auto-fill, minmax(140px, 1fr));gap:16px 14px;align-content:start;padding:14px;}\n  /* a service's things, apart from the vault's: a band across the list with the way into the service's own app */.from-head.svelte-7gk24t {grid-column:1 / -1;display:flex;align-items:center;gap:8px;margin:14px 0 2px;padding:8px 10px;border-radius:var(--radius-sm);background:var(--bg-alt);border:1px solid var(--border);color:var(--text-muted);font-size:calc(12px * var(--ui-scale, 1));}.from-head.svelte-7gk24t:first-child {margin-top:0;}.from-head.svelte-7gk24t .fh:where(.svelte-7gk24t) {font-weight:600;letter-spacing:.02em;color:var(--heading);}.from-head.svelte-7gk24t .fc:where(.svelte-7gk24t) {color:var(--text-faint);font-variant-numeric:tabular-nums;}.home.svelte-7gk24t {display:inline-flex;align-items:center;gap:6px;}.from-home.svelte-7gk24t {margin-left:auto;display:inline-flex;align-items:center;gap:5px;}.mine-none.svelte-7gk24t {grid-column:1 / -1;margin:4px 2px 0;color:var(--text-muted);}.row.svelte-7gk24t {display:grid;grid-template-columns:minmax(0, 1fr) auto;gap:2px 10px;width:100%;text-align:left;padding:8px 10px;border-radius:var(--radius-sm);}.row.svelte-7gk24t:hover {background:var(--bg-hover);}.row.sel.svelte-7gk24t {background:var(--accent-soft);box-shadow:inset 2px 0 0 var(--accent);}.card.svelte-7gk24t {display:flex;flex-direction:column;gap:4px;text-align:left;padding:4px;border-radius:var(--radius-sm);min-width:0;}\n  /* a library of thousands: items out of view are not laid out or painted (still in the page, for the marquee and keys) */.row.svelte-7gk24t {content-visibility:auto;contain-intrinsic-size:auto 52px;}\n  /* never a card: its height (a cover's 2:3 at the column's width, then two lines) is not one number, and WebKit kept\n     the guessed one for cards laid out again after the pane came back (titles drawn over the covers); covers already\n     load only near the view (LibraryCover) */.card.svelte-7gk24t:hover {background:var(--bg-hover);}.card.sel.svelte-7gk24t {background:var(--accent-soft);box-shadow:0 0 0 2px var(--accent);}.card.svelte-7gk24t .t:where(.svelte-7gk24t) {font-size:.92em;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;line-clamp:2;-webkit-box-orient:vertical;}.card.svelte-7gk24t .m:where(.svelte-7gk24t) {font-size:.8em;}.t.svelte-7gk24t {grid-column:1;color:var(--heading);font-weight:550;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}.m.svelte-7gk24t {grid-column:1;color:var(--text-muted);font-size:.9em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}\n  /* how far along: a thin bar, the done part in the accent */.bar.svelte-7gk24t {display:block;height:3px;border-radius:2px;background:linear-gradient(to right, var(--accent) calc(var(--p) * 100%), var(--border) 0);}.row.svelte-7gk24t .bar:where(.svelte-7gk24t) {grid-column:1 / -1;margin-top:3px;}.continue.svelte-7gk24t {flex:none;padding:8px 16px 10px;border-bottom:1px solid var(--border);}.continue.svelte-7gk24t h4:where(.svelte-7gk24t) {margin:0 0 6px;font-size:calc(10.5px * var(--ui-scale, 1));font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:var(--text-muted);}.strip.svelte-7gk24t {display:flex;gap:12px;overflow-x:auto;scrollbar-width:thin;padding-bottom:2px;}.go.svelte-7gk24t {flex:none;width:104px;display:flex;flex-direction:column;gap:4px;padding:3px;border-radius:var(--radius-sm);text-align:left;}.go.svelte-7gk24t:hover {background:var(--bg-hover);}.go.svelte-7gk24t .t:where(.svelte-7gk24t) {font-size:.82em;font-weight:500;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;line-clamp:2;-webkit-box-orient:vertical;}.narrow.svelte-7gk24t .continue:where(.svelte-7gk24t) {padding:6px 12px 8px;}.flags.svelte-7gk24t {grid-column:2;grid-row:1 / span 2;display:flex;gap:4px;align-items:center;}.flag.svelte-7gk24t {font-size:calc(11px * var(--ui-scale, 1));padding:1px 6px;border-radius:999px;background:var(--bg-hover);color:var(--text-muted);}.flag.red.svelte-7gk24t {color:var(--red);background:color-mix(in srgb, var(--red) 14%, transparent);}\n  /* a column; the linked mentions follow the item (at the bottom of a short card they stood apart, the column blank) */.detail.svelte-7gk24t {overflow:auto;padding:18px 22px 40px;display:flex;flex-direction:column;container-type:inline-size;}.detail.svelte-7gk24t > * {flex-shrink:0;}.facts.svelte-7gk24t {display:grid;gap:14px;margin:8px 0 4px;}\n  /* the picture a fixed, modest width: the fields get the rest (beside a 42 % picture they broke letter by letter) */.facts.pic.svelte-7gk24t {grid-template-columns:120px minmax(0, 1fr);align-items:start;}.facts-pic.svelte-7gk24t .cover.big {width:120px;}.facts-pic.svelte-7gk24t .cover.big {max-height:240px;margin:0;}.facts.svelte-7gk24t dl:where(.svelte-7gk24t) {margin:0;}.narrow.svelte-7gk24t .facts.pic:where(.svelte-7gk24t) {grid-template-columns:96px minmax(0, 1fr);}\n  /* a narrow panel (the usual ~300 px column): the picture on its own line, the fields the panel's whole width —\n     beside it the values broke inside words */\n  @container (max-width: 460px) {.facts.pic.svelte-7gk24t {grid-template-columns:minmax(0, 1fr);}.facts-pic.svelte-7gk24t .cover.big {width:auto;max-width:140px;max-height:190px;}\n  }\n  /* the mentions follow the item, open (an item's panel is where they matter), never pinned under an empty column */.links-bar.svelte-7gk24t {margin:22px -22px 0;padding-top:4px;display:flex;flex-direction:column;}\n  /* folded, the bar alone would stand mid-column over blank space: it goes to the column's foot instead; open, the\n     mentions follow the item and take the rest of the column (no third of it, as under a note) */.links-bar.svelte-7gk24t:has(.backlinks:not(.open)) {margin-top:auto;}.links-bar.svelte-7gk24t .backlinks.open {max-height:none;}.rate.svelte-7gk24t {display:flex;align-items:center;gap:8px;margin:6px 0 4px;}.abstract.own.svelte-7gk24t {white-space:pre-line;}.more-notes.svelte-7gk24t {align-self:flex-start;margin-top:4px;}.kind.svelte-7gk24t {text-transform:uppercase;letter-spacing:.07em;font-size:calc(11px * var(--ui-scale, 1));color:var(--text-faint);}h2.svelte-7gk24t {margin:4px 0 6px;font-size:calc(19px * var(--ui-scale, 1));color:var(--heading);line-height:1.3;}.authors.svelte-7gk24t {margin:0;color:var(--text);}.venue.svelte-7gk24t {margin:2px 0 0;color:var(--text-muted);font-style:italic;}dl.svelte-7gk24t {display:grid;grid-template-columns:max-content minmax(0, 1fr);gap:3px 12px;font-size:.9em;margin:10px 0;}dt.svelte-7gk24t {color:var(--text-faint);}dd.svelte-7gk24t {margin:0;overflow-wrap:anywhere;}.actions.svelte-7gk24t {display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 8px;}\n  /* in the card's corner, beside its kind line (the card is a column of rows: a float has no say in it) */.more-corner.svelte-7gk24t {align-self:flex-end;margin:-4px 0 -24px 8px;padding:0 8px;z-index:1;}.choice.svelte-7gk24t {display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:4px 0 10px;}.choice.svelte-7gk24t span:where(.svelte-7gk24t) {color:var(--text-faint);font-size:.85em;margin-right:2px;}.links.svelte-7gk24t {display:flex;flex-wrap:wrap;gap:14px;margin:6px 0;}.links.svelte-7gk24t a:where(.svelte-7gk24t) {display:inline-flex;gap:5px;align-items:center;color:var(--link, var(--accent));text-decoration:none;font-size:.92em;}.links.svelte-7gk24t a:where(.svelte-7gk24t):hover {text-decoration:underline;}.tags.svelte-7gk24t {display:flex;flex-wrap:wrap;gap:6px;margin:8px 0;}.tag.svelte-7gk24t {font-size:calc(11.5px * var(--ui-scale, 1));padding:2px 9px;border-radius:999px;border:1px solid var(--border-strong);color:var(--text-muted);}.tag.svelte-7gk24t:hover {color:var(--text);border-color:var(--accent);}h3.svelte-7gk24t {margin:18px 0 6px;font-size:calc(11px * var(--ui-scale, 1));text-transform:uppercase;letter-spacing:.07em;color:var(--text-muted);}.abstract.svelte-7gk24t {margin:0;line-height:1.6;color:var(--text);}.pad.svelte-7gk24t {padding:12px 16px;}\n  /* the covers are a grid: the \"nothing here\" line spans all its columns (on a phone it sat in one, a word a line) */.list.svelte-7gk24t .none:where(.svelte-7gk24t) {grid-column:1 / -1;} /* only the list's: the detail's empty column must stay in its own column */\n\n  /* narrow: one column; groups as a row of chips; the card as a sheet over the list */.narrow.svelte-7gk24t header:where(.svelte-7gk24t) {padding:10px 12px;gap:8px;}.narrow.svelte-7gk24t .search:where(.svelte-7gk24t) {flex:1 1 100%;min-width:0;order:1;}.narrow.svelte-7gk24t .add:where(.svelte-7gk24t) {flex:1 1 100%;order:2;}.narrow.svelte-7gk24t .add:where(.svelte-7gk24t) input:where(.svelte-7gk24t) {flex:1;width:auto;min-width:0;}.narrow.svelte-7gk24t .types:where(.svelte-7gk24t) {padding:0 12px 8px;flex-wrap:nowrap;overflow-x:auto;}.narrow.svelte-7gk24t .body:where(.svelte-7gk24t), .narrow.svelte-7gk24t .body.bare:where(.svelte-7gk24t) {display:flex;flex-direction:column;}.narrow.svelte-7gk24t .side:where(.svelte-7gk24t) {flex:none;flex-direction:row;align-items:center;gap:6px;overflow-x:auto;overflow-y:hidden;border-right:0;border-bottom:1px solid var(--border);padding:6px 12px;}.narrow.svelte-7gk24t .side:where(.svelte-7gk24t) h4:where(.svelte-7gk24t), .narrow.svelte-7gk24t .side:where(.svelte-7gk24t) .h4:where(.svelte-7gk24t) {margin:0 2px 0 6px;flex:none;}.narrow.svelte-7gk24t .side:where(.svelte-7gk24t) .item:where(.svelte-7gk24t) {width:auto;flex:none;max-width:70vw;padding:5px 10px;border-radius:999px;border:1px solid var(--border);}.narrow.svelte-7gk24t .side:where(.svelte-7gk24t) .item.on:where(.svelte-7gk24t) {box-shadow:none;border-color:color-mix(in srgb, var(--accent) 45%, transparent);}.narrow.svelte-7gk24t .list:where(.svelte-7gk24t) {flex:1;border-right:0;}.narrow.svelte-7gk24t .list.covers:where(.svelte-7gk24t) {grid-template-columns:repeat(auto-fill, minmax(104px, 1fr));gap:12px 10px;padding:10px 12px;}.scrim.svelte-7gk24t {position:absolute;inset:0;z-index:6;background:var(--scrim);border:0;padding:0;cursor:default;}.narrow.svelte-7gk24t .detail:where(.svelte-7gk24t) {position:absolute;left:0;right:0;bottom:0;z-index:7;max-height:80%;padding:18px 16px calc(24px + env(safe-area-inset-bottom, 0px));background:var(--bg-elev);border-top:1px solid var(--border-strong);border-radius:14px 14px 0 0;box-shadow:var(--shadow-pop);}\n  /* a thin pane under a mouse is no phone: the page stays in reach above the sheet */\n  @media not all and (pointer: coarse) {.narrow.svelte-7gk24t .body:where(.svelte-7gk24t) .scrim:where(.svelte-7gk24t) {display:none;}.narrow.svelte-7gk24t .detail:where(.svelte-7gk24t) {max-height:55%;}\n  }.narrow.svelte-7gk24t .detail:where(.svelte-7gk24t) .cover.big {max-height:180px;}\n  /* stays at the sheet's top right while its card scrolls */.close.svelte-7gk24t {position:sticky;top:0;float:right;z-index:1;margin:-8px -6px 0 8px;width:36px;height:36px;display:grid;place-items:center;border-radius:50%;background:var(--bg-hover);}\n\n  /* ---- table layout: sortable, resizable columns (Zotero/Calibre-style) --------------------------------------- */.list.table.svelte-7gk24t {display:block;padding:0;}.thead.svelte-7gk24t {position:sticky;top:0;z-index:3;display:grid;grid-template-columns:var(--cols);background:var(--bg-alt);border-bottom:1px solid var(--border-strong);}.th.svelte-7gk24t {position:relative;display:flex;align-items:center;gap:4px;padding:7px 10px;text-align:left;min-width:0;font-size:calc(11.5px * var(--ui-scale, 1));font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:.04em;}.th.svelte-7gk24t:hover {color:var(--text);}.th.num.svelte-7gk24t {justify-content:flex-end;}.th-t.svelte-7gk24t {overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}.th-grip.svelte-7gk24t {position:absolute;right:-3px;top:0;width:7px;height:100%;cursor:col-resize;z-index:1;touch-action:none;}.th-grip.svelte-7gk24t:hover {background:linear-gradient(var(--accent), var(--accent)) center / 2px 60% no-repeat;}.trow.svelte-7gk24t {display:grid;grid-template-columns:var(--cols);align-items:center;width:100%;text-align:left;border-bottom:1px solid var(--border);content-visibility:auto;contain-intrinsic-size:auto 38px;}.trow.svelte-7gk24t:hover {background:var(--bg-hover);}.trow.sel.svelte-7gk24t {background:var(--accent-soft);box-shadow:inset 2px 0 0 var(--accent);}.td.svelte-7gk24t {padding:8px 10px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:calc(12.5px * var(--ui-scale, 1));color:var(--text-muted);}.td.num.svelte-7gk24t {text-align:right;font-variant-numeric:tabular-nums;}.td.t.svelte-7gk24t {display:flex;align-items:center;gap:6px;color:var(--heading);font-weight:550;}.td.t.svelte-7gk24t svg {flex:none;color:var(--text-faint);}.td-tt.svelte-7gk24t {overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}.list.table.compact.svelte-7gk24t .td:where(.svelte-7gk24t) {padding:4px 10px;}.list.table.compact.svelte-7gk24t .trow:where(.svelte-7gk24t) {contain-intrinsic-size:auto 28px;}.cols-menu.svelte-7gk24t {position:fixed;z-index:30;min-width:172px;max-height:70vh;overflow:auto;padding:6px;background:var(--bg-elev);border:1px solid var(--border-strong);border-radius:var(--radius-sm);box-shadow:var(--shadow-pop);display:flex;flex-direction:column;gap:1px;}.cols-head.svelte-7gk24t {font-size:calc(10.5px * var(--ui-scale, 1));text-transform:uppercase;letter-spacing:.06em;color:var(--text-faint);padding:2px 8px 5px;}.cols-row.svelte-7gk24t {display:flex;align-items:center;gap:8px;padding:5px 8px;border-radius:var(--radius-sm);font-size:calc(12.5px * var(--ui-scale, 1));color:var(--text);cursor:pointer;}.cols-row.svelte-7gk24t:hover {background:var(--bg-hover);}.scrim.bare.svelte-7gk24t {position:fixed;inset:0;z-index:29;background:transparent;border:0;padding:0;}.narrow.svelte-7gk24t .list.table:where(.svelte-7gk24t) .thead:where(.svelte-7gk24t) {display:none;} /* a phone: the title cell alone reads as a list */.narrow.svelte-7gk24t .list.table:where(.svelte-7gk24t) .trow:where(.svelte-7gk24t) {grid-template-columns:1fr;}.narrow.svelte-7gk24t .list.table:where(.svelte-7gk24t) .td:where(.svelte-7gk24t):not(.t) {display:none;}"
 };
-function hs(e, t) {
-	Ke(t, !0), ui(e, ms);
+function gs(e, t) {
+	Ke(t, !0), ui(e, hs);
 	let n = (e, t = d) => {
-		var n = Xa();
+		var n = Za();
 		let r;
 		var i = L(n), a = (e) => {
 			$(e, {
@@ -3164,10 +3164,10 @@ function hs(e, t) {
 				danger: t().danger
 			}), n.disabled = t().disabled, Q(n, "title", t().title), J(o, ` ${t().label ?? ""}`);
 		}), G("click", n, () => void Me(t())), q(e, n);
-	}, r = (e, n, r = "info", i) => t.atlas.toast(e, n, r, { timeout: i }), i = (e) => t.atlas.richTitle(e), a = /* @__PURE__ */ P(I(W(() => ca.get(t.source.id) ?? []))), o = /* @__PURE__ */ P(""), s = /* @__PURE__ */ P(I(W(() => la.get(t.source.id)?.q ?? ""))), c = W(() => la.get(t.source.id)), l = /* @__PURE__ */ P(I(c?.scope ?? { kind: "all" })), u = /* @__PURE__ */ P(I(c?.tab ?? null)), f = /* @__PURE__ */ P(!1), p = /* @__PURE__ */ P(I(W(() => la.get(t.source.id)?.selId ?? null))), m = W(() => t.atlas.settings ?? {}), g = /* @__PURE__ */ P(I(W(() => la.get(t.source.id)?.sortId ?? t.source.sorts[0]?.id ?? ""))), _ = /* @__PURE__ */ P(I(W(() => {
-		let e = la.get(t.source.id)?.layout, n = m.default_layout;
+	}, r = (e, n, r = "info", i) => t.atlas.toast(e, n, r, { timeout: i }), i = (e) => t.atlas.richTitle(e), a = /* @__PURE__ */ P(I(W(() => la.get(t.source.id) ?? []))), o = /* @__PURE__ */ P(""), s = /* @__PURE__ */ P(I(W(() => ua.get(t.source.id)?.q ?? ""))), c = W(() => ua.get(t.source.id)), l = /* @__PURE__ */ P(I(c?.scope ?? { kind: "all" })), u = /* @__PURE__ */ P(I(c?.tab ?? null)), f = /* @__PURE__ */ P(!1), p = /* @__PURE__ */ P(I(W(() => ua.get(t.source.id)?.selId ?? null))), m = W(() => t.atlas.settings ?? {}), g = /* @__PURE__ */ P(I(W(() => ua.get(t.source.id)?.sortId ?? t.source.sorts[0]?.id ?? ""))), _ = /* @__PURE__ */ P(I(W(() => {
+		let e = ua.get(t.source.id)?.layout, n = m.default_layout;
 		return e ?? (n && t.source.layouts.includes(n) ? n : t.source.layouts[0]);
-	}))), v = /* @__PURE__ */ P(I(W(() => la.get(t.source.id)?.density ?? m.default_density ?? "comfortable"))), y = /* @__PURE__ */ P(I([])), b, x = /* @__PURE__ */ M(() => t.source.columns ?? []), ee = /* @__PURE__ */ M(() => U(x)[0]), te = () => U(x).filter((e) => e.on !== !1).map((e) => e.key), S = /* @__PURE__ */ P(I(W(() => la.get(t.source.id)?.table ?? {
+	}))), v = /* @__PURE__ */ P(I(W(() => ua.get(t.source.id)?.density ?? m.default_density ?? "comfortable"))), y = /* @__PURE__ */ P(I([])), b, x = /* @__PURE__ */ M(() => t.source.columns ?? []), ee = /* @__PURE__ */ M(() => U(x)[0]), te = () => U(x).filter((e) => e.on !== !1).map((e) => e.key), S = /* @__PURE__ */ P(I(W(() => ua.get(t.source.id)?.table ?? {
 		shown: te(),
 		widths: {},
 		by: null,
@@ -3217,25 +3217,25 @@ function hs(e, t) {
 			F(a, n.map((t) => {
 				let n = e.get(t.id);
 				return n && JSON.stringify(n) === JSON.stringify(t) ? n : t;
-			}), !0), ca.set(t.source.id, U(a)), F(o, "");
+			}), !0), la.set(t.source.id, U(a)), F(o, "");
 		} catch (e) {
-			F(o, ra(e), !0);
+			F(o, ia(e), !0);
 		}
 	}
-	let fe = /* @__PURE__ */ M(() => ma(U(a), (e) => e.groups, t.source.groupOrder)), pe = /* @__PURE__ */ M(() => U(fe).some(([e]) => e.includes(da))), me = /* @__PURE__ */ P(I([])), he = /* @__PURE__ */ P(I([])), ge = /* @__PURE__ */ M(() => new Set([...U(me), ...U(fe).map(([e]) => e.split(da)[0])].filter((e) => !U(he).includes(e)))), _e = /* @__PURE__ */ M(() => U(pe) ? pa(U(fe), U(ge)) : []);
+	let fe = /* @__PURE__ */ M(() => ha(U(a), (e) => e.groups, t.source.groupOrder)), pe = /* @__PURE__ */ M(() => U(fe).some(([e]) => e.includes(fa))), me = /* @__PURE__ */ P(I([])), he = /* @__PURE__ */ P(I([])), ge = /* @__PURE__ */ M(() => new Set([...U(me), ...U(fe).map(([e]) => e.split(fa)[0])].filter((e) => !U(he).includes(e)))), _e = /* @__PURE__ */ M(() => U(pe) ? ma(U(fe), U(ge)) : []);
 	function ve(e) {
 		U(ge).has(e) ? (F(me, U(me).filter((t) => t !== e), !0), F(he, [...U(he), e], !0)) : (F(he, U(he).filter((t) => t !== e), !0), F(me, [...U(me), e], !0));
 	}
-	let ye = /* @__PURE__ */ M(() => ma(U(a), (e) => e.tags)), C = /* @__PURE__ */ M(() => {
+	let ye = /* @__PURE__ */ M(() => ha(U(a), (e) => e.tags)), C = /* @__PURE__ */ M(() => {
 		let e = U(a);
 		return (typeof t.source.tabs == "function" ? t.source.tabs() : t.source.tabs ?? []).map((t) => ({
 			...t,
 			n: e.filter((e) => e.tab === t.id).length
 		})).filter((e) => e.n || e.always);
-	}), be = (e, t) => U(l).kind === e && (e === "all" || U(l).name === t), xe = (e) => (!U(u) || e.tab === U(u)) && (U(l).kind === "all" || (U(l).kind === "group" ? fa(e.groups, U(l).name) : (e.tags ?? []).includes(U(l).name))), Se = /* @__PURE__ */ M(() => U(a).filter((e) => xe(e) && ua(e, U(s)))), Ce = (e) => e ? e.from ?? t.source.from ?? "" : "", w = /* @__PURE__ */ M(() => {
-		let e = U(_) === "table" && U(S).by ? U(x).find((e) => e.key === U(S).by) : null, n = e ? oa(U(Se), e, U(S).desc) : aa(U(Se), t.source.sorts.find((e) => e.id === U(g)) ?? { id: "" }), r = [...new Set(n.map(Ce).filter(Boolean))];
+	}), be = (e, t) => U(l).kind === e && (e === "all" || U(l).name === t), xe = (e) => (!U(u) || e.tab === U(u)) && (U(l).kind === "all" || (U(l).kind === "group" ? pa(e.groups, U(l).name) : (e.tags ?? []).includes(U(l).name))), Se = /* @__PURE__ */ M(() => U(a).filter((e) => xe(e) && da(e, U(s)))), Ce = (e) => e ? e.from ?? t.source.from ?? "" : "", w = /* @__PURE__ */ M(() => {
+		let e = U(_) === "table" && U(S).by ? U(x).find((e) => e.key === U(S).by) : null, n = e ? sa(U(Se), e, U(S).desc) : oa(U(Se), t.source.sorts.find((e) => e.id === U(g)) ?? { id: "" }), r = [...new Set(n.map(Ce).filter(Boolean))];
 		return [...n.filter((e) => !Ce(e)), ...r.flatMap((e) => n.filter((t) => Ce(t) === e))];
-	}), we = /* @__PURE__ */ M(() => U(a).filter((e) => !Ce(e)).length), Te = (e) => t.source.homes?.find((t) => t.from === e), T = /* @__PURE__ */ M(() => U(w).find((e) => e.id === U(p)) ?? U(w)[0] ?? null), Ee = /* @__PURE__ */ M(() => U(s) || U(l).kind !== "all" ? [] : sa(U(a).filter((e) => (!U(u) || e.tab === U(u)) && (!U(we) || !Ce(e))), 8));
+	}), we = /* @__PURE__ */ M(() => U(a).filter((e) => !Ce(e)).length), Te = (e) => t.source.homes?.find((t) => t.from === e), T = /* @__PURE__ */ M(() => U(w).find((e) => e.id === U(p)) ?? U(w)[0] ?? null), Ee = /* @__PURE__ */ M(() => U(s) || U(l).kind !== "all" ? [] : ca(U(a).filter((e) => (!U(u) || e.tab === U(u)) && (!U(we) || !Ce(e))), 8));
 	function E(e) {
 		t.source.open ? t.source.open(e) : (F(p, e.id, !0), F(k, [e.id], !0));
 	}
@@ -3255,7 +3255,7 @@ function hs(e, t) {
 		return n.then((e) => {
 			r && F(O, e, !0);
 		}, (e) => {
-			r && F(o, ra(e), !0);
+			r && F(o, ia(e), !0);
 		}), () => {
 			r = !1;
 		};
@@ -3275,7 +3275,7 @@ function hs(e, t) {
 		try {
 			await e();
 		} catch (e) {
-			r("It did not work", ra(e), "error");
+			r("It did not work", ia(e), "error");
 		}
 		await de();
 	}
@@ -3283,7 +3283,7 @@ function hs(e, t) {
 		if (U(je)) try {
 			await U(je).def.save(U(je).values), F(je, null), await de();
 		} catch (e) {
-			r("Could not save", ra(e), "error");
+			r("Could not save", ia(e), "error");
 		}
 	}
 	let Fe = /* @__PURE__ */ M(() => U(T)?.id);
@@ -3298,7 +3298,7 @@ function hs(e, t) {
 				let e = await t.source.add.run(U(Le).trim());
 				await de(), e && F(p, e, !0), F(Le, "");
 			} catch (e) {
-				r("Could not add it", ra(e), "error", 9e3);
+				r("Could not add it", ia(e), "error", 9e3);
 			} finally {
 				F(Ie, !1);
 			}
@@ -3334,7 +3334,7 @@ function hs(e, t) {
 				try {
 					await t.source.regroup(U(a).filter((e) => i.includes(e.id)), e);
 				} catch (e) {
-					r("Not moved", ra(e), "error");
+					r("Not moved", ia(e), "error");
 				}
 				await de();
 			}
@@ -3448,7 +3448,7 @@ function hs(e, t) {
 			e.preventDefault(), F(k, U(T) ? [U(T).id] : [], !0);
 			return;
 		}
-		if (e.ctrlKey || Sa(e) || e.altKey) return;
+		if (e.ctrlKey || Ca(e) || e.altKey) return;
 		let n = e.key;
 		if (n === "ArrowDown" || n === "j" || U(_) === "covers" && n === "ArrowRight") tt(1);
 		else if (n === "ArrowUp" || n === "k" || U(_) === "covers" && n === "ArrowLeft") tt(-1);
@@ -3465,7 +3465,7 @@ function hs(e, t) {
 		}) };
 	}
 	xn(() => {
-		la.set(t.source.id, {
+		ua.set(t.source.id, {
 			scope: U(l),
 			tab: U(u),
 			q: U(s),
@@ -3474,15 +3474,15 @@ function hs(e, t) {
 			layout: U(_),
 			density: U(v),
 			table: U(S),
-			scroll: W(() => la.get(t.source.id)?.scroll ?? 0)
+			scroll: W(() => ua.get(t.source.id)?.scroll ?? 0)
 		});
 	});
 	let at = () => {
-		let e = la.get(t.source.id);
+		let e = ua.get(t.source.id);
 		e && b && (e.scroll = b.scrollTop);
 	};
 	na(() => {
-		let e = la.get(t.source.id)?.scroll ?? 0;
+		let e = ua.get(t.source.id)?.scroll ?? 0;
 		c?.reveal ? requestAnimationFrame(() => b?.querySelector(".row.sel, .card.sel, .trow.sel")?.scrollIntoView({ block: "center" })) : e && b && requestAnimationFrame(() => {
 			b.scrollTop = e;
 		}), b?.addEventListener("scroll", at, { passive: !0 }), de(), t.source.tools?.().then((e) => F(y, e, !0), () => {});
@@ -3493,10 +3493,10 @@ function hs(e, t) {
 			r?.(), clearTimeout(n), b?.removeEventListener("scroll", at);
 		};
 	});
-	var ot = ps();
+	var ot = ms();
 	let st;
 	var ct = L(ot), lt = (e) => {
-		var n = Za(), r = R(n, !0);
+		var n = Qa(), r = R(n, !0);
 		B(() => J(r, t.source.drop.hint)), q(e, n);
 	};
 	Y(ct, (e) => {
@@ -3519,7 +3519,7 @@ function hs(e, t) {
 				value: e.id,
 				label: `Sort: ${e.label}`
 			})));
-			Ma(e, {
+			Na(e, {
 				get value() {
 					return U(g);
 				},
@@ -3535,9 +3535,9 @@ function hs(e, t) {
 		t.source.sorts.length > 1 && e(_t);
 	});
 	var vt = z(gt, 2), yt = (e) => {
-		var n = $a();
+		var n = eo();
 		X(n, 20, () => t.source.layouts, (e) => e, (e, t) => {
-			var n = Qa();
+			var n = $a();
 			let r;
 			var i = R(n, !0);
 			B(() => {
@@ -3549,7 +3549,7 @@ function hs(e, t) {
 		t.source.layouts.length > 1 && e(yt);
 	});
 	var bt = z(vt, 2), xt = (e) => {
-		var t = eo(), n = ln(t), r = L(n);
+		var t = to(), n = ln(t), r = L(n);
 		{
 			let e = /* @__PURE__ */ M(() => U(v) === "compact" ? "rows" : "menu");
 			$(r, {
@@ -3575,7 +3575,7 @@ function hs(e, t) {
 	});
 	var St = z(bt, 2);
 	X(St, 17, () => (t.source.homes ?? []).filter((e) => !U(w).some((t) => Ce(t) === e.from)), (e) => e.from, (e, t) => {
-		var n = to(), r = L(n);
+		var n = no(), r = L(n);
 		$(r, {
 			name: "server",
 			size: 14
@@ -3589,7 +3589,7 @@ function hs(e, t) {
 		}), G("click", n, () => void Ne(U(t).run)), q(e, n);
 	});
 	var N = z(St, 2), Ct = (e) => {
-		var n = no(), r = L(n);
+		var n = ro(), r = L(n);
 		zi(r);
 		var i = z(r, 2), a = R(i, !0);
 		D(n), B((e) => {
@@ -3604,10 +3604,10 @@ function hs(e, t) {
 		n(e, () => U(t));
 	}), D(ut);
 	var wt = z(ut, 2), Tt = (e) => {
-		var t = io(), n = ln(t), r = z(n, 2);
+		var t = ao(), n = ln(t), r = z(n, 2);
 		let i;
 		X(z(L(r), 2), 17, () => U(x).slice(1), (e) => e.key, (e, t) => {
-			var n = ro(), r = L(n);
+			var n = io(), r = L(n);
 			zi(r);
 			var i = z(r);
 			D(n), B((e) => {
@@ -3622,11 +3622,11 @@ function hs(e, t) {
 		U(ie) && e(Tt);
 	});
 	var Et = z(wt, 2), Dt = (e) => {
-		var t = oo(), n = L(t);
+		var t = so(), n = L(t);
 		let r;
 		var i = R(z(L(n)), !0);
 		D(n), X(z(n, 2), 17, () => U(C), (e) => e.id, (e, t) => {
-			var n = ao();
+			var n = oo();
 			let r;
 			var i = L(n), a = R(z(i), !0);
 			D(n), B(() => {
@@ -3640,8 +3640,8 @@ function hs(e, t) {
 		U(C).length > 1 && e(Dt);
 	});
 	var Ot = z(Et, 2), kt = (e) => {
-		var n = co(), r = L(n, !0), i = z(r), a = (e) => {
-			var n = so(), r = R(n, !0);
+		var n = lo(), r = L(n, !0), i = z(r), a = (e) => {
+			var n = co(), r = R(n, !0);
 			B(() => J(r, t.source.setup.label)), G("click", n, () => void Ne(async () => {
 				await t.source.setup?.run(), await de();
 			})), q(e, n);
@@ -3654,10 +3654,10 @@ function hs(e, t) {
 		U(o) && e(kt);
 	});
 	var At = z(Ot, 2), jt = (e) => {
-		var n = fo(), r = z(L(n), 2);
+		var n = po(), r = z(L(n), 2);
 		X(r, 21, () => U(Ee), (e) => e.id, (e, n) => {
-			var r = uo(), a = L(r);
-			Ua(a, {
+			var r = fo(), a = L(r);
+			Wa(a, {
 				get atlas() {
 					return t.atlas;
 				},
@@ -3671,7 +3671,7 @@ function hs(e, t) {
 			var o = z(a, 2);
 			li(o, () => i(U(n).title), !0), D(o);
 			var s = z(o, 2), c = (e) => {
-				var t = lo();
+				var t = uo();
 				let r;
 				B((e) => {
 					Q(t, "aria-label", `${e ?? ""} %`), r = Si(t, "", r, { "--p": U(n).progress });
@@ -3688,7 +3688,7 @@ function hs(e, t) {
 	var Mt = z(At, 2);
 	let Nt;
 	var Pt = L(Mt), Ft = (e) => {
-		var n = bo(), r = L(n);
+		var n = xo(), r = L(n);
 		let i;
 		var o = L(r);
 		$(o, {
@@ -3700,13 +3700,13 @@ function hs(e, t) {
 		var s = z(o), c = R(s), u = R(z(s), !0);
 		D(r);
 		var d = z(r, 2), p = (e) => {
-			var n = _o(), r = ln(n), i = R(r, !0), a = z(r, 2), o = (e) => {
+			var n = vo(), r = ln(n), i = R(r, !0), a = z(r, 2), o = (e) => {
 				var t = Lr();
 				X(ln(t), 17, () => U(_e), (e) => e.path, (e, t) => {
-					var n = ho();
+					var n = go();
 					let r;
 					var i = L(n), a = (e) => {
-						var n = po(), r = L(n);
+						var n = mo(), r = L(n);
 						{
 							let e = /* @__PURE__ */ M(() => U(ge).has(U(t).path) ? "chevron-down" : "chevron");
 							$(r, {
@@ -3720,7 +3720,7 @@ function hs(e, t) {
 							Q(n, "aria-label", e), Q(n, "aria-expanded", t);
 						}, [() => U(ge).has(U(t).path) ? `Close ${U(t).name}` : `Open ${U(t).name}`, () => U(ge).has(U(t).path)]), G("click", n, () => ve(U(t).path)), q(e, n);
 					}, o = (e) => {
-						q(e, mo());
+						q(e, ho());
 					};
 					Y(i, (e) => {
 						U(t).kids ? e(a) : e(o, -1);
@@ -3750,7 +3750,7 @@ function hs(e, t) {
 				X(ln(t), 17, () => U(fe), ([e, t]) => e, (e, t) => {
 					var n = /* @__PURE__ */ M(() => h(U(t), 2));
 					let r = () => U(n)[0], i = () => U(n)[1];
-					var a = go(), o = () => F(l, {
+					var a = _o(), o = () => F(l, {
 						kind: "group",
 						name: r()
 					}, !0);
@@ -3783,7 +3783,7 @@ function hs(e, t) {
 			U(fe).length && e(p);
 		});
 		var m = z(d, 2), g = (e) => {
-			var t = yo(), n = ln(t), r = L(n);
+			var t = bo(), n = ln(t), r = L(n);
 			{
 				let e = /* @__PURE__ */ M(() => U(f) ? "chevron-down" : "chevron");
 				$(r, {
@@ -3801,7 +3801,7 @@ function hs(e, t) {
 					var n = /* @__PURE__ */ M(() => h(U(t), 2));
 					let r = () => U(n)[0], i = () => U(n)[1];
 					var a = Lr(), o = ln(a), s = (e) => {
-						var t = vo();
+						var t = yo();
 						let n;
 						var a = z(L(t)), o = R(a, !0), s = R(z(a), !0);
 						D(t), B((e) => {
@@ -3834,9 +3834,9 @@ function hs(e, t) {
 	var It = z(Pt, 2);
 	let Lt;
 	var Rt = L(It), zt = (e) => {
-		var n = Co();
+		var n = wo();
 		X(n, 23, () => U(ne), (e) => e.key, (e, n, r) => {
-			var i = So();
+			var i = Co();
 			let a;
 			var o = L(i), s = R(o, !0), c = z(o, 2), l = (e) => {
 				{
@@ -3853,7 +3853,7 @@ function hs(e, t) {
 				U(S).by === U(n).key && e(l);
 			});
 			var u = z(c, 2), d = (e) => {
-				var t = xo();
+				var t = So();
 				B(() => Q(t, "aria-label", `Resize ${U(n).label ?? ""}`)), G("pointerdown", t, (e) => ce(e, U(n).key)), G("pointermove", t, le), G("pointerup", t, ue), q(e, t);
 			};
 			Y(u, (e) => {
@@ -3866,15 +3866,15 @@ function hs(e, t) {
 	Y(Rt, (e) => {
 		U(_) === "table" && U(a).length && e(zt);
 	}), X(z(Rt, 2), 19, () => U(w), (e) => e.id, (e, n, r) => {
-		var a = No(), o = ln(a), s = (e) => {
+		var a = Po(), o = ln(a), s = (e) => {
 			let t = /* @__PURE__ */ M(() => Te(Ce(U(n))));
-			var r = To(), i = L(r);
+			var r = Eo(), i = L(r);
 			$(i, {
 				name: "server",
 				size: 14
 			});
 			var a = z(i), o = R(a), s = z(a, 2), c = R(s, !0), l = z(s, 2), u = (e) => {
-				var n = wo(), r = L(n);
+				var n = To(), r = L(n);
 				$(z(r), {
 					name: "external-link",
 					size: 12
@@ -3890,10 +3890,10 @@ function hs(e, t) {
 			U(c) && e(s);
 		});
 		var l = z(o, 2), u = (e) => {
-			var r = Do();
+			var r = Oo();
 			let a;
 			var o = L(r);
-			Ua(o, {
+			Wa(o, {
 				get atlas() {
 					return t.atlas;
 				},
@@ -3905,7 +3905,7 @@ function hs(e, t) {
 				}
 			});
 			var s = z(o, 2), c = (e) => {
-				var t = lo();
+				var t = uo();
 				let r;
 				B((e) => {
 					Q(t, "aria-label", `${e ?? ""} %`), r = Si(t, "", r, { "--p": U(n).progress });
@@ -3917,7 +3917,7 @@ function hs(e, t) {
 			var l = z(s, 2);
 			li(l, () => i(U(n).title), !0), D(l);
 			var u = z(l, 2), d = (e) => {
-				var t = Eo(), r = R(t, !0);
+				var t = Do(), r = R(t, !0);
 				B(() => J(r, U(n).sub)), q(e, t);
 			};
 			Y(u, (e) => {
@@ -3926,12 +3926,12 @@ function hs(e, t) {
 				a = Z(r, 1, "card svelte-7gk24t", null, a, { sel: e }), Q(r, "data-pick", U(n).id), Q(r, "draggable", t.source.regroup ? "true" : void 0), Q(r, "title", U(n).sub);
 			}, [() => Ye(U(n))]), Or("dragstart", r, (e) => Ue(e, U(n))), G("click", r, (e) => Xe(e, U(n))), G("dblclick", r, () => t.source.open?.(U(n))), G("contextmenu", r, (e) => void Ze(e, U(n))), q(e, r);
 		}, d = (e) => {
-			var r = Ao();
+			var r = jo();
 			let a;
 			X(r, 23, () => U(ne), (e) => e.key, (e, t, r) => {
 				var a = Lr(), o = ln(a), s = (e) => {
 					let r = /* @__PURE__ */ M(() => U(t).icon?.(U(n)));
-					var a = Oo(), o = L(a), s = (e) => {
+					var a = ko(), o = L(a), s = (e) => {
 						$(e, {
 							get name() {
 								return U(r);
@@ -3945,7 +3945,7 @@ function hs(e, t) {
 					var c = z(o);
 					li(c, () => i(U(n).title), !0), D(c), D(a), q(e, a);
 				}, c = (e) => {
-					var r = ko();
+					var r = Ao();
 					let i;
 					var a = R(r, !0);
 					B((e, n) => {
@@ -3959,21 +3959,21 @@ function hs(e, t) {
 				a = Z(r, 1, "trow svelte-7gk24t", null, a, { sel: e }), Q(r, "data-pick", U(n).id), Q(r, "draggable", t.source.regroup ? "true" : void 0);
 			}, [() => Ye(U(n))]), Or("dragstart", r, (e) => Ue(e, U(n))), G("click", r, (e) => Xe(e, U(n))), G("dblclick", r, () => t.source.open?.(U(n))), G("contextmenu", r, (e) => void Ze(e, U(n))), q(e, r);
 		}, f = (e) => {
-			var r = Mo();
+			var r = No();
 			let a;
 			var o = L(r);
 			li(o, () => i(U(n).title), !0), D(o);
 			var s = z(o, 2), c = (e) => {
-				var t = Eo(), r = R(t, !0);
+				var t = Do(), r = R(t, !0);
 				B(() => J(r, U(n).sub)), q(e, t);
 			};
 			Y(s, (e) => {
 				U(n).sub && e(c);
 			});
 			var l = z(s, 2), u = (e) => {
-				var t = jo();
+				var t = Mo();
 				X(t, 21, () => U(n).flags, (e) => e.label, (e, t) => {
-					var n = ko();
+					var n = Ao();
 					let r;
 					var i = R(n, !0);
 					B(() => {
@@ -3985,7 +3985,7 @@ function hs(e, t) {
 				U(n).flags?.length && e(u);
 			});
 			var d = z(l, 2), f = (e) => {
-				var t = lo();
+				var t = uo();
 				let r;
 				B((e) => {
 					Q(t, "aria-label", `${e ?? ""} %`), r = Si(t, "", r, { "--p": U(n).progress });
@@ -4001,8 +4001,8 @@ function hs(e, t) {
 			U(_) === "covers" ? e(u) : U(_) === "table" ? e(d, 1) : e(f, -1);
 		}), q(e, a);
 	}, (e) => {
-		var n = Po(), r = L(n, !0), i = z(r), o = (e) => {
-			var n = so(), r = R(n, !0);
+		var n = Fo(), r = L(n, !0), i = z(r), o = (e) => {
+			var n = co(), r = R(n, !0);
 			B(() => J(r, t.source.setup.label)), G("click", n, () => void Ne(async () => {
 				await t.source.setup?.run(), await de();
 			})), q(e, n);
@@ -4010,15 +4010,15 @@ function hs(e, t) {
 		Y(i, (e) => {
 			!U(a).length && t.source.setup && e(o);
 		}), D(n), B(() => J(r, U(a).length ? "Nothing matches." : t.source.empty)), q(e, n);
-	}), D(It), Qi(It, (e) => b = e, () => b), di(It, (e, t) => wa?.(e, t), () => ({ pick: et }));
+	}), D(It), Qi(It, (e) => b = e, () => b), di(It, (e, t) => Ta?.(e, t), () => ({ pick: et }));
 	var Bt = z(It, 2), Vt = (e) => {
-		var r = Lo(), a = L(r), o = R(a), s = z(a, 2), c = L(s);
+		var r = Ro(), a = L(r), o = R(a), s = z(a, 2), c = L(s);
 		X(c, 17, () => U(Je).slice(0, 12), (e) => e.id, (e, t) => {
-			var n = Fo();
+			var n = Io();
 			li(n, () => i(U(t).title), !0), D(n), q(e, n);
 		});
 		var l = z(c), u = (e) => {
-			var t = Io(), n = R(t);
+			var t = Lo(), n = R(t);
 			B(() => J(n, `and ${U(Je).length - 12} more`)), q(e, t);
 		};
 		Y(l, (e) => {
@@ -4031,15 +4031,15 @@ function hs(e, t) {
 		var p = z(f);
 		D(d), D(r), B(() => J(o, `${U(Je).length ?? ""} ${t.source.noun ?? ""} picked`)), G("click", p, () => F(k, U(T) ? [U(T).id] : [], !0)), q(e, r);
 	}, Ht = (e) => {
-		var r = ds(), a = ln(r), o = (e) => {
-			var t = Ro();
+		var r = fs(), a = ln(r), o = (e) => {
+			var t = zo();
 			G("click", t, () => F(p, null)), q(e, t);
 		};
 		Y(a, (e) => {
 			U(Oe) && e(o);
 		});
 		var s = z(a, 2), c = L(s), u = (e) => {
-			var t = zo();
+			var t = Bo();
 			$(L(t), {
 				name: "close",
 				size: 16
@@ -4049,22 +4049,22 @@ function hs(e, t) {
 			U(Oe) && e(u);
 		});
 		var d = z(c, 2), f = (e) => {
-			var t = Wo(), n = L(t);
+			var t = Go(), n = L(t);
 			X(n, 17, () => U(je).def.fields, (e) => e.key, (e, t) => {
-				var n = Uo();
+				var n = Wo();
 				let r;
 				var i = L(n, !0), a = z(i), o = (e) => {
-					var n = Bo(), r = R(n, !0);
+					var n = Vo(), r = R(n, !0);
 					B(() => J(r, U(t).hint)), q(e, n);
 				};
 				Y(a, (e) => {
 					U(t).hint && e(o);
 				});
 				var s = z(a, 2), c = (e) => {
-					var n = Vo();
+					var n = Ho();
 					it(n), B(() => Q(n, "rows", U(t).rows)), Ki(n, () => U(je).values[U(t).key], (e) => U(je).values[U(t).key] = e), q(e, n);
 				}, l = (e) => {
-					var n = Ho();
+					var n = Uo();
 					zi(n), Ki(n, () => U(je).values[U(t).key], (e) => U(je).values[U(t).key] = e), q(e, n);
 				};
 				Y(s, (e) => {
@@ -4085,7 +4085,7 @@ function hs(e, t) {
 		});
 		var m = z(d, 2), g = (e) => {
 			let t = /* @__PURE__ */ M(() => U(O).actions.filter((e) => e.more));
-			var n = Go();
+			var n = Ko();
 			$(L(n), {
 				name: "more",
 				size: 14
@@ -4095,7 +4095,7 @@ function hs(e, t) {
 			U(_) && e(g);
 		});
 		var v = z(m, 2), y = (e) => {
-			var t = Ko(), n = R(t, !0);
+			var t = qo(), n = R(t, !0);
 			B(() => J(n, U(O).kind)), q(e, t);
 		};
 		Y(v, (e) => {
@@ -4105,22 +4105,22 @@ function hs(e, t) {
 		li(b, () => i(U(O).title), !0), D(b);
 		var x = z(b, 2);
 		X(x, 17, () => U(O).lines ?? [], ei, (e, t) => {
-			var n = qo(), r = R(n, !0);
+			var n = Jo(), r = R(n, !0);
 			B(() => {
 				Z(n, 1, hi(U(t).muted ? "venue" : "authors"), "svelte-7gk24t"), J(r, U(t).text);
 			}), q(e, n);
 		});
 		var ee = z(x, 2), te = (e) => {
 			let t = /* @__PURE__ */ M(() => U(O).rating);
-			var n = Yo(), r = L(n);
-			Ya(r, {
+			var n = Xo(), r = L(n);
+			Xa(r, {
 				get value() {
 					return U(t).value;
 				},
 				set: (e) => Ne(() => U(t).set(e))
 			});
 			var i = z(r), a = (e) => {
-				var n = Jo(), r = R(n, !0);
+				var n = Yo(), r = R(n, !0);
 				B(() => J(r, U(t).value)), q(e, n);
 			};
 			Y(i, (e) => {
@@ -4131,7 +4131,7 @@ function hs(e, t) {
 			U(O).rating && e(te);
 		});
 		var S = z(ee, 2), ne = (e) => {
-			var t = Xo(), n = ln(t), r = R(n, !0), i = R(z(n), !0);
+			var t = Zo(), n = ln(t), r = R(n, !0), i = R(z(n), !0);
 			B(() => {
 				J(r, U(O).notes.title), J(i, U(O).notes.text);
 			}), q(e, t);
@@ -4144,12 +4144,12 @@ function hs(e, t) {
 			n(e, () => U(t));
 		}), D(re);
 		var ie = z(re, 2), ae = (e) => {
-			var n = es();
+			var n = ts();
 			let r;
 			var i = L(n), a = (e) => {
-				var n = Zo();
+				var n = Qo();
 				$r(L(n), () => U(T).id, (e) => {
-					Ua(e, {
+					Wa(e, {
 						get atlas() {
 							return t.atlas;
 						},
@@ -4167,11 +4167,11 @@ function hs(e, t) {
 				U(T).cover && e(a);
 			});
 			var o = z(i, 2), s = (e) => {
-				var t = $o();
+				var t = es();
 				X(t, 21, () => U(O).fields, ei, (e, t) => {
 					var n = /* @__PURE__ */ M(() => h(U(t), 2));
 					let r = () => U(n)[0], i = () => U(n)[1];
-					var a = Qo(), o = ln(a), s = R(o, !0), c = R(z(o), !0);
+					var a = $o(), o = ln(a), s = R(o, !0), c = R(z(o), !0);
 					B(() => {
 						J(s, r()), J(c, i());
 					}), q(e, a);
@@ -4185,9 +4185,9 @@ function hs(e, t) {
 			(U(T).cover || U(O).fields?.length) && e(ae);
 		});
 		var oe = z(ie, 2), se = (e) => {
-			var t = ts(), n = L(t), r = R(n, !0);
+			var t = ns(), n = L(t), r = R(n, !0);
 			X(z(n, 2), 17, () => U(O).choice.options, (e) => e.label, (e, t) => {
-				var n = Qa();
+				var n = $a();
 				let r;
 				var i = R(n, !0);
 				B(() => {
@@ -4201,9 +4201,9 @@ function hs(e, t) {
 			U(O).choice && e(se);
 		});
 		var ce = z(oe, 2), le = (e) => {
-			var t = rs();
+			var t = is();
 			X(t, 21, () => U(O).links, ei, (e, t) => {
-				var n = ns(), r = L(n);
+				var n = rs(), r = L(n);
 				$(r, {
 					name: "link",
 					size: 13
@@ -4218,9 +4218,9 @@ function hs(e, t) {
 			U(O).links?.length && e(le);
 		});
 		var ue = z(ce, 2), de = (e) => {
-			var t = os(), n = L(t);
+			var t = ss(), n = L(t);
 			X(n, 17, () => U(T).groups ?? [], ei, (e, t) => {
-				var n = is(), r = L(n);
+				var n = as(), r = L(n);
 				$(r, {
 					name: "folder",
 					size: 12
@@ -4231,7 +4231,7 @@ function hs(e, t) {
 					name: U(t)
 				}, !0)), q(e, n);
 			}), X(z(n, 2), 17, () => U(T).tags ?? [], ei, (e, t) => {
-				var n = as(), r = R(n);
+				var n = os(), r = R(n);
 				B(() => J(r, `#${U(t) ?? ""}`)), G("click", n, () => F(l, {
 					kind: "tag",
 					name: U(t)
@@ -4242,7 +4242,7 @@ function hs(e, t) {
 			(U(T).groups?.length || U(T).tags?.length) && e(de);
 		});
 		var fe = z(ue, 2), pe = (e) => {
-			var t = ss(), n = ln(t), r = R(n, !0), i = R(z(n), !0);
+			var t = cs(), n = ln(t), r = R(n, !0), i = R(z(n), !0);
 			B(() => {
 				J(r, U(O).body.title), J(i, U(O).body.text);
 			}), q(e, t);
@@ -4251,16 +4251,16 @@ function hs(e, t) {
 			U(O).body && e(pe);
 		});
 		var me = z(fe, 2), he = (e) => {
-			var t = cs(), n = z(ln(t)), r = R(n, !0), i = z(n);
+			var t = ls(), n = z(ln(t)), r = R(n, !0), i = z(n);
 			B(() => J(r, U(O).notes.text)), G("click", i, () => U(O)?.notes?.open()), q(e, t);
 		};
 		Y(me, (e) => {
 			U(O).notes && !U(O).notes.title && e(he);
 		});
 		var ge = z(me, 2), _e = (e) => {
-			var t = us();
+			var t = ds();
 			$r(L(t), () => U(T).note, (e) => {
-				var t = ls();
+				var t = us();
 				di(t, (e, t) => rt?.(e, t), () => U(T).note), q(e, t);
 			}), D(t), q(e, t);
 		};
@@ -4268,7 +4268,7 @@ function hs(e, t) {
 			U(T).note && e(_e);
 		}), D(s), q(e, r);
 	}, Ut = (e) => {
-		var n = fs(), r = L(n), i = L(r);
+		var n = ps(), r = L(n), i = L(r);
 		ke(), D(r), D(n), B(() => J(i, `Pick one of the ${t.source.noun ?? ""} to see it here.`)), q(e, n);
 	};
 	Y(Bt, (e) => {
@@ -4300,28 +4300,28 @@ kr([
 	"contextmenu"
 ]);
 // plugins/beta/catalog/ui/src/start.ts
-var gs = {
+var _s = {
 	maker: 1,
 	cast: .5,
 	genre: .4
-}, _s = 2, vs = .25, ys = (e) => e.reduce((e, t) => e + t, 0) / e.length, bs = (e) => `★ ${Math.round(e * 10) / 10}`, xs = (e) => e.replace(/ \(\d{4}\)$/, ""), Ss = (e) => `${e.as}\n${e.name.toLowerCase()}`, Cs = (e) => xs(e.title).toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
-function ws(e, t = 8) {
-	let n = e.filter((e) => (e.rating ?? 0) > 0), r = n.length ? ys(n.map((e) => e.rating)) : 0, i = /* @__PURE__ */ new Map();
-	for (let e of n) for (let t of e.traits ?? []) i.set(Ss(t), [...i.get(Ss(t)) ?? [], e]);
+}, vs = 2, ys = .25, bs = (e) => e.reduce((e, t) => e + t, 0) / e.length, xs = (e) => `★ ${Math.round(e * 10) / 10}`, Ss = (e) => e.replace(/ \(\d{4}\)$/, ""), Cs = (e) => `${e.as}\n${e.name.toLowerCase()}`, ws = (e) => Ss(e.title).toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+function Ts(e, t = 8) {
+	let n = e.filter((e) => (e.rating ?? 0) > 0), r = n.length ? bs(n.map((e) => e.rating)) : 0, i = /* @__PURE__ */ new Map();
+	for (let e of n) for (let t of e.traits ?? []) i.set(Cs(t), [...i.get(Cs(t)) ?? [], e]);
 	let a = (e) => {
 		let t = 0, n = [];
 		for (let a of e.traits ?? []) {
-			let e = i.get(Ss(a));
+			let e = i.get(Cs(a));
 			if (!e) continue;
-			let o = ys(e.map((e) => e.rating));
-			t += ((o * e.length + _s * r) / (e.length + _s) - r) * (gs[a.as] ?? .2);
+			let o = bs(e.map((e) => e.rating));
+			t += ((o * e.length + vs * r) / (e.length + vs) - r) * (_s[a.as] ?? .2);
 			let s = e.reduce((e, t) => t.rating > e.rating ? t : e);
 			a.as !== "genre" && s.rating >= r ? n.push({
-				says: gs[a.as],
-				text: `${a.as === "cast" ? "With" : "By"} ${a.name}: you gave ${xs(s.title)} ${bs(s.rating)}`
-			}) : a.as === "genre" && e.length >= 3 && o >= r + vs && n.push({
-				says: gs.genre,
-				text: `${a.name}: you give it ${bs(o)} on average`
+				says: _s[a.as],
+				text: `${a.as === "cast" ? "With" : "By"} ${a.name}: you gave ${Ss(s.title)} ${xs(s.rating)}`
+			}) : a.as === "genre" && e.length >= 3 && o >= r + ys && n.push({
+				says: _s.genre,
+				text: `${a.name}: you give it ${xs(o)} on average`
 			});
 		}
 		return {
@@ -4329,22 +4329,22 @@ function ws(e, t = 8) {
 			score: t,
 			reason: n.sort((e, t) => t.says - e.says)[0]?.text ?? ""
 		};
-	}, o = new Set(e.filter((e) => !e.from).map(Cs)), s = new Set(Ts(e, Infinity).map(Cs)), c = e.filter((e) => !e.from && e.stage === "waiting" && !s.has(Cs(e))).map(a), l = e.filter((e) => e.from && !e.lastUsed && !o.has(Cs(e))).map(a).filter((e) => e.reason && e.score > 0), u = (e) => e.score + (e.reason ? .2 : 0), d = (e, t) => u(t) - u(e) || Cs(e.item).localeCompare(Cs(t.item)), f = l.sort(d).slice(0, Math.max(t - c.length, Math.min(2, l.length)));
+	}, o = new Set(e.filter((e) => !e.from).map(ws)), s = new Set(Es(e, Infinity).map(ws)), c = e.filter((e) => !e.from && e.stage === "waiting" && !s.has(ws(e))).map(a), l = e.filter((e) => e.from && !e.lastUsed && !o.has(ws(e))).map(a).filter((e) => e.reason && e.score > 0), u = (e) => e.score + (e.reason ? .2 : 0), d = (e, t) => u(t) - u(e) || ws(e.item).localeCompare(ws(t.item)), f = l.sort(d).slice(0, Math.max(t - c.length, Math.min(2, l.length)));
 	return [...c.sort(d).slice(0, t - f.length), ...f];
 }
-function Ts(e, t = 12) {
+function Es(e, t = 12) {
 	return e.filter((e) => (e.progress ?? 0) < 1 && (e.lastUsed && e.stage !== "done" || e.stage === "begun")).sort((e, t) => (t.lastUsed ?? 0) - (e.lastUsed ?? 0) || e.title.localeCompare(t.title)).slice(0, t);
 }
-function Es(e, t = 6) {
+function Ds(e, t = 6) {
 	return e.filter((e) => !e.from && (e.rating ?? 0) > 0).sort((e, t) => (t.doneAt ?? 0) - (e.doneAt ?? 0) || t.rating - e.rating).slice(0, t);
 }
 // plugins/beta/catalog/ui/src/Start.svelte
-var Ds = /* @__PURE__ */ K("<span class=\"bar svelte-rw4cs\"></span>"), Os = /* @__PURE__ */ K("<button class=\"card svelte-rw4cs\"><!> <!> <span class=\"t svelte-rw4cs\"></span> <span class=\"m svelte-rw4cs\"> </span></button>"), ks = /* @__PURE__ */ K("<section class=\"svelte-rw4cs\"><h2 class=\"svelte-rw4cs\">Go on with</h2> <div class=\"strip svelte-rw4cs\"></div></section>"), As = /* @__PURE__ */ K("<span class=\"m svelte-rw4cs\"> </span>"), js = /* @__PURE__ */ K("<span class=\"from svelte-rw4cs\"><!> </span>"), Ms = /* @__PURE__ */ K("<button class=\"next svelte-rw4cs\"><span class=\"pic\"><!></span> <span class=\"words svelte-rw4cs\"><span class=\"t svelte-rw4cs\"></span> <!> <span class=\"why svelte-rw4cs\"> <!></span></span></button>"), Ns = /* @__PURE__ */ K("<section class=\"svelte-rw4cs\"><h2 class=\"svelte-rw4cs\">Next</h2> <div class=\"rows svelte-rw4cs\"></div></section>"), Ps = /* @__PURE__ */ K("<span class=\"review svelte-rw4cs\"> </span>"), Fs = /* @__PURE__ */ K("<button class=\"next said svelte-rw4cs\"><span class=\"pic\"><!></span> <span class=\"words svelte-rw4cs\"><span class=\"t svelte-rw4cs\"></span> <span class=\"mark svelte-rw4cs\"><!></span> <!></span></button>"), Is = /* @__PURE__ */ K("<section class=\"svelte-rw4cs\"><h2 class=\"svelte-rw4cs\">What you thought</h2> <div class=\"rows svelte-rw4cs\"></div></section>"), Ls = /* @__PURE__ */ K("<button class=\"link svelte-rw4cs\"> </button>"), Rs = /* @__PURE__ */ K("<button class=\"card svelte-rw4cs\"><!> <span class=\"t svelte-rw4cs\"></span></button>"), zs = /* @__PURE__ */ K("<section class=\"svelte-rw4cs\"><h2 class=\"svelte-rw4cs\"><!> <span class=\"n svelte-rw4cs\"> </span><!></h2> <div class=\"strip svelte-rw4cs\"></div></section>"), Bs = /* @__PURE__ */ K("<p class=\"lack svelte-rw4cs\"> <button class=\"atlas-btn\">Stop</button></p>"), Vs = /* @__PURE__ */ K("<p class=\"lack svelte-rw4cs\"> <button class=\"atlas-btn\">Look them up…</button></p>"), Hs = /* @__PURE__ */ K("<p class=\"lack svelte-rw4cs\">Looking through your libraries…</p>"), Us = /* @__PURE__ */ K("<div class=\"start svelte-rw4cs\"><!> <!> <!> <!> <!> <!></div>"), Ws = {
+var Os = /* @__PURE__ */ K("<span class=\"bar svelte-rw4cs\"></span>"), ks = /* @__PURE__ */ K("<button class=\"card svelte-rw4cs\"><!> <!> <span class=\"t svelte-rw4cs\"></span> <span class=\"m svelte-rw4cs\"> </span></button>"), As = /* @__PURE__ */ K("<section class=\"svelte-rw4cs\"><h2 class=\"svelte-rw4cs\">Go on with</h2> <div class=\"strip svelte-rw4cs\"></div></section>"), js = /* @__PURE__ */ K("<span class=\"m svelte-rw4cs\"> </span>"), Ms = /* @__PURE__ */ K("<span class=\"from svelte-rw4cs\"><!> </span>"), Ns = /* @__PURE__ */ K("<button class=\"next svelte-rw4cs\"><span class=\"pic\"><!></span> <span class=\"words svelte-rw4cs\"><span class=\"t svelte-rw4cs\"></span> <!> <span class=\"why svelte-rw4cs\"> <!></span></span></button>"), Ps = /* @__PURE__ */ K("<section class=\"svelte-rw4cs\"><h2 class=\"svelte-rw4cs\">Next</h2> <div class=\"rows svelte-rw4cs\"></div></section>"), Fs = /* @__PURE__ */ K("<span class=\"review svelte-rw4cs\"> </span>"), Is = /* @__PURE__ */ K("<button class=\"next said svelte-rw4cs\"><span class=\"pic\"><!></span> <span class=\"words svelte-rw4cs\"><span class=\"t svelte-rw4cs\"></span> <span class=\"mark svelte-rw4cs\"><!></span> <!></span></button>"), Ls = /* @__PURE__ */ K("<section class=\"svelte-rw4cs\"><h2 class=\"svelte-rw4cs\">What you thought</h2> <div class=\"rows svelte-rw4cs\"></div></section>"), Rs = /* @__PURE__ */ K("<button class=\"link svelte-rw4cs\"> </button>"), zs = /* @__PURE__ */ K("<button class=\"card svelte-rw4cs\"><!> <span class=\"t svelte-rw4cs\"></span></button>"), Bs = /* @__PURE__ */ K("<section class=\"svelte-rw4cs\"><h2 class=\"svelte-rw4cs\"><!> <span class=\"n svelte-rw4cs\"> </span><!></h2> <div class=\"strip svelte-rw4cs\"></div></section>"), Vs = /* @__PURE__ */ K("<p class=\"lack svelte-rw4cs\"> <button class=\"atlas-btn\">Stop</button></p>"), Hs = /* @__PURE__ */ K("<p class=\"lack svelte-rw4cs\"> <button class=\"atlas-btn\">Look them up…</button></p>"), Us = /* @__PURE__ */ K("<p class=\"lack svelte-rw4cs\">Looking through your libraries…</p>"), Ws = /* @__PURE__ */ K("<div class=\"start svelte-rw4cs\"><!> <!> <!> <!> <!> <!></div>"), Gs = {
 	hash: "svelte-rw4cs",
 	code: ".start.svelte-rw4cs {overflow:auto;padding:8px 24px 40px;}section.svelte-rw4cs {max-width:1080px;padding:18px 0 20px;border-bottom:1px solid var(--border);}h2.svelte-rw4cs {display:flex;align-items:center;gap:7px;margin:0 0 12px;font-size:calc(15px * var(--ui-scale, 1));font-weight:650;color:var(--heading, var(--text));}h2.svelte-rw4cs .n:where(.svelte-rw4cs) {font-weight:500;font-size:.85em;color:var(--text-faint);}h2.svelte-rw4cs .link:where(.svelte-rw4cs) {margin-left:auto;font-weight:500;font-size:.85em;}.strip.svelte-rw4cs {display:grid;grid-auto-flow:column;grid-auto-columns:112px;gap:14px;overflow-x:auto;padding-bottom:6px;}.card.svelte-rw4cs {position:relative;display:flex;flex-direction:column;gap:3px;min-width:0;text-align:left;}.t.svelte-rw4cs {font-weight:600;font-size:calc(13px * var(--ui-scale, 1));color:var(--text);overflow-wrap:anywhere;}.card.svelte-rw4cs .t:where(.svelte-rw4cs) {margin-top:4px;display:-webkit-box;-webkit-line-clamp:2;line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}.m.svelte-rw4cs {font-size:calc(12px * var(--ui-scale, 1));color:var(--text-muted);display:-webkit-box;-webkit-line-clamp:2;line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}.card.svelte-rw4cs:hover .t:where(.svelte-rw4cs), .next.svelte-rw4cs:hover .t:where(.svelte-rw4cs) {color:var(--accent);}.bar.svelte-rw4cs {height:3px;border-radius:2px;background:linear-gradient(to right, var(--accent) calc(var(--p) * 100%), var(--border) 0);}.rows.svelte-rw4cs {display:grid;grid-template-columns:repeat(auto-fill, minmax(310px, 1fr));gap:14px 28px;}.next.svelte-rw4cs {display:grid;grid-template-columns:58px minmax(0, 1fr);gap:12px;align-items:start;text-align:left;}.words.svelte-rw4cs {display:flex;flex-direction:column;gap:3px;min-width:0;}.next.svelte-rw4cs .t:where(.svelte-rw4cs) {font-size:calc(14px * var(--ui-scale, 1));}.why.svelte-rw4cs {font-size:calc(12.5px * var(--ui-scale, 1));line-height:1.4;color:var(--text-muted);}.from.svelte-rw4cs {display:inline-flex;align-items:center;gap:4px;margin-left:8px;color:var(--text-faint);}.mark.svelte-rw4cs {font-size:calc(14px * var(--ui-scale, 1));}.review.svelte-rw4cs {font-size:calc(13px * var(--ui-scale, 1));line-height:1.5;color:var(--text);display:-webkit-box;-webkit-line-clamp:3;line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;}.lack.svelte-rw4cs {display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:16px 0 0;font-size:calc(13px * var(--ui-scale, 1));color:var(--text-muted);}"
 };
-function Gs(e, t) {
-	Ke(t, !0), ui(e, Ws);
+function Ks(e, t) {
+	Ke(t, !0), ui(e, Gs);
 	let n = /* @__PURE__ */ P([]), r = /* @__PURE__ */ P(1);
 	async function i() {
 		F(r, t.list.length, !0), await Promise.all(t.list.map(async (e) => {
@@ -4374,7 +4374,7 @@ function Gs(e, t) {
 			n(), clearTimeout(e);
 		};
 	});
-	let a = /* @__PURE__ */ M(() => t.list.flatMap((e) => U(n).find((t) => t.entry.id === e.id)?.items ?? [])), o = /* @__PURE__ */ M(() => new Map(U(n).flatMap((e) => e.items.map((t) => [t, e])))), s = /* @__PURE__ */ M(() => Ts(U(a))), c = /* @__PURE__ */ M(() => ws(U(a))), l = /* @__PURE__ */ M(() => Es(U(a))), u = /* @__PURE__ */ M(() => [...new Set(U(a).map((e) => e.from).filter((e) => !!e))].map((e) => {
+	let a = /* @__PURE__ */ M(() => t.list.flatMap((e) => U(n).find((t) => t.entry.id === e.id)?.items ?? [])), o = /* @__PURE__ */ M(() => new Map(U(n).flatMap((e) => e.items.map((t) => [t, e])))), s = /* @__PURE__ */ M(() => Es(U(a))), c = /* @__PURE__ */ M(() => Ts(U(a))), l = /* @__PURE__ */ M(() => Ds(U(a))), u = /* @__PURE__ */ M(() => [...new Set(U(a).map((e) => e.from).filter((e) => !!e))].map((e) => {
 		let t = U(a).filter((t) => t.from === e);
 		return {
 			from: e,
@@ -4409,7 +4409,7 @@ function Gs(e, t) {
 			try {
 				await U(o).get(t)?.source.complete?.(t);
 			} catch (e) {
-				U(g).failed++, n = ra(e);
+				U(g).failed++, n = ia(e);
 			}
 			U(g).done++;
 		}
@@ -4423,11 +4423,11 @@ function Gs(e, t) {
 		author: "author",
 		artists: "artists"
 	};
-	var b = Us(), x = L(b), ee = (e) => {
-		var n = ks(), r = z(L(n), 2);
+	var b = Ws(), x = L(b), ee = (e) => {
+		var n = As(), r = z(L(n), 2);
 		X(r, 20, () => U(s), (e) => e, (e, n) => {
-			var r = Os(), i = L(r);
-			Ua(i, {
+			var r = ks(), i = L(r);
+			Wa(i, {
 				get atlas() {
 					return t.atlas;
 				},
@@ -4439,7 +4439,7 @@ function Gs(e, t) {
 				}
 			});
 			var a = z(i, 2), o = (e) => {
-				var t = Ds();
+				var t = Os();
 				let r;
 				B((e) => {
 					Q(t, "aria-label", `${e ?? ""} %`), r = Si(t, "", r, { "--p": n.progress });
@@ -4460,10 +4460,10 @@ function Gs(e, t) {
 		U(s).length && e(ee);
 	});
 	var te = z(x, 2), S = (e) => {
-		var n = Ns(), r = z(L(n), 2);
+		var n = Ps(), r = z(L(n), 2);
 		X(r, 21, () => U(c), (e) => e.item, (e, n) => {
-			var r = Ms(), i = L(r);
-			Ua(L(i), {
+			var r = Ns(), i = L(r);
+			Wa(L(i), {
 				get atlas() {
 					return t.atlas;
 				},
@@ -4477,14 +4477,14 @@ function Gs(e, t) {
 			var a = z(i, 2), o = L(a);
 			li(o, () => t.atlas.richTitle(U(n).item.title), !0), D(o);
 			var s = z(o, 2), c = (e) => {
-				var t = As(), r = R(t, !0);
+				var t = js(), r = R(t, !0);
 				B(() => J(r, U(n).item.sub)), q(e, t);
 			};
 			Y(s, (e) => {
 				U(n).item.sub && e(c);
 			});
 			var l = z(s, 2), u = L(l, !0), d = z(u), p = (e) => {
-				var t = js(), r = L(t);
+				var t = Ms(), r = L(t);
 				$(r, {
 					name: "server",
 					size: 12
@@ -4501,10 +4501,10 @@ function Gs(e, t) {
 		U(c).length && e(S);
 	});
 	var ne = z(te, 2), re = (e) => {
-		var n = Is(), r = z(L(n), 2);
+		var n = Ls(), r = z(L(n), 2);
 		X(r, 20, () => U(l), (e) => e, (e, n) => {
-			var r = Fs(), i = L(r);
-			Ua(L(i), {
+			var r = Is(), i = L(r);
+			Wa(L(i), {
 				get atlas() {
 					return t.atlas;
 				},
@@ -4520,13 +4520,13 @@ function Gs(e, t) {
 			var s = z(o, 2), c = L(s);
 			{
 				let e = /* @__PURE__ */ M(() => n.rating ?? 0);
-				Ya(c, { get value() {
+				Xa(c, { get value() {
 					return U(e);
 				} });
 			}
 			D(s), Zr(z(s, 2), () => n.review?.(), null, (e, t) => {
 				var n = Lr(), r = ln(n), i = (e) => {
-					var n = Ps(), r = R(n, !0);
+					var n = Fs(), r = R(n, !0);
 					B(() => J(r, U(t))), q(e, n);
 				};
 				Y(r, (e) => {
@@ -4540,14 +4540,14 @@ function Gs(e, t) {
 	});
 	var ie = z(ne, 2);
 	X(ie, 17, () => U(u), (e) => e.from, (e, n) => {
-		var r = zs(), i = L(r), a = L(i);
+		var r = Bs(), i = L(r), a = L(i);
 		$(a, {
 			name: "server",
 			size: 14
 		});
 		var o = z(a), s = z(o), c = R(s, !0), l = z(s), u = (e) => {
 			let t = /* @__PURE__ */ M(() => U(n).home);
-			var r = Ls(), i = R(r, !0);
+			var r = Rs(), i = R(r, !0);
 			B(() => J(i, U(t).label)), G("click", r, () => void U(t).run()), q(e, r);
 		};
 		Y(l, (e) => {
@@ -4555,8 +4555,8 @@ function Gs(e, t) {
 		}), D(i);
 		var d = z(i, 2);
 		X(d, 20, () => U(n).items, (e) => e, (e, n) => {
-			var r = Rs(), i = L(r);
-			Ua(i, {
+			var r = zs(), i = L(r);
+			Wa(i, {
 				get atlas() {
 					return t.atlas;
 				},
@@ -4574,17 +4574,17 @@ function Gs(e, t) {
 		}), q(e, r);
 	});
 	var ae = z(ie, 2), oe = (e) => {
-		var t = Bs(), n = L(t), r = z(n);
+		var t = Vs(), n = L(t), r = z(n);
 		D(t), B(() => J(n, `Looking up ${U(g).done + 1} of ${U(g).of ?? ""}… `)), G("click", r, () => _ = !0), q(e, t);
 	}, se = (e) => {
-		var t = Vs(), n = L(t), r = z(n);
+		var t = Hs(), n = L(t), r = z(n);
 		D(t), B((e) => J(n, `${U(m).length ?? ""} of your things have no ${e ?? ""}. With them, the reasons above get better. `), [() => U(h).map((e) => y[e] ?? e).join(", ").replace(/, ([^,]*)$/, " or $1")]), G("click", r, () => void v()), q(e, t);
 	};
 	Y(ae, (e) => {
 		U(g) ? e(oe) : U(m).length && e(se, 1);
 	});
 	var ce = z(ae, 2), le = (e) => {
-		q(e, Hs());
+		q(e, Us());
 	};
 	Y(ce, (e) => {
 		U(r) > 0 && e(le);
@@ -4592,13 +4592,13 @@ function Gs(e, t) {
 }
 kr(["click"]);
 // plugins/beta/catalog/ui/src/Libraries.svelte
-var Ks = /* @__PURE__ */ K("<button role=\"tab\"><!> </button>"), qs = /* @__PURE__ */ K("<span class=\"apart svelte-1hozhyt\" aria-hidden=\"true\"></span><span class=\"label svelte-1hozhyt\">On your servers</span> <!>", 1), Js = /* @__PURE__ */ K("<div class=\"which svelte-1hozhyt\" role=\"tablist\" aria-label=\"Libraries\"><button role=\"tab\"><!>Start</button> <!> <!></div>"), Ys = /* @__PURE__ */ K("<p class=\"none svelte-1hozhyt\">Looking for your things…</p>"), Xs = /* @__PURE__ */ K("<p class=\"none svelte-1hozhyt\">No library in this vault yet. Show a folder as a library from its menu in the file explorer (“Show as a library”), or add one in Settings → Libraries.</p>"), Zs = /* @__PURE__ */ K("<p class=\"none svelte-1hozhyt\"> </p>"), Qs = /* @__PURE__ */ K("<div class=\"libraries svelte-1hozhyt\"><!> <!></div>"), $s = {
+var qs = /* @__PURE__ */ K("<button role=\"tab\"><!> </button>"), Js = /* @__PURE__ */ K("<span class=\"apart svelte-1hozhyt\" aria-hidden=\"true\"></span><span class=\"label svelte-1hozhyt\">On your servers</span> <!>", 1), Ys = /* @__PURE__ */ K("<div class=\"which svelte-1hozhyt\" role=\"tablist\" aria-label=\"Libraries\"><button role=\"tab\"><!>Start</button> <!> <!></div>"), Xs = /* @__PURE__ */ K("<p class=\"none svelte-1hozhyt\">Looking for your things…</p>"), Zs = /* @__PURE__ */ K("<p class=\"none svelte-1hozhyt\">No library in this vault yet. Show a folder as a library from its menu in the file explorer (“Show as a library”), or add one in Settings → Libraries.</p>"), Qs = /* @__PURE__ */ K("<p class=\"none svelte-1hozhyt\"> </p>"), $s = /* @__PURE__ */ K("<div class=\"libraries svelte-1hozhyt\"><!> <!></div>"), ec = {
 	hash: "svelte-1hozhyt",
 	code: ".libraries.svelte-1hozhyt {display:flex;flex-direction:column;height:100%;min-height:0;}.which.svelte-1hozhyt {display:flex;gap:4px;padding:6px 10px 0;overflow-x:auto;flex:none;border-bottom:1px solid var(--border);}.which.svelte-1hozhyt button:where(.svelte-1hozhyt) {display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border:none;background:none;color:var(--text-muted);border-bottom:2px solid transparent;white-space:nowrap;font:inherit;cursor:pointer;}.which.svelte-1hozhyt button:where(.svelte-1hozhyt):hover {color:var(--text);}.which.svelte-1hozhyt button.on:where(.svelte-1hozhyt) {color:var(--text);border-bottom-color:var(--accent);}.which.svelte-1hozhyt .apart:where(.svelte-1hozhyt) {flex:none;width:1px;margin:6px 6px 8px;background:var(--border-strong);}.which.svelte-1hozhyt .label:where(.svelte-1hozhyt) {flex:none;align-self:center;padding:0 4px 2px;color:var(--text-faint);font-size:calc(11px * var(--ui-scale, 1));text-transform:uppercase;letter-spacing:.06em;white-space:nowrap;}.libraries.svelte-1hozhyt > :last-child {flex:1;min-height:0;}.none.svelte-1hozhyt {padding:24px;color:var(--text-muted);}"
 };
-function ec(e, t) {
-	Ke(t, !0), ui(e, $s);
-	let n = "start", r = /* @__PURE__ */ P(W(() => t.atlas.libraries.list())), i = /* @__PURE__ */ M(() => ya(U(r))), a = /* @__PURE__ */ M(() => U(i).filter((e) => !e.from)), o = /* @__PURE__ */ M(() => U(i).filter((e) => e.from)), s = /* @__PURE__ */ P(I(W(() => t.atlas.anchor) || n));
+function tc(e, t) {
+	Ke(t, !0), ui(e, ec);
+	let n = "start", r = /* @__PURE__ */ P(W(() => t.atlas.libraries.list())), i = /* @__PURE__ */ M(() => ba(U(r))), a = /* @__PURE__ */ M(() => U(i).filter((e) => !e.from)), o = /* @__PURE__ */ M(() => U(i).filter((e) => e.from)), s = /* @__PURE__ */ P(I(W(() => t.atlas.anchor) || n));
 	na(() => {
 		let e = t.atlas.libraries.onChange((e) => F(r, e)), n = t.atlas.pane?.onAnchor((e) => F(s, e, !0));
 		return () => {
@@ -4639,7 +4639,7 @@ function ec(e, t) {
 		return Promise.resolve(e.source()).then((e) => {
 			t && F(u, e);
 		}, (n) => {
-			t && F(f, `${e.title}: ${ra(n)}`);
+			t && F(f, `${e.title}: ${ia(n)}`);
 		}), () => {
 			t = !1;
 		};
@@ -4647,8 +4647,8 @@ function ec(e, t) {
 	function p(e, t) {
 		let n = U(i).find((t) => t.id === e);
 		t && n ? Promise.resolve(n.source()).then((n) => {
-			let r = la.get(n.id);
-			la.set(n.id, {
+			let r = ua.get(n.id);
+			ua.set(n.id, {
 				sortId: n.sorts[0]?.id ?? "",
 				layout: n.layouts[0],
 				scroll: 0,
@@ -4661,10 +4661,10 @@ function ec(e, t) {
 			}), F(s, e, !0);
 		}) : F(s, e, !0);
 	}
-	var m = Qs();
+	var m = $s();
 	{
 		let e = (e, t = d) => {
-			var n = Ks();
+			var n = qs();
 			let r;
 			var i = L(n);
 			$(i, {
@@ -4679,7 +4679,7 @@ function ec(e, t) {
 			}), G("click", n, () => F(s, t().id, !0)), q(e, n);
 		};
 		var h = L(m), g = (t) => {
-			var r = Js(), i = L(r);
+			var r = Ys(), i = L(r);
 			let c;
 			$(L(i), {
 				name: "home",
@@ -4690,7 +4690,7 @@ function ec(e, t) {
 				e(t, () => U(n));
 			});
 			var u = z(l, 2), d = (t) => {
-				var n = qs();
+				var n = Js();
 				X(z(ln(n), 3), 17, () => U(o), (e) => e.id, (t, n) => {
 					e(t, () => U(n));
 				}), q(t, n);
@@ -4705,7 +4705,7 @@ function ec(e, t) {
 			U(i).length > 1 && e(g);
 		});
 		var _ = z(h, 2), v = (e) => {
-			Gs(e, {
+			Ks(e, {
 				get atlas() {
 					return t.atlas;
 				},
@@ -4718,16 +4718,16 @@ function ec(e, t) {
 				}
 			});
 		}, y = (e) => {
-			q(e, Ys());
-		}, b = (e) => {
 			q(e, Xs());
+		}, b = (e) => {
+			q(e, Zs());
 		}, x = (e) => {
-			var t = Zs(), n = R(t, !0);
+			var t = Qs(), n = R(t, !0);
 			B(() => J(n, U(f))), q(e, t);
 		}, ee = (e) => {
 			var n = Lr();
 			$r(ln(n), () => U(u), (e) => {
-				hs(e, {
+				gs(e, {
 					get atlas() {
 						return t.atlas;
 					},
@@ -4745,17 +4745,17 @@ function ec(e, t) {
 }
 kr(["click"]);
 // plugins/beta/catalog/ui/src/view.ts
-function tc(e, t) {
+function nc(e, t) {
 	e.style.height = "100%";
-	let n = Hr(ec, {
+	let n = Hr(tc, {
 		target: e,
 		props: { atlas: t }
 	});
 	return () => void Kr(n);
 }
-function nc(e, t, n) {
+function rc(e, t, n) {
 	e.style.height = "100%";
-	let r = Hr(hs, {
+	let r = Hr(gs, {
 		target: e,
 		props: {
 			atlas: n,
@@ -4764,8 +4764,8 @@ function nc(e, t, n) {
 	});
 	return () => void Kr(r);
 }
-function rc(e, t, n) {
-	let r = Hr(Ya, {
+function ic(e, t, n) {
+	let r = Hr(Xa, {
 		target: e,
 		props: {
 			value: t,
@@ -4774,4 +4774,4 @@ function rc(e, t, n) {
 	});
 	return () => void Kr(r);
 }
-export { tc as default, nc as mountLibrary, rc as mountStars };
+export { nc as default, rc as mountLibrary, ic as mountStars };

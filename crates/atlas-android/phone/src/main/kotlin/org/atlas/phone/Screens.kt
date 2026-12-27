@@ -183,7 +183,7 @@ fun CalendarScreen(at: LocalDate, today: LocalDate, from: Loaded<List<Day>>, mis
     val monday = at.minusDays((at.dayOfWeek.value - 1).toLong())
     Bar(at.format(DateTimeFormatter.ofPattern("MMMM yyyy", Locale.ENGLISH))) {
         if (at != today) TextButton({ go(today) }) { Text("Today") }
-        IconButton({ go(at.minusDays(7)) }) { Icon(Icons.Back, "The week before") }
+        IconButton({ go(at.minusDays(7)) }) { Icon(Icons.Before, "The week before") }
         IconButton({ go(at.plusDays(7)) }) { Icon(Icons.Next, "The week after") }
     }
     Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp), Arrangement.SpaceBetween) {
@@ -226,7 +226,7 @@ fun NoteScreen(path: String, from: Loaded<Note>, mentions: List<Mention>, action
                 }
             } }
             if (body.isEmpty()) item { Quiet("This note is empty.") }
-            itemsIndexed(body) { _, b -> Box(Modifier.padding(horizontal = 20.dp)) { NoteBlock(b) } }
+            itemsIndexed(body) { _, b -> Box(Modifier.padding(horizontal = 20.dp)) { if (b is Block.View) OwnView(b.type, path, n) else NoteBlock(b) } }
             if (mentions.isNotEmpty()) {
                 item { Part("Linked from · ${mentions.size}") }
                 items(mentions.take(30)) { Line(shownName(it.path), plain(it.text)) { open(it.path) } }

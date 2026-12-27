@@ -187,7 +187,7 @@ impl Atlas {
         };
         if !(200..300).contains(&status) {
             let why = value.get("error").and_then(Value::as_str).map_or_else(|| value.to_string(), str::to_string);
-            return Err(Error { status: Some(status), why: format!("{} {path}: {why}", verb.as_str()) });
+            return Err(Error { status: Some(status), why: reason(verb.as_str(), path, &why) });
         }
         Ok(value)
     }
@@ -473,9 +473,33 @@ pub fn error(why: impl Into<String>) -> Error {
     Error { status: None, why: why.into() }
 }
 
+/// A failed call for a person: a fetch or another plugin's tool says its own reason, any other call which one it was
+/// (as the JavaScript helpers' `reason`, sdk/js/prelude.js).
+fn reason(verb: &str, path: &str, why: &str) -> String {
+    let mut parts = path.rsplit('/');
+    let (last, before) = (parts.next().unwrap_or_default(), parts.next().unwrap_or_default());
+    if last != "fetch" && before != "tools" {
+        return format!("{verb} {path}: {why}");
+    }
+    if let Some(r) = why.strip_prefix("bad request: ") {
+        return r.strip_prefix("fetch: ").unwrap_or(r).into();
+    }
+    let Some(r) = why.strip_prefix("command failed: ") else { return why.into() };
+    // "plugin <id>: <method>: <why>"
+    r.strip_prefix("plugin ").and_then(|r| r.splitn(3, ": ").nth(2)).unwrap_or(r).into()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_failed_fetch_or_tool_says_its_reason_alone() {
+        let fetch = "/api/plugins/demo/fetch";
+        assert_eq!(reason("POST", fetch, "bad request: fetch: films.example.org cannot be reached"), "films.example.org cannot be reached");
+        assert_eq!(reason("POST", "/api/plugins/demo/tools/lookup", "command failed: plugin demo: lookup: no such film: x"), "no such film: x");
+        assert_eq!(reason("GET", "/api/file?path=a", "not found: a"), "GET /api/file?path=a: not found: a");
+    }
 
     #[test]
     fn without_atlas_a_file_is_written_to_the_disk_with_its_folders() {

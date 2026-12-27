@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
@@ -71,6 +72,12 @@ fun Quiet(text: String) = Text(text, Modifier.fillMaxWidth().padding(horizontal 
 @Composable
 fun Tick(done: Boolean, modifier: Modifier = Modifier, change: () -> Unit) {
     val scheme = MaterialTheme.colorScheme
-    Box(modifier.size(24.dp).clip(CircleShape).toggleable(done, role = Role.Checkbox) { change() }.padding(2.dp).border(1.6.dp, if (done) scheme.primary else scheme.outline, CircleShape)
-        .background(if (done) scheme.primary else scheme.surface, CircleShape))
+    // drawn small, touched large: a finger beside it would open the note
+    Box(modifier.size(24.dp), Alignment.Center) {
+        Box(Modifier.requiredSize(44.dp).clip(CircleShape).toggleable(done, role = Role.Checkbox) { change() }, Alignment.Center) {
+            Box(Modifier.size(20.dp).border(1.6.dp, if (done) scheme.primary else scheme.outline, CircleShape).background(if (done) scheme.primary else scheme.surface, CircleShape), Alignment.Center) {
+                if (done) Icon(Icons.Check, null, Modifier.size(14.dp), scheme.onPrimary)
+            }
+        }
+    }
 }

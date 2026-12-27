@@ -184,7 +184,7 @@ export function openExplorer(source = "vault", place = "", path?: string): void 
   open({ kind: "explorer", source, place, ...(path ? { path } : {}) });
 }
 
-export const why = (e: unknown) => errText(e).replace(/^POST \S+: \d+ [^:]*: plugin [\w-]+: (\w+: )?/, "").replace(/^(Runtime|Value)Error: /, "");
+export const why = (e: unknown) => errText(e).replace(/^(Runtime|Value)Error: /, "");
 
 /** The vault's folders, for "Download into…" (the folder of the open file first). */
 export async function chooseVaultFolder(placeholder: string, tag: string): Promise<string | null> {

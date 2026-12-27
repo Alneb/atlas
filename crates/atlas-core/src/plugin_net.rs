@@ -409,7 +409,7 @@ pub fn fetch(root: &Path, secrets: &Store, id: &str, req: &FetchRequest) -> Resu
     } else if let Some(body) = &req.body {
         call = call.body(body.clone());
     }
-    let res = call.send().map_err(|e| Error::BadRequest(format!("fetch: {}", e.without_url())))?;
+    let res = call.send().map_err(|e| Error::BadRequest(format!("fetch: {}", unanswered(asked.host_str().unwrap_or("the site"), e.is_timeout(), e.is_connect(), &e.without_url().to_string()))))?;
     let status = res.status();
     let headers: BTreeMap<String, String> = res.headers().iter().map(|(k, v)| (k.as_str().to_string(), String::from_utf8_lossy(v.as_bytes()).into_owned())).collect();
     let bearer = status.as_u16() == 401 && headers.get("www-authenticate").is_some_and(|c| c.to_ascii_lowercase().contains("bearer"));
@@ -446,10 +446,27 @@ pub fn fetch(root: &Path, secrets: &Store, id: &str, req: &FetchRequest) -> Resu
     Ok(FetchResponse { status: status.as_u16(), ok: status.is_success(), headers, text, saved, url: final_url, signin })
 }
 
+/// Why a request got no answer, for a person: which site, and whether it is slow or out of reach. The engine's own
+/// words stay at the end, since plugins tell "no way there" from "the site said no" by them.
+fn unanswered(host: &str, slow: bool, unreachable: bool, engine: &str) -> String {
+    match (slow, unreachable) {
+        (true, _) => format!("{host} did not answer in time ({engine})"),
+        (_, true) => format!("{host} cannot be reached: no connection, or the site is down ({engine})"),
+        _ => format!("{host}: {engine}"),
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
     use std::io::{BufRead, BufReader, Read, Write};
+
+    #[test]
+    fn a_site_out_of_reach_is_named_and_told_from_a_slow_one() {
+        let down = unanswered("films.example.org", false, true, "error sending request");
+        assert!(down.starts_with("films.example.org cannot be reached") && down.contains("error sending request"), "{down}");
+        assert!(unanswered("films.example.org", true, true, "x").starts_with("films.example.org did not answer in time"));
+    }
 
     #[test]
     fn hosts_are_matched_exactly_or_under_a_star() {

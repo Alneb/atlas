@@ -24,6 +24,8 @@ object Icons {
     val Folder = Notes
     val Project = icon("project", "M4 5h6v6H4z M14 5h6v6h-6z M4 15h6v4H4z M14 15h6v4h-6z")
     val Next = icon("next", "M9 6l6 6l-6 6")
+    val Before = icon("before", "M15 6l-6 6l6 6")
+    val Check = icon("check", "M5 12.5l4.5 4.5L19 7.5")
     val Vault = icon("vault", "M4 7l8-4l8 4l-8 4z M4 12l8 4l8-4 M4 17l8 4l8-4")
     val Close = icon("close", "M6 6l12 12 M18 6L6 18")
 }

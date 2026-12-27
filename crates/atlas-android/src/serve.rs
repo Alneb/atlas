@@ -38,6 +38,13 @@ pub fn serve(vault: &Path, home: &Path, env: &Value) -> Value {
                 unsafe { std::env::set_var(k, home.join(sub)) };
             }
         }
+        // without it Rust's temporary folder is /data/local/tmp, which Android closes to every app
+        if std::env::var_os("TMPDIR").is_none_or(|t| t.is_empty()) {
+            let tmp = home.join("tmp");
+            let _ = std::fs::remove_dir_all(&tmp); // what an earlier run left
+            let _ = std::fs::create_dir_all(&tmp);
+            unsafe { std::env::set_var("TMPDIR", &tmp) };
+        }
         for (k, v) in env.as_object().into_iter().flatten() {
             if let Some(v) = v.as_str() {
                 unsafe { std::env::set_var(k, v) };

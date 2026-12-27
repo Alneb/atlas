@@ -480,7 +480,12 @@ impl<H: Host> Engine<H> {
         let names_itself = matches!(kind.writer, Writer::Plugin { .. }) && candidate.url.is_some();
         if !merged.fields.contains_key("title") && kind.name.as_str() != crate::kind::WEB_PAGE && !names_itself {
             let problems: Vec<String> = say.problems().into_iter().filter(|p| p.contains(':')).collect();
-            return Err(format!("no source knew this {} ({}){}", kind.label().to_lowercase(), show_ids(&merged.ids), if problems.is_empty() { String::new() } else { format!(": {}", problems.join("; ")) }));
+            let which = format!("this {} ({})", kind.label().to_lowercase(), show_ids(&merged.ids));
+            // a source out of reach may well know it: that is not the same as nobody knowing it
+            if let Some(p) = problems.iter().find(|p| p.contains("cannot be reached") || p.contains("did not answer in time")) {
+                return Err(format!("{which} could not be looked up: {p}"));
+            }
+            return Err(format!("no source knew {which}{}", if problems.is_empty() { String::new() } else { format!(": {}", problems.join("; ")) }));
         }
         let mut placement = self.placed(reg, kind, &mut merged, candidate.url.as_deref(), say);
         if !pick.own.is_empty() {

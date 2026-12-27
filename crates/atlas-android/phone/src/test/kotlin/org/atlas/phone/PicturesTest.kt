@@ -12,12 +12,15 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import com.github.takahirom.roborazzi.captureRoboImage
 import org.junit.Assert.assertEquals
+import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import ru.noties.jlatexmath.JLatexMathAndroid
 import java.time.LocalDate
 
 /** Every screen drawn on the build machine, light and dark, as pictures to look at (build/pictures/). */
@@ -26,6 +29,8 @@ import java.time.LocalDate
 @Config(sdk = [35], qualifiers = "w400dp-h850dp-xhdpi", application = android.app.Application::class)
 class PicturesTest {
     @get:Rule val rule = createComposeRule()
+    /** The library's own provider does this on a phone. */
+    @Before fun formulas() = JLatexMathAndroid.init(RuntimeEnvironment.getApplication())
     private val day = LocalDate.of(2026, 11, 16)
 
     private fun picture(name: String, dark: Boolean = false, content: @Composable () -> Unit) {
@@ -104,11 +109,20 @@ class PicturesTest {
     @Test fun note() = picture("note") { NoteScreen("notes/Green function.md", Loaded(readNote(note)), emptyList(), NoteActions(), {}, {}, {}) }
     @Test fun `note in the dark`() = picture("note-dark", true) { NoteScreen("notes/Green function.md", Loaded(readNote(note)), listOf(Mention("notes/Lattice.md", "See [[Green function]]")), NoteActions(), {}, {}, {}) }
     @Test fun `the end of a note`() = picture("note-end") { NoteScreen("notes/Green function.md", Loaded(readNote(note.substringAfter("## To check").trim())), listOf(Mention("notes/Lattice.md", "See [[Green function]]")), NoteActions(), {}, {}, {}) }
+    private fun shown(path: String, text: String) = @Composable { NoteScreen(path, Loaded(readNote(text)), emptyList(), NoteActions(files = listOf("log/2026-11-13.md", "log/2026-11-17.md", "refs/doe2020/doe2020.pdf")), {}, {}, {}) }
+    @Test fun `a day`() = picture("day", content = shown("log/2026-11-16.md", "```view\ntype: daily.header\n```\n\n## Journal\nA quiet day.\n\n## Log\n- Read a paper\n\n```view\ntype: activity\n```\n"))
+    @Test fun `a paper`() = picture("paper", content = shown("refs/doe2020/doe2020.md", "---\nauthors:\n  - Doe, Jane\n  - Roe, Richard\nyear: 2020\npublicationTitle: Journal of Examples\n---\n# An example of a paper\n\n```view\ntype: library.paper\n```\n\n## What it says\nThat examples help.\n"))
+    @Test fun `a film`() = picture("film", true, shown("films/Example.md", "---\ntype: movie\nyear: 2020\ndirector:\n  - '[[Jane Doe]]'\ngenres:\n  - '[[Drama]]'\nduration: 1h 42m\nstatus: '[[watched]]'\nrating: 8\nposter: https://films.example.org/p.jpg\n---\n\n```view\ntype: catalog.item\n```\n\nTwo people talk about examples.\n"))
     @Test fun vaults() = picture("vaults") { VaultsScreen(emptyList(), listOf("Notes" to "/storage/emulated/0/Notes"), null, true, {}, {}, {}, null) }
 
     @Test fun `a formula is drawn, and one it cannot read is left as text`() {
-        assert((Formula.draw("\\frac{a}{b}", 40f, 0) ?: error("not drawn")).height > 40)
+        assert((Formula.draw("\\frac{a}{b}", 40f, 0) ?: throw AssertionError("not drawn", Formula.why)).height > 40)
         assertEquals(null, Formula.draw("\\nosuchthing{", 40f, 0))
+        // as notes write them: names and numbers of equations, bare lines, the desktop's commands
+        for (t in listOf("""E = mc^2 \label{eq-energy}""", """a &= b \\ &= c""", """\begin{align*} a &= b \\ c &= d \tag{3} \end{align*}""", """\begin{equation} x \end{equation}""",
+            """\bra{\psi}\hat{c}^\dagger\ket{\psi} \in \R""", """\operatorname*{argmin}_x \lvert x \rvert \le \dfrac12 \space\text{Hz}""", """\bm{k} + \cancel{q}"""))
+            if (Formula.draw(t, 40f, 0) == null) throw AssertionError(t, Formula.why)
+        assertEquals("\\begin{aligned}a &= b\\end{aligned}", Formula.spelled("a &= b"))
     }
 
     @Test fun `a fault is said and can be tried again`() {
