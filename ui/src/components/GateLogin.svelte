@@ -100,7 +100,7 @@
       </form>
     {:else}
       {#if problem}<p class="bad" role="alert">{problem}</p>{/if}
-      <button type="button" class="btn primary" disabled={busy} onclick={() => void byKey()}>
+      <button type="button" class="btn primary" class:waits={busy} disabled={busy} onclick={() => void byKey()}>
         <span aria-live="polite">{!busy ? "Use your security key" : at === "touch" ? "Touch your key" : "Plug in your key"}</span>
       </button>
     {/if}
@@ -124,8 +124,10 @@
   label.check { display: flex; align-items: center; gap: 8px; }
   input:not([type="checkbox"]) { font: inherit; font-size: calc(14px * var(--ui-scale, 1)); color: var(--text); background: var(--bg); border: 1px solid var(--border-strong); border-radius: var(--radius-sm); padding: 7px 9px; }
   input:not([type="checkbox"]):focus { outline: none; border-color: var(--accent); }
-  .btn { border: 1px solid var(--border-strong); padding: 8px 12px; border-radius: var(--radius-sm); }
+  .btn { height: auto; min-height: 36px; display: grid; place-items: center; border: 1px solid var(--border-strong); padding: 4px 12px; border-radius: var(--radius-sm); }
   .btn:disabled { opacity: .6; }
+  /* what the key waits for is the thing to read, not a button out of use */
+  .btn.waits:disabled { opacity: 1; background: transparent; border-color: var(--accent); color: var(--text); }
   .bad { color: var(--red); font-size: calc(12.5px * var(--ui-scale, 1)); }
   .ways { display: flex; flex-wrap: wrap; gap: 14px; }
   .link { background: none; border: 0; padding: 2px 0; color: var(--text-muted); font-size: calc(12.5px * var(--ui-scale, 1)); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
