@@ -52,7 +52,10 @@ abstract class VaultFiles {
     abstract void move(String from, String to) throws IOException;
 
     /** The server answered and said no (an HTTP error): unlike no answer at all, waiting will not help. */
-    static final class Refused extends IOException { Refused(String why) { super(why); } }
+    static class Refused extends IOException { Refused(String why) { super(why); } }
+
+    /** Refused for want of a sign-in: the sign-in in front answered instead of Atlas, or the server no longer knows this device. */
+    static final class SignedOut extends Refused { SignedOut() { super("the server asks you to sign in again"); } }
 
     static VaultFiles of(Context c, String vault) { return new OnServer(c, vault); }
 
@@ -386,10 +389,11 @@ abstract class VaultFiles {
 
         private static byte[] answer(HttpURLConnection h) throws IOException {
             int code = h.getResponseCode();
+            if (code >= 300 && code < 400 || code == 401) throw new SignedOut();
             if (code >= 300) {
                 InputStream e = h.getErrorStream();
                 String why = e == null ? "" : new String(Bytes.all(e), StandardCharsets.UTF_8);
-                throw new Refused("the server answered " + code + (code >= 300 && code < 400 ? " (sign in again in Settings)" : why.isEmpty() ? "" : ": " + why));
+                throw new Refused("the server answered " + code + (why.isEmpty() ? "" : ": " + why));
             }
             try (InputStream in = h.getInputStream()) { return Bytes.all(in); }
         }

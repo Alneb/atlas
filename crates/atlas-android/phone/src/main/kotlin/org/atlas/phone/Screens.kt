@@ -43,6 +43,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -72,7 +73,9 @@ private fun span(e: Event, day: LocalDate): String {
 }
 
 /** A thing being read from the vault: what is known so far, and why the last try failed. */
-data class Loaded<T>(val value: T? = null, val error: String? = null)
+data class Loaded<T>(val value: T? = null, val error: String? = null, val signedOut: Boolean = false)
+/** Signs in to the open vault's server again; null for a folder on this phone. */
+val LocalSignIn = staticCompositionLocalOf<(() -> Unit)?> { null }
 
 @Composable
 private fun <T> LazyScreen(from: Loaded<T>, retry: () -> Unit, list: LazyListState = rememberLazyListState(), content: androidx.compose.foundation.lazy.LazyListScope.(T) -> Unit) {
@@ -80,7 +83,8 @@ private fun <T> LazyScreen(from: Loaded<T>, retry: () -> Unit, list: LazyListSta
     LazyColumn(Modifier.fillMaxSize(), list, contentPadding = PaddingValues(bottom = 24.dp)) {
         if (from.error != null) item { Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(if (v == null) from.error else "Not up to date: ${from.error}", Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
-            TextButton(retry) { Text("Try again") }
+            val signIn = LocalSignIn.current.takeIf { from.signedOut }
+            TextButton(signIn ?: retry) { Text(if (signIn == null) "Try again" else "Sign in") }
         } }
         if (v != null) content(v) else if (from.error == null) item { Quiet("Reading…") }
     }
@@ -141,7 +145,7 @@ fun TodayScreen(day: LocalDate, from: Loaded<Today>, vault: String, tick: (Task,
 fun NotesScreen(projects: Loaded<List<Project>>, top: Loaded<List<Entry>>, enter: (Project) -> Unit, folder: (String) -> Unit, open: (String) -> Unit, new: () -> Unit, retry: () -> Unit, apps: List<PluginPage> = emptyList(), app: (PluginPage) -> Unit = {}) = Column(Modifier.fillMaxSize()) {
     Bar("Notes") { TextButton(new) { Text("New note") } }
     var all by rememberSaveable { mutableStateOf(false) }
-    LazyScreen(Loaded(top.value, top.error ?: projects.error), retry) { entries ->
+    LazyScreen(Loaded(top.value, top.error ?: projects.error, top.signedOut || projects.signedOut), retry) { entries ->
         val list = projects.value.orEmpty()
         if (list.isNotEmpty()) {
             item { Part("Projects", if (list.size > 6) (if (all) "Show fewer" else "Show all ${list.size}") else "") { all = !all } }
@@ -195,7 +199,7 @@ fun SearchScreen(words: String, type: (String) -> Unit, from: Loaded<Hits>, open
         shape = RoundedCornerShape(12.dp), keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search), keyboardActions = KeyboardActions(onSearch = { keyboard.clearFocus() }))
     val h = from.value
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp)) {
-        from.error?.let { item { Quiet(it) } }
+        from.error?.let { item { Quiet(it); LocalSignIn.current?.takeIf { from.signedOut }?.let { go -> TextButton(go, Modifier.padding(start = 8.dp)) { Text("Sign in") } } } }
         if (words.isBlank() || h == null) return@LazyColumn
         if (h.files.isEmpty() && h.lines.isEmpty()) item { Quiet("Nothing has “$words”.") }
         if (h.files.isNotEmpty()) { item { Part("Names") }; items(h.files.take(12)) { FileLine(it, shownName(it), it.substringBeforeLast('/', "")) { open(it) } } }

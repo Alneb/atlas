@@ -44,6 +44,8 @@ pen have **Atlas for Boox** (`atlas-boox.apk`, `org.atlas.boox`), the older Java
   capture as an Excalidraw file. "Draw on the screenshot" puts the ink into a copy of the picture, which takes its place.
 - **A file's menu** (`FileMenu`: held in a list, ⋯ on a note): rename, copy a link, show its folder, the trash. The dialogs
   and a vault's details (its name, server, sign-in, removal) are the shared Java ones, reached through `Door.kt`.
+- **Signed out of a server** (`VaultFiles.SignedOut`: the sign-in in front answered, or a 401): every screen keeps what was
+  read before and offers "Sign in" (`LocalSignIn`). Unsent writes stay kept.
 - **The editor's page** may ask the phone for a file, dictation, printing, a sign-in and the player (`EditorActivity.Bridge`).
 
 ## What it is

@@ -27,6 +27,10 @@ class Door(context: Context) {
     fun askForFolders(from: Activity) = VaultChoice.askStorage(from)
     fun askForServer(from: Activity, chosen: (String) -> Unit) = VaultChoice.askServer(from, Look(from), vaults) { chosen(it) }
 
+    /** The ways in to a server's vault again, its session over. */
+    fun signInAgain(from: Activity, vault: String, done: () -> Unit) = VaultChoice.signIn(from, Look(from), vaults, vault) { done() }
+    fun signedOut(e: Throwable) = e is VaultFiles.SignedOut
+
     /** The vault folders on this phone. */
     fun find(then: (List<Found>) -> Unit) = VaultChoice.find { json ->
         val a = runCatching { JSONArray(json) }.getOrDefault(JSONArray())

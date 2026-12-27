@@ -113,10 +113,10 @@ class MainActivity : ComponentActivity() {
 
 /** Shown from what was kept, then read afresh; `again` changes to read once more, keeping what is shown. */
 @Composable
-private fun <T> loaded(kept: Kept, again: Any?, read: (Vault) -> T): Loaded<T> {
+private fun <T> loaded(door: Door, kept: Kept, again: Any?, read: (Vault) -> T): Loaded<T> {
     val state by produceState(Loaded<T>(), again) {
         if (value.value == null) withContext(Dispatchers.IO) { runCatching { read(Vault(kept.before)) }.getOrNull() }?.let { value = Loaded(it) }
-        value = withContext(Dispatchers.IO) { runCatching { read(Vault(kept)) } }.fold({ Loaded(it) }, { Loaded(value.value, said(it)) })
+        value = withContext(Dispatchers.IO) { runCatching { read(Vault(kept)) } }.fold({ Loaded(it) }, { Loaded(value.value, said(it), door.signedOut(it)) })
     }
     return state
 }
@@ -232,39 +232,41 @@ private fun Open(door: Door, from: ComponentActivity, vault: String, use: (Strin
     val fileActions = remember { FileActions({ p, folder -> door.rename(from, vault, p, folder) { follows(p, it) } }, { p -> val link = "[[${shownName(p)}]]"; door.copy(link); say("Copied $link") },
         { dir -> if (dir.isEmpty()) { stack.clear(); tab = Kind.NOTES } else go(Place(Kind.FOLDER, dir)) }, { p, folder -> door.trash(from, vault, p, folder) { follows(p, null) } }) }
 
+    val signIn = remember { if (door.onServer(vault)) ({ door.signInAgain(from, vault) { again++ } }) else null }
+
     BackHandler(stack.isNotEmpty() || tab != Kind.TODAY) { if (stack.isNotEmpty()) stack.removeAt(stack.lastIndex) else tab = Kind.TODAY }
     val at = stack.lastOrNull() ?: Place(tab)
     Column(Modifier.fillMaxSize()) {
         Box(Modifier.weight(1f).windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal))) {
-            held.SaveableStateProvider("${stack.size} ${at.kind} ${at.of} ${at.at}") { key(at) { CompositionLocalProvider(LocalFiles provides fileActions, LocalNote provides NoteActions({ to, wiki -> follow("", to, wiki) })) { when (at.kind) {
-                Kind.TODAY -> TodayScreen(today, loaded(kept, again to today) { v ->
+            held.SaveableStateProvider("${stack.size} ${at.kind} ${at.of} ${at.at}") { key(at) { CompositionLocalProvider(LocalFiles provides fileActions, LocalSignIn provides signIn, LocalNote provides NoteActions({ to, wiki -> follow("", to, wiki) })) { when (at.kind) {
+                Kind.TODAY -> TodayScreen(today, loaded(door, kept, again to today) { v ->
                     val events = runCatching { v.events(today, today) }
                     todayOf(today, LocalTime.now(), v.dated(), events.getOrDefault(emptyList()), v.recent(), events.exceptionOrNull()?.let(::calendarSays))
                 }, door.name(vault), tick, ::open, { work.launch { withContext(Dispatchers.IO) { runCatching { live.log(today) } }.fold(::edit) { say("The log could not be opened: ${it.message}") } } }, { go(Place(Kind.VAULTS)) }, retry, ::openAt) { context.startActivity(Intent(context, CaptureActivity::class.java)) }
-                Kind.NOTES -> NotesScreen(loaded(kept, again) { it.projects() }, loaded(kept, again) { it.folder("") }, { go(Place(Kind.PROJECT, it.key)) }, { go(Place(Kind.FOLDER, it)) }, ::open,
+                Kind.NOTES -> NotesScreen(loaded(door, kept, again) { it.projects() }, loaded(door, kept, again) { it.folder("") }, { go(Place(Kind.PROJECT, it.key)) }, { go(Place(Kind.FOLDER, it)) }, ::open,
                     { context.startActivity(Intent(context, EditorActivity::class.java).putExtra(EditorActivity.VAULT, vault).putExtra(EditorActivity.COMMAND, "ui.new")) }, retry,
-                    loaded(kept, again) { it.apps(door.screens) }.value.orEmpty(),
+                    loaded(door, kept, again) { it.apps(door.screens) }.value.orEmpty(),
                     { a -> if (a.native != null) door.show(from, a.id, a.native) else context.startActivity(Intent(context, EditorActivity::class.java).putExtra(EditorActivity.VAULT, vault).putExtra(EditorActivity.PLUGIN, a.id)) })
-                Kind.SEARCH -> SearchScreen(words, { words = it }, found(live, words, again), ::open, ::openAt)
+                Kind.SEARCH -> SearchScreen(words, { words = it }, found(door, live, words, again), ::open, ::openAt)
                 Kind.CALENDAR -> {
                     val first = day.minusDays((day.dayOfWeek.value - 1).toLong())
-                    val got = loaded(kept, again to first) { v ->
+                    val got = loaded(door, kept, again to first) { v ->
                         val events = runCatching { v.events(first, first.plusDays(41)) }
                         Month(first, days(first, 42, today, events.getOrDefault(emptyList()), v.dated()), events.exceptionOrNull()?.let(::calendarSays))
                     }
-                    CalendarScreen(day, today, Loaded(got.value?.takeIf { it.first == first }?.days, got.error), got.value?.missing, { day = it }, tick, ::open, retry, ::openAt)
+                    CalendarScreen(day, today, Loaded(got.value?.takeIf { it.first == first }?.days, got.error, got.signedOut), got.value?.missing, { day = it }, tick, ::open, retry, ::openAt)
                 }
-                Kind.FOLDER -> FolderScreen(at.of, loaded(kept, again) { it.folder(at.of) }, { stack.removeAt(stack.lastIndex) }, { go(Place(Kind.FOLDER, it)) }, ::open, retry)
+                Kind.FOLDER -> FolderScreen(at.of, loaded(door, kept, again) { it.folder(at.of) }, { stack.removeAt(stack.lastIndex) }, { go(Place(Kind.FOLDER, it)) }, ::open, retry)
                 Kind.PROJECT -> {
-                    val p = loaded(kept, again) { it.projects() }.value?.firstOrNull { it.key == at.of }
+                    val p = loaded(door, kept, again) { it.projects() }.value?.firstOrNull { it.key == at.of }
                     if (p != null) ProjectScreen(p, { stack.removeAt(stack.lastIndex) }, { go(Place(Kind.FOLDER, it)) }, ::open) else Quiet("Reading…")
                 }
                 Kind.NOTE -> {
                     // a table on its own reads as a note that holds only it
-                    val note = loaded(kept, again) { if (at.of.endsWith(".base")) readNote("![[${at.of}]]") else readNote(it.note(at.of)) }
+                    val note = loaded(door, kept, again) { if (at.of.endsWith(".base")) readNote("![[${at.of}]]") else readNote(it.note(at.of)) }
                     // the editor takes seconds to load the first time: begun while the note is read, once a note stays open
                     LaunchedEffect(Unit) { delay(1500); EditorActivity.Page.of(context, vault) }
-                    val mentions = loaded(kept, again) { it.mentions(at.of) }.value.orEmpty()
+                    val mentions = loaded(door, kept, again) { it.mentions(at.of) }.value.orEmpty()
                     val actions = NoteActions({ to, wiki -> follow(at.of, to, wiki) }, { line, done, refused ->
                         // the line as it was read, whole: the core changes no other
                         val t = Task(note.value?.source?.getOrNull(line - 1)?.trim().orEmpty(), at.of, line, null)
@@ -272,7 +274,7 @@ private fun Open(door: Door, from: ComponentActivity, vault: String, use: (Strin
                     }, { edit(at.of) }, { t -> resolve(t, files)?.let(live::bytes) }, { webPicture(File(context.cacheDir, "covers"), it) }, files,
                         { t -> resolve(t, files)?.let { f -> runCatching { live.base(f, at.of) }.getOrElse { Vault(kept.before).base(f, at.of) } } })
                     NoteScreen(at.of, note, mentions, actions, { stack.removeAt(stack.lastIndex) }, ::open, retry,
-                        loaded(kept, again) { it.asides(at.of) }.value.orEmpty(), { a, other -> change("Not settled") { live.settle(a, other) } }, at.at, ::openAt)
+                        loaded(door, kept, again) { it.asides(at.of) }.value.orEmpty(), { a, other -> change("Not settled") { live.settle(a, other) } }, at.at, ::openAt)
                 }
                 Kind.VAULTS -> Vaults(door, from, vault, { stack.removeAt(stack.lastIndex) },
                     // asked again while it is looked at: a round runs, or ends
@@ -314,11 +316,11 @@ private fun calendarSays(e: Throwable): String? {
 
 /** The hits of what is typed, a moment after the last letter. */
 @Composable
-private fun found(v: Vault, words: String, again: Int): Loaded<Hits> {
+private fun found(door: Door, v: Vault, words: String, again: Int): Loaded<Hits> {
     val state by produceState(Loaded<Hits>(), words, again) {
         if (words.isBlank()) { value = Loaded(); return@produceState }
         delay(180)
-        value = withContext(Dispatchers.IO) { runCatching { v.search(words.trim()) } }.fold({ Loaded(it) }, { Loaded(value.value, said(it)) })
+        value = withContext(Dispatchers.IO) { runCatching { v.search(words.trim()) } }.fold({ Loaded(it) }, { Loaded(value.value, said(it), door.signedOut(it)) })
     }
     return state
 }

@@ -182,6 +182,13 @@ class PicturesTest {
         assertEquals("trash notes/trips/2026", asked.last())
     }
     @Test fun `capture's other ways`() = picture("capture-ways") { VaultsScreen(listOf("Notes" to "/storage/emulated/0/Notes"), emptyList(), "/storage/emulated/0/Notes", true, {}, {}, {}, {}, capture = CaptureSetup(true, true, {}, {}, CaptureMore(false, true, 2, {}, {}, {}, {})), details = {}) }
+    @Test fun `signed out of the server`() {
+        var asked = 0
+        picture("signed-out") { androidx.compose.runtime.CompositionLocalProvider(LocalSignIn provides { asked++ }) { FolderScreen("notes", Loaded(listOf(Entry("Lisbon.md", "notes/Lisbon.md", false)), "the server asks you to sign in again", true), {}, {}, {}, {}) } }
+        rule.onNodeWithText("Sign in").performClick()
+        assertEquals(1, asked)
+        rule.onNodeWithText("Lisbon").assertIsDisplayed() // what was read before stays
+    }
     @Test fun reminders() = picture("reminders") { VaultsScreen(listOf("Notes" to "/storage/emulated/0/Notes"), emptyList(), "/storage/emulated/0/Notes", true, {}, {}, {}, {}, reminders = ReminderSetup(true, false, {}, {})) }
     @Test fun vaults() = picture("vaults") { VaultsScreen(emptyList(), listOf("Notes" to "/storage/emulated/0/Notes"), null, true, {}, {}, {}, null) }
 
