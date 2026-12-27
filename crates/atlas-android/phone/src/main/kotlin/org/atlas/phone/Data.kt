@@ -43,6 +43,9 @@ fun playingOf(json: String): Playing? {
         if (whole > 0) (at / whole).toFloat().coerceIn(0f, 1f) else 0f, o.optString("plugin"), o.optString("error"))
 }
 
+/** A plugin of the vault with a place of its own: a screen of this app (`native`, its address) or a page of the vault. */
+data class PluginPage(val id: String, val title: String, val native: String? = null)
+
 data class Mention(val path: String, val text: String, val line: Int = 0)
 
 fun q(s: String): String = URLEncoder.encode(s, "UTF-8").replace("+", "%20")
@@ -136,6 +139,18 @@ class Vault(private val wire: Wire, private val zone: ZoneId = ZoneId.systemDefa
         s.length == 10 -> LocalDate.parse(s).atStartOfDay()
         else -> runCatching { OffsetDateTime.parse(s).atZoneSameInstant(zone).toLocalDateTime() }.getOrElse { LocalDateTime.parse(s.take(19)) }
     }
+
+    /** The vault's plugins that run on a phone and open by themselves: in a screen of this app where it has one
+     *  (`screens`: a plugin's id to that screen's address), else in the vault's page (the desktop's tiles, the Library). */
+    fun apps(screens: Map<String, String>): List<PluginPage> = JSONArray(text("/api/plugins?platform=android")).objects()
+        .filter { it.text("blocked").isEmpty() && it.text("error").isEmpty() }
+        .mapNotNull { p ->
+            val id = p.getString("id")
+            val library = p.optJSONArray("provides").let { a -> a != null && (0 until a.length()).any { a.optString(it) == "libraries" } }
+            val page = p.text("view").isNotEmpty() && (library || p.optBoolean("rail"))
+            if (page || id in screens) PluginPage(id, if (library) "Library" else p.text("title").ifEmpty { id }.substringBefore(" ("), screens[id]) else null
+        }
+        .sortedBy { it.title }
 
     fun projects(): List<Project> = groupProjects(
         view("type: list\nfrom: \"folder:\"\nfilters: {or: [project, 'type == \"Project\"', 'type == \"project\"']}\ncolumns: [project, type, status, study, started]\n").map { r ->

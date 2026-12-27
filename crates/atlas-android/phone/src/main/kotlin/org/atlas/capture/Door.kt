@@ -77,6 +77,10 @@ class Door(context: Context) {
     /** The next alarms, set as the app is left. */
     fun planReminders() { Thread { runCatching { ReminderAlarms.plan(app) } }.start() }
 
+    /** The plugins with a library of their own among this app's screens, and its address (Manga's, Audiobookshelf's). */
+    val screens: Map<String, String> = NativePlugins.ALL.filter { it.opens(it.id() + ":library") }.associate { it.id() to it.id() + ":library" }
+    fun show(from: Activity, plugin: String, address: String) = PluginActivity.start(from, plugin, address)
+
     /** The app's player, whichever screen started it: its state told now and at each change, until what is given back is called. */
     fun watchPlayer(told: (String) -> Unit): () -> Unit {
         val w = MediaService.Listener { told(it) }

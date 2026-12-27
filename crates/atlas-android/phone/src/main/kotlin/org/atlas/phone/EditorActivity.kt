@@ -43,7 +43,7 @@ import java.io.ByteArrayInputStream
 /** Writing: the one page of the vault this app still shows, the desktop's editor. It is loaded once and kept, so the
  *  second note opens at once and leaving never cuts a save short. */
 class EditorActivity : ComponentActivity() {
-    companion object { const val VAULT = "vault"; const val PATH = "path"; const val COMMAND = "command" }
+    companion object { const val VAULT = "vault"; const val PATH = "path"; const val COMMAND = "command"; const val PLUGIN = "plugin" }
 
     override fun onCreate(state: Bundle?) {
         super.onCreate(state)
@@ -54,6 +54,7 @@ class EditorActivity : ComponentActivity() {
         val path = intent.getStringExtra(PATH)
         if (state == null) {
             if (path != null) page.run("atlasShell.open(${JSONObject.quote(path)})")
+            intent.getStringExtra(PLUGIN)?.let { page.run("atlasShell.plugin(${JSONObject.quote(it)})") }
             intent.getStringExtra(COMMAND)?.let { page.run("atlasShell.command(${JSONObject.quote(it)})") }
         }
         // Back: what is open over the text first (a menu, a dialog), then out, the text given up so that it saves
@@ -61,7 +62,7 @@ class EditorActivity : ComponentActivity() {
         setContent { AtlasTheme { Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {
             BackHandler { leave() }
             Column(Modifier.windowInsetsPadding(WindowInsets.safeDrawing)) {
-                Bar(page.title.ifEmpty { path?.let(::shownName) ?: "New note" }, { leave() }) { TextButton({ leave() }) { Text("Done") } }
+                Bar(page.title.ifEmpty { path?.let(::shownName) ?: if (intent.hasExtra(PLUGIN)) "" else "New note" }, { leave() }) { TextButton({ leave() }) { Text("Done") } }
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                 Box(Modifier.weight(1f)) {
                     AndroidView({ page.web.also { (it.parent as? ViewGroup)?.removeView(it) } }, Modifier.fillMaxSize())

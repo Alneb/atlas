@@ -94,4 +94,10 @@ class DataTest {
         assertEquals(Playing("A book", "Two", true, 0.25f, "books", ""), playingOf("""{"title":"A book","author":"Jane Doe","playing":true,"at":25,"duration":100,"chapter":1,"chapters":[{"title":"One"},{"title":"Two"}],"plugin":"books","error":""}"""))
         assertEquals(Playing("Opening…", "", false, 0f, "", ""), playingOf("{}"))
     }
+
+    @Test fun `the plugins that open by themselves`() {
+        val v = Vault(Told(mapOf("/api/plugins?platform=android" to """[{"id":"email","title":"Email","view":"v.js","rail":true},{"id":"catalog","title":"Catalog","view":"v.js","rail":false,"provides":["libraries"]},
+            {"id":"manga","title":"Manga","view":"v.js","rail":false},{"id":"rnote","title":"Rnote","view":"v.js","rail":false},{"id":"finance","title":"Finance","view":"v.js","rail":true,"blocked":"off in this vault"}]""")))
+        assertEquals(listOf(PluginPage("email", "Email"), PluginPage("catalog", "Library"), PluginPage("manga", "Manga", "manga:library")), v.apps(mapOf("manga" to "manga:library", "audiobookshelf" to "audiobookshelf:library")))
+    }
 }

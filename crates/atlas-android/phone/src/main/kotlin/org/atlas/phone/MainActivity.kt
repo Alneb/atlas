@@ -216,7 +216,9 @@ private fun Open(door: Door, from: ComponentActivity, vault: String, use: (Strin
                     todayOf(today, LocalTime.now(), v.dated(), events.getOrDefault(emptyList()), v.recent(), events.exceptionOrNull()?.let(::calendarSays))
                 }, door.name(vault), tick, ::open, { work.launch { withContext(Dispatchers.IO) { runCatching { live.log(today) } }.fold(::edit) { say("The log could not be opened: ${it.message}") } } }, { go(Place(Kind.VAULTS)) }, retry, ::openAt) { context.startActivity(Intent(context, CaptureActivity::class.java)) }
                 Kind.NOTES -> NotesScreen(loaded(kept, again) { it.projects() }, loaded(kept, again) { it.folder("") }, { go(Place(Kind.PROJECT, it.key)) }, { go(Place(Kind.FOLDER, it)) }, ::open,
-                    { context.startActivity(Intent(context, EditorActivity::class.java).putExtra(EditorActivity.VAULT, vault).putExtra(EditorActivity.COMMAND, "ui.new")) }, retry)
+                    { context.startActivity(Intent(context, EditorActivity::class.java).putExtra(EditorActivity.VAULT, vault).putExtra(EditorActivity.COMMAND, "ui.new")) }, retry,
+                    loaded(kept, again) { it.apps(door.screens) }.value.orEmpty(),
+                    { a -> if (a.native != null) door.show(from, a.id, a.native) else context.startActivity(Intent(context, EditorActivity::class.java).putExtra(EditorActivity.VAULT, vault).putExtra(EditorActivity.PLUGIN, a.id)) })
                 Kind.SEARCH -> SearchScreen(words, { words = it }, found(live, words, again), ::open, ::openAt)
                 Kind.CALENDAR -> {
                     val first = day.minusDays((day.dayOfWeek.value - 1).toLong())

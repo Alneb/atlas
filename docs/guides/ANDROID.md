@@ -27,7 +27,10 @@ beside it as "Atlas (new)" (`org.atlas.phone`). The first app stays until this o
   Undo is offered only when the core says which line it wrote. Speech uses the phone's own recogniser, on the device where
   Android has it there, else the phone's speech service, which may send the sound to its maker.
   Reading the screen, sending and the outbox are the first app's (`ScreenService`, `CaptureIn`, `CaptureSend`, `Outbox`).
-- **Not there yet:** reminders, the player's bar, the pen (in the capture box too), the plugins' own pages.
+- **The vault's plugins** are under Notes → Apps: those with a screen of their own in the app (Manga, Audiobookshelf) open
+  there, the others (mail, the calendar's full page, the Library) in the vault's page.
+- **What plays** is above the tabs (`NowPlaying`); reminders ring with the app closed once switched on.
+- **Not there yet:** the pen (in the capture box too), the home-screen widgets.
 
 ## What it is
 

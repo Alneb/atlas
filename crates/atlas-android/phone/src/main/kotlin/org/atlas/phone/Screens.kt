@@ -138,7 +138,7 @@ fun TodayScreen(day: LocalDate, from: Loaded<Today>, vault: String, tick: (Task,
 }
 
 @Composable
-fun NotesScreen(projects: Loaded<List<Project>>, top: Loaded<List<Entry>>, enter: (Project) -> Unit, folder: (String) -> Unit, open: (String) -> Unit, new: () -> Unit, retry: () -> Unit) = Column(Modifier.fillMaxSize()) {
+fun NotesScreen(projects: Loaded<List<Project>>, top: Loaded<List<Entry>>, enter: (Project) -> Unit, folder: (String) -> Unit, open: (String) -> Unit, new: () -> Unit, retry: () -> Unit, apps: List<PluginPage> = emptyList(), app: (PluginPage) -> Unit = {}) = Column(Modifier.fillMaxSize()) {
     Bar("Notes") { TextButton(new) { Text("New note") } }
     var all by rememberSaveable { mutableStateOf(false) }
     LazyScreen(Loaded(top.value, top.error ?: projects.error), retry) { entries ->
@@ -149,6 +149,7 @@ fun NotesScreen(projects: Loaded<List<Project>>, top: Loaded<List<Entry>>, enter
                 Line(p.title, listOf(count(p.notes.size, "note"), count(p.runs.size, "run"), count(p.papers.size, "paper")).filter { it.isNotEmpty() }.joinToString(" · "), Icons.Project, lines = 1) { enter(p) }
             }
         }
+        if (apps.isNotEmpty()) { item { Part("Apps") }; items(apps, key = { "app ${it.id}" }) { a -> Line(a.title, icon = Icons.Page, lines = 1) { app(a) } } }
         item { Part("Folders") }
         entries(entries, folder, open)
     }

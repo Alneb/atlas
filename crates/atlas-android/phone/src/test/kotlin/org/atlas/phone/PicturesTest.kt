@@ -64,7 +64,7 @@ class PicturesTest {
         Project("a", "Lattice models", "p/Lattice models.md", "projects/lattice", listOf(Item("Green function", "n/g.md", "2026-11-12", "")), listOf(Item("Sweep over U, 4 sites", "r/1.md", "2026-11-14", "running"), Item("Sweep over U, 2 sites", "r/2.md", "2026-11-10", "done")), listOf(Item("Hubbard 1963", "refs/h.md", "", "")), "2026-11-14"),
         Project("b", "Course notes", null, null, listOf(Item("Lecture 1", "n/1.md", "2026-10-02", "")), emptyList(), emptyList(), "2026-10-02"),
     )
-    @Test fun notes() = picture("notes") { NotesScreen(Loaded(projects), Loaded(listOf(Entry("notes", "notes", true), Entry("projects", "projects", true), Entry("FOCUS.md", "FOCUS.md", false))), {}, {}, {}, {}, {}) }
+    @Test fun notes() = picture("notes") { NotesScreen(Loaded(projects), Loaded(listOf(Entry("notes", "notes", true), Entry("projects", "projects", true), Entry("FOCUS.md", "FOCUS.md", false))), {}, {}, {}, {}, {}, listOf(PluginPage("email", "Email"), PluginPage("catalog", "Library"), PluginPage("manga", "Manga", "manga:library"))) }
     @Test fun project() = picture("project", true) { ProjectScreen(projects[0], {}, {}, {}) }
 
     @Test fun search() = picture("search") { SearchScreen("hubbard", {}, Loaded(Hits(listOf("refs/papers/Hubbard 1963.md"), listOf(Hit("notes/Lecture 7.md", 10, "# Lecture 7, the Fermi–Hubbard model"), Hit("notes/Lattice.md", 3, "The Hubbard model keeps one orbital per site.")))), {}) }
