@@ -6,6 +6,7 @@ and versions follow [Semantic Versioning](https://semver.org/) once 1.0 is out.
 ## [Unreleased]
 
 ### Added
+- **Other apps can ask Atlas what a link means, search one kind of file, and open a note in the Android app** (`/api/resolve`, `kind=` and `limit=` in `/api/search`, the intent `org.atlas.action.OPEN`); every refused call says why in words. The calls that stay the same are in the guide "Connecting another app to Atlas".
 - **Atlas can sync a vault with its server by itself**, without Syncthing: every file, large ones too, whatever program changed it, offline changes included. Where both sides changed, both versions are kept to choose from; a round that would delete much asks first. Off until switched on per vault and device (Settings → Vaults & sync); the server needs this version too, and Syncthing must not share the folder.
 - **Projects, the first tool of the side panel** (beside Files and Search) in a vault that has any: a list of them, the last worked on first; one opens to its note, code folder and terminal, then its runs by study, its notes and its papers, each part searchable by its heading.
 
@@ -25,13 +26,14 @@ and versions follow [Semantic Versioning](https://semver.org/) once 1.0 is out.
 - **The side column on its Outline makes room** for a pane that has none (the calendar, Settings, the Library) and comes back with the next note, instead of standing there empty.
 - **Nudges are one a day at most, and only for a task with a date** (Plan 0.14.0): undated tasks no longer ring, the morning digest is off, and a number in Settings → Plan → "Nudges a day" now counts important tasks too. 0 brings back the measured budget.
 - **The Library opens on the vault's fullest library**, not on the first one (often an empty Drawings page); what a server holds is listed after the vault's own things, under its name. A thing's card no longer shows how Atlas files its note (icon, topics, service ids), and Update and Delete are in its ⋯ menu (Catalog 0.17.0).
-- **A new vault's Home has no capture box**; it is still a block to add, and Super+C still captures.
 - **The command palette leaves out commands that cannot act where you are** (a note's formatting with no note open, a PDF's export with no PDF).
 
 ### Security
 - **A synced vault no longer sends passwords and private keys to its server**: `.env`, `.netrc`, `.ssh/`, `*.pem`, SSH keys and any file that opens with a private-key line stay on the device they are on. The server refuses them from older devices too. (Syncthing, where it shares the vault, follows its own `.stignore`.)
 
 ### Fixed
+- **Atlas's own sync no longer takes a missing file for a deleted one**: a folder the server cannot read, a disk that is not there or a vault made anew on the server delete nothing on the devices. One file a device cannot have (a `?` in its name on a phone) no longer stops the files after it, and a round that would empty a copy waits for an answer.
+- **The phone's capture box closes with a tap outside it**, what was written kept for the next time, and it finds the address of a long page.
 - **A mail being written was lost when its window was closed with no network.** It is now kept on this device until it is saved in Drafts or sent, also when Atlas closes, and opens again (Email 1.14.0).
 - **Mail done offline is no longer undone**: archive, move, delete to the Trash, star and mark read stand, and reach the server when it answers again. Mail also catches up at once when the network is back, not up to five minutes later (Email 1.14.0).
 - **"Links to this note" was empty for a note linked twice on one line**: the panel stopped drawing. A line now shows once; a repeated tag, label, guest or event no longer stops a list either.

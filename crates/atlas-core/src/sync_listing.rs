@@ -5,12 +5,13 @@ use crate::sync_plan::Copy;
 use crate::sync_round::Listing;
 use crate::vault_write::ContentHash;
 
-/// What a newer listing has that an older one had not. The unreadable places are few: they come whole.
+/// What a newer listing has that an older one had not. The unreadable places and the programs are few: they come whole.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Changes {
     pub files: Copy<ContentHash>,
     pub gone: Vec<String>,
     pub left: Vec<String>,
+    pub runs: Vec<String>,
 }
 
 /// A listing's name: the same for the same vault holding the same files.
@@ -22,6 +23,9 @@ pub fn digest(l: &Listing<ContentHash>) -> String {
     for path in &l.left {
         text.push_str(&format!("-\t{path}\n"));
     }
+    for path in &l.runs {
+        text.push_str(&format!("x\t{path}\n"));
+    }
     ContentHash::of(text.as_bytes()).to_hex()
 }
 
@@ -31,6 +35,7 @@ pub fn since(old: &Listing<ContentHash>, new: &Listing<ContentHash>) -> Option<C
         files: new.files.iter().filter(|(p, v)| old.files.get(*p) != Some(v)).map(|(p, v)| (p.clone(), *v)).collect(),
         gone: old.files.keys().filter(|p| !new.files.contains_key(*p)).cloned().collect(),
         left: new.left.clone(),
+        runs: new.runs.clone(),
     })
 }
 
@@ -41,6 +46,7 @@ impl Changes {
             old.files.remove(path);
         }
         old.left = self.left;
+        old.runs = self.runs;
         old
     }
 }
@@ -51,7 +57,7 @@ mod tests {
 
     fn listing(vault: &str, files: &[(&str, &str)], left: &[&str]) -> Listing<ContentHash> {
         let files = files.iter().map(|(p, text)| (p.to_string(), ContentHash::of(text.as_bytes()))).collect();
-        Listing { vault: vault.into(), files, left: left.iter().map(|p| p.to_string()).collect() }
+        Listing { vault: vault.into(), files, left: left.iter().map(|p| p.to_string()).collect(), runs: vec![] }
     }
 
     #[test]

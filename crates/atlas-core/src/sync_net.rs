@@ -52,8 +52,8 @@ pub enum ListAnswer {
     /// As the device knows it.
     Same,
     /// What is different from the listing the device knows; with it, the listing `digest` names.
-    Changes { digest: String, files: Copy<ContentHash>, gone: Vec<String>, left: Vec<String> },
-    All { digest: String, vault: String, files: Copy<ContentHash>, left: Vec<String> },
+    Changes { digest: String, files: Copy<ContentHash>, gone: Vec<String>, left: Vec<String>, runs: Vec<String> },
+    All { digest: String, vault: String, files: Copy<ContentHash>, left: Vec<String>, runs: Vec<String> },
 }
 
 /// `piece`: the server's bytes of `path` from `offset`.
@@ -115,9 +115,12 @@ pub struct ChangeAnswer {
 
 // ---- the server's side ----
 
+/// A vault's last listings, the newest last, each with its digest.
+type Remembered = VecDeque<(String, Listing<ContentHash>)>;
+
 /// The vault at `root` for a device that has the listing `known`.
 pub fn list(root: &Path, known: Option<&str>) -> Result<ListAnswer> {
-    static LISTED: Mutex<Option<HashMap<PathBuf, VecDeque<(String, Listing<ContentHash>)>>>> = Mutex::new(None);
+    static LISTED: Mutex<Option<HashMap<PathBuf, Remembered>>> = Mutex::new(None);
     let Some(now) = listed(root)? else { return Ok(ListAnswer::Reading) };
     let name = digest(&now);
     let mut all = LISTED.lock().unwrap_or_else(|e| e.into_inner());
@@ -131,8 +134,8 @@ pub fn list(root: &Path, known: Option<&str>) -> Result<ListAnswer> {
     drop(all);
     Ok(match changes {
         _ if known == Some(name.as_str()) => ListAnswer::Same,
-        Some(Changes { files, gone, left }) => ListAnswer::Changes { digest: name, files, gone, left },
-        None => ListAnswer::All { digest: name, vault: now.vault, files: now.files, left: now.left },
+        Some(Changes { files, gone, left, runs }) => ListAnswer::Changes { digest: name, files, gone, left, runs },
+        None => ListAnswer::All { digest: name, vault: now.vault, files: now.files, left: now.left, runs: now.runs },
     })
 }
 
@@ -142,16 +145,21 @@ fn listed(root: &Path) -> Result<Option<Listing<ContentHash>>> {
     fn running<T>(op: impl FnOnce(&mut HashSet<PathBuf>) -> T) -> T {
         op(RUNNING.lock().unwrap_or_else(|e| e.into_inner()).get_or_insert_with(HashSet::new))
     }
-    // one that began before this request may lack what the asker just wrote: "not yet" rather than its answer
-    if !running(|r| r.insert(root.to_path_buf())) {
-        return Ok(None);
+    // one that began before this request (another device's) may lack what the asker just wrote: waited for, then begun
+    // again, rather than its answer given
+    let asked = Instant::now();
+    while !running(|r| r.insert(root.to_path_buf())) {
+        if asked.elapsed() >= LIST_FOR {
+            return Ok(None);
+        }
+        std::thread::sleep(Duration::from_millis(50));
     }
     let (tell, told) = mpsc::channel();
     let of = root.to_path_buf();
     let spawned = std::thread::Builder::new().name("sync-list".into()).spawn(move || {
         let folder = Folder::of(&of);
-        folder.sweep();
         let listed = folder.listing();
+        folder.sweep();
         running(|r| r.remove(&of));
         let _ = tell.send(listed); // nobody waits any more: what was hashed is kept for the next listing
     });
@@ -199,7 +207,7 @@ fn read_piece(file: &mut std::fs::File, offset: u64) -> std::io::Result<Vec<u8>>
 pub fn part(root: &Path, q: &PartBody) -> Result<PartAnswer> {
     check(&q.path)?;
     let bytes = B64.decode(&q.bytes).map_err(|e| Error::BadRequest(format!("part: {e}")))?;
-    let parcel = Folder::of(root).parcel(&q.version);
+    let parcel = Folder::of(root).parcel(&q.path, &q.version);
     locked(&parcel, || {
         let have = std::fs::metadata(&parcel).map_or(0, |m| m.len());
         // the first question makes the parcel: an empty file has no part to make it with
@@ -215,12 +223,22 @@ pub fn part(root: &Path, q: &PartBody) -> Result<PartAnswer> {
 pub fn change(root: &Path, abs: &Path, leases: &Leases<ContentHash>, q: &ChangeBody) -> Result<ChangeAnswer> {
     check(&q.path)?;
     let folder = Folder::of(root);
+    if q.runs && q.version.is_some() && q.version == q.was && q.bytes.is_none() {
+        // the same content, now a program: only the mark
+        return locked(abs, || {
+            let done = ContentHash::of_file(abs)? == q.version;
+            if done && !incoming::runs(abs) {
+                incoming::make_run(abs);
+            }
+            Ok(ChangeAnswer { done })
+        });
+    }
     if let (Some(bytes), Some(version)) = (&q.bytes, &q.version) {
         // the whole file in one request, over whatever an earlier one cut off left of it
         let bytes = B64.decode(bytes).map_err(|e| Error::BadRequest(format!("{}: {e}", q.path)))?;
-        cache::write(&folder.parcel(version), &bytes)?;
+        cache::write(&folder.parcel(&q.path, version), &bytes)?;
     }
-    let parcel = q.version.as_ref().map(|v| folder.parcel(v));
+    let parcel = q.version.as_ref().map(|v| folder.parcel(&q.path, v));
     if let (Some(parcel), Some(version)) = (&parcel, &q.version) {
         if ContentHash::of_file(parcel)? != Some(*version) {
             // the file changed while it was read, or a part went wrong: sent again whole
@@ -293,8 +311,8 @@ impl Server<'_> {
 
     /// The listing this device was last given, kept in a file: a round after a restart asks for the changes too.
     fn known(&self) -> Option<Listing<ContentHash>> {
-        let (vault, files, left) = serde_json::from_slice(&std::fs::read(self.known_file()).ok()?).ok()?;
-        Some(Listing { vault, files, left })
+        let (vault, files, left, runs) = serde_json::from_slice(&std::fs::read(self.known_file()).ok()?).ok()?;
+        Some(Listing { vault, files, left, runs })
     }
     fn known_file(&self) -> PathBuf {
         self.root.join(STATE).join("there.json")
@@ -306,6 +324,15 @@ impl Server<'_> {
         let a: ChangeAnswer = self.ask(what, body)?;
         Ok(if a.done { Did::Done } else { Did::Changed })
     }
+}
+
+/// `ask` for each of `files`, all at the same time; the answers in the files' order.
+fn at_once<T: Sync, A: Send>(files: &[T], ask: impl Fn(&T) -> Tried<A> + Sync) -> Vec<Tried<A>> {
+    let ask = &ask;
+    std::thread::scope(|s| {
+        let asked: Vec<_> = files.iter().map(|f| s.spawn(move || ask(f))).collect();
+        asked.into_iter().map(|a| a.join().unwrap_or_else(|_| Err(Fault::File("the request broke off".into())))).collect()
+    })
 }
 
 impl Far<ContentHash> for Server<'_> {
@@ -320,22 +347,22 @@ impl Far<ContentHash> for Server<'_> {
             serde_json::from_str(&text).map_err(|e| format!("the server's listing cannot be read ({e}): both sides need the same version of Atlas"))
         };
         let whole = |answer: ListAnswer| match answer {
-            ListAnswer::All { vault, files, left, .. } => Ok(Listing { vault, files, left }),
+            ListAnswer::All { vault, files, left, runs, .. } => Ok(Listing { vault, files, left, runs }),
             ListAnswer::Reading => Err("the server is still reading the vault".to_string()),
             _ => Err("the server's listing makes no sense".to_string()),
         };
         let known = self.known();
         let now = match (ask(known.as_ref().map(digest))?, known) {
             (ListAnswer::Same, Some(known)) => return Ok(known),
-            (ListAnswer::Changes { digest: name, files, gone, left }, Some(known)) => {
-                let now = Changes { files, gone, left }.onto(known);
+            (ListAnswer::Changes { digest: name, files, gone, left, runs }, Some(known)) => {
+                let now = Changes { files, gone, left, runs }.onto(known);
                 // what was kept here did not fit the changes: the whole listing
                 if digest(&now) == name { now } else { whole(ask(None)?)? }
             }
             (answer, _) => whole(answer)?,
         };
         // lost, it costs a whole listing the next time
-        let kept = serde_json::to_vec(&(&now.vault, &now.files, &now.left)).map_err(|e| Error::Other(e.into())).and_then(|b| cache::write(&self.known_file(), &b));
+        let kept = serde_json::to_vec(&(&now.vault, &now.files, &now.left, &now.runs)).map_err(|e| Error::Other(e.into())).and_then(|b| cache::write(&self.known_file(), &b));
         if let Err(e) = kept {
             eprintln!("atlas: sync: the server's listing is not kept: {e}");
         }
@@ -343,7 +370,7 @@ impl Far<ContentHash> for Server<'_> {
     }
 
     fn fetch(&self, path: &str, version: &ContentHash) -> Tried<Option<PathBuf>> {
-        let parcel = Folder::of(self.root).parcel(version);
+        let parcel = Folder::of(self.root).parcel(path, version);
         let failed = crate::sync_disk::fault;
         // begun by a round that was cut off: it goes on from there
         let mut have = std::fs::metadata(&parcel).map_or(0, |m| m.len());
@@ -402,6 +429,18 @@ impl Far<ContentHash> for Server<'_> {
             have = now;
         }
         self.change(path, Some(version), was, None)
+    }
+
+    fn fetch_all(&self, files: &[(&str, &ContentHash)]) -> Vec<Tried<Option<PathBuf>>> {
+        at_once(files, |(p, v)| self.fetch(p, v))
+    }
+
+    fn send_all(&self, files: &[(&str, &ContentHash, Option<&ContentHash>)]) -> Vec<Tried<Did>> {
+        at_once(files, |(p, v, was)| self.send(p, v, *was))
+    }
+
+    fn mark(&self, path: &str, version: &ContentHash) -> Tried<Did> {
+        self.change(path, Some(version), Some(version), None)
     }
 
     fn delete(&self, path: &str, was: &ContentHash) -> Tried<Did> {

@@ -1648,10 +1648,7 @@ async fn lease_versions(State(st): S, Json(q): Json<crate::mirror_guard::FileBod
     let recent = blocking(move || {
         let known = st.leases.recent().into_iter().filter(|(path, ..)| !crate::stays_here::by_name(path));
         Ok(known
-            .map(|(path, version, past)| {
-                let runs = version.is_some() && crate::vault_write::incoming::runs(&st.ws.root().join(&path));
-                crate::mirror_guard::Recent { path, version, past, runs }
-            })
+            .map(|(path, version, past)| crate::mirror_guard::Recent { path, version, past })
             .collect())
     })
     .await?;

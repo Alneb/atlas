@@ -97,9 +97,6 @@ pub struct Recent {
     pub version: Option<ContentHash>,
     #[serde(default)]
     pub past: Vec<Option<ContentHash>>,
-    /// The server's file is a program (its "may run" mark): the bytes alone would arrive as a plain file.
-    #[serde(default)]
-    pub runs: bool,
 }
 
 /// A lease held by this core's writes of one path.
@@ -219,6 +216,12 @@ impl<L: LeaseLink> LeaseGuard<L> {
             // then fails as before (the caller reads again, now the last version), an addition goes on top of it
             let mut newer = crate::sync_state::Newer::Syncthing;
             if let Why::Behind { last } = &why {
+                if self.link.rounds() && self.changed_here(rel, &have) {
+                    // another program changed it here and the server never saw that: written on top of it here, as
+                    // offline, and the next round merges the two or keeps both
+                    self.state.written_here_only();
+                    return Ok(());
+                }
                 if self.pull(rel, last) {
                     if adds {
                         continue;
@@ -245,6 +248,13 @@ impl<L: LeaseLink> LeaseGuard<L> {
                 _ => std::thread::sleep(self.poll),
             }
         }
+    }
+
+    /// Whether this copy of `rel` (`have`) is neither what the last round left nor what the last leased write did.
+    fn changed_here(&self, rel: &str, have: &Option<ContentHash>) -> bool {
+        let Some(have) = have else { return false };
+        let base = || ContentHash::of_file(&base_path(&self.root, rel)).ok().flatten();
+        base() != Some(*have) && crate::sync_disk::Folder::of(&self.root).synced().get(rel) != Some(have)
     }
 
     /// Hands back a lease taken for a change that did not happen: the content is what it was, so that is the version.
@@ -351,9 +361,11 @@ impl<L: LeaseLink> LeaseGuard<L> {
     /// A catch-up (at start, then now and then): every path the server wrote lately that this copy has an older
     /// version of — one it held before (its base), one the table saw replaced, or none — brought here. A path changed
     /// here meanwhile (offline) is left alone: its next write is behind, and merged (§4).
-    /// What it found goes into the sync state; a link that carries nothing only learns whether the server answers.
+    /// What it found goes into the sync state; a link that carries nothing only learns whether the server answers, and
+    /// so does one whose files the rounds bring: they know what both copies last had, where this only sees that a text
+    /// is an older one, which a program may have put back on purpose (`git checkout`).
     pub fn catch_up(&self) -> usize {
-        let asked = if self.link.carries() { self.link.versions() } else { self.link.ping().map(|()| vec![]) };
+        let asked = if self.link.carries() && !self.link.rounds() { self.link.versions() } else { self.link.ping().map(|()| vec![]) };
         let recent = match asked {
             Ok(r) => {
                 self.state.answered();
@@ -368,13 +380,8 @@ impl<L: LeaseLink> LeaseGuard<L> {
             }
         };
         let mut brought = 0;
-        let synced = std::cell::LazyCell::new(|| crate::sync_disk::Folder::of(&self.root).synced());
         for r in recent {
             if self.set_aside(&r.path) || r.path.starts_with(".atlas/cache/") || crate::stays_here::by_name(&r.path) || self.granted.lock().unwrap_or_else(|e| e.into_inner()).contains_key(&r.path) {
-                continue;
-            }
-            // a plugin's files belong together, its programs marked as such: the round brings them, not one at a time
-            if self.link.rounds() && r.path.starts_with(".atlas/plugins/") {
                 continue;
             }
             let here = self.disk(&r.path);
@@ -382,17 +389,9 @@ impl<L: LeaseLink> LeaseGuard<L> {
                 continue;
             }
             let base = std::fs::read(base_path(&self.root, &r.path)).ok().map(|b| ContentHash::of(&b));
-            // it was here: another program deleted it, and the round says so to the server
-            if self.link.rounds() && here.is_none() && (base.is_some() || synced.contains_key(&r.path)) {
-                continue;
-            }
             let older = here.is_none() || here == base || r.past.contains(&here);
             if older && self.pull(&r.path, &r.version) {
                 brought += 1;
-                let abs = self.root.join(&r.path);
-                if r.runs && !crate::vault_write::incoming::runs(&abs) {
-                    crate::vault_write::incoming::make_run(&abs);
-                }
             }
         }
         if self.link.carries() {

@@ -49,12 +49,14 @@ pub struct Folder {
     untouched: RefCell<BTreeSet<String>>,
     /// Files whose version here was set aside in this round: their merge still needs the older base.
     aside: RefCell<BTreeSet<String>>,
+    /// What saves in progress, or cut off, have beside their files.
+    unfinished: RefCell<Vec<String>>,
 }
 
 impl Folder {
     pub fn of(root: &Path) -> Self {
         let seen = std::fs::read_to_string(root.join(STATE).join("seen")).unwrap_or_default();
-        Self { root: root.to_path_buf(), seen: RefCell::new(seen.lines().filter_map(seen_line).collect()), untouched: RefCell::default(), aside: RefCell::default() }
+        Self { root: root.to_path_buf(), seen: RefCell::new(seen.lines().filter_map(seen_line).collect()), untouched: RefCell::default(), aside: RefCell::default(), unfinished: RefCell::default() }
     }
 
     /// Whether a round may touch `rel`: it travels, and the last listing could judge it.
@@ -65,7 +67,13 @@ impl Folder {
     /// This folder as a server gives it: its files, what it could not read, and which vault it is.
     pub fn listing(&self) -> Outcome<Listing<ContentHash>> {
         let files = self.list()?;
-        Ok(Listing { vault: self.name()?, files, left: self.untouched.borrow().iter().cloned().collect() })
+        Ok(Listing { vault: self.name()?, runs: self.programs(&files), left: self.untouched.borrow().iter().cloned().collect(), files })
+    }
+
+    /// The files marked as programs. A disk that has no such mark (a USB stick's) says it of every file: then none.
+    fn programs(&self, files: &Copy<ContentHash>) -> Vec<String> {
+        let out: Vec<String> = files.keys().filter(|p| incoming::runs(&self.root.join(p))).cloned().collect();
+        if out.len() > 20 && out.len() * 2 > files.len() { Vec::new() } else { out }
     }
 
     /// This vault's own name, made at its first listing and kept in the folder itself: a folder that is not there today
@@ -90,6 +98,7 @@ impl Folder {
         // a vault whose folder is gone (a disk not mounted) is an error, not an empty vault
         std::fs::read_dir(&self.root).map_err(|e| format!("{}: {e}", self.root.display()))?;
         self.untouched.borrow_mut().clear();
+        self.unfinished.borrow_mut().clear();
         let (mut out, mut now) = (Copy::new(), HashMap::new());
         self.walk("", &mut out, &mut now);
         if *self.seen.borrow() != now {
@@ -115,6 +124,10 @@ impl Folder {
             };
             let Ok(name) = entry.file_name().into_string() else { continue }; // never synced, so never missing either
             let rel = if dir.is_empty() { name } else { format!("{dir}/{name}") };
+            if crate::files::is_write_tmp(&rel) {
+                self.unfinished.borrow_mut().push(rel);
+                continue;
+            }
             if !travels(&rel) {
                 continue;
             }
@@ -203,8 +216,18 @@ impl Folder {
         cache::write(&self.root.join(STATE).join("synced"), text.as_bytes()).map_err(|e| e.to_string())
     }
 
-    /// Parcels nobody came back for: a file changed or deleted before it was whole.
+    /// Parcels nobody came back for (a file changed or deleted before it was whole), and what a save cut off by a crash
+    /// left beside its file, as the last listing found them.
     pub fn sweep(&self) {
+        for rel in self.unfinished.borrow().iter() {
+            let abs = self.root.join(rel);
+            let old = std::fs::metadata(&abs).and_then(|m| m.modified()).ok().and_then(|t| t.elapsed().ok()).is_some_and(|t| t > Duration::from_secs(24 * 3600));
+            if old {
+                if let Err(e) = incoming::remove_file(&abs) {
+                    eprintln!("atlas: sync: {rel} stays: {e}");
+                }
+            }
+        }
         const KEPT: Duration = Duration::from_secs(7 * 24 * 3600);
         for e in std::fs::read_dir(self.root.join(STATE).join("parcels")).into_iter().flatten().flatten() {
             let old = e.metadata().and_then(|m| m.modified()).ok().and_then(|t| t.elapsed().ok()).is_some_and(|t| t > KEPT);
@@ -217,8 +240,10 @@ impl Folder {
     }
 
     /// Where a file being brought is kept until it is whole.
-    pub fn parcel(&self, version: &ContentHash) -> PathBuf {
-        self.root.join(STATE).join("parcels").join(version.to_hex())
+    /// Named after both: two files of the same content may be on their way at once.
+    pub fn parcel(&self, path: &str, version: &ContentHash) -> PathBuf {
+        let name = ContentHash::of(format!("{}\n{path}", version.to_hex()).as_bytes());
+        self.root.join(STATE).join("parcels").join(name.to_hex())
     }
 
     /// The name this copy's version is set aside under: Syncthing's form, which the Sync conflicts view lists.
@@ -256,6 +281,14 @@ impl Near<ContentHash> for Here {
         }
         cache::write(&file, vault.as_bytes()).map_err(|e| e.to_string())?;
         Ok(known.is_empty())
+    }
+
+    fn programs(&self, files: &Copy<ContentHash>) -> Vec<String> {
+        self.folder.programs(files)
+    }
+
+    fn mark(&self, path: &str) {
+        incoming::make_run(&self.folder.root.join(path));
     }
 
     fn can_have(&self, path: &str) -> Tried<()> {
@@ -372,12 +405,16 @@ mod tests {
             self.0.listing()
         }
         fn fetch(&self, path: &str, v: &ContentHash) -> Tried<Option<PathBuf>> {
-            let parcel = Folder::of(&self.1).parcel(v);
+            let parcel = Folder::of(&self.1).parcel(path, v);
             cache::copy(&self.0.root.join(path), &parcel).map_err(fault)?;
             Ok(Some(parcel))
         }
         fn send(&self, path: &str, _: &ContentHash, was: Option<&ContentHash>) -> Tried<Did> {
             self.0.if_still(path, was, |abs| incoming::copy(&self.1.join(path), abs))
+        }
+        fn mark(&self, path: &str, _: &ContentHash) -> Tried<Did> {
+            incoming::make_run(&self.0.root.join(path));
+            Ok(Did::Done)
         }
         fn delete(&self, path: &str, was: &ContentHash) -> Tried<Did> {
             self.0.if_still(path, Some(was), incoming::remove_file)
@@ -478,6 +515,38 @@ mod tests {
         let r = sync(a, s);
         std::fs::set_permissions(s.join("sub"), std::fs::Permissions::from_mode(0o755)).unwrap();
         assert_eq!((r, read(a, "sub/one.md").as_deref()), (Report::default(), Some("1\n")));
+    }
+
+    #[test]
+    fn what_a_save_cut_off_long_ago_left_is_cleared_and_never_travels() {
+        let d = tempfile::tempdir().unwrap();
+        let (old, new) = (".a.md.atlas-tmp-1-2", ".a.md.atlas-tmp-3-4");
+        for rel in ["a.md", old, new] {
+            write(d.path(), rel, "x\n");
+        }
+        let long_ago = SystemTime::now() - Duration::from_secs(3 * 24 * 3600);
+        std::fs::File::options().write(true).open(d.path().join(old)).unwrap().set_modified(long_ago).unwrap();
+        let folder = Folder::of(d.path());
+        assert_eq!(folder.list().unwrap().into_keys().collect::<Vec<_>>(), ["a.md"]);
+        folder.sweep();
+        assert_eq!([old, new].map(|p| d.path().join(p).exists()), [false, true], "one of today may be a save in progress");
+    }
+
+    #[test]
+    fn a_program_on_one_copy_is_one_on_the_other_though_the_bytes_were_there_already() {
+        let (a, s) = (tempfile::tempdir().unwrap(), tempfile::tempdir().unwrap());
+        for (at, rel) in [(a.path(), "here.sh"), (s.path(), "there.sh"), (a.path(), "note.md")] {
+            write(at, rel, "x\n");
+        }
+        sync(a.path(), s.path());
+        incoming::make_run(&a.path().join("here.sh"));
+        incoming::make_run(&s.path().join("there.sh"));
+        assert_eq!(sync(a.path(), s.path()), Report::default());
+        if cfg!(unix) {
+            for at in [a.path(), s.path()] {
+                assert_eq!(["here.sh", "there.sh", "note.md"].map(|p| incoming::runs(&at.join(p))), [true, true, false]);
+            }
+        }
     }
 
     #[test]

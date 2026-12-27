@@ -1,7 +1,7 @@
 //! When Atlas's own sync runs, and for which vault: a local vault with a copy on a server (`mirror`), switched on for
 //! this device (`own_sync` in the vault list), and whose folder Syncthing does not share. A round (sync_round.rs) runs
-//! beside the mirror's catch-up (mirror_guard.rs): that one brings what Atlas wrote on the server within a minute, the
-//! round everything else, both ways: large files, what other programs changed, deletions, ordinary folders.
+//! on the mirror's catch-up thread (mirror_guard.rs) and carries everything both ways: what Atlas wrote on the server,
+//! what other programs changed, large files, deletions, ordinary folders.
 use crate::mirror_guard::{Bytes, Remote};
 use crate::sync_disk::{Folder, Here, STATE};
 use crate::sync_net::Server;
@@ -13,7 +13,7 @@ use std::time::Duration;
 /// Between two rounds of a vault a page shows: with nothing changed, a look at each file's times and one short answer.
 const EVERY: Duration = Duration::from_secs(60);
 /// The same for a vault no page shows.
-const EVERY_UNSHOWN: Duration = Duration::from_secs(15 * 60);
+const EVERY_UNSHOWN: Duration = Duration::from_secs(10 * 60);
 
 pub fn due(since: Duration, shown: bool) -> bool {
     since >= if shown { EVERY } else { EVERY_UNSHOWN }
@@ -33,10 +33,10 @@ pub fn run(link: &Remote, root: &Path, said: Said) -> Option<Outcome<Report>> {
     }
     let one = || -> Outcome<Report> {
         let near = Here { folder: Folder::of(root), device: link.holder.clone() };
-        near.folder.sweep();
         let mut synced = near.folder.synced();
         let report = round(&near, &Server { link, root }, &mut synced, said, |p| near.folder.may_touch(p))?;
         near.folder.tidy(&synced)?;
+        near.folder.sweep();
         Ok(report)
     };
     // `atlas mcp` and the app both open the vault: two rounds at once would write over each other's notes of what is synced

@@ -5,7 +5,7 @@ It carries every file of the vault, whatever program changed it, of any size. Of
 and per device.
 
 ## What it does
-- **When**: a round starts when the vault opens, then every minute while a window shows it, every 15 when none does.
+- **When**: a round starts when the vault opens, then every minute while a window shows it, every 10 when none does.
   **Sync now** in Settings → Vaults starts one at once. What you save in Atlas reaches the server at once, as before.
 - **Two devices changed one file**: the lines are merged when they differ in different places. Otherwise both versions
   stay, the second as `name.sync-conflict-…`, listed under Sync conflicts.

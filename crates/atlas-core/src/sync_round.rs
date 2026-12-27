@@ -38,6 +38,8 @@ pub struct Listing<H> {
     pub files: Copy<H>,
     /// What is there but could not be read: absent from `files`, and not deleted.
     pub left: Vec<String>,
+    /// Which of them are programs (the "may run" mark, which the bytes do not carry).
+    pub runs: Vec<String>,
 }
 
 /// The server's copy.
@@ -50,6 +52,15 @@ pub trait Far<H> {
     /// Puts this copy's `version` of `path` on the server in place of `was` (`None`: no file).
     fn send(&self, path: &str, version: &H, was: Option<&H>) -> Tried<Did>;
     fn delete(&self, path: &str, was: &H) -> Tried<Did>;
+    /// Several at once, each its own request: on a real network most of a small file's time is the way there and back.
+    fn fetch_all(&self, files: &[(&str, &H)]) -> Vec<Tried<Option<Self::Parcel>>> {
+        files.iter().map(|(p, v)| self.fetch(p, v)).collect()
+    }
+    fn send_all(&self, files: &[(&str, &H, Option<&H>)]) -> Vec<Tried<Did>> {
+        files.iter().map(|(p, v, was)| self.send(p, v, *was)).collect()
+    }
+    /// Marks the file, still at `version`, as a program.
+    fn mark(&self, path: &str, version: &H) -> Tried<Did>;
 }
 
 /// This device's copy.
@@ -59,6 +70,9 @@ pub trait Near<H> {
     /// what was noted of that one is forgotten.
     fn meet(&self, vault: &str) -> Outcome<bool>;
     fn list(&self) -> Outcome<Copy<H>>;
+    /// Which of `files` are programs here, and one more marked so. Best effort: not every disk has such marks.
+    fn programs(&self, files: &Copy<H>) -> Vec<String>;
+    fn mark(&self, path: &str);
     /// Whether this device can have a file of that name: asked before its bytes are brought.
     fn can_have(&self, path: &str) -> Tried<()>;
     /// Puts what was fetched in the place of `was` (`None`: no file).
@@ -100,6 +114,8 @@ pub struct Report {
 
 /// This many [`Fault::Stop`]s in a row and the round ends: one alone may be a lost answer.
 const GIVE_UP: usize = 3;
+/// How many files are on their way at once.
+const AT_ONCE: usize = 8;
 
 /// Runs a round. `synced`: what both copies last had, changed as files are done. `said`: the answer to a round with
 /// many deletions. An error means a copy could not be listed, and nothing was touched.
@@ -110,28 +126,35 @@ where
     N: Near<H, Parcel = F::Parcel>,
 {
     // the server first: a file saved here while its list travels is then seen as changed here, not as missing there
-    let Listing { vault, files: there, left } = far.list()?;
+    let Listing { vault, files: there, left, runs } = far.list()?;
     if !near.meet(&vault)? {
         synced.clear(); // as two copies meeting for the first time: nothing is deleted, and what differs is kept twice
     }
     let here = near.list()?;
     let travels = |p: &str| travels(p) && !within(&left, p);
     let deletes = |s: &Step| matches!(s, Step::DeleteHere | Step::DeleteThere);
-    let mut plan = make_plan(synced, &here, &there, &travels);
+    let mut plan = make_plan(synced, &here, &there, travels);
     if said == Said::Keep && plan.wary.is_some() {
         // as if never synced: a file only one copy has is new to the other
         for (path, _) in plan.steps.iter().filter(|(_, s)| deletes(s)) {
             synced.remove(path);
         }
-        plan = make_plan(synced, &here, &there, &travels);
+        plan = make_plan(synced, &here, &there, travels);
     }
     let agreed = matches!((said, plan.wary), (Said::Delete(h, t), Some((here, there))) if here <= h && there <= t);
     let mut report = Report { wary: plan.wary.filter(|_| !agreed), ..Report::default() };
     let (last, first): (Vec<_>, Vec<_>) = plan.allowed(agreed).partition(|(_, s)| deletes(s));
     let mut in_a_row = 0;
-    for (path, step) in first.into_iter().chain(last) {
+    let steps: Vec<(&String, Step)> = first.into_iter().chain(last).map(|(p, s)| (p, *s)).collect();
+    // files of one kind next to each other travel together; anything else goes alone
+    let together = |a: &(&String, Step), b: &(&String, Step)| a.1 == b.1 && matches!(a.1, Step::Pull | Step::Push);
+    let some = steps.chunk_by(together).flat_map(|run| run.chunks(AT_ONCE)).flat_map(|few| {
+        let done = several(near, far, few, &here, &there);
+        few.iter().copied().zip(done)
+    });
+    for ((path, step), did) in some {
         let (h, t) = (here.get(path), there.get(path));
-        match one(near, far, path, *step, h, t) {
+        match did {
             Ok(Did::Changed) => {
                 in_a_row = 0;
                 report.later += 1;
@@ -168,7 +191,44 @@ where
             }
         }
     }
+    // a program on one copy is one on the other; the files carried above took their mark along
+    let mine = near.programs(&here);
+    let same = |p: &&String| travels(p) && here.contains_key(*p) && here.get(*p) == there.get(*p);
+    runs.iter().filter(same).filter(|p| !mine.contains(p)).for_each(|p| near.mark(p));
+    for path in mine.iter().filter(same).filter(|p| !runs.contains(p)) {
+        if let Err(Fault::File(e) | Fault::Stop(e)) = far.mark(path, &here[path]) {
+            report.failed.push((path.clone(), e));
+        }
+    }
     Ok(report)
+}
+
+/// The steps of a few files: those that travel do so at once, and are put in place one by one.
+fn several<H, F, N>(near: &N, far: &F, few: &[(&String, Step)], here: &Copy<H>, there: &Copy<H>) -> Vec<Tried<Did>>
+where
+    F: Far<H>,
+    N: Near<H, Parcel = F::Parcel>,
+{
+    let both = |p: &String| (here.get(p), there.get(p));
+    match few {
+        [(_, Step::Push), _, ..] => far.send_all(&few.iter().filter_map(|(p, _)| Some((p.as_str(), here.get(*p)?, there.get(*p)))).collect::<Vec<_>>()),
+        [(_, Step::Pull), _, ..] => {
+            let can: Vec<Tried<()>> = few.iter().map(|(p, _)| near.can_have(p)).collect();
+            let asked: Vec<(&str, &H)> = few.iter().zip(&can).filter(|(_, c)| c.is_ok()).filter_map(|((p, _), _)| Some((p.as_str(), there.get(*p)?))).collect();
+            let mut got = far.fetch_all(&asked).into_iter();
+            few.iter()
+                .zip(can)
+                .map(|((p, _), can)| {
+                    can?;
+                    match got.next().unwrap_or_else(|| Err(Fault::File("it did not come".into())))? {
+                        Some(parcel) => near.place(p, parcel, here.get(*p)),
+                        None => Ok(Did::Changed),
+                    }
+                })
+                .collect()
+        }
+        _ => few.iter().map(|(p, s)| one(near, far, p, *s, both(p).0, both(p).1)).collect(),
+    }
 }
 
 /// One file's step.
@@ -244,7 +304,7 @@ mod tests {
         type Parcel = u64;
         fn list(&self) -> Outcome<Listing<u64>> {
             let files = self.files.borrow().iter().filter(|(p, _)| !within(&self.left, p)).map(|(p, v)| (p.clone(), *v)).collect();
-            Ok(Listing { vault: self.vault.into(), files, left: self.left.clone() })
+            Ok(Listing { vault: self.vault.into(), files, left: self.left.clone(), runs: vec![] })
         }
         fn fetch(&self, path: &str, v: &u64) -> Tried<Option<u64>> {
             self.call(|| self.files.borrow().get(path).copied().filter(|x| x == v))
@@ -258,6 +318,9 @@ mod tests {
                 f.insert(path.into(), *v);
                 Did::Done
             })
+        }
+        fn mark(&self, _: &str, _: &u64) -> Tried<Did> {
+            Ok(Did::Done)
         }
         fn delete(&self, path: &str, was: &u64) -> Tried<Did> {
             self.call(|| {
@@ -291,6 +354,10 @@ mod tests {
             let known = self.met.replace(Some(vault.into()));
             Ok(known.is_none_or(|k| k == vault))
         }
+        fn programs(&self, _: &Copy<u64>) -> Vec<String> {
+            vec![]
+        }
+        fn mark(&self, _: &str) {}
         fn can_have(&self, path: &str) -> Tried<()> {
             if path.contains('?') { Err(Fault::File("not a name here".into())) } else { Ok(()) }
         }

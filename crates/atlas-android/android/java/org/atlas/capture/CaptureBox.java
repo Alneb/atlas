@@ -132,7 +132,16 @@ final class CaptureBox extends android.content.ContextWrapper {
         Server.init(this);
         vault = vaults.current();
         FrameLayout root = new FrameLayout(this);
-        // a tap on the dimmed screen does nothing: on a tall e-ink screen most of it is "outside". Back or the card's ✕ leave (draft kept).
+        // a tap on the dimmed screen closes the box, the draft kept. Not one that was not meant: a finger still leaving
+        // the volume keys, a slip just past the card's edge, a drag (no click then)
+        final long shownAt = android.os.SystemClock.uptimeMillis();
+        final float[] tap = new float[2];
+        root.setOnTouchListener((v, e) -> { if (e.getAction() == android.view.MotionEvent.ACTION_DOWN) { tap[0] = e.getX(); tap[1] = e.getY(); } return false; });
+        root.setOnClickListener(v -> {
+            View card = root.getChildAt(0);
+            boolean near = card != null && tap[1] > card.getTop() - look.dp(20) && tap[1] < card.getBottom() + look.dp(20);
+            if (!saving && !near && android.os.SystemClock.uptimeMillis() - shownAt > 500) frame.close();
+        });
         if (Build.VERSION.SDK_INT >= 30) { // the frame's window is drawn edge to edge
             final boolean[] keyboard = {false};
             root.setOnApplyWindowInsetsListener((v, in) -> {

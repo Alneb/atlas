@@ -5,7 +5,8 @@
 use serde::{de::DeserializeOwned, Serialize};
 use std::collections::HashMap;
 use std::path::PathBuf;
-use std::sync::Mutex;
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
 /// Who writes: a device's core (its stable id), or the server's own core.
@@ -46,10 +47,19 @@ struct Entry<H> {
 
 /// The table, per vault. `H` is the content hash (`vault_write::ContentHash`).
 pub struct Leases<H> {
-    table: Mutex<HashMap<String, Entry<H>>>,
+    table: Arc<Mutex<HashMap<String, Entry<H>>>>,
     /// where the recent versions are kept across a restart ([`Leases::kept_in`]); `None`: in memory only
-    keep: Option<PathBuf>,
+    keep: Option<Arc<Keeping>>,
 }
+
+/// The kept file, written whole each time: at once after a write alone, once a second during many (a first sync).
+struct Keeping {
+    file: PathBuf,
+    last: Mutex<Option<Instant>>,
+    waiting: AtomicBool,
+}
+
+const KEEP_EVERY: Duration = Duration::from_secs(1);
 
 /// How long a reported version is kept on disk: a restart within it would otherwise re-read the server's disk, which
 /// may not have that version yet, and grant another device a write on top of the old one (a fork, merged against the
@@ -78,11 +88,11 @@ impl<H: PartialEq> Entry<H> {
 
 impl<H> Default for Leases<H> {
     fn default() -> Self {
-        Self { table: Mutex::new(HashMap::new()), keep: None }
+        Self { table: Arc::default(), keep: None }
     }
 }
 
-impl<H: Clone + Eq + Serialize + DeserializeOwned> Leases<H> {
+impl<H: Clone + Eq + Serialize + DeserializeOwned + Send + 'static> Leases<H> {
     /// The table of a server's vault, its recent versions kept in `file` (`.atlas/cache/leases.json`): they come back
     /// after a restart as just reported, so they are trusted over the disk for [`SETTLE`] again. Holders are not kept
     /// (a lease runs out in seconds; its device asks again).
@@ -90,12 +100,30 @@ impl<H: Clone + Eq + Serialize + DeserializeOwned> Leases<H> {
         let now = Instant::now();
         let kept: Vec<Kept<H>> = std::fs::read(&file).ok().and_then(|b| serde_json::from_slice(&b).ok()).unwrap_or_default();
         let table = kept.into_iter().map(|k| (k.path, Entry { version: k.version, past: k.past, reported: Some(now), holder: None })).collect();
-        Self { table: Mutex::new(table), keep: Some(file) }
+        Self { table: Arc::new(Mutex::new(table)), keep: Some(Arc::new(Keeping { file, last: Mutex::default(), waiting: AtomicBool::new(false) })) }
     }
 
     /// The recent versions to `keep` (best effort: a lost file only narrows what a restart remembers).
     fn save(&self, table: &HashMap<String, Entry<H>>) {
-        let Some(file) = &self.keep else { return };
+        let Some(keep) = &self.keep else { return };
+        if keep.last.lock().unwrap_or_else(|e| e.into_inner()).is_none_or(|at| at.elapsed() >= KEEP_EVERY) {
+            return keep.write(table);
+        }
+        if !keep.waiting.swap(true, Ordering::SeqCst) {
+            let (table, keep) = (self.table.clone(), keep.clone());
+            std::thread::spawn(move || {
+                std::thread::sleep(KEEP_EVERY);
+                keep.waiting.store(false, Ordering::SeqCst);
+                keep.write(&table.lock().unwrap_or_else(|e| e.into_inner()));
+            });
+        }
+    }
+}
+
+impl Keeping {
+    /// Called with the table locked: two writes never pass each other.
+    fn write<H: Clone + Serialize>(&self, table: &HashMap<String, Entry<H>>) {
+        let file = &self.file;
         let recent: Vec<Kept<H>> = table
             .iter()
             .filter(|(_, e)| e.reported.is_some_and(|at| at.elapsed() < KEEP_FOR))
@@ -105,8 +133,11 @@ impl<H: Clone + Eq + Serialize + DeserializeOwned> Leases<H> {
         if let Err(e) = saved {
             eprintln!("atlas: leases: not kept in {}: {e}", file.display());
         }
+        *self.last.lock().unwrap_or_else(|e| e.into_inner()) = Some(Instant::now());
     }
+}
 
+impl<H: Clone + Eq + Serialize + DeserializeOwned + Send + 'static> Leases<H> {
     /// May `holder`, whose copy of `path` is `have`, write it for up to `hold`? A path never seen takes the server's own
     /// copy (`disk_now`) as its last version. Asking again while holding renews.
     ///

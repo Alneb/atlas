@@ -73,6 +73,9 @@ async fn two_devices_and_a_server_have_the_same_files() {
     a.write("media/film.mkv", &film);
     a.write("media/even.bin", &film[..PIECE]);
     a.write("empty.md", b"");
+    // the same content under several names, on their way at the same moment
+    let twins: Vec<String> = (0..20).map(|i| format!("twins/{i}.bin")).collect();
+    twins.iter().for_each(|t| a.write(t, &film[..PIECE + 7]));
     a.write("log.md", b"one\n");
     a.write("code/.env", b"TOKEN=1\n");
     a.write(".atlas/plugins/demo/bin/demo", b"#!/bin/sh\n");
@@ -90,6 +93,9 @@ async fn two_devices_and_a_server_have_the_same_files() {
     for (rel, bytes) in [("media/film.mkv", &film[..]), ("media/even.bin", &film[..PIECE]), ("empty.md", b""), ("log.md", b"one\n")] {
         assert!(read(server.path(), rel).as_deref() == Some(bytes), "{rel} on the server");
         assert!(read(&b.vault, rel).as_deref() == Some(bytes), "{rel} on the phone");
+    }
+    for t in &twins {
+        assert!([server.path(), &b.vault].iter().all(|v| read(v, t).as_deref() == Some(&film[..PIECE + 7])), "{t}");
     }
     assert!(read(server.path(), "code/.env").is_none() && read(&b.vault, "code/.env").is_none());
 
@@ -115,23 +121,33 @@ async fn two_devices_and_a_server_have_the_same_files() {
     assert_eq!(left.len(), 1);
     assert_eq!(read(&b.vault, &left[0].path).as_deref(), Some(&b"one, on the phone\n"[..]));
 
-    // the catch-up beside the rounds: what another program deleted here is not brought back (the round deletes it on
-    // the server), and the version set aside is this device's alone — changing it asks the server nothing
+    // the catch-up beside the rounds brings and undoes nothing: what another program deleted or put back here is the
+    // round's to carry; and the version set aside is this device's alone — changing it asks the server nothing
     let put = http.put(format!("{base}/api/file")).header("x-atlas", "1").header("cookie", &session).json(&serde_json::json!({ "path": "gone.md", "text": "a while\n" }));
     assert!(put.send().await.unwrap().status().is_success());
     let link = Remote { mirror: format!("{base}/"), holder: "phone".into(), store: atlas_core::secrets::Store::in_dir(secrets.path(), phone.path()), bytes: Bytes::Rounds };
     let guard = Arc::new(LeaseGuard::new(phone.path(), link));
     let catch_up = |g: Arc<LeaseGuard<Remote>>| tokio::task::spawn_blocking(move || g.catch_up());
-    catch_up(guard.clone()).await.unwrap();
+    b.sync().await;
     assert!(read(&b.vault, "gone.md").is_some(), "a new file of the server's comes");
-    // a program brought between two rounds is still one
+    b.write("back.md", b"first\n");
+    b.sync().await;
+    b.write("back.md", b"second\n");
+    b.sync().await;
+    b.write("back.md", b"first\n"); // as `git checkout` does
+    catch_up(guard.clone()).await.unwrap();
+    b.sync().await;
+    assert_eq!(read(server.path(), "back.md").as_deref(), Some(&b"first\n"[..]));
+    // a file that becomes a program later is one everywhere
     #[cfg(unix)]
     {
         use std::os::unix::fs::PermissionsExt;
         a.write("tools/run.sh", b"#!/bin/sh\n");
+        a.sync().await;
+        b.sync().await;
         std::fs::set_permissions(a.vault.join("tools/run.sh"), PermissionsExt::from_mode(0o755)).unwrap();
         a.sync().await;
-        catch_up(guard.clone()).await.unwrap();
+        b.sync().await;
         assert_ne!(std::fs::metadata(b.vault.join("tools/run.sh")).unwrap().permissions().mode() & 0o111, 0);
     }
     b.sync().await;
@@ -168,7 +184,7 @@ async fn two_devices_and_a_server_have_the_same_files() {
     assert_eq!(bad.status(), 400);
     let said: serde_json::Value = serde_json::from_str(&bad.text().await.unwrap()).unwrap();
     assert!(said["error"].as_str().unwrap().contains("target"), "{said}");
-    let found = http.get(format!("{base}/api/resolve?target=kept%7Cthe%20note%23x&from=log.md")).header("x-atlas", "1").header("cookie", &session).send().await.unwrap();
-    assert_eq!(found.text().await.unwrap(), r#"{"path":"sub/kept.md"}"#);
+    let found = http.get(format!("{base}/api/resolve?target=log%7Cthe%20note%23x&from=x.md")).header("x-atlas", "1").header("cookie", &session).send().await.unwrap();
+    assert_eq!(found.text().await.unwrap(), r#"{"path":"log.md"}"#);
     drop(srv);
 }

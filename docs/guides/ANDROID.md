@@ -497,6 +497,7 @@ The WebView's failures, each logged by its name under one tag (`adb logcat -s At
 
 **The box is held by a frame** (`CaptureBox`, a `ContextWrapper` over the frame's context, so its views and dialogs are the frame's):
 - `CaptureActivity` — a translucent screen of its own. Android pauses the activity under any activity, so a video under it stops.
+- **A tap outside the card closes the box**, the draft kept (not in its first half second, nor within 20 dp of the card).
 - `CaptureOverlay` — a window of the accessibility service (`TYPE_ACCESSIBILITY_OVERLAY`), used whenever the service opens the box (button, gesture, volume keys, the tile when the service is on): the app under keeps running — a video plays on under the dimmed screen. It needs no permission beyond the service the user already turned on. Its own dialogs (a picture shown large, the drawing canvas) are windows of the same type (`CaptureBox.above`), else they would open under the app.
 - **What only an activity can do moves the box into one** (`CaptureBox.activity(Then)`): the camera, "All files access", signing in to a server. The draft is kept and the box reopens as `CaptureActivity` with the same intent (the screen taken, the page's link) and does the step there. Choices made in the floating box (a chip turned on) are not carried over.
 - **The floating box goes away when another app comes up** (home, a switch): the service's `TYPE_WINDOW_STATE_CHANGED` events, looked at only while the box floats, ignoring the app under it, Atlas itself, the system UI and the keyboard. The draft is kept.
