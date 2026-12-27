@@ -14,7 +14,7 @@
 {#if n}
   <section class="settings-panel sync-conflicts" data-testid="sync-conflicts-line">
     <h3>Sync conflicts</h3>
-    <p class="desc">Two devices changed the same lines of a note while apart, and Syncthing kept the other device's version beside it.</p>
+    <p class="desc">Two devices changed the same lines of a note while apart, and the sync kept the other device's version beside it.</p>
     <button class="btn" onclick={openSyncConflicts}><Icon name="refresh" size={13} /> {n} {n === 1 ? "copy" : "copies"} to settle →</button>
   </section>
 {/if}

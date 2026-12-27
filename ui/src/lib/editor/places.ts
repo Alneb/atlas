@@ -5,7 +5,9 @@ import { load, save } from "../prefs";
 
 const KEY = "atlas.places.v1";
 const MAX = 400;
-/** Offsets into the file: the caret, the first line on screen. */
+/** `top` of a place whose caret was not on screen yet when it was left: it opens with the caret in the middle. */
+export const AT_CARET = -1;
+/** Offsets into the file: the caret, the first line on screen (or `AT_CARET`). */
 export interface Place { head: number; top: number }
 
 type Places = Record<string, Place>;
@@ -30,4 +32,11 @@ export function keepPlace(path: string, p: Place): void {
 /** The start of the line block at the scroller's top edge (reads the layout: call it in a measure phase). */
 export function topIn(view: EditorView): number {
   return view.lineBlockAtHeight(view.scrollDOM.scrollTop - view.documentPadding.top).from;
+}
+
+/** Whether the caret's line is on screen (reads the layout: call it in a measure phase). */
+export function caretShown(view: EditorView): boolean {
+  const { top, bottom } = view.lineBlockAt(view.state.selection.main.head);
+  const from = view.scrollDOM.scrollTop - view.documentPadding.top;
+  return bottom > from && top < from + view.scrollDOM.clientHeight;
 }

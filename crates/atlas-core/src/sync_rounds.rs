@@ -10,10 +10,10 @@ use crate::vault_write::cache;
 use std::path::Path;
 use std::time::Duration;
 
-/// Between two rounds of a vault a page shows: each lists both copies whole.
-const EVERY: Duration = Duration::from_secs(5 * 60);
+/// Between two rounds of a vault a page shows: with nothing changed, a look at each file's times and one short answer.
+const EVERY: Duration = Duration::from_secs(60);
 /// The same for a vault no page shows.
-const EVERY_UNSHOWN: Duration = Duration::from_secs(30 * 60);
+const EVERY_UNSHOWN: Duration = Duration::from_secs(15 * 60);
 
 pub fn due(since: Duration, shown: bool) -> bool {
     since >= if shown { EVERY } else { EVERY_UNSHOWN }
@@ -53,6 +53,6 @@ mod tests {
     #[test]
     fn a_vault_no_page_shows_is_synced_less_often() {
         assert!(due(EVERY, true) && !due(EVERY, false) && due(EVERY_UNSHOWN, false));
-        assert!(!due(Duration::from_secs(60), true));
+        assert!(!due(Duration::from_secs(30), true));
     }
 }

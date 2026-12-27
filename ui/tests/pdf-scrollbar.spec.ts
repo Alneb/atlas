@@ -41,6 +41,8 @@ test("a PDF's scrollbar drags where it is dropped, and a deep page stays put", a
   // the press was the scrollbar's alone: no pan pulling the pages the other way
   expect(await viewer.evaluate((el) => el.classList.contains("panning"))).toBe(false);
   await page.mouse.up();
+  // the browser scrolls on a thread of its own: on a slow machine the last step of the drag is still to arrive
+  await expect.poll(async () => { const a = await top(); await page.waitForTimeout(200); return Math.abs((await top()) - a); }).toBe(0);
   const dropped = await top();
   expect(dropped).toBeGreaterThan(deep + 100);
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 10 });

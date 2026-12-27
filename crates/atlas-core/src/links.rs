@@ -776,6 +776,12 @@ fn link_stem(target: &str) -> String {
     t.strip_suffix(".md").unwrap_or(t).to_lowercase()
 }
 
+/// The file a link means (`GET /api/resolve`): `target` as written between the brackets, in the note `from`.
+pub fn resolve(root: &Path, cfg: &Config, q: &crate::api::ResolveQuery) -> Option<String> {
+    let target = if q.markdown { q.target.as_str() } else { q.target.split('|').next().unwrap_or("").trim_end_matches('\\') };
+    snapshot(root, cfg).resolve_target(target, !q.markdown, &q.from)
+}
+
 /// Notes that link to (or embed) `path`, sorted by source then line.
 pub fn backlinks(root: &Path, cfg: &Config, path: &str) -> Backlinks {
     let index = scan(root, cfg);

@@ -5,13 +5,17 @@ It carries every file of the vault, whatever program changed it, of any size. Of
 and per device.
 
 ## What it does
-- **When**: a round starts when the vault opens, then every 5 minutes while a window shows it, every 30 when none does.
+- **When**: a round starts when the vault opens, then every minute while a window shows it, every 15 when none does.
   **Sync now** in Settings → Vaults starts one at once. What you save in Atlas reaches the server at once, as before.
 - **Two devices changed one file**: the lines are merged when they differ in different places. Otherwise both versions
   stay, the second as `name.sync-conflict-…`, listed under Sync conflicts.
-- **Deletions** go to `.atlas/trash/` on every copy. When a round would delete a quarter of the files or more (and at least 20), it does
-  the rest and waits for your answer about those.
+- **Deletions** go to `.atlas/trash/` on every copy. When a round would delete much (a quarter of the files, 250 of
+  them, or all a copy has), it does the rest and waits for your answer about those.
 - **Cut off** (no network, a restart): it goes on where it stopped.
+- **A folder that is missing** (a disk not mounted, a vault made anew on the server, one Atlas may not read) is not taken
+  for deleted: nothing is removed anywhere because of it.
+- **A name a device cannot have** (`Why?.md` on a phone's shared storage or Windows) stays on the server and is listed;
+  the other files go on.
 - **Programs** (a plugin's helper) stay runnable on every copy.
 - **Never sent**: passwords and private keys (`.env`, key files), `.git` folders, `.atlas/cache`, `.atlas/trash`, and
   the versions set aside; nor symbolic links and empty folders. A repository inside a vault travels by its own push and pull.
@@ -30,6 +34,6 @@ Two programs moving one file make conflict copies, so Atlas refuses to start whi
 
 ## Where it lives
 `sync_rounds.rs` (when), `sync_round.rs` (one round), `sync_plan.rs` (what to do with each file: a pure function),
-`sync_disk.rs` (the folder), `sync_net.rs` (the network, `/api/lease/{list,piece,part,put,drop}`). Its notes are in
+`sync_disk.rs` (the folder), `sync_net.rs` (the network, `/api/sync/v1/…`), `sync_listing.rs` (only what changed is sent). Its notes are in
 `.atlas/cache/sync/`: deleted, the next round compares everything again and loses nothing, but a deletion not yet
 carried comes back. End to end: `crates/atlas-core/tests/own_sync.rs`.

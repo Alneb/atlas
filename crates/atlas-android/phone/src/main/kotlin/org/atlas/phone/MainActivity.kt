@@ -82,12 +82,20 @@ private enum class Kind { TODAY, NOTES, SEARCH, CALENDAR, FOLDER, PROJECT, NOTE,
 private data class Tab(val kind: Kind, val name: String, val icon: ImageVector)
 private val TABS = listOf(Tab(Kind.TODAY, "Today", Icons.Today), Tab(Kind.NOTES, "Notes", Icons.Notes), Tab(Kind.SEARCH, "Search", Icons.Search), Tab(Kind.CALENDAR, "Calendar", Icons.Calendar))
 
+/** A note another app asks for (docs/guides/CONNECT.md): the vault by its name here, its folder or its address. */
+class Asked(val vault: String?, val path: String)
+
 class MainActivity : ComponentActivity() {
+    private var asked by mutableStateOf<Asked?>(null)
+    private fun ask(i: Intent) { i.getStringExtra("org.atlas.open")?.let { asked = Asked(i.getStringExtra("org.atlas.vault"), it) } }
+    override fun onNewIntent(intent: Intent) { super.onNewIntent(intent); ask(intent) }
+
     override fun onCreate(state: Bundle?) {
         super.onCreate(state)
         enableEdgeToEdge()
         val door = Door(this)
-        setContent { AtlasTheme { Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) { App(door, this) } } }
+        if (state == null) ask(intent)
+        setContent { AtlasTheme { Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) { App(door, this, asked) { asked = null } } } }
     }
 }
 
@@ -102,12 +110,20 @@ private fun <T> loaded(kept: Kept, again: Any?, read: (Vault) -> T): Loaded<T> {
 }
 
 @Composable
-private fun App(door: Door, from: ComponentActivity) {
+private fun App(door: Door, from: ComponentActivity, asked: Asked?, taken: () -> Unit) {
     var vault by remember { mutableStateOf(door.current) }
     val chosen = vault
     fun use(v: String) { door.use(v); vault = v }
+    // the vault it names first; one this phone does not have is said, never the same path in another vault
+    val of = asked?.vault?.let { want -> door.all().firstOrNull { want == it.path || want == it.name || want == door.ownName(it.path) }?.path }
+    LaunchedEffect(asked) {
+        if (asked?.vault == null) return@LaunchedEffect
+        if (of == null) { Toast.makeText(from, "This phone has no vault called ${asked.vault}", Toast.LENGTH_LONG).show(); taken() }
+        else if (of != vault) use(of)
+    }
+    val here = asked?.takeIf { it.vault == null || of == chosen }?.path
     if (chosen == null) Box(Modifier.windowInsetsPadding(WindowInsets.safeDrawing)) { Vaults(door, from, null, null, ::use) }
-    else key(chosen) { Open(door, from, chosen, ::use) }
+    else key(chosen) { Open(door, from, chosen, ::use, here, taken) }
 }
 
 @Composable
@@ -124,7 +140,7 @@ private fun Vaults(door: Door, from: ComponentActivity, current: String?, back: 
 }
 
 @Composable
-private fun Open(door: Door, from: ComponentActivity, vault: String, use: (String) -> Unit) {
+private fun Open(door: Door, from: ComponentActivity, vault: String, use: (String) -> Unit, asked: String?, taken: () -> Unit) {
     val context = LocalContext.current
     val kept = remember { Kept(File(context.cacheDir, "answers/" + vault.hashCode().toUInt().toString(16)), DoorWire(door, vault)) }
     val live = remember { Vault(kept) }
@@ -156,6 +172,7 @@ private fun Open(door: Door, from: ComponentActivity, vault: String, use: (Strin
         door.reads(path) -> door.read(from, path)
         else -> edit(path)
     }
+    LaunchedEffect(asked) { if (asked != null) { taken(); open(asked) } }
     fun follow(to: String, wiki: Boolean) {
         if (!wiki) { runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(to))) }.onFailure { say("No app here opens $to") }; return }
         val path = resolve(to, files)

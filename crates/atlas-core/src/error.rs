@@ -30,4 +30,9 @@ impl From<std::io::Error> for Error {
     }
 }
 
+/// Whether `e` is a disk with no room left (or a quota reached).
+pub fn disk_full(e: &Error) -> bool {
+    matches!(e, Error::Io(e) if matches!(e.kind(), std::io::ErrorKind::StorageFull | std::io::ErrorKind::QuotaExceeded))
+}
+
 pub type Result<T, E = Error> = std::result::Result<T, E>;

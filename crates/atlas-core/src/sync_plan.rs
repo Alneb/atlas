@@ -44,8 +44,17 @@ pub fn step<H: PartialEq>(synced: Option<&H>, here: Option<&H>, there: Option<&H
     })
 }
 
-/// Fewer deletions than this are ordinary work, whatever the size of the vault.
+/// Fewer deletions than this are ordinary work, unless they are all a copy has.
 const FEW: usize = 20;
+/// This many are asked about whatever the size of the vault: a disk mounted inside it that is not there today.
+const MANY: usize = 250;
+/// A copy with this many files that would lose every one of them.
+const ALL: usize = 5;
+
+/// Whether `rel` is one of `places` or inside one: files and folders a copy has but could not read.
+pub fn within<'a>(places: impl IntoIterator<Item = &'a String>, rel: &str) -> bool {
+    places.into_iter().any(|p| p.is_empty() || rel == p || rel.strip_prefix(p.as_str()).is_some_and(|r| r.starts_with('/')))
+}
 
 #[derive(Debug, Default, PartialEq, Eq)]
 pub struct Plan {
@@ -70,7 +79,7 @@ pub fn plan<H: PartialEq>(synced: &Copy<H>, here: &Copy<H>, there: &Copy<H>, tra
         paths.into_iter().filter(|p| travels(p)).filter_map(|p| step(synced.get(p), here.get(p), there.get(p)).map(|s| (p.clone(), s))).collect();
     let count = |what: Step| steps.iter().filter(|(_, s)| *s == what).count();
     let (gone_here, gone_there) = (count(Step::DeleteHere), count(Step::DeleteThere));
-    let many = |n: usize, of: usize| n >= FEW && n * 4 >= of;
+    let many = |n: usize, of: usize| (n >= FEW && n * 4 >= of) || n >= MANY || (n >= ALL && n == of);
     let wary = (many(gone_here, here.len()) || many(gone_there, there.len())).then_some((gone_here, gone_there));
     Plan { steps, wary }
 }
@@ -148,6 +157,12 @@ mod tests {
         assert_eq!(plan(&copy(&[("a", 1), ("b", 1)]), &Copy::new(), &copy(&[("a", 1), ("b", 1)]), |_| true).wary, None);
         let most: Copy<u32> = all.iter().skip(21).map(|(p, v)| (p.clone(), *v)).collect();
         assert_eq!(plan(&all, &most, &all, |_| true).wary, None);
+        // every file of a small copy, and a big folder of a large one, are not
+        let five: Copy<u32> = all.iter().take(5).map(|(p, v)| (p.clone(), *v)).collect();
+        assert_eq!(plan(&five, &five, &Copy::new(), |_| true).wary, Some((5, 0)));
+        let large: Copy<u32> = (0..5000).map(|i| (format!("{}/n{i}.md", if i < 300 { "disk" } else { "notes" }), 1)).collect();
+        let without: Copy<u32> = large.iter().filter(|(p, _)| !p.starts_with("disk/")).map(|(p, v)| (p.clone(), *v)).collect();
+        assert_eq!(plan(&large, &without, &large, |_| true).wary, Some((0, 300)));
     }
 
     #[test]

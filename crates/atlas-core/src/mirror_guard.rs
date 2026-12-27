@@ -19,14 +19,16 @@ pub const HOLD: Duration = Duration::from_secs(30);
 pub struct Unreachable {
     pub why: String,
     pub signin: bool,
+    /// The server's answer when it gave one (404, 500): it is there, and it was this request it refused.
+    pub status: Option<u16>,
 }
 
 impl Unreachable {
     pub fn new(why: impl Into<String>) -> Self {
-        Self { why: why.into(), signin: false }
+        Self { why: why.into(), signin: false, status: None }
     }
     fn signin(why: impl Into<String>) -> Self {
-        Self { why: why.into(), signin: true }
+        Self { why: why.into(), signin: true, status: None }
     }
 }
 
@@ -95,6 +97,9 @@ pub struct Recent {
     pub version: Option<ContentHash>,
     #[serde(default)]
     pub past: Vec<Option<ContentHash>>,
+    /// The server's file is a program (its "may run" mark): the bytes alone would arrive as a plain file.
+    #[serde(default)]
+    pub runs: bool,
 }
 
 /// A lease held by this core's writes of one path.
@@ -384,6 +389,10 @@ impl<L: LeaseLink> LeaseGuard<L> {
             let older = here.is_none() || here == base || r.past.contains(&here);
             if older && self.pull(&r.path, &r.version) {
                 brought += 1;
+                let abs = self.root.join(&r.path);
+                if r.runs && !crate::vault_write::incoming::runs(&abs) {
+                    crate::vault_write::incoming::make_run(&abs);
+                }
             }
         }
         if self.link.carries() {
@@ -668,7 +677,12 @@ impl Remote {
     /// One blocking call. Run on its own thread: the guard is called from inside the core's async runtime, where a
     /// blocking client may not start its own.
     pub(crate) fn post<B: serde::Serialize + Send + 'static>(&self, what: &str, body: B) -> std::result::Result<String, Unreachable> {
-        let url = reqwest::Url::parse(&format!("{}api/lease/{what}", self.mirror)).map_err(|e| Unreachable::new(e.to_string()))?;
+        self.post_for(&format!("lease/{what}"), body, Duration::from_secs(8))
+    }
+
+    /// `POST <mirror>api/<what>`, with a patience of its own: a save waits for its answer, a file on a slow line may take a while.
+    pub(crate) fn post_for<B: serde::Serialize + Send + 'static>(&self, what: &str, body: B, patience: Duration) -> std::result::Result<String, Unreachable> {
+        let url = reqwest::Url::parse(&format!("{}api/{what}", self.mirror)).map_err(|e| Unreachable::new(e.to_string()))?;
         let (store, origin) = (self.store.clone(), url.origin().ascii_serialization());
         std::thread::spawn(move || {
             // behind a gate whose key this device keeps: Atlas's device token got with it first (remote_bridge)
@@ -687,7 +701,6 @@ impl Remote {
                     reqwest::blocking::Client::builder().use_preconfigured_tls(crate::tls_chain::config())
                         .redirect(reqwest::redirect::Policy::none())
                         .connect_timeout(Duration::from_secs(3))
-                        .timeout(Duration::from_secs(8))
                         // a kept connection let go before the proxy in front of the server closes it on its side
                         // (reused after that, it fails as "error sending request"); probed while it is kept
                         .pool_idle_timeout(Duration::from_secs(20))
@@ -698,7 +711,7 @@ impl Remote {
                 .as_ref()
                 .map_err(|e| Unreachable::new(e.clone()))?;
             let send = || {
-                let mut req = client.post(url.clone()).header("x-atlas", "1").json(&body);
+                let mut req = client.post(url.clone()).timeout(patience).header("x-atlas", "1").json(&body);
                 for (k, v) in &kept {
                     req = req.header(k, v);
                 }
@@ -722,7 +735,9 @@ impl Remote {
                 return Err(Unreachable::signin(format!("lease: {status}")));
             }
             if !status.is_success() {
-                return Err(Unreachable::new(format!("lease: {status}")));
+                // Atlas says why in words; what stands in front of it answers a page
+                let said = res.text().ok().and_then(|t| serde_json::from_str::<serde_json::Value>(&t).ok()).and_then(|v| v["error"].as_str().map(str::to_string));
+                return Err(Unreachable { status: Some(status.as_u16()), ..Unreachable::new(said.unwrap_or_else(|| format!("the server answered {status}"))) });
             }
             res.text().map_err(|e| Unreachable::new(e.to_string()))
         })

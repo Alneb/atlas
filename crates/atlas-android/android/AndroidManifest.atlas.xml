@@ -33,6 +33,11 @@
         <action android:name="android.intent.action.MAIN" />
         <category android:name="android.intent.category.LAUNCHER" />
       </intent-filter>
+      <!-- another app opens a note here (docs/guides/CONNECT.md) -->
+      <intent-filter>
+        <action android:name="org.atlas.action.OPEN" />
+        <category android:name="android.intent.category.DEFAULT" />
+      </intent-filter>
     </activity>
     <!-- the box: a translucent, dimmed window over whatever was on screen; out of the recent apps, its own task -->
     <activity android:name="org.atlas.capture.CaptureActivity" android:enableOnBackInvokedCallback="true" android:exported="true" android:theme="@style/Capture" android:excludeFromRecents="true" android:taskAffinity="" android:launchMode="singleTask" android:windowSoftInputMode="stateAlwaysVisible|adjustResize">

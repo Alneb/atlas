@@ -20,6 +20,11 @@ struct Device {
 
 impl Device {
     async fn sync(&self) -> Report {
+        let r = self.round().await;
+        assert!(r.failed.is_empty(), "{r:?}");
+        r
+    }
+    async fn round(&self) -> Report {
         let (vault, link) = (self.vault.clone(), self.link.clone());
         tokio::task::spawn_blocking(move || {
             let near = Here { folder: Folder::of(&vault), device: link.holder.clone() };
@@ -27,7 +32,6 @@ impl Device {
             let far = Server { link: &link, root: &vault };
             let r = round(&near, &far, &mut synced, Said::Nothing, |p| near.folder.may_touch(p)).unwrap();
             near.folder.tidy(&synced).unwrap();
-            assert!(r.failed.is_empty(), "{r:?}");
             r
         })
         .await
@@ -120,6 +124,16 @@ async fn two_devices_and_a_server_have_the_same_files() {
     let catch_up = |g: Arc<LeaseGuard<Remote>>| tokio::task::spawn_blocking(move || g.catch_up());
     catch_up(guard.clone()).await.unwrap();
     assert!(read(&b.vault, "gone.md").is_some(), "a new file of the server's comes");
+    // a program brought between two rounds is still one
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        a.write("tools/run.sh", b"#!/bin/sh\n");
+        std::fs::set_permissions(a.vault.join("tools/run.sh"), PermissionsExt::from_mode(0o755)).unwrap();
+        a.sync().await;
+        catch_up(guard.clone()).await.unwrap();
+        assert_ne!(std::fs::metadata(b.vault.join("tools/run.sh")).unwrap().permissions().mode() & 0o111, 0);
+    }
     b.sync().await;
     std::fs::remove_file(phone.path().join("gone.md")).unwrap();
     catch_up(guard.clone()).await.unwrap();
@@ -135,5 +149,26 @@ async fn two_devices_and_a_server_have_the_same_files() {
     let was = ContentHash::of(b"one, on the phone\n");
     tokio::task::spawn_blocking(move || g.before(&aside, &WriteKind::Write, Some(was))).await.unwrap().unwrap();
     assert!(read(&b.vault, &left[0].path).is_some());
+
+    // a folder the server cannot read is not deleted here, and a version sent twice (its answer lost) is one change
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        a.write("sub/kept.md", b"kept\n");
+        a.sync().await;
+        let mode = |m| std::fs::set_permissions(server.path().join("sub"), PermissionsExt::from_mode(m)).unwrap();
+        mode(0o000);
+        tokio::time::sleep(std::time::Duration::from_secs(6)).await; // the server's last listing is good for 5 s
+        let r = a.sync().await;
+        mode(0o755);
+        assert_eq!((r.deleted, read(&a.vault, "sub/kept.md").as_deref()), (0, Some(&b"kept\n"[..])));
+    }
+    // the server says why in words, whoever words it
+    let bad = http.get(format!("{base}/api/resolve")).header("x-atlas", "1").header("cookie", &session).send().await.unwrap();
+    assert_eq!(bad.status(), 400);
+    let said: serde_json::Value = serde_json::from_str(&bad.text().await.unwrap()).unwrap();
+    assert!(said["error"].as_str().unwrap().contains("target"), "{said}");
+    let found = http.get(format!("{base}/api/resolve?target=kept%7Cthe%20note%23x&from=log.md")).header("x-atlas", "1").header("cookie", &session).send().await.unwrap();
+    assert_eq!(found.text().await.unwrap(), r#"{"path":"sub/kept.md"}"#);
     drop(srv);
 }

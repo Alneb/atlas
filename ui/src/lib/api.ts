@@ -83,6 +83,14 @@ async function signInAgainIfGated(to: string): Promise<void> {
   location.reload();
 }
 
+/** A refused request sent by hand (raw bytes): what the core said (`{ error }`), as `request` says it. */
+async function refused(res: Response, what: string): Promise<ApiError> {
+  const text = await res.text();
+  let said = text;
+  try { said = String((JSON.parse(text) as { error?: unknown }).error ?? text); } catch { /* not the core's own answer */ }
+  return new ApiError(res.status, `${what}: ${res.status} ${said || res.statusText}`);
+}
+
 // Every call goes to this vault's own core (apiBase): a mirrored vault's writes are local, and the core asks the server
 // for a lease first (core mirror_guard.rs; docs/design/DESIGN-mirror-v2.md). `base: ""` is the desktop's own core
 // whatever vault the page shows (ownCore).
@@ -292,7 +300,7 @@ export const api = {
   },
   attach: async (note: RelPath, name: string, data: Blob) => {
     const res = await fetch(url("/api/attach", { note, name }), { method: "POST", headers: { "x-atlas": "1" }, body: data });
-    if (!res.ok) throw new ApiError(res.status, `POST /api/attach: ${res.status} ${await res.text()}`);
+    if (!res.ok) throw await refused(res, "POST /api/attach");
     return (await res.json()) as { path: string; embed: string };
   },
   // the references library is the catalog-papers plugin's (its helper, plugins/beta/catalog-papers/engine;
@@ -301,7 +309,7 @@ export const api = {
     // the PDF into the plugin's cache, then filed by the helper (which removes the upload)
     const path = `.atlas/cache/plugins/${(await referencesPlugin()) ?? "references"}/import-${Date.now()}-${name.replace(/[^\w.-]+/g, "_")}`;
     const res = await fetch(url("/api/fs/upload", { path }), { method: "POST", headers: { "x-atlas": "1" }, body: data });
-    if (!res.ok) throw new ApiError(res.status, `${await res.text()}`);
+    if (!res.ok) throw await refused(res, "POST /api/fs/upload");
     return papers<import("./types").PaperAdded>("import", { path, name });
   },
   refsEdit: (e: import("./types").PaperEdit) => papers<import("./types").Paper>("edit", e),
@@ -373,7 +381,7 @@ export const api = {
   /** Raw bytes to a vault path (an upload in the explorer); 409 (ApiError.status) when it exists and not `replace`. */
   upload: async (path: RelPath, data: Blob, replace = false): Promise<void> => {
     const res = await fetch(url("/api/fs/upload", { path, replace: replace ? "true" : undefined }), { method: "POST", headers: { "x-atlas": "1" }, body: data });
-    if (!res.ok) throw new ApiError(res.status, `POST /api/fs/upload: ${res.status} ${await res.text()}`);
+    if (!res.ok) throw await refused(res, "POST /api/fs/upload");
   },
   /** A request made by the core for a plugin (`atlas.fetch`): only to hosts its manifest lists. */
   pluginFetch: (id: string, req: PluginFetchRequest) => request<PluginFetchResponse>("POST", `/api/plugins/${encodeURIComponent(id)}/fetch`, { body: req }),

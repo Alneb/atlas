@@ -3,8 +3,8 @@
 //!
 //! The folder is read as it is, whoever changed it: a file edited in another program or while offline is found by its
 //! time and size, and hashed only then. What cannot be read is left alone, never taken for deleted.
-use crate::sync_plan::Copy;
-use crate::sync_round::{Did, Near, Outcome};
+use crate::sync_plan::{within, Copy};
+use crate::sync_round::{Did, Fault, Listing, Near, Outcome, Tried};
 use crate::vault_write::{cache, incoming, locked, ContentHash};
 use std::cell::RefCell;
 use std::collections::{BTreeSet, HashMap};
@@ -34,7 +34,10 @@ pub fn travels(rel: &str) -> bool {
 /// A file as it was when last hashed.
 #[derive(Clone, PartialEq)]
 struct Seen {
+    /// when its bytes changed, and when anything about it did: a program may set the first back (`cp -p`, an unpacked
+    /// archive), never the second
     modified: u128,
+    changed: u128,
     size: u64,
     hash: ContentHash,
 }
@@ -56,7 +59,30 @@ impl Folder {
 
     /// Whether a round may touch `rel`: it travels, and the last listing could judge it.
     pub fn may_touch(&self, rel: &str) -> bool {
-        travels(rel) && !self.untouched.borrow().iter().any(|u| rel == u || rel.strip_prefix(u.as_str()).is_some_and(|r| r.starts_with('/')))
+        travels(rel) && !within(&*self.untouched.borrow(), rel)
+    }
+
+    /// This folder as a server gives it: its files, what it could not read, and which vault it is.
+    pub fn listing(&self) -> Outcome<Listing<ContentHash>> {
+        let files = self.list()?;
+        Ok(Listing { vault: self.name()?, files, left: self.untouched.borrow().iter().cloned().collect() })
+    }
+
+    /// This vault's own name, made at its first listing and kept in the folder itself: a folder that is not there today
+    /// (a disk not mounted) or was made anew has another.
+    fn name(&self) -> Outcome<String> {
+        let file = self.root.join(STATE).join("vault");
+        let kept = |f: &Path| std::fs::read_to_string(f).ok().map(|n| n.trim().to_string()).filter(|n| !n.is_empty());
+        locked(&file, || {
+            if let Some(name) = kept(&file) {
+                return Ok(name);
+            }
+            let made = format!("{}|{}|{}", self.root.display(), nanos(SystemTime::now()), std::process::id());
+            let name = ContentHash::of_reader(made.as_bytes())?.to_hex()[..32].to_string();
+            cache::write(&file, name.as_bytes())?;
+            Ok(name)
+        })
+        .map_err(|e| e.to_string())
     }
 
     /// Every file that travels, with its version.
@@ -67,7 +93,7 @@ impl Folder {
         let (mut out, mut now) = (Copy::new(), HashMap::new());
         self.walk("", &mut out, &mut now);
         if *self.seen.borrow() != now {
-            let text: String = now.iter().map(|(p, s)| format!("{}\t{}\t{}\t{p}\n", s.hash.to_hex(), s.modified, s.size)).collect();
+            let text: String = now.iter().map(|(p, s)| format!("{}\t{}\t{}\t{}\t{p}\n", s.hash.to_hex(), s.modified, s.changed, s.size)).collect();
             // lost, it only costs the next listing more hashing
             if let Err(e) = cache::write(&self.root.join(STATE).join("seen"), text.as_bytes()) {
                 eprintln!("atlas: sync: what was seen is not kept: {e}");
@@ -118,10 +144,10 @@ impl Folder {
     /// The version of a file, from the last look when its time and size are the same; `None`: a private key.
     fn version(&self, rel: &str) -> std::io::Result<Option<Seen>> {
         let abs = self.root.join(rel);
-        let stamp = || std::fs::metadata(&abs).and_then(|m| Ok((nanos(m.modified()?), m.len())));
-        let (modified, size) = stamp()?;
-        let settled = nanos(SystemTime::now()).saturating_sub(modified) >= FRESH.as_nanos();
-        if let Some(s) = self.seen.borrow().get(rel).filter(|s| settled && s.modified == modified && s.size == size) {
+        let stamp = || std::fs::metadata(&abs).and_then(|m| Ok((nanos(m.modified()?), changed(&m), m.len())));
+        let (modified, changed, size) = stamp()?;
+        let settled = nanos(SystemTime::now()).saturating_sub(modified.max(changed)) >= FRESH.as_nanos();
+        if let Some(s) = self.seen.borrow().get(rel).filter(|s| settled && (s.modified, s.changed, s.size) == (modified, changed, size)) {
             return Ok(Some(s.clone()));
         }
         let mut file = std::fs::File::open(&abs)?;
@@ -132,7 +158,7 @@ impl Folder {
         }
         let hash = ContentHash::of_reader(head.as_slice().chain(file))?;
         // hashed while it was fresh: kept with a time no file has, so the next look hashes it again
-        Ok(Some(Seen { modified: if settled { modified } else { 0 }, size, hash }))
+        Ok(Some(Seen { modified: if settled { modified } else { 0 }, changed, size, hash }))
     }
 
     /// Whether `rel` is still `was`, read from the disk now.
@@ -145,16 +171,16 @@ impl Folder {
     }
 
     /// `op`, only if `rel` is still `was`, no save of Atlas's landing in between.
-    fn if_still(&self, rel: &str, was: Option<&ContentHash>, op: impl FnOnce(&Path) -> crate::Result<()>) -> Outcome<Did> {
+    fn if_still(&self, rel: &str, was: Option<&ContentHash>, op: impl FnOnce(&Path) -> crate::Result<()>) -> Tried<Did> {
         let abs = self.root.join(rel);
         locked(&abs, || {
             Ok(match self.is(rel, was) {
-                Ok(true) => op(&abs).map(|()| Did::Done).map_err(|e| e.to_string()),
+                Ok(true) => op(&abs).map(|()| Did::Done).map_err(fault),
                 Ok(false) => Ok(Did::Changed),
-                Err(e) => Err(e),
+                Err(e) => Err(Fault::File(e)),
             })
         })
-        .map_err(|e| e.to_string())?
+        .map_err(fault)?
     }
 
     /// What both copies last had, as noted by the rounds before.
@@ -218,12 +244,36 @@ pub struct Here {
 impl Near<ContentHash> for Here {
     type Parcel = PathBuf;
 
+    fn meet(&self, vault: &str) -> Outcome<bool> {
+        let file = self.folder.root.join(STATE).join("server");
+        let known = std::fs::read_to_string(&file).unwrap_or_default();
+        if known == vault {
+            return Ok(true);
+        }
+        if !known.is_empty() {
+            // forgotten first: cut off between the two, the next round comes here again
+            self.folder.tidy(&Copy::new())?;
+        }
+        cache::write(&file, vault.as_bytes()).map_err(|e| e.to_string())?;
+        Ok(known.is_empty())
+    }
+
+    fn can_have(&self, path: &str) -> Tried<()> {
+        if !plain_names(&self.folder.root) {
+            return Ok(());
+        }
+        match refused(path) {
+            Some(why) => Err(Fault::File(format!("this device cannot have a file of that name ({why}); it stays on the server"))),
+            None => Ok(()),
+        }
+    }
+
     fn list(&self) -> Outcome<Copy<ContentHash>> {
         self.folder.aside.borrow_mut().clear();
         self.folder.list()
     }
 
-    fn place(&self, path: &str, parcel: PathBuf, was: Option<&ContentHash>) -> Outcome<Did> {
+    fn place(&self, path: &str, parcel: PathBuf, was: Option<&ContentHash>) -> Tried<Did> {
         let did = self.folder.if_still(path, was, |abs| incoming::copy(&parcel, abs));
         if let Err(e) = cache::remove_file(&parcel) {
             eprintln!("atlas: sync: {} is left behind: {e}", parcel.display());
@@ -231,7 +281,7 @@ impl Near<ContentHash> for Here {
         did
     }
 
-    fn set_aside(&self, path: &str, was: &ContentHash) -> Outcome<Did> {
+    fn set_aside(&self, path: &str, was: &ContentHash) -> Tried<Did> {
         let aside = self.folder.root.join(Folder::aside_name(path, &self.device));
         let did = self.folder.if_still(path, Some(was), |abs| incoming::copy(abs, &aside))?;
         if did == Did::Done {
@@ -240,7 +290,7 @@ impl Near<ContentHash> for Here {
         Ok(did)
     }
 
-    fn delete(&self, path: &str, was: &ContentHash) -> Outcome<Did> {
+    fn delete(&self, path: &str, was: &ContentHash) -> Tried<Did> {
         let root = &self.folder.root;
         let did = self.folder.if_still(path, Some(was), |abs| incoming::rename(abs, &root.join(crate::files::trash_slot(root, path)?)))?;
         if did == Did::Done {
@@ -266,14 +316,46 @@ impl Near<ContentHash> for Here {
     }
 }
 
+/// A failed change to one file; a full disk is no one file's trouble.
+pub(crate) fn fault(e: crate::Error) -> Fault {
+    if crate::disk_full(&e) { Fault::Stop("the disk is full".into()) } else { Fault::File(e.to_string()) }
+}
+
+/// Whether files under `root` can only have the names Windows allows: there, and in a phone's shared storage.
+fn plain_names(root: &Path) -> bool {
+    cfg!(windows) || (cfg!(target_os = "android") && (root.starts_with("/storage") || root.starts_with("/sdcard")))
+}
+
+/// What makes `rel` a name Windows and a phone's shared storage refuse.
+fn refused(rel: &str) -> Option<String> {
+    if let Some(c) = rel.chars().find(|c| r#"<>:"|?*\"#.contains(*c) || c.is_control()) {
+        return Some(format!("it has {c:?} in it"));
+    }
+    rel.split('/').find(|p| p.ends_with(['.', ' '])).map(|p| format!("{p:?} ends in a dot or a space"))
+}
+
+/// When anything about the file last changed; 0 where the system does not say.
+fn changed(m: &std::fs::Metadata) -> u128 {
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::MetadataExt;
+        (m.ctime().max(0) as u128) * 1_000_000_000 + m.ctime_nsec().max(0) as u128
+    }
+    #[cfg(not(unix))]
+    {
+        let _ = m;
+        0
+    }
+}
+
 fn nanos(t: SystemTime) -> u128 {
     t.duration_since(UNIX_EPOCH).unwrap_or_default().as_nanos()
 }
 
 fn seen_line(l: &str) -> Option<(String, Seen)> {
-    let mut f = l.splitn(4, '\t');
-    let (hash, modified, size) = (ContentHash::from_hex(f.next()?)?, f.next()?.parse().ok()?, f.next()?.parse().ok()?);
-    Some((f.next()?.to_string(), Seen { modified, size, hash }))
+    let mut f = l.splitn(5, '\t');
+    let (hash, modified, changed, size) = (ContentHash::from_hex(f.next()?)?, f.next()?.parse().ok()?, f.next()?.parse().ok()?, f.next()?.parse().ok()?);
+    Some((f.next()?.to_string(), Seen { modified, changed, size, hash }))
 }
 
 #[cfg(test)]
@@ -286,18 +368,18 @@ mod tests {
     struct Other(Folder, PathBuf);
     impl Far<ContentHash> for Other {
         type Parcel = PathBuf;
-        fn list(&self) -> Outcome<Copy<ContentHash>> {
-            self.0.list()
+        fn list(&self) -> Outcome<Listing<ContentHash>> {
+            self.0.listing()
         }
-        fn fetch(&self, path: &str, v: &ContentHash) -> Outcome<Option<PathBuf>> {
+        fn fetch(&self, path: &str, v: &ContentHash) -> Tried<Option<PathBuf>> {
             let parcel = Folder::of(&self.1).parcel(v);
-            cache::copy(&self.0.root.join(path), &parcel).map_err(|e| e.to_string())?;
+            cache::copy(&self.0.root.join(path), &parcel).map_err(fault)?;
             Ok(Some(parcel))
         }
-        fn send(&self, path: &str, _: &ContentHash, was: Option<&ContentHash>) -> Outcome<Did> {
+        fn send(&self, path: &str, _: &ContentHash, was: Option<&ContentHash>) -> Tried<Did> {
             self.0.if_still(path, was, |abs| incoming::copy(&self.1.join(path), abs))
         }
-        fn delete(&self, path: &str, was: &ContentHash) -> Outcome<Did> {
+        fn delete(&self, path: &str, was: &ContentHash) -> Tried<Did> {
             self.0.if_still(path, Some(was), incoming::remove_file)
         }
     }
@@ -391,6 +473,47 @@ mod tests {
         assert_eq!(r, Report::default());
         assert!(read(s, "sub/one.md").is_some());
         assert!(Folder::of(&a.join("gone")).list().is_err(), "a vault that is not there is not an empty one");
+        // the same on the server: what it cannot read is still there
+        std::fs::set_permissions(s.join("sub"), std::fs::Permissions::from_mode(0o000)).unwrap();
+        let r = sync(a, s);
+        std::fs::set_permissions(s.join("sub"), std::fs::Permissions::from_mode(0o755)).unwrap();
+        assert_eq!((r, read(a, "sub/one.md").as_deref()), (Report::default(), Some("1\n")));
+    }
+
+    #[test]
+    fn a_server_folder_made_anew_is_filled_again_not_followed() {
+        let (a, one, two) = (tempfile::tempdir().unwrap(), tempfile::tempdir().unwrap(), tempfile::tempdir().unwrap());
+        write(a.path(), "a.md", "1\n");
+        write(a.path(), "b.md", "2\n");
+        sync(a.path(), one.path());
+        let r = sync(a.path(), two.path());
+        assert_eq!((r.sent, r.deleted), (2, 0));
+        assert_eq!(sync(a.path(), two.path()), Report::default(), "and is the one synced with from then on");
+    }
+
+    #[test]
+    fn a_change_that_keeps_the_time_and_the_size_is_seen() {
+        let d = tempfile::tempdir().unwrap();
+        let (f, day) = (d.path().join("a.md"), SystemTime::now() - Duration::from_secs(86400));
+        let old = |text: &str| {
+            std::fs::write(&f, text).unwrap();
+            std::fs::File::options().write(true).open(&f).unwrap().set_modified(day).unwrap();
+        };
+        old("one\n");
+        std::thread::sleep(FRESH + Duration::from_millis(100));
+        let first = Folder::of(d.path()).list().unwrap();
+        old("two\n");
+        if cfg!(unix) {
+            assert_ne!(Folder::of(d.path()).list().unwrap(), first);
+        }
+    }
+
+    #[test]
+    fn names_a_phone_refuses_are_said_not_tried() {
+        assert_eq!(refused("notes/2026-11-13 Talk (v2).md"), None);
+        for bad in ["notes/Why?.md", "a: b.md", "x/con. /y.md", "tab\there.md"] {
+            assert!(refused(bad).is_some(), "{bad}");
+        }
     }
 
     #[test]

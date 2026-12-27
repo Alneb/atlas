@@ -97,6 +97,7 @@ pub mod words;
 pub mod stays_here;
 pub mod sync_disk;
 pub mod sync_ignore;
+pub mod sync_listing;
 pub mod sync_merge;
 pub mod sync_net;
 pub mod sync_plan;
@@ -131,6 +132,6 @@ pub mod login_page;
 pub mod signin_return;
 pub mod workspace;
 
-pub use error::{Error, Result};
+pub use error::{disk_full, Error, Result};
 pub use server::{serve, ServerHandle, ServerInfo};
 pub use workspace::Workspace;

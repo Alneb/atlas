@@ -709,6 +709,15 @@ pub struct SearchQuery {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
     pub lane: Option<String>,
+    /// Only things of this kind, by name and by what they say (a drawing by its note).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub kind: Option<TargetKind>,
+    /// At most this many files by name, and as many with matching lines (default: the app's own limits, which it
+    /// cannot raise).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub limit: Option<u32>,
 }
 
 /// Replace across files (POST /api/replace): the search options plus the replacement.
@@ -1972,7 +1981,7 @@ pub struct TaskRendered {
     pub line: String,
 }
 
-/// What a `[[` link can point at (link_targets.rs).
+/// What a file of the vault is, to link to or to search for (link_targets.rs).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "lowercase")]
 #[ts(export)]
@@ -1984,6 +1993,7 @@ pub enum TargetKind {
     Image,
     Base,
     Canvas,
+    Drawing,
     Other,
 }
 
@@ -2000,6 +2010,25 @@ pub struct LinkTarget {
     pub title: Option<String>,
     /// linked from or to the note being written
     pub near: bool,
+}
+
+/// `GET /api/resolve`: the file a link means, as the editor and the backlinks find it.
+#[derive(Debug, Clone, Deserialize)]
+pub struct ResolveQuery {
+    /// What is between the brackets of `[[…]]`, or a Markdown link's address; its `|alias` and `#place` are ignored.
+    pub target: String,
+    /// The note the link is in: a file in its folder wins over one of the same name elsewhere.
+    #[serde(default)]
+    pub from: String,
+    /// A Markdown link (`[text](address)`), which is relative to its note; without it, a wikilink.
+    #[serde(default)]
+    pub markdown: bool,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct Resolved {
+    /// `None`: nothing in the vault has that name yet.
+    pub path: Option<String>,
 }
 
 #[derive(Debug, Clone, Deserialize)]

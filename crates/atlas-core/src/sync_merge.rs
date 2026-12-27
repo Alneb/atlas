@@ -394,7 +394,7 @@ fn tell(bus: &EventBus, told: &Told, copy: &str, why: &str) {
     }
     let orig = original_of(copy).unwrap_or_default();
     let notice = Notice::new(format!("{orig}: two versions to settle"))
-        .body(format!("Syncthing kept the other device's version as {copy} ({why}). Keep what you want in {orig}, then delete the copy."));
+        .body(format!("Two devices changed it while apart. This file has one version, {copy} the other ({why}). Keep what you want in {orig}, then delete the copy."));
     bus.publish(crate::api::Event::Notify(notice.source("sync").level(NoticeLevel::Warning).open(orig.as_str()).id(format!("sync:{copy}"))));
 }
 
@@ -454,7 +454,7 @@ fn settle_found(ws: &Workspace, bus: &EventBus, told: &Told) -> Vec<String> {
     if news.is_empty() {
         return later;
     }
-    let notice = Notice::new(format!("{} Syncthing conflict copies to settle", left.len()))
+    let notice = Notice::new(format!("{} files with two versions to settle", left.len()))
         .body(format!("New: {}. Each note shows its copy side by side when opened; keep what you want, then delete the copy.", list(&news)));
     bus.publish(crate::api::Event::Notify(notice.source("sync").level(NoticeLevel::Warning).id("sync:copies")));
     later

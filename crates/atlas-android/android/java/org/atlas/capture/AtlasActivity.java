@@ -41,6 +41,8 @@ public final class AtlasActivity extends Activity {
     static final String WEB = "org.atlas.web";
     /** With OPEN: the line to open the note at (the home-screen widget's task, TodayWidget). */
     static final String LINE = "org.atlas.line";
+    /** The vault it is in; without it, the one in use. These three are promised to other apps (CONNECT.md). */
+    static final String VAULT = "org.atlas.vault";
     /** The path to open on the web once (WEB): nativeOpens says no to it the next time it is asked. */
     private volatile String webOnce;
     /** A native plugin's `[[link]]` to follow, and the vault file it is in (LINK_FROM): resolved by the page. */
@@ -92,6 +94,7 @@ public final class AtlasActivity extends Activity {
      *  first step into the file that was in front, instead of Home under it. */
     private String keptHistory, keptHistoryOf;
     private Screen at = new Screen(Kind.HOME, "");
+    private Intent toOpen;       // what an intent asked to open, taken on resume, once its vault is in front
     private String asked;         // the place a launcher shortcut asked for, taken on resume
     private JSONArray tabs = new JSONArray();
     // the note view's health (WebHealth): its renderer's restarts, the core's answer when the page opened, when the app left
@@ -110,14 +113,26 @@ public final class AtlasActivity extends Activity {
         Shell.onBack(this, this::onBackPressed); // the gesture (predictive back) takes the same path as the button
         Shortcuts.publish(this, look);
         asked = getIntent().getStringExtra(Shortcuts.PLACE);
-        if (state == null) openAsked(getIntent()); // a notification's click with no window open
+        if (state == null) toOpen = getIntent(); // a notification's click with no window open
         Notices.askOnce(this);
         CaptureWays.post(this); // the capture notification, back after a restart of the phone
         if (state != null) { keptHistory = state.getString("history"); keptHistoryOf = state.getString("historyOf"); }
     }
 
-    /** The vault path an intent asks to open (a plugin's "open this note", a notification's click). */
+    /** The vault an intent names (by its name here, its folder or its address), when this device has it; else null. */
+    private String vaultOf(Intent i) {
+        String want = i.getStringExtra(VAULT);
+        if (want == null) return null;
+        for (String v : vaults.list()) if (want.equals(v) || want.equals(vaults.title(v)) || want.equals(Vaults.name(v))) return v;
+        return null;
+    }
+
+    /** The vault path an intent asks to open (a plugin's "open this note", a notification's click, another app). */
     private void openAsked(Intent i) {
+        if (i.getStringExtra(VAULT) != null && vaultOf(i) == null) { // never the same path in another vault
+            android.widget.Toast.makeText(this, "This device has no vault called " + i.getStringExtra(VAULT), android.widget.Toast.LENGTH_LONG).show();
+            return;
+        }
         String path = i.getStringExtra(OPEN);
         if (path != null && i.getBooleanExtra(WEB, false)) webOnce = path;
         int line = i.getIntExtra(LINE, 0);
@@ -165,7 +180,7 @@ public final class AtlasActivity extends Activity {
         setIntent(i);
         asked = i.getStringExtra(Shortcuts.PLACE);
         if (i.getBooleanExtra(RELOAD, false)) shown = null; // back from a sign-in: the vault's page again, now let in
-        openAsked(i);
+        toOpen = i;
         String link = i.getStringExtra(LINK);
         if (link != null) js("atlasShell.link(" + JSONObject.quote(link) + "," + JSONObject.quote(String.valueOf(i.getStringExtra(LINK_FROM))) + ")");
     }
@@ -204,14 +219,19 @@ public final class AtlasActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        Intent open = toOpen;
+        toOpen = null;
+        String named = open == null ? null : vaultOf(open);
+        if (named != null && !named.equals(vaults.current())) vaults.use(named);
         String vault = vaults.current();
         new Thread(() -> Outbox.send(this)).start(); // captures kept while a server did not answer
         TodayWidget.refresh(this);
         if (vault == null) { shown = null; go(new Screen(Kind.SETTINGS, ""), false); return; }
         // back from a system screen (a permission, a sign-in) to Settings: stay there; leaving it opens a vault chosen
         // there (go) — before, any return opened it at Home ("all options redirect to home")
-        if (!vault.equals(shown) && !(at.kind == Kind.SETTINGS && shown != null)) open(vault, shown == null); // first open (the activity made again): where it was
+        if (!vault.equals(shown) && (named != null || !(at.kind == Kind.SETTINGS && shown != null))) open(vault, shown == null); // first open (the activity made again): where it was
         else if (!at.kind.web()) render(); // back from the capture box or a settings screen: the place as it is now
+        if (open != null) openAsked(open); // after open(): a page loaded anew takes it when it is ready
         if (vault.equals(shown) && ready && pausedAt > 0 && System.currentTimeMillis() - pausedAt >= WebHealth.AWAY_MS) checkCore(vault, false);
         String want = asked;
         asked = null;

@@ -36,7 +36,7 @@ enum Tier {
 /// fuzzy spread, usefulness, shortest path.
 type Rank = (bool, Tier, bool, usize, Reverse<u32>, usize);
 
-fn kind_of(rel: &str, props: Option<&crate::note_props::Props>) -> TargetKind {
+pub(crate) fn kind_of(rel: &str, props: Option<&crate::note_props::Props>) -> TargetKind {
     let ext = rel.rsplit_once('.').map(|(_, e)| e.to_ascii_lowercase()).unwrap_or_default();
     match ext.as_str() {
         // shape, not folder: a kept mail is a note with a message id
@@ -46,6 +46,7 @@ fn kind_of(rel: &str, props: Option<&crate::note_props::Props>) -> TargetKind {
         "pdf" => TargetKind::Pdf,
         "base" => TargetKind::Base,
         "canvas" => TargetKind::Canvas,
+        "excalidraw" => TargetKind::Drawing,
         "png" | "jpg" | "jpeg" | "gif" | "webp" | "svg" | "avif" | "bmp" => TargetKind::Image,
         _ => TargetKind::Other,
     }
@@ -185,7 +186,7 @@ pub fn targets(root: &Path, cfg: &Config, q: &str, from: Option<&str>) -> Vec<Li
         }
         let parsed = snap.parsed.get(rel);
         let kind = kind_of(rel, parsed.map(|p| &p.props));
-        if kind == TargetKind::Other && !query.q.contains('.') {
+        if matches!(kind, TargetKind::Other | TargetKind::Drawing) && !query.q.contains('.') {
             continue; // code, build output (.aux, .pyc…): only when an extension is typed
         }
         let file = rel.rsplit('/').next().unwrap_or(rel);

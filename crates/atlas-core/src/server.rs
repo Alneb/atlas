@@ -112,6 +112,7 @@ fn status_of(e: &Error) -> StatusCode {
         Error::Conflict { .. } => StatusCode::CONFLICT,
         Error::TooLarge(_) => StatusCode::PAYLOAD_TOO_LARGE,
         Error::NotText(_) => StatusCode::UNSUPPORTED_MEDIA_TYPE,
+        e if crate::disk_full(e) => StatusCode::INSUFFICIENT_STORAGE,
         Error::CommandFailed(_) | Error::Io(_) | Error::Other(_) => StatusCode::INTERNAL_SERVER_ERROR,
     }
 }
@@ -897,12 +898,12 @@ async fn note_templates(State(st): S) -> Result<Json<Vec<crate::notes::TemplateI
 }
 
 async fn replace_post(State(st): S, Json(r): Json<ReplaceRequest>) -> Result<Json<ReplaceResult>> {
-    let o = search::Opts { case: r.case, word: r.word, regex: r.regex, agent: r.agent, pdf: false, within: search::Within::from_all(r.all) };
+    let o = search::Opts { case: r.case, word: r.word, regex: r.regex, agent: r.agent, pdf: false, within: search::Within::from_all(r.all), ..Default::default() };
     Ok(Json(with_ws(&st, move |ws| search::replace(&ws, &r.q, o, &r.with, r.only.as_deref())).await?))
 }
 
 async fn search_get(State(st): S, Query(q): Query<SearchQuery>) -> Result<Json<SearchResults>> {
-    let o = search::Opts { case: q.case, word: q.word, regex: q.regex, agent: q.agent, pdf: q.pdf, within: search::Within::from_all(q.all) };
+    let o = search::Opts { case: q.case, word: q.word, regex: q.regex, agent: q.agent, pdf: q.pdf, within: search::Within::from_all(q.all), kind: q.kind, limit: q.limit };
     Ok(Json(
         with_ws(&st, move |ws| {
             let cfg = ws.config()?;
@@ -1083,6 +1084,10 @@ async fn pdf_export_post(State(st): S, Query(q): Query<PdfExportQuery>) -> Resul
 
 async fn link_targets_get(State(st): S, Query(q): Query<LinkTargetsQuery>) -> Result<Json<Vec<LinkTarget>>> {
     Ok(Json(with_ws(&st, move |ws| Ok(crate::link_targets::targets(ws.root(), &ws.config()?, &q.q, q.from.as_deref()))).await?))
+}
+
+async fn resolve_get(State(st): S, Query(q): Query<crate::api::ResolveQuery>) -> Result<Json<crate::api::Resolved>> {
+    Ok(Json(with_ws(&st, move |ws| Ok(crate::api::Resolved { path: crate::links::resolve(ws.root(), &ws.config()?, &q) })).await?))
 }
 
 async fn backlinks_get(State(st): S, Query(q): Query<PathQuery>) -> Result<Json<Backlinks>> {
@@ -1640,16 +1645,24 @@ async fn lease_file(State(st): S, Json(q): Json<crate::mirror_guard::FileBody>) 
 /// catch-up brings those it has an older version of).
 async fn lease_versions(State(st): S, Json(q): Json<crate::mirror_guard::FileBody>) -> Result<Json<Vec<crate::mirror_guard::Recent>>> {
     leased_path(&st, ".", &q.holder)?;
-    let recent = st.leases.recent().into_iter().filter(|(path, ..)| !crate::stays_here::by_name(path)).map(|(path, version, past)| crate::mirror_guard::Recent { path, version, past }).collect();
+    let recent = blocking(move || {
+        let known = st.leases.recent().into_iter().filter(|(path, ..)| !crate::stays_here::by_name(path));
+        Ok(known
+            .map(|(path, version, past)| {
+                let runs = version.is_some() && crate::vault_write::incoming::runs(&st.ws.root().join(&path));
+                crate::mirror_guard::Recent { path, version, past, runs }
+            })
+            .collect())
+    })
+    .await?;
     Ok(Json(recent))
 }
 
-/// `POST /api/lease/{list,piece,part,put,drop}` (sync_net.rs): the server's copy listed, read and changed by a device's
+/// `POST /api/sync/v1/{list,piece,part,put,drop}` (sync_net.rs): the server's copy listed, read and changed by a device's
 /// round of sync. Each checks the holder's name and the path as the leases do, and the disk's work runs off the runtime.
-async fn sync_list(State(st): S, Json(q): Json<crate::mirror_guard::FileBody>) -> Result<Json<crate::sync_net::ListAnswer>> {
+async fn sync_list(State(st): S, Json(q): Json<crate::sync_net::ListBody>) -> Result<Json<crate::sync_net::ListAnswer>> {
     leased_path(&st, ".", &q.holder)?;
-    let files = blocking(move || crate::sync_net::list(st.ws.root())).await?;
-    Ok(Json(crate::sync_net::ListAnswer { files }))
+    blocking(move || crate::sync_net::list(st.ws.root(), q.known.as_deref())).await.map(Json)
 }
 async fn sync_piece(State(st): S, Json(q): Json<crate::sync_net::PieceBody>) -> Result<Json<crate::sync_net::PieceAnswer>> {
     let (abs, path) = leased_path(&st, &q.path, &q.holder)?;
@@ -2527,6 +2540,31 @@ async fn guard_server(auth: &crate::auth::Auth, mut req: Request, next: Next) ->
     next.run(req).await
 }
 
+/// Every `/api/` answer other than 2xx is `{ error }`: what the framework says itself (a parameter missing, a body that
+/// is not JSON, an unknown method) comes as bare text, or as nothing.
+async fn errors_in_words(req: Request, next: Next) -> Response {
+    let api = vault_path(req.uri().path()).starts_with("/api/");
+    let res = next.run(req).await;
+    let status = res.status();
+    if !api || !(status.is_client_error() || status.is_server_error()) {
+        return res;
+    }
+    let kind = res.headers().get(header::CONTENT_TYPE).and_then(|v| v.to_str().ok()).unwrap_or("text/plain");
+    if !kind.starts_with("text/plain") {
+        return res;
+    }
+    let (mut parts, body) = res.into_parts();
+    let text = axum::body::to_bytes(body, 64 * 1024).await.map(|b| String::from_utf8_lossy(&b).trim().to_string()).unwrap_or_default();
+    let error = if text.is_empty() { status.canonical_reason().unwrap_or("refused").to_lowercase() } else { text };
+    for h in [header::CONTENT_TYPE, header::CONTENT_LENGTH] {
+        parts.headers.remove(h);
+    }
+    let mut out = Json(ApiError { error, mtime: None }).into_response();
+    *out.status_mut() = parts.status;
+    out.headers_mut().extend(parts.headers);
+    out
+}
+
 /// A path inside its vault: `/v/work/api/capture` → `/api/capture`; any other path as it is.
 fn vault_path(path: &str) -> &str {
     path.strip_prefix("/v/").and_then(|rest| rest.find('/').map(|i| &rest[i..])).unwrap_or(path)
@@ -2930,11 +2968,11 @@ fn router(state: Arc<AppState>) -> Router {
         .route("/api/lease/done", post(lease_done).layer(DefaultBodyLimit::max(crate::mirror_guard::CARRY_MAX as usize * 4 / 3 + 64 * 1024)))
         .route("/api/lease/file", post(lease_file))
         .route("/api/lease/versions", post(lease_versions))
-        .route("/api/lease/list", post(sync_list))
-        .route("/api/lease/piece", post(sync_piece))
-        .route("/api/lease/part", post(sync_part))
-        .route("/api/lease/put", post(sync_put))
-        .route("/api/lease/drop", post(sync_drop))
+        .route("/api/sync/v1/list", post(sync_list))
+        .route("/api/sync/v1/piece", post(sync_piece))
+        .route("/api/sync/v1/part", post(sync_part))
+        .route("/api/sync/v1/put", post(sync_put))
+        .route("/api/sync/v1/drop", post(sync_drop))
         .route("/api/lease/presence", post(lease_presence))
         .route("/api/lease/notices", post(lease_notices))
         .route("/api/web/frameable", get(web_frameable_get))
@@ -2956,6 +2994,7 @@ fn router(state: Arc<AppState>) -> Router {
         .route("/api/typst/svg", post(typst_svg_post))
         .route("/api/backlinks", get(backlinks_get))
         .route("/api/link-targets", get(link_targets_get))
+        .route("/api/resolve", get(resolve_get))
         .route("/api/base", get(base_get))
         .route("/api/base/row", post(base_row_post))
         .route("/api/base/query", post(base_query_post))
@@ -3054,6 +3093,7 @@ fn router(state: Arc<AppState>) -> Router {
         })
         // Text files may be up to 5 MB; JSON escaping can roughly double that.
         .layer(DefaultBodyLimit::max(12 * 1024 * 1024))
+        .layer(middleware::from_fn(errors_in_words))
         .layer(middleware::from_fn_with_state(state.clone(), guard))
         .with_state(state)
 }

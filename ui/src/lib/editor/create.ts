@@ -35,7 +35,7 @@ import { drawnSelection } from "./drawn-selection";
 import { defineEx, yankToClipboard, exHooks, modeLabel, stashVisual, restoreVisual, desktopKeys, type VimModeLabel } from "./vim-glue";
 import { defineWordMotions } from "./vim-words";
 import { tabKey, untouchedTaskList } from "./tab-keys";
-import { placeOf, keepPlace, topIn, type Place } from "./places";
+import { AT_CARET, caretShown, placeOf, keepPlace, topIn, type Place } from "./places";
 import { placeHooks } from "../registry";
 import { noteExtensions, mdOptions } from "./note-extensions";
 import { codeExtensions, codeOptions, countProblems, openReplace } from "./code-extensions";
@@ -100,7 +100,7 @@ export function createEditor(o: EditorOptions): AtlasEditor {
   yankToClipboard();
   defineWordMotions();
   let keepTimer: ReturnType<typeof setTimeout> | undefined;
-  let keep = () => {}; // set once the view exists: remembers the place it is left at
+  let keep = (_caret = false) => {}; // set once the view exists: remembers the place it is left at
   const vimSlot = new Compartment();
   const lang = new Compartment();
   const codeOpts = new Compartment();
@@ -162,7 +162,7 @@ export function createEditor(o: EditorOptions): AtlasEditor {
           { before: u.startState.doc, changes: u.changes, after: u.state.doc });
       }
       if (u.focusChanged && u.view.hasFocus) o.onFocus?.();
-      if (u.selectionSet) keep(); // the place it is left at (places.ts)
+      if (u.selectionSet) keep(true); // the place it is left at (places.ts)
       if (!md && o.onProblems && u.transactions.some((t) => t.effects.some((e) => e.is(setDiagnosticsEffect)))) {
         const p = countProblems(u.state);
         if (p.errors !== lastProblems?.errors || p.warnings !== lastProblems?.warnings) { lastProblems = p; o.onProblems(p); }
@@ -198,12 +198,13 @@ export function createEditor(o: EditorOptions): AtlasEditor {
   // the caret now (a tab closed at once keeps it); the top line in the view's measure phase, as reading the scroll
   // position inside an update forces a layout on every key
   const readKey = {};
-  const read = () => {
+  const read = (caret = false) => {
     if (!view.dom.isConnected) return;
-    last = { head: view.state.selection.main.head, top: last?.top ?? view.viewport.from };
-    view.requestMeasure({ key: readKey, read: (v) => { if (v.dom.isConnected && last) last = { ...last, top: topIn(v) }; } });
+    // a caret just moved may still be scrolled to: until the screen shows it, its own line is the place, not the old top
+    last = { head: view.state.selection.main.head, top: caret ? AT_CARET : (last?.top ?? view.viewport.from) };
+    view.requestMeasure({ key: readKey, read: (v) => { if (v.dom.isConnected && last && !(caret && !caretShown(v))) last = { ...last, top: topIn(v) }; } });
   };
-  keep = () => { read(); clearTimeout(keepTimer); keepTimer = setTimeout(() => {
+  keep = (caret = false) => { read(caret); clearTimeout(keepTimer); keepTimer = setTimeout(() => {
     if (destroyed || !last) return;
     keepPlace(o.path, last);
     const line = view.state.doc.lineAt(Math.min(last.head, view.state.doc.length)).number;
@@ -212,11 +213,12 @@ export function createEditor(o: EditorOptions): AtlasEditor {
   if (left) {
     // after the first layout, and again once rendered blocks have their heights
     const top = Math.min(left.top, view.state.doc.length);
-    const scroll = () => { if (!destroyed) view.dispatch({ effects: EditorView.scrollIntoView(top, { y: "start" }) }); };
+    const to = left.top === AT_CARET ? EditorView.scrollIntoView(anchor, { y: "center" }) : EditorView.scrollIntoView(top, { y: "start" });
+    const scroll = () => { if (!destroyed) view.dispatch({ effects: to }); };
     requestAnimationFrame(scroll);
     setTimeout(scroll, 400);
   }
-  view.scrollDOM.addEventListener("scroll", keep, { passive: true });
+  view.scrollDOM.addEventListener("scroll", () => keep(), { passive: true });
   // Code languages load lazily (language-data splits one chunk per language).
   const desc = md ? null : LanguageDescription.matchFilename(languages, basename(o.path));
   desc?.load().then((support) => { if (!destroyed) view.dispatch({ effects: lang.reconfigure(support) }); },

@@ -20,6 +20,7 @@ class Door(context: Context) {
     fun all(): List<Found> = vaults.list().map { Found(vaults.title(it), it) }
     fun use(vault: String) = vaults.use(vault)
     fun name(vault: String): String = vaults.title(vault)
+    fun ownName(vault: String): String = Vaults.name(vault)
     fun onServer(vault: String) = Server.`is`(vault)
 
     fun mayReadFolders() = VaultChoice.canWriteStorage(app)

@@ -1,5 +1,6 @@
 //! Atlas's own sync over the network: the server's copy as a round sees it ([`Server`], the [`Far`] of sync_round.rs)
-//! and what the server does when asked (the `/api/lease/{list,piece,part,put,drop}` handlers in server.rs).
+//! and what the server does when asked (the `/api/sync/v1/{list,piece,part,put,drop}` handlers in server.rs).
+//! A change an older device or server could not follow is a `v2` beside it: the two sides are updated apart.
 //!
 //! A file travels in pieces, so its size does not matter: neither side holds it whole in memory, and one cut off goes
 //! on where it stopped. It is put in its place only when every byte is there and hashes to the version announced, and
@@ -7,21 +8,27 @@
 //! never write one file at once.
 use crate::lease::{Answer, Leases};
 use crate::mirror_guard::{as_holder, Holding, Remote, HOLD};
-use crate::sync_disk::{travels, Folder};
+use crate::sync_disk::{travels, Folder, STATE};
+use crate::sync_listing::{digest, since, Changes};
 use crate::sync_plan::Copy;
-use crate::sync_round::{Did, Far, Outcome};
+use crate::sync_round::{Did, Far, Fault, Listing, Outcome, Tried};
 use crate::vault_write::{cache, incoming, locked, ContentHash};
 use crate::{Error, Result};
 use base64::Engine;
 use serde::{Deserialize, Serialize};
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet, VecDeque};
 use std::io::{Read, Seek, SeekFrom};
 use std::path::{Path, PathBuf};
 use std::sync::{mpsc, Mutex};
 use std::time::{Duration, Instant};
 
-/// One piece: small enough to pass within a request's time on a slow line.
-pub const PIECE: usize = 1024 * 1024;
+/// One piece: small enough for a slow line, and, as base64, for the 1 MB many proxies let through. A file no longer than
+/// one goes in a single request.
+pub const PIECE: usize = 512 * 1024;
+/// How long one request of a round may take: a piece passes at 100 kbit/s.
+const PATIENCE: Duration = Duration::from_secs(60);
+/// How many of a vault's listings the server remembers, for devices that saw an older one.
+const REMEMBERED: usize = 4;
 /// How long the server lets a listing take before it says "not yet": the first one hashes the whole vault, and goes on
 /// in the background.
 const LIST_FOR: Duration = Duration::from_secs(5);
@@ -29,9 +36,24 @@ const LIST_FOR: Duration = Duration::from_secs(5);
 const B64: base64::engine::GeneralPurpose = base64::engine::general_purpose::STANDARD;
 
 #[derive(Serialize, Deserialize)]
-pub struct ListAnswer {
-    /// `None`: still reading the vault, ask again later.
-    pub files: Option<Copy<ContentHash>>,
+pub struct ListBody {
+    pub holder: String,
+    /// The digest of the listing the device has.
+    #[serde(default)]
+    pub known: Option<String>,
+}
+
+/// `list`: what the server's copy holds (sync_listing.rs).
+#[derive(Serialize, Deserialize)]
+#[serde(tag = "state", rename_all = "lowercase")]
+pub enum ListAnswer {
+    /// Still reading the vault: ask again later.
+    Reading,
+    /// As the device knows it.
+    Same,
+    /// What is different from the listing the device knows; with it, the listing `digest` names.
+    Changes { digest: String, files: Copy<ContentHash>, gone: Vec<String>, left: Vec<String> },
+    All { digest: String, vault: String, files: Copy<ContentHash>, left: Vec<String> },
 }
 
 /// `piece`: the server's bytes of `path` from `offset`.
@@ -70,7 +92,7 @@ pub struct PartAnswer {
     pub have: u64,
 }
 
-/// `put` (`version` in place of `was`) and `drop` (`version` absent: `was` deleted).
+/// `put` (`version` in place of `was`; its content sent before in parts, or all of it in `bytes`) and `drop` (`version` absent: `was` deleted).
 #[derive(Serialize, Deserialize)]
 pub struct ChangeBody {
     pub path: String,
@@ -79,6 +101,8 @@ pub struct ChangeBody {
     pub version: Option<ContentHash>,
     #[serde(default)]
     pub was: Option<ContentHash>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub bytes: Option<String>,
     #[serde(default)]
     pub runs: bool,
 }
@@ -91,8 +115,29 @@ pub struct ChangeAnswer {
 
 // ---- the server's side ----
 
+/// The vault at `root` for a device that has the listing `known`.
+pub fn list(root: &Path, known: Option<&str>) -> Result<ListAnswer> {
+    static LISTED: Mutex<Option<HashMap<PathBuf, VecDeque<(String, Listing<ContentHash>)>>>> = Mutex::new(None);
+    let Some(now) = listed(root)? else { return Ok(ListAnswer::Reading) };
+    let name = digest(&now);
+    let mut all = LISTED.lock().unwrap_or_else(|e| e.into_inner());
+    let kept = all.get_or_insert_with(HashMap::new).entry(root.to_path_buf()).or_default();
+    let changes = known.and_then(|k| kept.iter().find(|(d, _)| d == k)).and_then(|(_, old)| since(old, &now));
+    kept.retain(|(d, _)| *d != name); // the newest last
+    kept.push_back((name.clone(), now.clone()));
+    if kept.len() > REMEMBERED {
+        kept.pop_front();
+    }
+    drop(all);
+    Ok(match changes {
+        _ if known == Some(name.as_str()) => ListAnswer::Same,
+        Some(Changes { files, gone, left }) => ListAnswer::Changes { digest: name, files, gone, left },
+        None => ListAnswer::All { digest: name, vault: now.vault, files: now.files, left: now.left },
+    })
+}
+
 /// The vault at `root` listed, or `None` when that takes longer than a request may.
-pub fn list(root: &Path) -> Result<Option<Copy<ContentHash>>> {
+fn listed(root: &Path) -> Result<Option<Listing<ContentHash>>> {
     static RUNNING: Mutex<Option<HashSet<PathBuf>>> = Mutex::new(None);
     fn running<T>(op: impl FnOnce(&mut HashSet<PathBuf>) -> T) -> T {
         op(RUNNING.lock().unwrap_or_else(|e| e.into_inner()).get_or_insert_with(HashSet::new))
@@ -106,7 +151,7 @@ pub fn list(root: &Path) -> Result<Option<Copy<ContentHash>>> {
     let spawned = std::thread::Builder::new().name("sync-list".into()).spawn(move || {
         let folder = Folder::of(&of);
         folder.sweep();
-        let listed = folder.list();
+        let listed = folder.listing();
         running(|r| r.remove(&of));
         let _ = tell.send(listed); // nobody waits any more: what was hashed is kept for the next listing
     });
@@ -170,6 +215,10 @@ pub fn part(root: &Path, q: &PartBody) -> Result<PartAnswer> {
 pub fn change(root: &Path, abs: &Path, leases: &Leases<ContentHash>, q: &ChangeBody) -> Result<ChangeAnswer> {
     check(&q.path)?;
     let folder = Folder::of(root);
+    if let (Some(bytes), Some(version)) = (&q.bytes, &q.version) {
+        // the whole file in one request: a part and its change
+        part(root, &PartBody { path: q.path.clone(), holder: q.holder.clone(), version: *version, offset: 0, bytes: bytes.clone() })?;
+    }
     let parcel = q.version.as_ref().map(|v| folder.parcel(v));
     if let (Some(parcel), Some(version)) = (&parcel, &q.version) {
         if ContentHash::of_file(parcel)? != Some(*version) {
@@ -188,6 +237,9 @@ pub fn change(root: &Path, abs: &Path, leases: &Leases<ContentHash>, q: &ChangeB
     }
     let answer = locked(abs, || {
         let now = ContentHash::of_file(abs)?;
+        if now == q.version {
+            return Ok(ChangeAnswer { done: true }); // asked twice: the first answer was lost on the way
+        }
         if now != q.was {
             return Ok(ChangeAnswer { done: false });
         }
@@ -228,14 +280,28 @@ pub struct Server<'a> {
 }
 
 impl Server<'_> {
-    fn ask<T: serde::de::DeserializeOwned>(&self, what: &str, body: impl Serialize + Send + 'static) -> Outcome<T> {
-        let text = self.link.post(what, body).map_err(|e| e.why)?;
-        serde_json::from_str(&text).map_err(|e| format!("{what}: {e}"))
+    fn ask<T: serde::de::DeserializeOwned>(&self, what: &str, body: impl Serialize + Send + 'static) -> Tried<T> {
+        let text = self.link.post_for(&format!("sync/v1/{what}"), body, PATIENCE).map_err(|e| match e.status {
+            // busy, out of room, or answered by what stands in front of it: no one file's trouble
+            Some(408 | 429 | 502..=504 | 507) | None => Fault::Stop(e.why),
+            Some(_) => Fault::File(e.why),
+        })?;
+        // an answer that is not Atlas's (a portal's page): the same for every file
+        serde_json::from_str(&text).map_err(|e| Fault::Stop(format!("{what}: {e}")))
     }
 
-    fn change(&self, path: &str, version: Option<&ContentHash>, was: Option<&ContentHash>) -> Outcome<Did> {
+    /// The listing this device was last given, kept in a file: a round after a restart asks for the changes too.
+    fn known(&self) -> Option<Listing<ContentHash>> {
+        let (vault, files, left) = serde_json::from_slice(&std::fs::read(self.known_file()).ok()?).ok()?;
+        Some(Listing { vault, files, left })
+    }
+    fn known_file(&self) -> PathBuf {
+        self.root.join(STATE).join("there.json")
+    }
+
+    fn change(&self, path: &str, version: Option<&ContentHash>, was: Option<&ContentHash>, bytes: Option<String>) -> Tried<Did> {
         let what = if version.is_some() { "put" } else { "drop" };
-        let body = ChangeBody { path: path.into(), holder: self.link.holder.clone(), version: version.copied(), was: was.copied(), runs: version.is_some() && incoming::runs(&self.root.join(path)) };
+        let body = ChangeBody { path: path.into(), holder: self.link.holder.clone(), version: version.copied(), was: was.copied(), bytes, runs: version.is_some() && incoming::runs(&self.root.join(path)) };
         let a: ChangeAnswer = self.ask(what, body)?;
         Ok(if a.done { Did::Done } else { Did::Changed })
     }
@@ -244,20 +310,50 @@ impl Server<'_> {
 impl Far<ContentHash> for Server<'_> {
     type Parcel = PathBuf;
 
-    fn list(&self) -> Outcome<Copy<ContentHash>> {
-        let body = crate::mirror_guard::FileBody { path: String::new(), holder: self.link.holder.clone() };
-        self.ask::<ListAnswer>("list", body)?.files.ok_or_else(|| "the server is still reading the vault".into())
+    fn list(&self) -> Outcome<Listing<ContentHash>> {
+        let ask = |known: Option<String>| -> Outcome<ListAnswer> {
+            let text = self.link.post_for("sync/v1/list", ListBody { holder: self.link.holder.clone(), known }, PATIENCE).map_err(|e| match e.status {
+                Some(404 | 405) => "the server runs an older Atlas, which has no sync of its own: update it".to_string(),
+                _ => e.why,
+            })?;
+            serde_json::from_str(&text).map_err(|e| format!("the server's listing cannot be read ({e}): both sides need the same version of Atlas"))
+        };
+        let whole = |answer: ListAnswer| match answer {
+            ListAnswer::All { vault, files, left, .. } => Ok(Listing { vault, files, left }),
+            ListAnswer::Reading => Err("the server is still reading the vault".to_string()),
+            _ => Err("the server's listing makes no sense".to_string()),
+        };
+        let known = self.known();
+        let now = match (ask(known.as_ref().map(digest))?, known) {
+            (ListAnswer::Same, Some(known)) => return Ok(known),
+            (ListAnswer::Changes { digest: name, files, gone, left }, Some(known)) => {
+                let now = Changes { files, gone, left }.onto(known);
+                // what was kept here did not fit the changes: the whole listing
+                if digest(&now) == name { now } else { whole(ask(None)?)? }
+            }
+            (answer, _) => whole(answer)?,
+        };
+        // lost, it costs a whole listing the next time
+        let kept = serde_json::to_vec(&(&now.vault, &now.files, &now.left)).map_err(|e| Error::Other(e.into())).and_then(|b| cache::write(&self.known_file(), &b));
+        if let Err(e) = kept {
+            eprintln!("atlas: sync: the server's listing is not kept: {e}");
+        }
+        Ok(now)
     }
 
-    fn fetch(&self, path: &str, version: &ContentHash) -> Outcome<Option<PathBuf>> {
+    fn fetch(&self, path: &str, version: &ContentHash) -> Tried<Option<PathBuf>> {
         let parcel = Folder::of(self.root).parcel(version);
-        let failed = |e: Error| e.to_string();
+        let failed = crate::sync_disk::fault;
         // begun by a round that was cut off: it goes on from there
         let mut have = std::fs::metadata(&parcel).map_or(0, |m| m.len());
+        let mut whole = None;
         loop {
             let a: PieceAnswer = self.ask("piece", PieceBody { path: path.into(), holder: self.link.holder.clone(), offset: have })?;
             let Some(size) = a.size else { return Ok(None) };
-            let bytes = B64.decode(&a.bytes).map_err(|e| format!("{path}: {e}"))?;
+            if *whole.get_or_insert(size) != size {
+                break; // it is being written there: another version by now
+            }
+            let bytes = B64.decode(&a.bytes).map_err(|e| Fault::File(format!("{path}: {e}")))?;
             if !bytes.is_empty() || have == 0 {
                 cache::append(&parcel, &bytes).map_err(failed)?;
                 have += bytes.len() as u64;
@@ -277,32 +373,59 @@ impl Far<ContentHash> for Server<'_> {
         Ok(None)
     }
 
-    fn send(&self, path: &str, version: &ContentHash, was: Option<&ContentHash>) -> Outcome<Did> {
+    fn send(&self, path: &str, version: &ContentHash, was: Option<&ContentHash>) -> Tried<Did> {
+        let own = |e: std::io::Error| Fault::File(e.to_string());
         let mut file = match std::fs::File::open(self.root.join(path)) {
             Ok(f) => f,
             Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(Did::Changed),
-            Err(e) => return Err(e.to_string()),
+            Err(e) => return Err(own(e)),
         };
-        let part = |offset: u64, bytes: &[u8]| -> Outcome<u64> {
+        if file.metadata().map_err(own)?.len() <= PIECE as u64 {
+            let bytes = read_piece(&mut file, 0).map_err(own)?;
+            return self.change(path, Some(version), was, Some(B64.encode(bytes)));
+        }
+        let part = |offset: u64, bytes: &[u8]| -> Tried<u64> {
             let body = PartBody { path: path.into(), holder: self.link.holder.clone(), version: *version, offset, bytes: B64.encode(bytes) };
             Ok(self.ask::<PartAnswer>("part", body)?.have)
         };
         let mut have = part(0, &[])?;
         loop {
-            let bytes = read_piece(&mut file, have).map_err(|e| e.to_string())?;
+            let bytes = read_piece(&mut file, have).map_err(own)?;
             if bytes.is_empty() {
                 break;
             }
             let now = part(have, &bytes)?;
             if now <= have {
-                return Err(format!("{path}: the server did not keep a part of it"));
+                return Err(Fault::File("the server did not keep a part of it".into()));
             }
             have = now;
         }
-        self.change(path, Some(version), was)
+        self.change(path, Some(version), was, None)
     }
 
-    fn delete(&self, path: &str, was: &ContentHash) -> Outcome<Did> {
-        self.change(path, None, Some(was))
+    fn delete(&self, path: &str, was: &ContentHash) -> Tried<Did> {
+        self.change(path, None, Some(was), None)
+    }
+}
+
+#[cfg(test)]
+#[allow(clippy::disallowed_methods)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_device_that_knows_the_listing_is_told_only_what_changed() {
+        let d = tempfile::tempdir().unwrap();
+        let write = |rel: &str, text: &str| std::fs::write(d.path().join(rel), text).unwrap();
+        write("a.md", "1");
+        write("b.md", "2");
+        let ListAnswer::All { digest: first, files, .. } = list(d.path(), None).unwrap() else { panic!("the first is whole") };
+        assert_eq!(files.len(), 2);
+        assert!(matches!(list(d.path(), Some(&first)).unwrap(), ListAnswer::Same));
+        write("b.md", "2 more");
+        std::fs::remove_file(d.path().join("a.md")).unwrap();
+        let ListAnswer::Changes { files, gone, .. } = list(d.path(), Some(&first)).unwrap() else { panic!("only the changes") };
+        assert_eq!((files.into_keys().collect::<Vec<_>>(), gone), (vec!["b.md".to_string()], vec!["a.md".to_string()]));
+        assert!(matches!(list(d.path(), Some("unknown")).unwrap(), ListAnswer::All { .. }), "a listing long gone: whole again");
     }
 }

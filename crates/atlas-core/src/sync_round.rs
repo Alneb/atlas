@@ -7,7 +7,7 @@
 //! - **What was last synced is noted per file, after it is done.** A round cut off anywhere is taken up by the next one:
 //!   a file already carried is then the same on both sides.
 //! - **A clash loses nothing**: this copy's version is set aside first, then the server's put in place.
-use crate::sync_plan::{plan as make_plan, Copy, Step};
+use crate::sync_plan::{plan as make_plan, within, Copy, Step};
 
 /// What a change asked of one side came to.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -19,28 +19,54 @@ pub enum Did {
 
 pub type Outcome<T> = std::result::Result<T, String>;
 
+/// Why one file's step was not done.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Fault {
+    /// This file's own trouble (a name this device cannot have, no permission): the others go on.
+    File(String),
+    /// Nothing more can be done for now: no server, a full disk.
+    Stop(String),
+}
+pub type Tried<T> = std::result::Result<T, Fault>;
+
+/// The server's copy as it is now.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Listing<H> {
+    /// Which vault this is: made once per server's folder. Another one under the same address (a disk not mounted, a
+    /// vault made anew) has nothing in common with what was synced before.
+    pub vault: String,
+    pub files: Copy<H>,
+    /// What is there but could not be read: absent from `files`, and not deleted.
+    pub left: Vec<String>,
+}
+
 /// The server's copy.
 pub trait Far<H> {
     /// A version brought here, not yet in its place.
     type Parcel;
-    fn list(&self) -> Outcome<Copy<H>>;
+    fn list(&self) -> Outcome<Listing<H>>;
     /// Brings `version` of `path`; `None` when the server has another one by now.
-    fn fetch(&self, path: &str, version: &H) -> Outcome<Option<Self::Parcel>>;
+    fn fetch(&self, path: &str, version: &H) -> Tried<Option<Self::Parcel>>;
     /// Puts this copy's `version` of `path` on the server in place of `was` (`None`: no file).
-    fn send(&self, path: &str, version: &H, was: Option<&H>) -> Outcome<Did>;
-    fn delete(&self, path: &str, was: &H) -> Outcome<Did>;
+    fn send(&self, path: &str, version: &H, was: Option<&H>) -> Tried<Did>;
+    fn delete(&self, path: &str, was: &H) -> Tried<Did>;
 }
 
 /// This device's copy.
 pub trait Near<H> {
     type Parcel;
+    /// The server's vault, met at the start of a round; false when it is not the one this copy was synced with, and
+    /// what was noted of that one is forgotten.
+    fn meet(&self, vault: &str) -> Outcome<bool>;
     fn list(&self) -> Outcome<Copy<H>>;
+    /// Whether this device can have a file of that name: asked before its bytes are brought.
+    fn can_have(&self, path: &str) -> Tried<()>;
     /// Puts what was fetched in the place of `was` (`None`: no file).
-    fn place(&self, path: &str, parcel: Self::Parcel, was: Option<&H>) -> Outcome<Did>;
+    fn place(&self, path: &str, parcel: Self::Parcel, was: Option<&H>) -> Tried<Did>;
     /// Keeps the version here beside the file, before the server's takes its place.
-    fn set_aside(&self, path: &str, was: &H) -> Outcome<Did>;
+    fn set_aside(&self, path: &str, was: &H) -> Tried<Did>;
     /// Deletes the file, into the vault's trash.
-    fn delete(&self, path: &str, was: &H) -> Outcome<Did>;
+    fn delete(&self, path: &str, was: &H) -> Tried<Did>;
     /// What both copies now have of `path`, kept across a restart (`None`: no file).
     fn note(&self, path: &str, version: Option<&H>) -> Outcome<()>;
 }
@@ -72,7 +98,7 @@ pub struct Report {
     pub wary: Option<(usize, usize)>,
 }
 
-/// This many failures in a row and the round stops: the server is gone, or the disk is full.
+/// This many [`Fault::Stop`]s in a row and the round ends: one alone may be a lost answer.
 const GIVE_UP: usize = 3;
 
 /// Runs a round. `synced`: what both copies last had, changed as files are done. `said`: the answer to a round with
@@ -84,8 +110,12 @@ where
     N: Near<H, Parcel = F::Parcel>,
 {
     // the server first: a file saved here while its list travels is then seen as changed here, not as missing there
-    let there = far.list()?;
+    let Listing { vault, files: there, left } = far.list()?;
+    if !near.meet(&vault)? {
+        synced.clear(); // as two copies meeting for the first time: nothing is deleted, and what differs is kept twice
+    }
     let here = near.list()?;
+    let travels = |p: &str| travels(p) && !within(&left, p);
     let deletes = |s: &Step| matches!(s, Step::DeleteHere | Step::DeleteThere);
     let mut plan = make_plan(synced, &here, &there, &travels);
     if said == Said::Keep && plan.wary.is_some() {
@@ -128,7 +158,8 @@ where
                     report.failed.push((path.clone(), e));
                 }
             }
-            Err(e) => {
+            Err(Fault::File(e)) => report.failed.push((path.clone(), e)),
+            Err(Fault::Stop(e)) => {
                 report.failed.push((path.clone(), e));
                 in_a_row += 1;
                 if in_a_row == GIVE_UP {
@@ -141,16 +172,19 @@ where
 }
 
 /// One file's step.
-fn one<H, F, N>(near: &N, far: &F, path: &str, step: Step, here: Option<&H>, there: Option<&H>) -> Outcome<Did>
+fn one<H, F, N>(near: &N, far: &F, path: &str, step: Step, here: Option<&H>, there: Option<&H>) -> Tried<Did>
 where
     F: Far<H>,
     N: Near<H, Parcel = F::Parcel>,
 {
     match (step, here, there) {
-        (Step::Pull, _, Some(t)) => match far.fetch(path, t)? {
-            Some(parcel) => near.place(path, parcel, here),
-            None => Ok(Did::Changed),
-        },
+        (Step::Pull, _, Some(t)) => {
+            near.can_have(path)?;
+            match far.fetch(path, t)? {
+                Some(parcel) => near.place(path, parcel, here),
+                None => Ok(Did::Changed),
+            }
+        }
         (Step::Push, Some(h), _) => far.send(path, h, there),
         (Step::DeleteHere, Some(h), _) => near.delete(path, h),
         (Step::DeleteThere, _, Some(t)) => far.delete(path, t),
@@ -164,7 +198,7 @@ where
         },
         (Step::Note, ..) => Ok(Did::Done),
         // the plan gives each step the versions it needs
-        _ => Err("the plan does not fit the file".into()),
+        _ => Err(Fault::File("the plan does not fit the file".into())),
     }
 }
 
@@ -192,27 +226,30 @@ mod tests {
         dice: &'a Dice,
         /// one call in this many fails, half of them after the change was made (its answer lost); 0: none
         fails: u64,
+        vault: &'static str,
+        left: Vec<String>,
     }
     impl Server<'_> {
-        fn call<T>(&self, op: impl FnOnce() -> T) -> Outcome<T> {
+        fn call<T>(&self, op: impl FnOnce() -> T) -> Tried<T> {
             if self.fails > 0 && self.dice.roll(self.fails) == 0 {
                 if self.dice.roll(2) == 0 {
                     op();
                 }
-                return Err("no answer".into());
+                return Err(Fault::Stop("no answer".into()));
             }
             Ok(op())
         }
     }
     impl Far<u64> for Server<'_> {
         type Parcel = u64;
-        fn list(&self) -> Outcome<Copy<u64>> {
-            Ok(self.files.borrow().clone())
+        fn list(&self) -> Outcome<Listing<u64>> {
+            let files = self.files.borrow().iter().filter(|(p, _)| !within(&self.left, p)).map(|(p, v)| (p.clone(), *v)).collect();
+            Ok(Listing { vault: self.vault.into(), files, left: self.left.clone() })
         }
-        fn fetch(&self, path: &str, v: &u64) -> Outcome<Option<u64>> {
+        fn fetch(&self, path: &str, v: &u64) -> Tried<Option<u64>> {
             self.call(|| self.files.borrow().get(path).copied().filter(|x| x == v))
         }
-        fn send(&self, path: &str, v: &u64, was: Option<&u64>) -> Outcome<Did> {
+        fn send(&self, path: &str, v: &u64, was: Option<&u64>) -> Tried<Did> {
             self.call(|| {
                 let mut f = self.files.borrow_mut();
                 if f.get(path) != was {
@@ -222,7 +259,7 @@ mod tests {
                 Did::Done
             })
         }
-        fn delete(&self, path: &str, was: &u64) -> Outcome<Did> {
+        fn delete(&self, path: &str, was: &u64) -> Tried<Did> {
             self.call(|| {
                 let mut f = self.files.borrow_mut();
                 if f.get(path) != Some(was) {
@@ -241,6 +278,7 @@ mod tests {
         noted: RefCell<Copy<u64>>,
         /// an edit that lands in the middle of the next round, after the listing
         meanwhile: RefCell<Option<(String, u64)>>,
+        met: RefCell<Option<String>>,
     }
     impl Device {
         fn is(&self, path: &str, was: Option<&u64>) -> bool {
@@ -249,6 +287,13 @@ mod tests {
     }
     impl Near<u64> for Device {
         type Parcel = u64;
+        fn meet(&self, vault: &str) -> Outcome<bool> {
+            let known = self.met.replace(Some(vault.into()));
+            Ok(known.is_none_or(|k| k == vault))
+        }
+        fn can_have(&self, path: &str) -> Tried<()> {
+            if path.contains('?') { Err(Fault::File("not a name here".into())) } else { Ok(()) }
+        }
         fn list(&self) -> Outcome<Copy<u64>> {
             let listed = self.files.borrow().clone();
             if let Some((p, v)) = self.meanwhile.take() {
@@ -256,21 +301,21 @@ mod tests {
             }
             Ok(listed)
         }
-        fn place(&self, path: &str, parcel: u64, was: Option<&u64>) -> Outcome<Did> {
+        fn place(&self, path: &str, parcel: u64, was: Option<&u64>) -> Tried<Did> {
             if !self.is(path, was) {
                 return Ok(Did::Changed);
             }
             self.files.borrow_mut().insert(path.into(), parcel);
             Ok(Did::Done)
         }
-        fn set_aside(&self, path: &str, was: &u64) -> Outcome<Did> {
+        fn set_aside(&self, path: &str, was: &u64) -> Tried<Did> {
             if !self.is(path, Some(was)) {
                 return Ok(Did::Changed);
             }
             self.aside.borrow_mut().insert(*was);
             Ok(Did::Done)
         }
-        fn delete(&self, path: &str, was: &u64) -> Outcome<Did> {
+        fn delete(&self, path: &str, was: &u64) -> Tried<Did> {
             if !self.is(path, Some(was)) {
                 return Ok(Did::Changed);
             }
@@ -344,7 +389,7 @@ mod tests {
     /// A round from what was noted, as after a restart.
     fn sync(d: &Device, server: &RefCell<Copy<u64>>, dice: &Dice, fails: u64) {
         let mut synced = d.noted.borrow().clone();
-        round(d, &Server { files: server, dice, fails }, &mut synced, Said::Nothing, |_| true).unwrap();
+        round(d, &Server { files: server, dice, fails, vault: "v", left: vec![] }, &mut synced, Said::Nothing, |_| true).unwrap();
         assert_eq!(synced, *d.noted.borrow());
     }
 
@@ -356,7 +401,7 @@ mod tests {
         });
         let dice = Dice(Cell::new(7));
         let server = RefCell::default();
-        let r = round(&d, &Server { files: &server, dice: &dice, fails: 1 }, &mut Copy::new(), Said::Nothing, |_| true).unwrap();
+        let r = round(&d, &Server { files: &server, dice: &dice, fails: 1, vault: "v", left: vec![] }, &mut Copy::new(), Said::Nothing, |_| true).unwrap();
         assert_eq!((r.failed.len(), r.sent), (GIVE_UP, 0));
     }
 
@@ -365,7 +410,7 @@ mod tests {
         let all: Copy<u64> = (0..50).map(|i| (format!("n{i}"), i)).collect();
         let server = RefCell::new(all.clone());
         let dice = Dice(Cell::new(7));
-        let far = Server { files: &server, dice: &dice, fails: 0 };
+        let far = Server { files: &server, dice: &dice, fails: 0, vault: "v", left: vec![] };
         let r = round(&Device::default(), &far, &mut all.clone(), Said::Nothing, |_| true).unwrap();
         assert_eq!((r.wary, r.deleted, server.borrow().len()), (Some((0, 50)), 0, 50));
         // yes to fewer than there are now is no yes to these
@@ -377,5 +422,34 @@ mod tests {
         assert_eq!((back.list().unwrap(), server.borrow().clone()), (all.clone(), all.clone()));
         let r = round(&Device::default(), &far, &mut all.clone(), Said::Delete(0, 50), |_| true).unwrap();
         assert_eq!((r.wary, r.deleted, server.borrow().len()), (None, 50, 0), "a person agreed");
+    }
+
+    /// Names in a row this device cannot have (Android and `?`) once ended every round before the files after them.
+    #[test]
+    fn files_this_device_cannot_have_do_not_hold_up_the_others() {
+        let mut all: Copy<u64> = (0..9).map(|i| (format!("a{i}?.md"), i)).collect();
+        all.insert("z.md".into(), 99);
+        let (server, dice, d) = (RefCell::new(all.clone()), Dice(Cell::new(7)), Device::default());
+        let far = Server { files: &server, dice: &dice, fails: 0, vault: "v", left: vec![] };
+        for _ in 0..2 {
+            let mut synced = d.noted.borrow().clone();
+            let r = round(&d, &far, &mut synced, Said::Nothing, |_| true).unwrap();
+            assert_eq!((r.failed.len(), d.files.borrow().get("z.md")), (9, Some(&99)));
+        }
+        assert_eq!(*server.borrow(), all, "and they stay on the server");
+    }
+
+    /// What the server has but cannot read is no deletion; nor is a vault that is another one than before.
+    #[test]
+    fn an_unreadable_folder_and_another_vault_on_the_server_delete_nothing_here() {
+        let all: Copy<u64> = [("a.md", 1), ("sub/b.md", 2), ("sub/c.md", 3)].map(|(p, v)| (p.to_string(), v)).into();
+        let (server, dice) = (RefCell::new(all.clone()), Dice(Cell::new(7)));
+        let d = Device { files: RefCell::new(all.clone()), noted: RefCell::new(all.clone()), ..Device::default() };
+        let r = round(&d, &Server { files: &server, dice: &dice, fails: 0, vault: "v", left: vec!["sub".into()] }, &mut all.clone(), Said::Nothing, |_| true).unwrap();
+        assert_eq!((r, &*d.files.borrow()), (Report::default(), &all));
+        let empty = RefCell::default();
+        let r = round(&d, &Server { files: &empty, dice: &dice, fails: 0, vault: "another", left: vec![] }, &mut all.clone(), Said::Nothing, |_| true).unwrap();
+        assert_eq!((r.deleted, r.sent), (0, 3));
+        assert_eq!((&*d.files.borrow(), &*empty.borrow()), (&all, &all));
     }
 }

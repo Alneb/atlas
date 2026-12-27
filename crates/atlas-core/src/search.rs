@@ -1,5 +1,5 @@
 //! Search: filename "contains every token" match over the walk, plus ripgrep's searcher (its crates, linked in) for content.
-use crate::api::{FileWrite, LineHit, ReplaceResult, SearchResults};
+use crate::api::{FileWrite, LineHit, ReplaceResult, SearchResults, TargetKind};
 use crate::config::Config;
 use crate::{files, walk, Error, Result, Workspace};
 use grep_regex::{RegexMatcher, RegexMatcherBuilder};
@@ -28,6 +28,27 @@ pub struct Opts {
     pub pdf: bool,
     /// Which files' text is read: the notes (the default) or every text file.
     pub within: Within,
+    /// Only things of this kind.
+    pub kind: Option<TargetKind>,
+    /// At most this many names, and this many files with lines; never more than [`MAX_NAMES`] and [`MAX_FILES`].
+    pub limit: Option<u32>,
+}
+
+impl Opts {
+    fn at_most(&self, cap: usize) -> usize {
+        self.limit.map_or(cap, |n| cap.min(n as usize))
+    }
+    /// Whether `rel`, as it would be answered, is of the kind asked for.
+    fn wants(&self, rel: &str, index: &crate::links::Snapshot) -> bool {
+        self.kind.is_none_or(|k| crate::link_targets::kind_of(rel, index.parsed.get(rel).map(|p| &p.props)) == k)
+    }
+    /// Whether the PDFs' text is asked for.
+    fn pdfs(&self) -> bool {
+        self.kind.is_none_or(|k| k == TargetKind::Pdf)
+    }
+    fn names(&self, index: &crate::links::Snapshot, files: Vec<String>) -> Vec<String> {
+        files.into_iter().filter(|f| self.wants(f, index)).take(self.at_most(MAX_NAMES)).collect()
+    }
 }
 
 /// Which files a content search reads. Names are matched over every file either way.
@@ -95,14 +116,11 @@ pub fn search_in_lane(root: &Path, cfg: &Config, q: &str, o: Opts, lane: Option<
         return SearchResults::default();
     }
     // `tag:physics/dmft` lists the notes with that tag (or one nested under it) — tags.rs
-    if let Some(tag) = q.trim().strip_prefix("tag:") {
-        return SearchResults { files: crate::tags::notes(root, cfg, tag), ..Default::default() };
-    }
     // the vault's files from the link index (kept current by the watcher), not a walk per search: one list for both the
     // lines and the names
     let index = crate::links::snapshot(root, cfg);
-    if let Some(files) = by_property(cfg, &index, q, o.agent) {
-        return SearchResults { files, ..Default::default() };
+    if let Some(files) = q.trim().strip_prefix("tag:").map(|tag| crate::tags::notes(root, cfg, tag)).or_else(|| by_property(cfg, &index, q, o.agent)) {
+        return SearchResults { files: o.names(&index, files), ..Default::default() };
     }
     let walked: Vec<(std::path::PathBuf, String)> = listed(cfg, &index, o.agent).map(|rel| (root.join(&rel), rel)).collect();
     crate::pdf_text::catch_up(root, cfg);
@@ -111,20 +129,20 @@ pub fn search_in_lane(root: &Path, cfg: &Config, q: &str, o: Opts, lane: Option<
         let narrow = crate::search_index::Narrow::of(root, q, o.regex);
         let found = pdf_lines(root, cfg, q, o, &walked, &narrow, &stop);
         narrow.settle(root, cfg);
-        for f in found.into_iter().take(MAX_FILES) {
+        for f in found.into_iter().take(if o.pdfs() { o.at_most(MAX_FILES) } else { 0 }) {
             out.counts.insert(f.rel, f.count as u32);
             out.lines.extend(f.lines);
         }
         return out;
     }
     let props = |rel: &str| index.parsed.get(rel).and_then(|p| p.props_whole());
-    let names = if o.regex { Vec::new() } else { match_names(root, walked.iter().map(|(_, rel)| rel.clone()), q, props) };
+    let names = if o.regex { Vec::new() } else { match_names(root, walked.iter().map(|(_, rel)| rel.clone()), q, props, |f| o.wants(f, &index), o.at_most(MAX_NAMES)) };
     // every file read (on several threads), the PDFs' text at the same time; then ranked, not in the walk's order
     // the on-disk index first leaves out the notes and PDF texts that cannot hold the query (search_index.rs)
     let narrow = crate::search_index::Narrow::of(root, q, o.regex);
     let texts: Vec<_> = walked.iter().filter(|&(abs, rel)| o.within.reads(rel) && small(abs) && narrow.keeps(abs, rel)).cloned().collect();
     let (found, pdf) = std::thread::scope(|s| {
-        let pdf = s.spawn(|| pdf_lines(root, cfg, q, o, &walked, &narrow, &stop));
+        let pdf = s.spawn(|| if o.pdfs() { pdf_lines(root, cfg, q, o, &walked, &narrow, &stop) } else { Vec::new() });
         (file_lines(q, o, texts.into_iter(), true, &stop), pdf.join().unwrap_or_default())
     });
     narrow.settle(root, cfg);
@@ -136,13 +154,14 @@ pub fn search_in_lane(root: &Path, cfg: &Config, q: &str, o: Opts, lane: Option<
     let mut out = SearchResults { files: Vec::new(), lines: Vec::new(), counts: Default::default() };
     // a hit in a hidden note is its thing's (a drawing's note text → the drawing; companion::thing_of), as the names are;
     // the notes' properties from the index (no note read for them; the watcher keeps it current without a walk)
-    for (_, f) in ranked.into_iter().take(MAX_FILES) {
-        let path = crate::companion::thing_in(root, &f.rel, props).filter(|t| !t.ends_with(".md")).unwrap_or(f.rel);
+    let things = ranked.into_iter().map(|(_, f)| (crate::companion::thing_in(root, &f.rel, props).filter(|t| !t.ends_with(".md")).unwrap_or_else(|| f.rel.clone()), f));
+    for (path, f) in things.filter(|(path, _)| o.wants(path, &index)).take(o.at_most(MAX_FILES)) {
         *out.counts.entry(path.clone()).or_default() += f.count as u32;
         out.lines.extend(f.lines.into_iter().map(|l| LineHit { path: path.clone(), ..l }));
     }
     // the papers after the notes, a page of them at most
-    for f in pdf.into_iter().take(MAX_FILES / 4) {
+    let pdfs = if o.kind.is_some() { o.at_most(MAX_FILES) } else { o.at_most(MAX_FILES / 4) };
+    for f in pdf.into_iter().take(pdfs) {
         out.counts.insert(f.rel.clone(), f.count as u32);
         out.lines.extend(f.lines);
     }
@@ -167,15 +186,12 @@ pub fn names_with(root: &Path, cfg: &Config, q: &str, o: Opts) -> Vec<String> {
     if q.trim().is_empty() || o.regex || o.pdf {
         return Vec::new();
     }
-    if let Some(tag) = q.trim().strip_prefix("tag:") {
-        return crate::tags::notes(root, cfg, tag);
-    }
     let index = crate::links::snapshot(root, cfg);
-    if let Some(files) = by_property(cfg, &index, q, o.agent) {
-        return files;
+    if let Some(files) = q.trim().strip_prefix("tag:").map(|tag| crate::tags::notes(root, cfg, tag)).or_else(|| by_property(cfg, &index, q, o.agent)) {
+        return o.names(&index, files);
     }
     let props = |rel: &str| index.parsed.get(rel).and_then(|p| p.props_whole());
-    match_names(root, listed(cfg, &index, o.agent), q, props)
+    match_names(root, listed(cfg, &index, o.agent), q, props, |f| o.wants(f, &index), o.at_most(MAX_NAMES))
 }
 
 /// `key:value` — the notes whose property `key` holds `value` (case ignored; a list's items each; a link's name
@@ -253,7 +269,7 @@ fn listed<'a>(cfg: &'a Config, index: &'a crate::links::Snapshot, agent: bool) -
 
 /// Every whitespace token must appear (case-insensitive) in the path; basename hits rank first.
 pub fn match_files(root: &Path, cfg: &Config, q: &str, agent: bool) -> Vec<String> {
-    match_names(root, walk::files(root, cfg).filter(|(_, rel)| agent || !cfg.is_agent_file(rel)).map(|(_, rel)| rel), q, |_| None)
+    match_names(root, walk::files(root, cfg).filter(|(_, rel)| agent || !cfg.is_agent_file(rel)).map(|(_, rel)| rel), q, |_| None, |_| true, MAX_NAMES)
 }
 
 /// How well a file's name answers the query, best first.
@@ -286,8 +302,15 @@ fn name_rank(stem: &str, base: &str, tokens: &[String], whole: &str) -> NameRank
     }
 }
 
-/// [`match_files`] over paths already walked.
-fn match_names<'p>(root: &Path, paths: impl Iterator<Item = String>, q: &str, props: impl Fn(&str) -> Option<&'p crate::note_props::Props> + Copy) -> Vec<String> {
+/// [`match_files`] over paths already walked: the first `most` of those `wanted`.
+fn match_names<'p>(
+    root: &Path,
+    paths: impl Iterator<Item = String>,
+    q: &str,
+    props: impl Fn(&str) -> Option<&'p crate::note_props::Props> + Copy,
+    wanted: impl Fn(&str) -> bool,
+    most: usize,
+) -> Vec<String> {
     let tokens: Vec<String> = q.split_whitespace().map(str::to_lowercase).collect();
     let whole = tokens.join(" ");
     let mut hits: Vec<(NameRank, bool, usize, String)> = paths
@@ -308,8 +331,8 @@ fn match_names<'p>(root: &Path, paths: impl Iterator<Item = String>, q: &str, pr
     let mut seen = std::collections::HashSet::new();
     hits.into_iter()
         .map(|(_, _, _, p)| crate::companion::thing_in(root, &p, props).unwrap_or(p))
-        .filter(|p| seen.insert(p.clone()))
-        .take(MAX_NAMES)
+        .filter(|p| wanted(p) && seen.insert(p.clone()))
+        .take(most)
         .collect()
 }
 
@@ -634,7 +657,7 @@ mod tests {
             let index = crate::links::snapshot(root, &cfg);
             let snap = t.elapsed();
             let props = |rel: &str| index.parsed.get(rel).and_then(|p| p.props_whole());
-            let names = match_names(root, walked.iter().map(|(_, rel)| rel.clone()), q, props);
+            let names = match_names(root, walked.iter().map(|(_, rel)| rel.clone()), q, props, |_| true, MAX_NAMES);
             let named = t.elapsed();
             let texts: Vec<_> = walked.iter().filter(|&(abs, _)| small(abs)).cloned().collect();
             let bytes: u64 = texts.iter().filter_map(|(abs, _)| std::fs::metadata(abs).ok()).map(|m| m.len()).sum();
@@ -953,6 +976,13 @@ mod tests {
         assert_eq!(match_files(r, &cfg, "qft", false), ["notes/qft.excalidraw", "notes/qft.pdf"]);
         let hits = search(r, &cfg, "renormalisation").lines;
         assert_eq!(hits.iter().map(|h| h.path.as_str()).collect::<Vec<_>>(), ["notes/qft.excalidraw"]);
+        // of one kind: by name and by what it says; what is not of it is not there
+        let of = |q: &str, kind| search_with(r, &cfg, q, Opts { kind: Some(kind), ..Opts::default() });
+        assert_eq!(of("qft", TargetKind::Drawing).files, ["notes/qft.excalidraw"]);
+        assert_eq!(of("qft", TargetKind::Pdf).files, ["notes/qft.pdf"]);
+        assert_eq!(of("renormalisation", TargetKind::Drawing).lines.len(), 1);
+        assert!(of("renormalisation", TargetKind::Note).lines.is_empty());
+        assert_eq!(search_with(r, &cfg, "qft", Opts { limit: Some(1), ..Opts::default() }).files, ["notes/qft.excalidraw"]);
     }
 
     #[test]
@@ -986,9 +1016,9 @@ mod tests {
     #[test]
     fn a_name_that_is_the_query_leads() {
         let paths = ["a/Report draft 2.md", "notes/projects/Report.md", "x/reports/old.md", "Reporting.pdf", "y/Quarterly report.md", "Report.pdf"];
-        let got = match_names(Path::new("/nonexistent"), paths.iter().map(|p| p.to_string()), "report", |_| None);
+        let got = match_names(Path::new("/nonexistent"), paths.iter().map(|p| p.to_string()), "report", |_| None, |_| true, MAX_NAMES);
         assert_eq!(got, ["notes/projects/Report.md", "Report.pdf", "a/Report draft 2.md", "Reporting.pdf", "y/Quarterly report.md", "x/reports/old.md"]);
-        let words = match_names(Path::new("/nonexistent"), ["b/Cluster DMFT.md", "a/xcl dmx.md"].iter().map(|p| p.to_string()), "cl dm", |_| None);
+        let words = match_names(Path::new("/nonexistent"), ["b/Cluster DMFT.md", "a/xcl dmx.md"].iter().map(|p| p.to_string()), "cl dm", |_| None, |_| true, MAX_NAMES);
         assert_eq!(words, ["b/Cluster DMFT.md", "a/xcl dmx.md"], "word starts before letters inside words");
     }
 
