@@ -621,6 +621,8 @@ export class Mail {
     // an entry written again says it is still in hand, so another window does not take it up
     this.beat ??= setInterval(() => this.keepAll(), BEAT);
   }
+  /** The same, written at once: a mail on its way out, or back from a failed send. */
+  keepNow(c: Composer) { this.touched(c); this.keepAll(); }
   private keepAll(at = Date.now()) { for (const c of this.writing.values()) keep(c.kept, c.draft, at); }
   /** The server has it, or it was thrown away. */
   letGo(kept: string) { this.writing.delete(kept); forget(kept); }

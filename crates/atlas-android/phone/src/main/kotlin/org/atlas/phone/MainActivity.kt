@@ -57,6 +57,9 @@ private class DoorWire(private val door: Door, private val vault: String) : Wire
     override fun send(method: String, path: String, json: String): String { up; return door.send(vault, method, path, json) }
 }
 
+/** Nothing was kept for this question: the vault's own answer is still to come. */
+class NotKept : Exception("Not read yet.")
+
 /** The last answers of the vault, kept on the phone: what the app shows at once while the core starts. */
 class Kept(private val dir: File, private val wire: Wire) : Wire {
     init { dir.mkdirs() }
@@ -65,10 +68,11 @@ class Kept(private val dir: File, private val wire: Wire) : Wire {
     override fun get(path: String) = wire.get(path).let { if (path.startsWith("/api/raw")) it else keep(path, it, it) }
     override fun send(method: String, path: String, json: String) = wire.send(method, path, json).let { if (path == "/api/view" || path.endsWith("/helper")) keep(path + json, it, it.toByteArray()) else it }
 
-    /** The same questions answered from what is kept only; one never asked before throws. */
+    /** The same questions answered from what is kept only; one never asked before throws `NotKept`. */
     val before = object : Wire {
-        override fun get(path: String) = file(path).readBytes()
-        override fun send(method: String, path: String, json: String) = String(file(path + json).readBytes())
+        override fun get(path: String) = kept(path)
+        override fun send(method: String, path: String, json: String) = String(kept(path + json))
+        private fun kept(what: String) = runCatching { file(what).readBytes() }.getOrElse { throw NotKept() }
     }
 }
 
@@ -92,7 +96,7 @@ class MainActivity : ComponentActivity() {
 private fun <T> loaded(kept: Kept, again: Any?, read: (Vault) -> T): Loaded<T> {
     val state by produceState(Loaded<T>(), again) {
         if (value.value == null) withContext(Dispatchers.IO) { runCatching { read(Vault(kept.before)) }.getOrNull() }?.let { value = Loaded(it) }
-        value = withContext(Dispatchers.IO) { runCatching { read(Vault(kept)) } }.fold({ Loaded(it) }, { Loaded(value.value, it.message ?: it.toString()) })
+        value = withContext(Dispatchers.IO) { runCatching { read(Vault(kept)) } }.fold({ Loaded(it) }, { Loaded(value.value, said(it)) })
     }
     return state
 }
@@ -206,9 +210,10 @@ private fun Open(door: Door, from: ComponentActivity, vault: String, use: (Strin
 private data class Month(val first: LocalDate, val days: List<Day>, val missing: String?)
 
 /** Why there are no events, in words: a vault without a calendar is not a fault. */
-private fun calendarSays(e: Throwable): String {
+private fun calendarSays(e: Throwable): String? {
+    if (e is NotKept) return null
     val why = e.message ?: e.toString()
-    return if (why.contains("provides the role")) "No calendar in this vault: your dated tasks are shown." else "The calendar could not be read: ${why.take(160)}"
+    return if (why.contains("provides the role")) "No calendar in this vault: your dated tasks are shown." else "The calendar could not be read: ${said(e).take(160)}"
 }
 
 /** The hits of what is typed, a moment after the last letter. */
@@ -217,7 +222,7 @@ private fun found(v: Vault, words: String, again: Int): Loaded<Hits> {
     val state by produceState(Loaded<Hits>(), words, again) {
         if (words.isBlank()) { value = Loaded(); return@produceState }
         delay(180)
-        value = withContext(Dispatchers.IO) { runCatching { v.search(words.trim()) } }.fold({ Loaded(it) }, { Loaded(value.value, it.message ?: it.toString()) })
+        value = withContext(Dispatchers.IO) { runCatching { v.search(words.trim()) } }.fold({ Loaded(it) }, { Loaded(value.value, said(it)) })
     }
     return state
 }

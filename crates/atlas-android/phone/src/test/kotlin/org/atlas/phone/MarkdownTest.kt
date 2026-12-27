@@ -53,6 +53,8 @@ class MarkdownTest {
     @Test fun `the logs before and after, across months and years`() {
         val files = listOf("notes/log/2026/12-December/2026-12-31.md", "notes/log/2027/01-January/2027-01-04.md", "notes/log/2026/12-December/2026-12-15.md", "notes/2027-01-01 A clip.md", "notes/log/README.md")
         assertEquals("notes/log/2026/12-December/2026-12-15.md" to "notes/log/2027/01-January/2027-01-04.md", beside("notes/log/2026/12-December/2026-12-31.md", files))
+        assertEquals("Thursday 31 December 2026", dayTitle(files[0]))
+        assertEquals("README", dayTitle("notes/log/README.md"))
         assertEquals(null to null, beside("notes/log/README.md", files))
     }
 
@@ -61,5 +63,11 @@ class MarkdownTest {
         assertEquals("refs/k/k.pdf", paperFile("refs/k/k.md", listOf("files" to listOf("k.pdf")), files))
         assertEquals("refs/k/a.pdf", paperFile("refs/k/k.md", emptyList(), files))
         assertEquals(listOf("By" to "[[Jane Doe]]", "Year" to "2020", "Status" to "[[watched]]"), facts(listOf("status" to listOf("[[watched]]"), "year" to listOf("2020"), "director" to listOf("[[Jane Doe]]"))))
+    }
+
+    @Test fun `a task's fields are said in words, apart from its own`() {
+        assertEquals("Pay the rent" to "Due 25 Nov · Done 28 Nov", taskParts("Pay the rent 📅 2026-11-25 ✅ 2026-11-28"))
+        assertEquals("Water #home" to "Every 2 weeks · Important", taskParts("Water 🔁 every 2 weeks 🔺 #home ➕ 2026-11-01"))
+        assertEquals("Plain" to "", taskParts("Plain"))
     }
 }

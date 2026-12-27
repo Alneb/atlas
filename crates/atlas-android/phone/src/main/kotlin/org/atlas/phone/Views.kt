@@ -8,7 +8,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -69,6 +71,13 @@ fun paperFile(path: String, properties: List<Pair<String, List<String>>>, files:
     return named.firstNotNullOfOrNull { n -> here.firstOrNull { it.substringAfterLast('/') == n.substringAfterLast('/') } } ?: here.minOrNull()
 }
 
+/** A day's log is titled by its day. */
+fun dayTitle(path: String): String = dayOf(path)?.format(DateTimeFormatter.ofPattern("EEEE d MMMM yyyy", Locale.ENGLISH)) ?: shownName(path)
+
+/** A button of words alone, its words on the text's own margin. */
+@Composable
+private fun Tap(click: () -> Unit, content: @Composable RowScope.() -> Unit) = TextButton(click, contentPadding = PaddingValues(vertical = 8.dp), content = content)
+
 @Composable
 fun OwnView(type: String, path: String, note: Note) = when (type) {
     "daily.header" -> DayTurner(path)
@@ -81,9 +90,9 @@ private fun DayTurner(path: String) {
     val act = LocalNote.current
     val (before, after) = remember(path, act.files) { beside(path, act.files) }
     if (before == null && after == null) return
-    @Composable fun to(log: String?, next: Boolean) = if (log == null) Box(Modifier) else TextButton({ act.follow(log, true) }) {
+    @Composable fun to(log: String?, next: Boolean) = if (log == null) Box(Modifier) else Tap({ act.follow(log, true) }) {
         if (!next) Icon(Icons.Before, "The log before", Modifier.size(18.dp))
-        Text(dayOf(log)!!.format(DateTimeFormatter.ofPattern("EEE d MMM", Locale.ENGLISH)), Modifier.padding(horizontal = 4.dp))
+        Text(dayOf(log)!!.format(DateTimeFormatter.ofPattern("EEE d MMM", Locale.ENGLISH)), Modifier.padding(start = if (next) 0.dp else 4.dp, end = if (next) 4.dp else 0.dp))
         if (next) Icon(Icons.Next, "The log after", Modifier.size(18.dp))
     }
     Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween) { to(before, false); to(after, true) }
@@ -148,7 +157,7 @@ fun Base(target: String) {
     val view = views?.firstOrNull { it.name == at } ?: views?.firstOrNull()
     Column(Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
         if (named.isEmpty() && views != null && views.size > 1) Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState())) {
-            for (v in views) TextButton({ at = v.name; all = false }) { Text(v.name, color = if (v === view) scheme.primary else scheme.onSurfaceVariant) }
+            for (v in views) Tap({ at = v.name; all = false }) { Text(v.name, Modifier.padding(end = 20.dp), color = if (v === view) scheme.primary else scheme.onSurfaceVariant) }
         }
         when {
             got == null -> Said("Reading…")
@@ -164,7 +173,7 @@ fun Base(target: String) {
                     }
                     HorizontalDivider(color = scheme.outlineVariant)
                 }
-                if (view.rows.size > FIRST) TextButton({ all = !all }) { Text(if (all) "Show fewer" else "Show all ${view.rows.size}") }
+                if (view.rows.size > FIRST) Tap({ all = !all }) { Text(if (all) "Show fewer" else "Show all ${view.rows.size}") }
             }
         }
     }

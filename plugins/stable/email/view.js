@@ -1093,7 +1093,7 @@ function Ht(n, r) {
 			..._(p),
 			send_at: e
 		}, n = o().kept;
-		r.mail.touched(o());
+		r.mail.keepNow(o());
 		let i = o().inline;
 		if (r.mail.closeComposer(o().key), e) {
 			try {
@@ -1133,12 +1133,11 @@ function Ht(n, r) {
 		});
 	}
 	function Re(e, t, n, i) {
-		r.mail.letGo(i);
 		let a = r.mail.compose({
 			...t,
 			send_at: null
 		}, n);
-		r.mail.touched(a), a.error = `Not sent: ${e.message}`, r.mail.toast(`Not sent: ${e.message}`, "error");
+		r.mail.keepNow(a), r.mail.letGo(i), a.error = `Not sent: ${e.message}`, r.mail.toast(`Not sent: ${e.message}`, "error");
 	}
 	function ze() {
 		let e = D(_(W));
@@ -3529,6 +3528,9 @@ var Qn = 100, $n = class {
 	beat;
 	touched(e) {
 		e.dirty = !0, er(e.draft) && (this.writing.set(e.kept, e), clearTimeout(this.keeping), this.keeping = setTimeout(() => this.keepAll(), 300), this.beat ??= setInterval(() => this.keepAll(), Kn));
+	}
+	keepNow(e) {
+		this.touched(e), this.keepAll();
 	}
 	keepAll(e = Date.now()) {
 		for (let t of this.writing.values()) Yn(t.kept, t.draft, e);

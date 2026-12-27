@@ -522,7 +522,7 @@ pub mod incoming {
 
     /// [`write`] with the content of the file `from` (a large file brought in parts), streamed; a program stays one.
     pub fn copy(from: &Path, to: &Path) -> Result<()> {
-        raw::atomic(to, raw::Replace::Always, |f| {
+        let _ = raw::atomic(to, raw::Replace::Always, |f| {
             std::io::copy(&mut std::fs::File::open(from)?, f)?;
             Ok(())
         })?;

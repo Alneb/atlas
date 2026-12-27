@@ -33,6 +33,13 @@ private fun JSONObject.text(key: String) = if (isNull(key)) "" else optString(ke
 private fun JSONArray?.objects(): List<JSONObject> = if (this == null) emptyList() else (0 until length()).mapNotNull { optJSONObject(it) }
 private fun JSONArray?.strings(): List<String> = if (this == null) emptyList() else (0 until length()).map { getString(it) }
 
+/** Why something failed, in words for the screen. */
+fun said(e: Throwable): String = when (e) {
+    is java.net.SocketTimeoutException -> "Atlas took too long to answer. Try again."
+    is java.net.ConnectException, is java.net.UnknownHostException -> "The vault cannot be reached."
+    else -> e.message ?: e.toString()
+}
+
 /** A view of a `.base`: its rows, each its first column as a title and the others under it. */
 data class BaseView(val name: String, val rows: List<BaseRow>, val count: Int)
 data class BaseRow(val path: String, val title: String, val detail: String, val group: String)

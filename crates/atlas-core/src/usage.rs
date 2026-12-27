@@ -151,6 +151,23 @@ mod recent_tests {
         assert_eq!(recent(&ws, 1).unwrap(), ["b.md"]);
     }
 
+    /// The planner writes its journal all day: it is never what the user was doing, whatever the vault excludes.
+    #[test]
+    fn the_planners_journal_is_not_a_recent_file() {
+        let t = tempfile::tempdir().unwrap();
+        std::fs::create_dir_all(t.path().join("plan/ledger")).unwrap();
+        std::fs::create_dir_all(t.path().join(".atlas")).unwrap();
+        std::fs::write(t.path().join(".atlas/config.toml"), "[editor]\nindex_exclude = [\"/AGENTS.md\"]\n").unwrap();
+        for f in ["a.md", "plan/next.md", "plan/ledger/2026-11 laptop.md", "plan/ledgers.md"] {
+            std::fs::write(t.path().join(f), "x").unwrap();
+        }
+        let ws = Workspace::open(t.path()).unwrap();
+        let mut r = recent(&ws, 10).unwrap();
+        r.retain(|f| f.ends_with(".md"));
+        r.sort();
+        assert_eq!(r, ["a.md", "plan/ledgers.md", "plan/next.md"]);
+    }
+
     /// Over the cap the older half goes; the cut may fall inside a non-ASCII character.
     #[test]
     fn a_full_journal_is_halved_whatever_letters_it_holds() {

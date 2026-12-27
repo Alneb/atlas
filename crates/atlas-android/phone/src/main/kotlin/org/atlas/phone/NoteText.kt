@@ -163,7 +163,11 @@ private fun ListItem(b: Block.Item) {
     Row(Modifier.fillMaxWidth().padding(start = (b.depth.coerceAtMost(6) * 18).dp, top = 2.dp, bottom = 2.dp)) {
         if (b.task != null) Tick(b.task, Modifier.padding(top = 1.dp)) { act.tick(b.line, b.text) }
         else Text(b.mark ?: "•", Modifier.widthIn(min = 22.dp).padding(end = 6.dp), style = MaterialTheme.typography.bodyLarge, color = scheme.onSurfaceVariant)
-        Words(b.text, Modifier.padding(start = if (b.task != null) 8.dp else 0.dp), MaterialTheme.typography.bodyLarge, if (b.task == true) scheme.onSurfaceVariant else scheme.onSurface)
+        val (words, fields) = remember(b) { if (b.task != null) taskParts(b.text) else b.text to "" }
+        Column(Modifier.padding(start = if (b.task != null) 8.dp else 0.dp)) {
+            Words(words, Modifier, MaterialTheme.typography.bodyLarge, if (b.task == true) scheme.onSurfaceVariant else scheme.onSurface)
+            if (fields.isNotEmpty()) Text(fields, style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant)
+        }
     }
 }
 

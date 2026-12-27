@@ -211,7 +211,8 @@ fun CalendarScreen(at: LocalDate, today: LocalDate, from: Loaded<List<Day>>, mis
 
 @Composable
 fun NoteScreen(path: String, from: Loaded<Note>, mentions: List<Mention>, actions: NoteActions, back: () -> Unit, open: (String) -> Unit, retry: () -> Unit) = Column(Modifier.fillMaxSize()) {
-    Bar(shownName(path), back, path.substringBeforeLast('/', "")) { IconButton(actions.edit) { Icon(Icons.Edit, "Edit") } }
+    val views = remember(from.value) { from.value?.blocks.orEmpty().filterIsInstance<Block.View>().map { it.type } }
+    Bar(if ("daily.header" in views) dayTitle(path) else shownName(path), back, path.substringBeforeLast('/', "")) { IconButton(actions.edit) { Icon(Icons.Edit, "Edit") } }
     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
     var props by rememberSaveable(path) { mutableStateOf(false) }
     CompositionLocalProvider(LocalNote provides actions) {
@@ -219,7 +220,8 @@ fun NoteScreen(path: String, from: Loaded<Note>, mentions: List<Mention>, action
             // a note that begins with its own name: the bar has said it
             val body = if ((n.blocks.firstOrNull() as? Block.Heading)?.text == shownName(path)) n.blocks.drop(1) else n.blocks
             if (n.properties.isNotEmpty()) item { Column(Modifier.fillMaxWidth().clickable { props = !props }.padding(horizontal = 20.dp, vertical = 10.dp)) {
-                if (!props) Text(n.properties.take(3).joinToString(" · ") { (k, v) -> v.joinToString(", ", transform = ::plain).ifEmpty { k } }, maxLines = 1, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                // a paper's or a film's own block says these already
+                if (!props) Text(if ("library.paper" in views || "catalog.item" in views) "Properties" else n.properties.take(3).joinToString(" · ") { (k, v) -> v.joinToString(", ", transform = ::plain).ifEmpty { k } }, maxLines = 1, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 else for ((k, v) in n.properties) Row(Modifier.padding(vertical = 3.dp)) {
                     Text(k, Modifier.width(96.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Words(v.joinToString(", "), style = MaterialTheme.typography.bodySmall)

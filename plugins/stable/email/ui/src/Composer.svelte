@@ -234,7 +234,7 @@
     await save();
     const payload = { ...d, send_at: at };
     const kept = c.kept;
-    mail.touched(c); // kept here until it is sent
+    mail.keepNow(c); // kept here until it is sent
     // read before closing: after it, this composer's state may be gone (an inline one's is)
     const inline = c.inline;
     mail.closeComposer(c.key);
@@ -271,9 +271,9 @@
     });
   }
   function reopen(e: Error, was: typeof d, inline: boolean | undefined, kept: string) {
-    mail.letGo(kept);
     const again = mail.compose({ ...was, send_at: null }, inline);
-    mail.touched(again);
+    mail.keepNow(again); // before the first copy goes: at no moment is there none
+    mail.letGo(kept);
     again.error = `Not sent: ${e.message}`;
     mail.toast(`Not sent: ${e.message}`, "error");
   }

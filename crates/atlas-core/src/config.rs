@@ -1350,6 +1350,10 @@ mod parsed {
     }
 }
 
+/// Where the Plan plugin writes what it nudged and when, a line each time, each linking the task's note: among the user's
+/// notes it would head every list of recent files and every note's backlinks. (`devices.rs` reads its `plan/next.md`.)
+const JOURNAL: &str = "plan/ledger";
+
 impl Config {
     /// Missing file → defaults. A malformed file is an error so the user sees it, not a silent reset. Nearly every
     /// request asks for it: the parsed file is kept while its size, time and inode stay the same (any write changes
@@ -1426,10 +1430,10 @@ impl Config {
         matches_any(&self.ignore, rel)
     }
 
-    /// An agent's own file (`editor.index_exclude`): kept apart from the user's notes everywhere but
-    /// the file tree.
+    /// A file kept by a program, not by the user: an agent's own (`editor.index_exclude`), or the planner's journal
+    /// (`JOURNAL`). Kept apart from the user's notes everywhere but the file tree.
     pub fn is_agent_file(&self, rel: &str) -> bool {
-        matches_any(&self.editor.index_exclude, rel)
+        matches_any(&self.editor.index_exclude, rel) || rel.strip_prefix(JOURNAL).is_some_and(|r| r.starts_with('/'))
     }
 
     /// Markdown that is not one of the user's notes for the index (backlinks, graph, Bases, tasks):

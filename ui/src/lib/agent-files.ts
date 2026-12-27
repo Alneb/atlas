@@ -5,6 +5,7 @@ import { settings } from "./settings.svelte";
 
 /** A pattern with a `/` names one place (`/docs`, `docs/memory`); a bare name matches at any depth. */
 export function isAgentFile(rel: string): boolean {
+  if (rel.startsWith("plan/ledger/")) return true; // the planner's journal (config.rs `JOURNAL`)
   return (settings.config?.editor.index_exclude ?? []).some((raw) => {
     const pat = raw.replace(/^\/+|\/+$/g, "");
     if (raw.startsWith("/") || pat.includes("/")) return rel === pat || rel.startsWith(`${pat}/`);

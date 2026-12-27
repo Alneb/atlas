@@ -181,6 +181,25 @@ private fun blocks(lines: List<String>, first: Int): List<Block> {
 val ATLAS_BLOCKS = setOf("atlas", "view", "tasks", "list", "table", "base", "query", "dataview", "calendar", "chart", "mermaid", "tikz", "pdf-marks", "library", "agenda", "properties")
 
 /** A piece of a line of text, as the reader draws it. */
+// The Tasks plugin's fields, as ui/src/lib/task-fields.ts reads them.
+private val FIELD = Regex("""\s*(?:(📅|📆|🗓|⏳|⌛|🛫|➕|✅)\uFE0F?\s*(\d{4}-\d{2}-\d{2})|(🔺|⏫|🔼|🔽|⏬)\uFE0F?|🔁\uFE0F?\s*(every\b[^📅📆🗓⏳⌛🛫➕✅🔺⏫🔼🔽⏬#\n]*))""")
+private val FIELD_DAY = java.time.format.DateTimeFormatter.ofPattern("d MMM", java.util.Locale.ENGLISH)
+
+/** A task's words, and its fields said in words under them: "Due 25 Nov · Done 28 Nov". */
+fun taskParts(text: String): Pair<String, String> {
+    val said = FIELD.findAll(text).mapNotNull { m ->
+        val (mark, day, priority, rule) = m.destructured
+        when {
+            day.isNotEmpty() -> runCatching { java.time.LocalDate.parse(day).format(FIELD_DAY) }.getOrDefault(day).let {
+                when (mark) { "✅" -> "Done $it"; "⏳", "⌛" -> "Planned $it"; "🛫" -> "Starts $it"; "➕" -> null; else -> "Due $it" }
+            }
+            rule.isNotEmpty() -> rule.trim().replaceFirstChar { it.uppercase() }
+            else -> when (priority) { "🔺", "⏫" -> "Important"; "🔽", "⏬" -> "Can wait"; else -> null }
+        }
+    }.toList()
+    return FIELD.replace(text, "").trim() to said.joinToString(" · ")
+}
+
 sealed interface Span {
     data class Text(val text: String, val bold: Boolean = false, val italic: Boolean = false, val struck: Boolean = false, val marked: Boolean = false) : Span
     data class Code(val text: String) : Span
