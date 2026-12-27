@@ -57,4 +57,11 @@ class DataTest {
         assertEquals(listOf("a.md"), Vault(Kept(dir, Told(emptyMap())).before).recent())
         dir.deleteRecursively()
     }
+
+    @Test fun `a base's rows, the first column as the title`() {
+        val v = Vault(Told(mapOf("/api/base?path=b.base&this=n.md" to """{"views":[{"name":"All","count":2,"rows":[
+            {"path":"a.md","group":"notes","cells":[{"t":"link","text":"A","path":"a.md"},{"t":"text","value":"2026-11-12"},{"t":"list","items":[{"t":"link","text":"X"},{"t":"link","text":"Y"}]},{"t":"num","value":90}]},
+            {"path":"n/B.md","group":null,"cells":[]}]}]}""")))
+        assertEquals(listOf(BaseView("All", listOf(BaseRow("a.md", "A", "2026-11-12 · X, Y · 90", "notes"), BaseRow("n/B.md", "B", "", "")), 2)), v.base("b.base", "n.md"))
+    }
 }

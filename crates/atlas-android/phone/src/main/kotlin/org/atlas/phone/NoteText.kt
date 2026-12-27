@@ -67,6 +67,8 @@ class NoteActions(
     /** A catalogued thing's cover, from its address. */
     val cover: (address: String) -> ByteArray? = { null },
     val files: List<String> = emptyList(),
+    /** A `.base` put in the note, its views as this note shows them. */
+    val base: (target: String) -> List<BaseView>? = { null },
 )
 val LocalNote = compositionLocalOf { NoteActions() }
 
@@ -141,7 +143,7 @@ fun NoteBlock(b: Block) {
             TableRow(b.head, true)
             b.rows.forEach { HorizontalDivider(color = scheme.outlineVariant); TableRow(it, false) }
         }
-        is Block.Embed -> Picture(b)
+        is Block.Embed -> if (b.target.substringBefore('#').endsWith(".base", true)) Base(b.target) else Picture(b)
         is Block.Other -> Elsewhere("In the editor: " + b.names.distinct().joinToString(", ") { n -> n.substringAfterLast('.').replace('-', ' ').replaceFirstChar { it.uppercase() } })
         is Block.View -> {} // the note's screen draws it: it needs the note's properties
         Block.Rule -> HorizontalDivider(Modifier.padding(vertical = 14.dp), color = scheme.outlineVariant)

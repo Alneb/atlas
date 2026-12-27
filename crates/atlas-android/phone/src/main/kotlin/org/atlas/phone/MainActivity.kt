@@ -189,7 +189,8 @@ private fun Open(door: Door, from: ComponentActivity, vault: String, use: (Strin
                 Kind.NOTE -> {
                     val note = loaded(kept, again) { readNote(it.note(at.of)) }
                     val mentions = loaded(kept, again) { it.mentions(at.of) }.value.orEmpty()
-                    val actions = NoteActions(::follow, { line, _ -> change("Not ticked") { live.tick(Task("", at.of, line, null)) } }, { edit(at.of) }, { t -> resolve(t, files)?.let(live::bytes) }, { webPicture(File(context.cacheDir, "covers"), it) }, files)
+                    val actions = NoteActions(::follow, { line, _ -> change("Not ticked") { live.tick(Task("", at.of, line, null)) } }, { edit(at.of) }, { t -> resolve(t, files)?.let(live::bytes) }, { webPicture(File(context.cacheDir, "covers"), it) }, files,
+                        { t -> resolve(t, files)?.let { f -> runCatching { live.base(f, at.of) }.getOrElse { Vault(kept.before).base(f, at.of) } } })
                     NoteScreen(at.of, note, mentions, actions, { stack.removeAt(stack.lastIndex) }, ::open, retry)
                 }
                 Kind.VAULTS -> Vaults(door, from, vault, { stack.removeAt(stack.lastIndex) }) { if (it == vault) stack.clear() else use(it) }

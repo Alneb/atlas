@@ -33,6 +33,10 @@ private fun JSONObject.text(key: String) = if (isNull(key)) "" else optString(ke
 private fun JSONArray?.objects(): List<JSONObject> = if (this == null) emptyList() else (0 until length()).mapNotNull { optJSONObject(it) }
 private fun JSONArray?.strings(): List<String> = if (this == null) emptyList() else (0 until length()).map { getString(it) }
 
+/** A view of a `.base`: its rows, each its first column as a title and the others under it. */
+data class BaseView(val name: String, val rows: List<BaseRow>, val count: Int)
+data class BaseRow(val path: String, val title: String, val detail: String, val group: String)
+
 class Vault(private val wire: Wire, private val zone: ZoneId = ZoneId.systemDefault()) {
     private fun text(path: String) = String(wire.get(path))
     private fun view(src: String) = JSONObject(wire.send("POST", "/api/view", JSONObject().put("path", "").put("src", src).toString())).optJSONArray("rows").objects()
@@ -50,6 +54,28 @@ class Vault(private val wire: Wire, private val zone: ZoneId = ZoneId.systemDefa
     fun search(words: String): Hits {
         val o = JSONObject(text("/api/search?q=${q(words)}"))
         return Hits(o.optJSONArray("files").strings(), o.optJSONArray("lines").objects().map { Hit(it.text("path"), it.optInt("line"), it.text("text").trim()) })
+    }
+
+    /** A `.base` file's views as the note `within` shows them. */
+    fun base(path: String, within: String): List<BaseView> {
+        val o = JSONObject(text("/api/base?path=${q(path)}&this=${q(within)}"))
+        val views = o.optJSONArray("views").objects().map { v ->
+            BaseView(v.text("name"), v.optJSONArray("rows").objects().map { r ->
+                val cells = r.optJSONArray("cells").objects().map(::cell)
+                val title = cells.firstOrNull { it.isNotEmpty() }.orEmpty()
+                BaseRow(r.text("path"), title.ifEmpty { shownName(r.text("path")) }, cells.dropWhile { it.isEmpty() }.drop(1).filter { it.isNotEmpty() }.joinToString(" · "), r.text("group"))
+            }, v.optInt("count"))
+        }
+        if (views.isEmpty() && o.text("error").isNotEmpty()) error(o.text("error"))
+        return views
+    }
+
+    private fun cell(c: JSONObject): String = when (c.text("t")) {
+        "link" -> c.text("text")
+        "list" -> c.optJSONArray("items").objects().map(::cell).filter { it.isNotEmpty() }.joinToString(", ")
+        "bool" -> if (c.optBoolean("value")) "✓" else ""
+        "num" -> c.text("text").ifEmpty { c.optDouble("value").let { if (it.isNaN()) "" else if (it % 1.0 == 0.0) "%.0f".format(java.util.Locale.ROOT, it) else "%.4g".format(java.util.Locale.ROOT, it) } }
+        else -> plain(c.text("value").ifEmpty { c.text("text") })
     }
 
     fun mentions(path: String): List<Mention> = JSONObject(text("/api/backlinks?path=${q(path)}")).optJSONArray("links").objects()

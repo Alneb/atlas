@@ -36,6 +36,8 @@ class PicturesTest {
     private fun picture(name: String, dark: Boolean = false, content: @Composable () -> Unit) {
         rule.setContent { AtlasTheme(dark) { Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) { Box { content() } } } }
         rule.waitForIdle()
+        Thread.sleep(400) // what a screen reads off the main thread
+        rule.waitForIdle()
         rule.onRoot().captureRoboImage("build/pictures/$name.png")
     }
 
@@ -112,6 +114,11 @@ class PicturesTest {
     private fun shown(path: String, text: String) = @Composable { NoteScreen(path, Loaded(readNote(text)), emptyList(), NoteActions(files = listOf("log/2026-11-13.md", "log/2026-11-17.md", "refs/doe2020/doe2020.pdf")), {}, {}, {}) }
     @Test fun `a day`() = picture("day", content = shown("log/2026-11-16.md", "```view\ntype: daily.header\n```\n\n## Journal\nA quiet day.\n\n## Log\n- Read a paper\n\n```view\ntype: activity\n```\n"))
     @Test fun `a paper`() = picture("paper", content = shown("refs/doe2020/doe2020.md", "---\nauthors:\n  - Doe, Jane\n  - Roe, Richard\nyear: 2020\npublicationTitle: Journal of Examples\n---\n# An example of a paper\n\n```view\ntype: library.paper\n```\n\n## What it says\nThat examples help.\n"))
+    @Test fun `a topic with its table`() = picture("base") {
+        val rows = List(12) { BaseRow("n/$it.md", "Note number $it", "2026-11-${10 + it} · Physics · $it", if (it < 3) "subtopic" else "lecture") }
+        NoteScreen("notes/Physics.md", Loaded(readNote("# Physics\n\nWhat this topic holds.\n\n![[topic.base]]\n\n## After it\nMore words.")), emptyList(),
+            NoteActions(base = { listOf(BaseView("By kind", rows, 12), BaseView("Recent", rows, 12)) }), {}, {}, {})
+    }
     @Test fun `a film`() = picture("film", true, shown("films/Example.md", "---\ntype: movie\nyear: 2020\ndirector:\n  - '[[Jane Doe]]'\ngenres:\n  - '[[Drama]]'\nduration: 1h 42m\nstatus: '[[watched]]'\nrating: 8\nposter: https://films.example.org/p.jpg\n---\n\n```view\ntype: catalog.item\n```\n\nTwo people talk about examples.\n"))
     @Test fun vaults() = picture("vaults") { VaultsScreen(emptyList(), listOf("Notes" to "/storage/emulated/0/Notes"), null, true, {}, {}, {}, null) }
 

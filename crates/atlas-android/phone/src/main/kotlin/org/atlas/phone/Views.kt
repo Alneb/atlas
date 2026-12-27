@@ -2,6 +2,9 @@ package org.atlas.phone
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -12,6 +15,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -19,13 +23,17 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -126,6 +134,46 @@ private fun Catalogued(properties: List<Pair<String, List<String>>>) {
         }
     }
 }
+
+/** A `.base` in a note: the view it names, else the first with the others a tap away; its first rows, then all. */
+@Composable
+fun Base(target: String) {
+    val act = LocalNote.current
+    val scheme = MaterialTheme.colorScheme
+    val got by produceState<Result<List<BaseView>?>?>(null, target, act.files) { value = withContext(Dispatchers.IO) { runCatching { act.base(target) } } }
+    val views = got?.getOrNull()
+    val named = target.substringAfter('#', "")
+    var at by rememberSaveable(target) { mutableStateOf(named) }
+    var all by rememberSaveable(target) { mutableStateOf(false) }
+    val view = views?.firstOrNull { it.name == at } ?: views?.firstOrNull()
+    Column(Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
+        if (named.isEmpty() && views != null && views.size > 1) Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState())) {
+            for (v in views) TextButton({ at = v.name; all = false }) { Text(v.name, color = if (v === view) scheme.primary else scheme.onSurfaceVariant) }
+        }
+        when {
+            got == null -> Said("Reading…")
+            view == null -> Said(got?.exceptionOrNull()?.message ?: "Not found: ${target.substringBefore('#')}")
+            view.rows.isEmpty() -> Said("Nothing here yet.")
+            else -> {
+                val shown = if (all) view.rows else view.rows.take(FIRST)
+                shown.forEachIndexed { i, r ->
+                    if (r.group.isNotEmpty() && r.group != shown.getOrNull(i - 1)?.group) Text(r.group.replaceFirstChar { it.uppercase() }, Modifier.padding(top = 10.dp, bottom = 2.dp), style = MaterialTheme.typography.titleSmall, color = scheme.onSurfaceVariant)
+                    Column(Modifier.fillMaxWidth().clickable { act.follow(r.path, true) }.padding(vertical = 8.dp)) {
+                        Text(r.title, style = MaterialTheme.typography.bodyLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                        if (r.detail.isNotEmpty()) Text(r.detail, style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    }
+                    HorizontalDivider(color = scheme.outlineVariant)
+                }
+                if (view.rows.size > FIRST) TextButton({ all = !all }) { Text(if (all) "Show fewer" else "Show all ${view.rows.size}") }
+            }
+        }
+    }
+}
+/** Rows shown before "Show all": the note goes on under it. */
+private const val FIRST = 8
+
+@Composable
+private fun Said(what: String) = Text(what, Modifier.padding(vertical = 6.dp), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
 
 private const val MOST = 6_000_000
 
