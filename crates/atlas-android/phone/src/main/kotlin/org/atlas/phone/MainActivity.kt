@@ -25,6 +25,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -253,9 +254,24 @@ private fun Open(door: Door, from: ComponentActivity, vault: String, use: (Strin
             } } } }
         }
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+        NowPlaying(door, from)
         NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
             for (t in TABS) NavigationBarItem(tab == t.kind, { stack.clear(); tab = t.kind }, { Icon(t.icon, null) }, label = { Text(t.name) })
         }
+    }
+}
+
+/** The player's bar while something is open in it. Its own piece: the state comes every second, and only this is drawn again. */
+@Composable
+private fun NowPlaying(door: Door, from: ComponentActivity) {
+    var playing by remember { mutableStateOf<Playing?>(null) }
+    DisposableEffect(Unit) {
+        val stop = door.watchPlayer { json -> from.runOnUiThread { playing = playingOf(json) } }
+        onDispose { stop() }
+    }
+    playing?.let { p ->
+        PlayerBar(p, { door.showPlaying(from, p.plugin) }, { door.player(if (p.on) "pause" else "resume") }, { door.player("close") })
+        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
     }
 }
 

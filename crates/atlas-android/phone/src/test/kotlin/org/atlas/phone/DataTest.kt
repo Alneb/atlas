@@ -88,4 +88,10 @@ class DataTest {
             {"path":"n/B.md","group":null,"cells":[]}]}]}""")))
         assertEquals(listOf(BaseView("All", listOf(BaseRow("a.md", "A", "2026-11-12 · X, Y · 90", "notes"), BaseRow("n/B.md", "B", "", "")), 2)), v.base("b.base", "n.md"))
     }
+
+    @Test fun `what the player tells`() {
+        assertEquals(null, playingOf("null"))
+        assertEquals(Playing("A book", "Two", true, 0.25f, "books", ""), playingOf("""{"title":"A book","author":"Jane Doe","playing":true,"at":25,"duration":100,"chapter":1,"chapters":[{"title":"One"},{"title":"Two"}],"plugin":"books","error":""}"""))
+        assertEquals(Playing("Opening…", "", false, 0f, "", ""), playingOf("{}"))
+    }
 }

@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredSize
@@ -80,5 +81,20 @@ fun Tick(done: Boolean, modifier: Modifier = Modifier, change: () -> Unit) {
                 if (done) Icon(Icons.Check, null, Modifier.size(14.dp), scheme.onPrimary)
             }
         }
+    }
+}
+
+/** What is playing, above the tabs: a tap goes to it, and it is paused or closed here. */
+@Composable
+fun PlayerBar(p: Playing, go: () -> Unit, turn: () -> Unit, close: () -> Unit) = Column(Modifier.fillMaxWidth()) {
+    Box(Modifier.fillMaxWidth(p.part).height(2.dp).background(MaterialTheme.colorScheme.primary))
+    Row(Modifier.fillMaxWidth().clickable(onClick = go).heightIn(min = 56.dp).padding(start = 20.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f)) {
+            Text(p.title, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            val under = p.wrong.ifEmpty { p.under }
+            if (under.isNotEmpty()) Text(under, style = MaterialTheme.typography.bodySmall, color = if (p.wrong.isEmpty()) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.error, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+        IconButton(turn) { Icon(if (p.on) Icons.Pause else Icons.Start, if (p.on) "Pause" else "Play") }
+        IconButton(close) { Icon(Icons.Close, "Close the player") }
     }
 }

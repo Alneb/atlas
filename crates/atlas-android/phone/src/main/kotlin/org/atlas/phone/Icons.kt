@@ -35,5 +35,7 @@ object Icons {
     val Page = icon("page", "M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18 M3 12h18 M12 3c3 3 3 15 0 18 M12 3c-3 3-3 15 0 18")
     val Play = icon("play", "M4 6h16v12H4z M10 9.5v5l4-2.5z")
     val Bell = icon("bell", "M6 16v-5a6 6 0 0 1 12 0v5l2 2H4z M10 21h4")
+    val Start = icon("start", "M8 5.5v13l10.5-6.5z")
+    val Pause = icon("pause", "M9 5.5v13 M15 5.5v13")
     val Close = icon("close", "M6 6l12 12 M18 6L6 18")
 }

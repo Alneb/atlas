@@ -30,6 +30,19 @@ data class Today(val overdue: List<Task>, val today: List<Task>, val soon: List<
 data class Sync(val words: String, val trouble: Boolean, val own: Boolean, val busy: Boolean, val path: String)
 /** Another version of a file, set aside by a sync because both changed the same lines. */
 data class Aside(val path: String, val device: String, val made: LocalDateTime)
+/** What the app's player has open (MediaService's state), and the plugin that plays it. */
+data class Playing(val title: String, val under: String, val on: Boolean, val part: Float, val plugin: String, val wrong: String)
+
+/** The player's state as it tells it, or null when nothing is open. */
+fun playingOf(json: String): Playing? {
+    val o = runCatching { JSONObject(json) }.getOrNull() ?: return null
+    val at = o.optDouble("at", 0.0).takeIf { !it.isNaN() } ?: 0.0
+    val whole = o.optDouble("duration", 0.0).takeIf { !it.isNaN() } ?: 0.0
+    val chapter = o.optJSONArray("chapters")?.optJSONObject(o.optInt("chapter", -1))?.optString("title").orEmpty()
+    return Playing(o.optString("title").ifEmpty { "Opening…" }, chapter.ifEmpty { o.optString("author") }, o.optBoolean("playing"),
+        if (whole > 0) (at / whole).toFloat().coerceIn(0f, 1f) else 0f, o.optString("plugin"), o.optString("error"))
+}
+
 data class Mention(val path: String, val text: String, val line: Int = 0)
 
 fun q(s: String): String = URLEncoder.encode(s, "UTF-8").replace("+", "%20")

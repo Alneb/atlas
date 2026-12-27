@@ -77,6 +77,18 @@ class Door(context: Context) {
     /** The next alarms, set as the app is left. */
     fun planReminders() { Thread { runCatching { ReminderAlarms.plan(app) } }.start() }
 
+    /** The app's player, whichever screen started it: its state told now and at each change, until what is given back is called. */
+    fun watchPlayer(told: (String) -> Unit): () -> Unit {
+        val w = MediaService.Listener { told(it) }
+        MediaService.watchers.add(w)
+        player("state")
+        return { MediaService.watchers.remove(w) }
+    }
+    /** `pause`, `resume`, `close`, `state`. On the main thread. */
+    fun player(command: String) = MediaService.command(app, command, "", emptyMap())
+    /** The screen of what plays (`audiobookshelf:playing`), if the plugin that plays it has one in this app. */
+    fun showPlaying(from: Activity, plugin: String) { Natives.byId(plugin)?.takeIf { it.opens("$plugin:playing") }?.let { PluginActivity.start(from, plugin, "$plugin:playing") } }
+
     /** Whether one of the app's readers (books, PDFs, comics, drawings) shows this file. */
     fun reads(path: String) = Natives.forPath(path) { true } != null
     /** `part`: the place in it a link names (`page=3`). */
