@@ -23,6 +23,11 @@ mirror?: string,
  */
 warm: boolean, 
 /**
+ * Atlas's own sync keeps the folder and its `mirror` in step on this device (sync_rounds.rs); never a folder Syncthing
+ * shares.
+ */
+own_sync: boolean, 
+/**
  * Started with the app and kept running whether or not a window shows it: its schedules, plugin rounds, hooks and
  * notifications go on in the background (docs/design/DESIGN-vaults-together.md). Others start when opened.
  */

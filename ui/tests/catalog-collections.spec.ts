@@ -106,7 +106,7 @@ test("a catalogued note opens with its item block: fields, shelf chips, stars an
   const item = page.locator(".cat-item");
   await expect(item.locator("h2")).toContainText("Arrival");
   await expect(item.locator("h2 small")).toHaveText("2016");
-  await expect(item.locator(".cat-stars button.on")).toHaveCount(4);
+  await expect(item.getByRole("group", { name: "Your rating: 4 of 5" })).toBeVisible();
   await expect(item.getByRole("link", { name: "IMDb" })).toHaveAttribute("href", "https://www.imdb.com/title/tt0002016/");
   await expect(item.getByRole("link", { name: "Letterboxd" })).toHaveAttribute("href", "https://letterboxd.com/film/arrival/");
   await expect(item.locator("img.cat-cover")).toBeVisible();
@@ -116,8 +116,9 @@ test("a catalogued note opens with its item block: fields, shelf chips, stars an
   await page.screenshot({ path: "test-results/catalog-item-dark.png" });
 
   // a star sets the rating in the note's properties
-  await item.locator(".cat-stars button").nth(4).click();
-  await expect(item.locator(".cat-stars button.on")).toHaveCount(5);
+  const last = item.getByRole("button", { name: "5 of 5" }), box = (await last.boundingBox())!;
+  await last.click({ position: { x: box.width * 0.8, y: box.height / 2 } }); // its left half is four and a half
+  await expect(item.getByRole("group", { name: "Your rating: 5 of 5" })).toBeVisible();
   const note = await request.get(`/api/file?path=${encodeURIComponent("Films/Arrival.md")}`, { headers: H }).then((r) => r.json());
   expect(note.text).toContain("rating: 5");
 });

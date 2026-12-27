@@ -101,6 +101,7 @@ pub mod sync_merge;
 pub mod sync_net;
 pub mod sync_plan;
 pub mod sync_round;
+pub mod sync_rounds;
 pub mod sync_state;
 pub mod syncthing_here;
 pub mod tags;

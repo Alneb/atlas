@@ -540,6 +540,20 @@ export interface LibraryItem {
   /** The service it lives on when it is not the vault's (`"Suwayomi"`, `"Jellyfin"`): the page draws it under
    *  "From <service>", apart from the vault's own things. Default: its source's `from`. */
   from?: string;
+  /** The person's rating, 0–5 (halves allowed). With `traits`, what the Libraries' start page suggests from. */
+  rating?: number;
+  /** Who made it, who is in it, what sort it is: what makes two things alike. */
+  traits?: { as: "maker" | "cast" | "genre"; name: string }[];
+  /** On the person's list and not had yet, begun, or had. */
+  stage?: "waiting" | "begun" | "done";
+  /** Where the person is in it, in words ("Chapter 265"). */
+  place?: string;
+  /** When it was watched, read or heard (ms since 1970). */
+  doneAt?: number;
+  /** What the person wrote about it, for the start page. */
+  review?: () => Promise<string>;
+  /** The details it has none of ("cast", "genres"), which its source can look up (`LibrarySource.complete`). */
+  missing?: string[];
 }
 
 /** Something to do with an item: a button in its detail (or a header tool). `icon`: one of the app's icon names. */
@@ -580,7 +594,9 @@ export interface LibraryDetail {
   /** A longer text under its own heading (an abstract, a synopsis). */
   body?: { title: string; text: string };
   /** The person's own writing about it (the first lines of its note), with the way to the rest. */
-  notes?: { text: string; open: () => void };
+  notes?: { text: string; open: () => void; /** Default: "Your notes". */ title?: string };
+  /** The person's rating, 0–5, changed in place (0: none): shown first. */
+  rating?: { value: number; set: (n: number) => unknown };
   /** One of a few values, changed in place: a film's shelf (to watch, watched…). */
   choice?: { label: string; options: { label: string; on: boolean; run: () => unknown }[] };
 }
@@ -639,6 +655,8 @@ export interface LibrarySource {
   /** Each service's own app (its home, its browse screen), a button on its "From <service>" section: on the desktop
    *  the server apps have no button of their own in the left bar, the Library is the way in. */
   homes?: { from: string; label: string; run: () => unknown }[];
+  /** Looks up what an item lacks (`LibraryItem.missing`), writing only what the source owns in its note. */
+  complete?(item: LibraryItem): Promise<unknown>;
   /** Sort orders; the first is the default. `desc`: biggest / newest first. */
   sorts: { id: string; label: string; desc?: boolean }[];
   /** The search box's placeholder. */

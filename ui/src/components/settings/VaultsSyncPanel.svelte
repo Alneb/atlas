@@ -6,6 +6,8 @@
   import { onMount } from "svelte";
   import { api } from "../../lib/api";
   import { errReason } from "../../lib/text";
+  import { confirmDialog } from "../../lib/confirm";
+  import type { RoundRequest } from "../../lib/gen/RoundRequest";
   import type { SyncStatus } from "../../lib/gen/SyncStatus";
   import type { GuestInfo } from "../../lib/gen/GuestInfo";
   import type { JobWhere } from "../../lib/gen/JobWhere";
@@ -47,6 +49,24 @@
     try { await setAlwaysOn(r.path, on); r.alwaysOn = on; error = ""; }
     catch (e) { error = `${r.name}: ${errReason(e)}`; }
   }
+  async function toggleOwnSync(r: Row): Promise<void> {
+    const on = r.state?.bytes !== "rounds";
+    if (on && !(await confirmDialog(`Sync ${r.name} with Atlas?`, "Every file of the vault is kept the same here and on the server, offline changes too. Where both changed, both are kept for you to choose. Passwords, keys and .git folders stay on this device.", "Switch on", false))) return;
+    try { await api.ownSync(r.path, on); await load(); } catch (e) { error = `${r.name}: ${errReason(e)}`; }
+  }
+  /** A round now; `q`: the answer to the deletions it held back. */
+  async function round(r: Row, q: Omit<RoundRequest, "path"> = {}): Promise<void> {
+    try {
+      await api.syncRound({ path: r.path, ...q });
+      // its line says how it goes: looked at again while it runs, then with the rest
+      for (let i = 0; i < 20; i++) {
+        await new Promise((ok) => setTimeout(ok, 700));
+        r.state = await api.syncState(r.current ? undefined : r.path);
+        if (i > 1 && !r.state.syncing) break;
+      }
+    } catch (e) { error = `${r.name}: ${errReason(e)}`; }
+  }
+  const files = (n: number) => `${n} file${n === 1 ? "" : "s"}`;
   const signIn = (address: string) => window.open(`/signin/door?url=${encodeURIComponent(new URL(address).origin + "/")}`, "_blank");
   const home = (p: string) => p.replace(/^\/home\/[^/]+/, "~");
   const PLACE: Record<JobPlace, string> = { here: "here", server: "on the server", devices: "on the devices", other_computers: "on other computers", off: "off" };
@@ -69,6 +89,25 @@
       {#if r.state}
         <div class="line {r.state.level}" data-testid="vault-sync-words">{r.state.words}</div>
         {#if r.state.server === "signin" && r.state.mirror}<button class="btn" onclick={() => signIn(r.state!.mirror!)}>Sign in to the server</button>{/if}
+        {#if r.state.round?.held_back}
+          {@const n = r.state.round.held_back}
+          <div class="atlas-notice held" data-testid="sync-held-back">
+            {#if n.server}<div>{files(n.server)} deleted here would go from the server.</div>{/if}
+            {#if n.here}<div>{files(n.here)} deleted on the server would go from this device.</div>{/if}
+            <div class="actions">
+              <button class="atlas-btn" onclick={() => void round(r, { keep: true })}>Bring them back</button>
+              <button class="atlas-btn" onclick={() => void round(r, { delete: n })}>Delete them</button>
+            </div>
+          </div>
+        {/if}
+        {#if r.state.mirror && !r.state.syncthing}
+          {@const on = r.state.bytes === "rounds"}
+          <div class="always">
+            <button class="switch" class:on role="switch" aria-checked={on} aria-label="Sync {r.name} with Atlas" data-testid="vault-own-sync" onclick={() => void toggleOwnSync(r)}><span></span></button>
+            <span class="muted">{on ? "Atlas syncs every file with the server, whatever program changed it" : "Only what you change in Atlas reaches the server"}</span>
+            {#if on}<button class="link" disabled={r.state.syncing} onclick={() => void round(r)}>{r.state.syncing ? "Syncing…" : "Sync now"}</button>{/if}
+          </div>
+        {/if}
       {:else}
         <div class="line warning">Its state could not be read: {r.error}</div>
       {/if}
@@ -119,6 +158,7 @@
   .line.success { color: var(--green); }
   .line.warning { color: var(--orange); }
   .line.failure { color: var(--red); }
+  .held { width: 100%; }
   .bad { color: var(--red); }
   .always { display: flex; gap: 8px; align-items: center; font-size: calc(12.5px * var(--ui-scale, 1)); }
   .jobs { font-size: calc(12.5px * var(--ui-scale, 1)); width: 100%; }

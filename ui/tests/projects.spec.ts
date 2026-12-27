@@ -8,6 +8,7 @@ test("Projects lists the vault's projects; one opens to its note and notes, and 
   await request.put("/api/file", { headers: H, data: { path: "projects-spec/Bands.md", text: "---\nproject: \"[[Lattice]]\"\n---\n# Bands\n" } });
   await page.goto("/");
   await page.getByText("Finish the GW notes.").waitFor();
+  await page.getByRole("button", { name: "Side panel (show / hide)" }).click(); // closed in a new vault
   await page.getByRole("tab", { name: "Projects" }).click();
   const list = page.getByTestId("projects");
   await list.getByRole("button", { name: /^Lattice/ }).click();

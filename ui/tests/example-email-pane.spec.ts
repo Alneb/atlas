@@ -194,14 +194,15 @@ test("search with operators, an HTML mail drawn safely, and Save as note drawn a
 
   // Save as note: the old thread-note shape, uid kept; opened, it is drawn as mail
   await page.keyboard.press("Shift+N");
-  await expect(page.locator(".toast")).toContainText("Saved as a note");
+  const saved = page.locator(".toast", { hasText: "Saved as a note" }); // the link opened above has a toast of its own
+  await expect(saved).toBeVisible();
   const path = "mail/test/Lectures été/2026-10-15 Newsletter with pictures.md";
   await expect.poll(async () => (await read(request, path)) ?? "").toContain("type: email-thread");
   const text = (await read(request, path))!;
   expect(text).toContain('"uid":"1"');
   expect(text).toContain("data-remote-src=\"https://tracker.example.org/pixel.gif\"");
   expect(readdirSync(join(WS, "mail/test/Lectures été/2026-10-15 Newsletter with pictures files"))).toContain("photo.png");
-  await page.locator(".toast").getByRole("button", { name: "Open" }).click();
+  await saved.getByRole("button", { name: "Open" }).click();
   await expect(page.locator(".nv h1")).toHaveText("Newsletter with pictures");
 });
 

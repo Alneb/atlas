@@ -11,6 +11,7 @@
   import { continueRow, counted, groupTree, inGroup, GROUP_SEP, matches, place, seen, sortByColumn, sortItems, type Density, type Layout, type TablePlace } from "./library";
   import Icon from "./Icon.svelte";
   import LibraryCover from "./LibraryCover.svelte";
+  import Stars from "./Stars.svelte";
 
   let { atlas, source }: { atlas: PluginApi; source: LibrarySource } = $props();
   /** Items in the Continue row at most. */
@@ -315,7 +316,8 @@
   onMount(() => {
     // the list's scroll back where it was once the items are drawn (the seen ones are, at once)
     const at = place.get(source.id)?.scroll ?? 0;
-    if (at && list) requestAnimationFrame(() => { list.scrollTop = at; });
+    if (was?.reveal) requestAnimationFrame(() => list?.querySelector(".row.sel, .card.sel, .trow.sel")?.scrollIntoView({ block: "center" }));
+    else if (at && list) requestAnimationFrame(() => { list.scrollTop = at; });
     list?.addEventListener("scroll", keepScroll, { passive: true });
     void load();
     void source.tools?.().then((t) => (tools = t), () => {});
@@ -352,8 +354,9 @@
       <button class="btn" title="Row height" aria-label="Row height" onclick={() => (density = density === "compact" ? "comfortable" : "compact")}><Icon name={density === "compact" ? "rows" : "menu"} size={14} /> {density === "compact" ? "Compact" : "Cozy"}</button>
       <button class="btn" title="Choose columns" aria-haspopup="menu" onclick={(e) => (colsMenuAt = colsMenuAt ? null : { x: e.clientX, y: e.currentTarget.getBoundingClientRect().bottom + 4 })}><Icon name="columns" size={14} /> Columns</button>
     {/if}
-    <!-- each service's own app, in its own tab (a server folder in the explorer, Suwayomi, Audiobookshelf) -->
-    {#each source.homes ?? [] as h (h.from)}
+    <!-- each service's own app, in its own tab (a server folder in the explorer, Suwayomi, Audiobookshelf); its button is
+         on its "From" heading when there is one -->
+    {#each (source.homes ?? []).filter((h) => !sorted.some((i) => fromOf(i) === h.from)) as h (h.from)}
       <button class="btn home" title="Open {h.from} in its own tab: what is there, yours or not" onclick={() => void run(h.run)}><Icon name="server" size={14} /> {h.label} <Icon name="external-link" size={12} /></button>
     {/each}
     {#if source.add}
@@ -506,6 +509,9 @@
         {#if detail.kind}<div class="kind">{detail.kind}</div>{/if}
         <h2>{@html richTitle(detail.title)}</h2>
         {#each detail.lines ?? [] as l, n (n)}<p class={l.muted ? "venue" : "authors"}>{l.text}</p>{/each}
+        <!-- what the person made of it comes before what the services say -->
+        {#if detail.rating}{@const r = detail.rating}<div class="rate"><Stars value={r.value} set={(n) => run(() => r.set(n))} />{#if r.value}<span class="muted">{r.value}</span>{/if}</div>{/if}
+        {#if detail.notes?.title}<h3>{detail.notes.title}</h3><p class="abstract own">{detail.notes.text}</p>{/if}
         <div class="actions">
           {#each detail.actions.filter((a) => !a.more) as a (a.label)}{@render button(a)}{/each}
         </div>
@@ -533,7 +539,7 @@
         {/if}
         {#if detail.body}<h3>{detail.body.title}</h3><p class="abstract">{detail.body.text}</p>{/if}
         <!-- what the person wrote about it: the first lines of its note, the way to the rest -->
-        {#if detail.notes}<h3>Your notes</h3><p class="abstract own">{detail.notes.text}</p><button class="atlas-btn more-notes" onclick={() => detail?.notes?.open()}>Open the notes</button>{/if}
+        {#if detail.notes && !detail.notes.title}<h3>Your notes</h3><p class="abstract own">{detail.notes.text}</p><button class="atlas-btn more-notes" onclick={() => detail?.notes?.open()}>Open the notes</button>{/if}
         <!-- the links to it, as under a note (the app's backlinks block) -->
         {#if sel.note}<div class="links-bar">{#key sel.note}<div use:backlinks={sel.note}></div>{/key}</div>{/if}
       </aside>
@@ -657,6 +663,7 @@
      mentions follow the item and take the rest of the column (no third of it, as under a note) */
   .links-bar:has(:global(.backlinks:not(.open))) { margin-top: auto; }
   .links-bar :global(.backlinks.open) { max-height: none; }
+  .rate { display: flex; align-items: center; gap: 8px; margin: 6px 0 4px; }
   .abstract.own { white-space: pre-line; }
   .more-notes { align-self: flex-start; margin-top: 4px; }
   .kind { text-transform: uppercase; letter-spacing: .07em; font-size: calc(11px * var(--ui-scale, 1)); color: var(--text-faint); }

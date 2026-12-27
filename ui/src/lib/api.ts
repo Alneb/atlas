@@ -135,6 +135,10 @@ export const ownCore = <T>(method: string, path: string, body?: unknown): Promis
 export const api = {
   vaults: () => request<VaultList>("GET", "/api/vaults"),
   /** A vault's sync state in plain words (core sync_state.rs): this window's, or with `path` another vault on the list. */
+  /** Atlas's own sync on or off for a vault on this device (core sync_rounds.rs). */
+  ownSync: (path: string, on: boolean) => request<void>("POST", "/api/vaults/own-sync", { body: { path, on } satisfies import("./gen/OwnSyncRequest").OwnSyncRequest }),
+  /** A round of it now, with the answer to deletions held back. */
+  syncRound: (q: import("./gen/RoundRequest").RoundRequest) => request<void>("POST", "/api/sync/round", { body: q }),
   syncState: (path?: string) => request<import("./gen/SyncStatus").SyncStatus>("GET", "/api/sync/state", { query: { path: path || undefined } }),
   /** A vault's scheduled jobs and where each runs (core schedule.rs `where_jobs`); `path`: another vault on this device's list. */
   schedules: (path?: string) => request<import("./gen/JobWhere").JobWhere[]>("GET", "/api/schedules", { query: { path: path || undefined } }),

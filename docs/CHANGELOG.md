@@ -6,9 +6,13 @@ and versions follow [Semantic Versioning](https://semver.org/) once 1.0 is out.
 ## [Unreleased]
 
 ### Added
+- **Atlas can sync a vault with its server by itself**, without Syncthing: every file, large ones too, whatever program changed it, offline changes included. Where both sides changed, both versions are kept to choose from; a round that would delete much asks first. Off until switched on per vault and device (Settings → Vaults & sync); the server needs this version too, and Syncthing must not share the folder.
 - **Projects, the first tool of the side panel** (beside Files and Search) in a vault that has any: a list of them, the last worked on first; one opens to its note, code folder and terminal, then its runs by study, its notes and its papers, each part searchable by its heading.
 
+- **The Library opens on what you are in the middle of** (Catalog 0.18.0): a Start tab with what to go on with, what to take next and why ("By its director: you gave another film ★ 5"), your last ratings and reviews, and what each of your servers holds. The reasons come from your own ratings; nothing is sent anywhere.
+
 ### Changed
+- **Your rating and your review come first on a thing's card**, before what the services say; half stars can be given, and a rating written out of 10, 20 or 100 is read, and kept, in that scale.
 - **What was made on a day, in its log, is part of the page**: New and Edited one under the other instead of a grey box with two tabs, without the day's own note, times as 15:42.
 - The top of a day's log is one quiet line instead of a card, and does not repeat the weekday its heading says (Today 0.3.8).
 - Mail and calendar say what happened in the app's own notices, open the app's own menus and use its icons. A notice with a button that only makes sense now ("Archived · Undo") no longer stays in the Inbox.
@@ -28,6 +32,7 @@ and versions follow [Semantic Versioning](https://semver.org/) once 1.0 is out.
 - **A synced vault no longer sends passwords and private keys to its server**: `.env`, `.netrc`, `.ssh/`, `*.pem`, SSH keys and any file that opens with a private-key line stay on the device they are on. The server refuses them from older devices too. (Syncthing, where it shares the vault, follows its own `.stignore`.)
 
 ### Fixed
+- **A click landed on the wrong line, up to three below**, in a note whose name takes several lines: the title grew after the editor had measured the page.
 - **A menu inside a menu's menu did nothing when clicked** (rename or delete a workspace): it closed before the click arrived. Choosing in a submenu now closes every menu it hangs from.
 - The file explorer's bar ran off a phone's screen, its ⋯ button with it; Forward and the thumbnails switch are in ⋯ there.
 - When mail's helper stops, its pane says so in plain words with the log under *Details*, and *Try again* starts it again; it could not after five stops (Email 1.13.8).

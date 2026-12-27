@@ -121,8 +121,6 @@ function style() {
 .cat-item dt { color: var(--text-faint); }
 .cat-item dd { margin: 0; }
 .cat-line { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 6px 0; }
-.cat-stars button { border: 0; background: none; padding: 0 1px; font-size: 1.15em; cursor: pointer; color: var(--text-faint); }
-.cat-stars button.on { color: var(--accent); }
 .cat-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
 .cat-tile { border: 1px solid var(--border); border-radius: var(--radius-sm, 8px); padding: 10px; background: var(--bg-alt); cursor: pointer; }
 .cat-tile:hover { border-color: var(--accent); }
@@ -342,15 +340,9 @@ function itemBlock(atlas) {
         }
         main.append(line);
       }
-      // rating: five stars, click the same star again to clear
-      const rating = Number(props.rating ?? 0);
-      const stars = el("div", "cat-line cat-stars");
-      for (let i = 1; i <= 5; i++) {
-        const b = el("button", i <= rating ? "on" : "", i <= rating ? "★" : "☆");
-        b.title = `${i} / 5`;
-        b.onclick = () => void atlas.writeProperty(block.note, "rating", rating === i ? "" : String(i)).then(draw);
-        stars.append(b);
-      }
+      // the rating, as on the library page
+      const stars = el("div", "cat-line"), was = Number(props.rating ?? 0) || 0, scale = was > 0 ? outOf(was) : 5;
+      void import("./view.js").then((m) => m.mountStars(stars, (was / scale) * 5, (/** @type {number} */ n) => void atlas.writeProperty(block.note, "rating", n ? String((n / 5) * scale) : "").then(draw)));
       main.append(stars);
 
       const keys = (lib.key?.length ? lib.key : ["author", "authors", "director", "artists", "journal", "site", "published"]).filter((/** @type {string} */ k) => k !== "year" && k !== "rating" && props[k] !== undefined && props[k] !== null && props[k] !== "");
@@ -574,6 +566,17 @@ const EXTRA = ["year", "rating", "liked"];
 /** @param {any} c */
 const names = (c) => (c?.t === "list" ? c.items ?? [] : c ? [c] : []).map((/** @type {any} */ x) => linkText(cellText(x)).replace(/^#/, "").trim()).filter((/** @type {string} */ x) => x && x !== "null");
 
+/** Where a shelf stands between "on the list" and "had it", by its name in the kind file (`to-watch`, `reading`). @param {string} s
+ *  @returns {"waiting" | "begun" | "done" | undefined} */
+const stageOf = (s) => (/^(to-(watch|read|listen|play|see)|watchlist|wishlist)$/.test(s) ? "waiting" : /^(watching|reading|listening|playing)$/.test(s) ? "begun" : /^(watched|read|listened|played|to-write)$/.test(s) ? "done" : undefined);
+/** The properties that make two things alike. @type {[string, "maker" | "cast" | "genre"][]} */
+const TRAITS = [["director", "maker"], ["author", "maker"], ["authors", "maker"], ["artists", "maker"], ["cast", "cast"], ["genres", "genre"]];
+/** What a written rating is out of: people rate out of 5, 10, 20 or 100, and the number says which. @param {number} n */
+const outOf = (n) => [5, 10, 20, 100].find((max) => n <= max) ?? n;
+
+/** Details a source can look up, asked for when a note has none. */
+const LOOKED_UP = ["director", "author", "artists", "cast", "genres"];
+
 /** The library of the catalog's kinds whose `libraryOf` is `title`; every kind when `title` is null (the Library
  *  app block). Each kind with notes is a tab; genres, topics and tags are the filters beside the shelves. */
 /** @param {Atlas} atlas @param {string | null} [title] */
@@ -604,7 +607,7 @@ function librarySource(atlas, title = null) {
     // one query for every note with a type; each kind takes the notes of its type (a kind's `type`, else its name)
     async load() {
       const list = (await kinds(atlas)).filter(mine);
-      const props = [...new Set(["type", ...FACETS, ...EXTRA, ...list.flatMap(propsOf)])];
+      const props = [...new Set(["type", ...FACETS, ...EXTRA, ...list.flatMap(propsOf), ...list.map((/** @type {any} */ k) => vaultName(k, "watched")), "reading_chapter", "last_read"])];
       const yaml = `filters:\n  and:\n    - file.hasProperty("type")\nviews:\n  - type: table\n    name: all\n    order:\n${["file.name", "file.ctime", ...props].map((p) => `      - ${JSON.stringify(p)}`).join("\n")}\n`;
       const view = (await atlas.query(yaml)).views[0];
       /** @param {string} key */
@@ -627,12 +630,22 @@ function librarySource(atlas, title = null) {
           const shelf = g ? linkText(cellText(value(row, vaultName(k, g)))) : "";
           const tags = [...new Set(FACETS.flatMap((f) => names(value(row, vaultName(k, f)))))];
           const rating = Number(cellText(value(row, vaultName(k, "rating"))));
+          const stage = shelf ? stageOf(shelf.toLowerCase()) : undefined;
+          const has = (/** @type {string} */ p) => (k.properties ?? []).includes(p);
+          const read = Date.parse(cellText(value(row, "last_read")));
           const liked = /^(true|yes)$/i.test(cellText(value(row, "liked")));
           items.push({
             id: row.path, note: row.path, title: titleOfRow(row),
             // as References shows PDF / notes: what is known of it at a glance
-            flags: [...(rating > 0 ? [{ label: `★ ${rating}` }] : []), ...(liked ? [{ label: "♥", tone: "red" }] : [])],
+            flags: [...(rating > 0 ? [{ label: outOf(rating) === 5 ? `★ ${rating}` : `★ ${rating}/${outOf(rating)}` }] : []), ...(liked ? [{ label: "♥", tone: "red" }] : [])],
             sub: (k.library?.key ?? []).map((/** @type {string} */ p) => cellText(value(row, vaultName(k, p)))).filter(Boolean).join(" · "),
+            rating: rating > 0 ? (rating / outOf(rating)) * 5 : undefined, scale: rating > 0 ? outOf(rating) : 5, stage,
+            traits: TRAITS.flatMap(([p, as]) => names(value(row, vaultName(k, p))).map((name) => ({ as, name }))),
+            doneAt: Date.parse(cellText(value(row, vaultName(k, "watched")))) || undefined,
+            // a series' own place, written by its reader (Suwayomi)
+            lastUsed: read || undefined, place: cellText(value(row, "reading_chapter")) || undefined,
+            review: () => atlas.readText(row.path).then((t) => parted(t).review, () => ""),
+            missing: LOOKED_UP.filter((p) => has(p) && !names(value(row, vaultName(k, p))).length),
             cover: coverOf(k, row), tab: k.name, groups: shelf ? [human(shelf)] : [], tags,
             text: [row.path, ...tags, ...propsOf(k).map((p) => cellText(value(row, p)))].join(" "),
             sort: { title: titleOfRow(row), added: cellText(value(row, "file.ctime")), year: Number(cellText(value(row, vaultName(k, "year")))) || 0, rating: rating || 0 },
@@ -667,7 +680,7 @@ function librarySource(atlas, title = null) {
       const g = k.library?.group;
       const now = g ? linkText(props[vaultName(k, g)]) : "";
       // what it is about: the note's text after its blocks (the kind's `body`, a film's description)
-      const about = await atlas.readText(item.id).then(plainAbout, () => "");
+      const { about, review } = await atlas.readText(item.id).then(parted, () => ({ about: "", review: "" }));
       const name = (item.id.split("/").pop() ?? "").replace(/\.md$/, "");
       // the fields Edit offers: the kind's own, as the note names them
       // (single values only: a list of links — genres, cast — is edited in the note, where its links stay links)
@@ -676,6 +689,9 @@ function librarySource(atlas, title = null) {
       const links = services(props).filter((l) => !/\.(jpe?g|png|webp|gif|avif)(\?|$)/i.test(l.url)).sort((a, b) => Number(a.label.includes(".")) - Number(b.label.includes(".")));
       return {
         kind: kindTitle(k), title: item.title,
+        // what the person made of it, before what the services say
+        rating: { value: item.rating ?? 0, set: (/** @type {number} */ n) => atlas.writeProperty(item.id, vaultName(k, "rating"), n ? String((n / 5) * (item.scale ?? 5)) : "") }, // in the scale the note already uses
+        notes: review ? { title: "Your review", text: review, open: () => atlas.open(item.id) } : undefined,
         lines: (k.library?.key ?? []).map((/** @type {string} */ p) => cellText(value(row, vaultName(k, p)))).filter(Boolean).length ? [{ text: item.sub ?? "" }] : [],
         // the kind's own fields first, then whatever else the note says (authors, ISBN, edition, subjects…): every
         // property with a value, but the title, the picture, the line under the title, the shelf and what is shown
@@ -709,6 +725,8 @@ function librarySource(atlas, title = null) {
         body: about ? { title: "About", text: about.length > 1200 ? `${about.slice(0, 1200)}…` : about } : undefined,
       };
     },
+    /** Asks the services again for what a note lacks; only the catalog's own properties change. @param {any} item */
+    complete: (item) => atlas.helper.call("refresh", { path: item.id }, { timeout: 120 }),
     add: {
       placeholder: `Add ${first === "Library" ? "a" : `to ${first.toLowerCase()}:`} link, ISBN or title`, busy: "Adding…",
       /** @param {string} text */
@@ -755,6 +773,15 @@ async function addChoosing(atlas, text) {
   const done = /** @type {any} */ (await atlas.helper.call("add", { text, ...pick }, { timeout: 120 }));
   if (!done.result?.path) throw new Error("nothing was recognised in it");
   return done.result.path;
+}
+
+/** A note's two voices: what it is about (a service's text), and what the person wrote under a "Review" heading.
+ *  @param {string} text */
+function parted(text) {
+  const at = /^#{1,6}\s*(reviews?|my review|reseña|crítica|opinión|thoughts)\s*$/im.exec(text);
+  if (!at) return { about: plainAbout(text), review: "" };
+  const after = text.slice(at.index + at[0].length), end = /^#{1,2}\s/m.exec(after)?.index ?? after.length;
+  return { about: plainAbout(text.slice(0, at.index) + after.slice(end)), review: plainAbout(after.slice(0, end)) };
 }
 
 /** What a note is about, as plain text: its text without frontmatter, blocks, embeds and headings, links by their

@@ -41,7 +41,7 @@ export type Density = "comfortable" | "compact";
 /** The table layout's state: which columns are shown (by key, in order), each one's width in px, and the column the
  *  list is sorted by (`by` null = the source's own sort). */
 export interface TablePlace { shown: string[]; widths: Record<string, number>; by: string | null; desc: boolean }
-export interface Place { scope: { kind: "all" } | { kind: "group"; name: string } | { kind: "tag"; name: string }; tab: string | null; q: string; selId: string | null; sortId: string; layout: Layout; scroll: number; density?: Density; table?: TablePlace }
+export interface Place { scope: { kind: "all" } | { kind: "group"; name: string } | { kind: "tag"; name: string }; tab: string | null; q: string; selId: string | null; sortId: string; layout: Layout; scroll: number; density?: Density; table?: TablePlace; /** come from elsewhere: `selId` is brought into view */ reveal?: boolean }
 export const place = new Map<string, Place>();
 
 /** The words of `q` all in the item's text. */
@@ -132,6 +132,7 @@ export function mergeSources(id: string, title: string, icon: string, parts: Lib
     drop: with_("drop")?.drop,
     tools: parts.some((p) => p.tools) ? async () => (await Promise.all(parts.map((p) => p.tools?.() ?? []))).flat() : undefined,
     watch: (reload) => { const offs = parts.map((p) => p.watch?.(reload)); return () => offs.forEach((f) => f?.()); },
+    complete: parts.some((p) => p.complete) ? async (item) => { const o = owner(item); return o?.part.complete?.(o.item); } : undefined,
     keys: Object.assign({}, ...parts.map((p) => Object.fromEntries(Object.entries(p.keys ?? {}).map(([k, run]) => [k, (item: LibraryItem) => { const o = owner(item); if (o?.part === p) run(o.item); }])))),
     open: (item) => { const o = owner(item); o?.part.open?.(o.item); },
     many: (items) => { const m = byPart(items); if (m.size !== 1) return []; const [[p, xs]] = [...m]; return p.many?.(xs) ?? []; },

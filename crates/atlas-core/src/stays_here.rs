@@ -50,10 +50,10 @@ mod tests {
 
     #[test]
     fn a_private_key_stays_whatever_its_name() {
-        assert!(by_content(b"-----BEGIN OPENSSH PRIVATE KEY-----\nAAAA\n"));
-        assert!(by_content(b"\n-----BEGIN RSA PRIVATE KEY-----\r\nAAAA\n"));
+        assert!(by_content(b"-----BEGIN OPENSSH PRIVATE KEY-----\nAAAA\n")); // scan:allow (a made-up key)
+        assert!(by_content(b"\n-----BEGIN RSA PRIVATE KEY-----\r\nAAAA\n")); // scan:allow (a made-up key)
         assert!(!by_content(b"-----BEGIN CERTIFICATE-----\nAAAA\n"));
-        assert!(!by_content(b"# Keys\n\n-----BEGIN OPENSSH PRIVATE KEY-----\n"), "a note about keys");
+        assert!(!by_content(b"# Keys\n\n-----BEGIN OPENSSH PRIVATE KEY-----\n"), "a note about keys"); // scan:allow (a made-up key)
         assert!(!by_content(b""));
     }
 }

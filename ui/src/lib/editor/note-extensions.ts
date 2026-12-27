@@ -316,9 +316,14 @@ function titleInput(path: string, name: string): HTMLElement {
   h.className = "inline-title";
   h.value = name;
   h.rows = 1;
-  const fit = () => { h.style.height = "auto"; h.style.height = `${h.scrollHeight}px`; };
+  // the box is as tall as the same words drawn under the field (editor.css): right from its first layout. A field made
+  // taller by script grew after the editor had measured its lines, and a click landed one to three lines too low
+  const box = document.createElement("div");
+  box.className = "title-box";
+  const fit = () => { box.dataset.words = `${h.value} `; };
+  fit();
+  box.append(h);
   h.addEventListener("input", () => { h.value = h.value.replace(/[\r\n]+/g, " "); fit(); }); // a name has no line breaks (a paste)
-  new ResizeObserver(fit).observe(h); // attached, and at each new width
   h.spellcheck = false;
   h.setAttribute("aria-label", "The note's name: type to rename it");
   h.title = "The note's name: type here and press Enter to rename it";
@@ -326,17 +331,17 @@ function titleInput(path: string, name: string): HTMLElement {
   const commit = () => {
     if (done) return;
     done = true;
-    if (h.value.trim() && h.value.trim() !== name) void renameTo(path, h.value).then((ok) => { if (!ok) h.value = name; });
-    else h.value = name;
+    if (h.value.trim() && h.value.trim() !== name) void renameTo(path, h.value).then((ok) => { if (!ok) { h.value = name; fit(); } });
+    else { h.value = name; fit(); }
   };
   h.addEventListener("focus", () => { done = false; });
   h.addEventListener("keydown", (e) => {
     e.stopPropagation(); // the app's keys (vim, shortcuts) stay out of the field
     if (e.key === "Enter") { e.preventDefault(); commit(); h.blur(); }
-    else if (e.key === "Escape") { e.preventDefault(); done = true; h.value = name; h.blur(); }
+    else if (e.key === "Escape") { e.preventDefault(); done = true; h.value = name; fit(); h.blur(); }
   });
   h.addEventListener("blur", commit);
   // nothing dropped renames the note: a file dragged from the explorer onto the title wrote its name into it
   h.addEventListener("drop", (e) => e.preventDefault());
-  return h;
+  return box;
 }

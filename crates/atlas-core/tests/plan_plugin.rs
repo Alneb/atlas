@@ -62,7 +62,7 @@ async fn nudges_are_planned_recorded_and_done_is_never_nudged() {
     vault(dir.path());
     let handle = atlas_core::serve(dir.path().to_path_buf(), 0).await.unwrap();
     let core = Core { base: format!("http://127.0.0.1:{}", handle.port()), http: reqwest::Client::new() };
-    let clock = |h, m| json!({ "now": at(h, m), "offset": 60, "settings": { "digest": false } });
+    let clock = |h, m| json!({ "now": at(h, m), "offset": 60, "settings": { "digest": false, "max_per_day": 0 } }); // 0: the measured budget, not one a day
 
     // the core's pieces the plugin reads
     let tasks = core.call(reqwest::Method::GET, "/api/tasks", None).await;

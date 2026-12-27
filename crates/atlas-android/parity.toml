@@ -159,7 +159,7 @@
 # ---- not on the phone: their manifests say `no` for Android ----
 "claude" = { missing = "not made for the phone app" }
 "dav" = { missing = "not made for the phone app", note = "a vault on the phone runs no Calendar engine; a server's vault does, and its events reach the native Agenda (AgendaScreen) and the page's pane" }
-"downloader" = { missing = "not made for the phone app" }
+"downloader" = "page"
 "email" = { missing = "not made for the phone app" }
 "export" = { missing = "not made for the phone app" }
 "finance" = { missing = "not made for the phone app" }

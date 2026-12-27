@@ -55,6 +55,10 @@ pub trait LeaseLink: Send + Sync {
     fn versions(&self) -> std::result::Result<Vec<Recent>, Unreachable> {
         Err(Unreachable::new("this link carries no files"))
     }
+    /// A round of Atlas's own sync, for a link that makes them; `None`: not this one's to make now (sync_rounds.rs).
+    fn round(&self, _root: &Path, _said: crate::sync_round::Said) -> Option<crate::sync_round::Outcome<crate::sync_round::Report>> {
+        None
+    }
     /// This device's presence told to the server; everyone's back (crate::devices). Only a device's link reports.
     fn report(&self, _me: &crate::devices::Device) -> std::result::Result<Vec<crate::devices::Device>, Unreachable> {
         Err(Unreachable::new("this link reports no presence"))
@@ -370,6 +374,20 @@ impl<L: LeaseLink> LeaseGuard<L> {
         }
         brought
     }
+
+    /// A round of Atlas's own sync, in the process that serves the vault and while the server answers; true once one
+    /// ran to its end (else the next catch-up tries again).
+    fn round(&self, said: crate::sync_round::Said) -> bool {
+        if !self.state.serves() || !self.state.server_answers() {
+            return false;
+        }
+        let syncing = self.state.syncing();
+        let Some(outcome) = self.link.round(&self.root, said) else { return false };
+        drop(syncing);
+        let done = outcome.is_ok();
+        self.state.round_ended(outcome);
+        done
+    }
 }
 
 impl<L> LeaseGuard<L> {
@@ -593,6 +611,9 @@ pub struct Remote {
 pub enum Bytes {
     /// No Syncthing here: the lease carries each write's content, a copy behind is pulled (step 7).
     Mirror,
+    /// The same, and rounds of Atlas's own sync for all that did not pass through Atlas (sync_rounds.rs), switched on for
+    /// this vault on this device.
+    Rounds,
     /// Syncthing shares this folder: it alone moves the bytes. Carrying them too makes two devices write every file
     /// (the server from the lease, this one by hand), so Syncthing sees concurrent changes and leaves a conflict copy
     /// of each binary — and a trash-then-move reaches the server as two writes Syncthing never saw here.
@@ -602,7 +623,13 @@ pub enum Bytes {
 impl Bytes {
     /// By the folder's shape: Syncthing keeps a `.stfolder` marker at the root of every folder it shares.
     pub fn of(root: &Path) -> Self {
-        if root.join(".stfolder").exists() { Self::Syncthing } else { Self::Mirror }
+        if root.join(".stfolder").exists() {
+            Self::Syncthing
+        } else if crate::sync_rounds::on(root) {
+            Self::Rounds
+        } else {
+            Self::Mirror
+        }
     }
 }
 
@@ -682,7 +709,7 @@ impl LeaseLink for Remote {
         self.done_with(path, version, Carry::Nothing)
     }
     fn carries(&self) -> bool {
-        self.bytes == Bytes::Mirror
+        self.bytes != Bytes::Syncthing
     }
     fn done_with(&self, path: &str, version: Option<ContentHash>, carry: Carry) {
         let carry = (carry != Carry::Nothing).then_some(carry);
@@ -702,6 +729,9 @@ impl LeaseLink for Remote {
     }
     fn ping(&self) -> std::result::Result<(), Unreachable> {
         self.post("versions", FileBody { path: String::new(), holder: self.holder.clone() }).map(drop)
+    }
+    fn round(&self, root: &Path, said: crate::sync_round::Said) -> Option<crate::sync_round::Outcome<crate::sync_round::Report>> {
+        crate::sync_rounds::run(self, root, said)
     }
     fn report(&self, me: &crate::devices::Device) -> std::result::Result<Vec<crate::devices::Device>, Unreachable> {
         let text = self.post("presence", me.clone())?;
@@ -769,6 +799,7 @@ fn catch_up_due(since: Duration, shown: bool) -> bool {
 /// [`CATCH_UP_UNSHOWN`] while none does (looked at each minute, so a window opened catches up within one), while the
 /// guard lives (a vault closed or unmirrored drops it, and the thread ends).
 fn catch_up_now_and_then<L: LeaseLink + 'static>(guard: std::sync::Weak<LeaseGuard<L>>) {
+    let mut last_round: Option<Instant> = None;
     let spawned = std::thread::Builder::new().name("mirror-catch-up".into()).spawn(move || loop {
         let Some(g) = guard.upgrade() else { return };
         let n = g.catch_up();
@@ -776,14 +807,16 @@ fn catch_up_now_and_then<L: LeaseLink + 'static>(guard: std::sync::Weak<LeaseGua
             eprintln!("atlas: mirror: brought {n} file(s) the server wrote");
         }
         let pages = crate::notify::Presence::of_vault(&g.root);
+        let asked = g.state.take_ask();
+        let due = asked.is_some() || last_round.is_none_or(|t| crate::sync_rounds::due(t.elapsed(), pages.connected()));
+        if due && g.round(asked.unwrap_or_default()) {
+            last_round = Some(Instant::now());
+        }
+        let state = g.state.clone();
         drop(g);
         let last = Instant::now();
-        loop {
-            std::thread::sleep(CATCH_UP_EVERY);
-            if catch_up_due(last.elapsed(), pages.connected()) {
-                break;
-            }
-        }
+        // a round asked for (Settings) is made at once
+        while !state.wait_for_ask(CATCH_UP_EVERY) && !catch_up_due(last.elapsed(), pages.connected()) {}
     });
     if let Err(e) = spawned {
         eprintln!("atlas: mirror: no catch-up thread: {e}");
@@ -967,7 +1000,7 @@ mod tests {
         desk.after("log.md", &to, Some(ContentHash::of(b"v1\n")));
         assert_eq!(leases.version("log.md"), Some(None));
         assert_eq!(leases.version("code/.env"), None);
-        std::fs::write(desktop.path().join("key"), "-----BEGIN OPENSSH PRIVATE KEY-----\nAAAA\n").unwrap();
+        std::fs::write(desktop.path().join("key"), "-----BEGIN OPENSSH PRIVATE KEY-----\nAAAA\n").unwrap(); // scan:allow (a made-up key)
         assert_eq!(desk.carry("key"), Carry::Nothing);
         assert!(matches!(desk.carry("log.md"), Carry::Bytes(_)));
     }

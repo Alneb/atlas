@@ -487,6 +487,11 @@ Audiobookshelf give them from their notes and the server: the page draws a bar u
 and not finished, latest first, in a **Continue** row above the grid. Both are optional; an item without them is drawn
 as before.
 
+The Libraries' **Start** tab is made of every library's items. It reads, all optional: **`rating`** (0–5) and **`traits`**
+(`[{ as: "maker" | "cast" | "genre", name }]`), from which it suggests with a reason; **`stage`** (`"waiting"`, `"begun"`,
+`"done"`), **`doneAt`**, **`place`** ("Chapter 12") and **`review()`**; and **`missing`**, the details `source.complete(item)`
+can look up. A detail's **`rating`** (`{ value, set }`) draws the stars above everything else.
+
 A source may offer a **table** layout beside `list` and `covers` (add `"table"` to `layouts`) by giving
 **`columns`** (`LibraryColumn[]`): each is `{ key, label, value(item) }` and may set `sort` (an `item.sort` id or a
 `value`-like function), `width`, `align`, `on` (shown by default), `icon`. The first column is the item's title and is

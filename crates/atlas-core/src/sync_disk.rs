@@ -13,7 +13,7 @@ use std::path::{Path, PathBuf};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 /// The sync's own state, per device.
-const STATE: &str = ".atlas/cache/sync";
+pub(crate) const STATE: &str = ".atlas/cache/sync";
 /// Each device's own, or another program's bookkeeping. A repository's `.git` is one thing in many files, so half of a
 /// round would break it; it travels by its own push and pull.
 const OWN: &[&str] = &[".atlas/cache", ".atlas/remote", ".atlas/trash", ".stfolder", ".stversions", ".stignore"];
@@ -275,7 +275,7 @@ fn seen_line(l: &str) -> Option<(String, Seen)> {
 #[allow(clippy::disallowed_methods)]
 mod tests {
     use super::*;
-    use crate::sync_round::{round, Far, Report};
+    use crate::sync_round::{round, Far, Report, Said};
 
     /// Another folder as the server.
     struct Other(Folder, PathBuf);
@@ -308,7 +308,7 @@ mod tests {
     fn sync(here: &Path, there: &Path) -> Report {
         let near = Here { folder: Folder::of(here), device: "my-laptop-1".into() };
         let mut synced = near.folder.synced();
-        let r = round(&near, &Other(Folder::of(there), here.into()), &mut synced, false, |p| near.folder.may_touch(p)).unwrap();
+        let r = round(&near, &Other(Folder::of(there), here.into()), &mut synced, Said::Nothing, |p| near.folder.may_touch(p)).unwrap();
         near.folder.tidy(&synced).unwrap();
         assert_eq!(near.folder.synced(), synced);
         assert!(r.failed.is_empty(), "{r:?}");
@@ -322,7 +322,7 @@ mod tests {
         write(a, "notes/day.md", "one\n");
         write(a, "code/.env", "TOKEN=1\n");
         write(a, "code/.git/HEAD", "ref\n");
-        write(a, "code/key", "-----BEGIN OPENSSH PRIVATE KEY-----\nAAAA\n");
+        write(a, "code/key", "-----BEGIN OPENSSH PRIVATE KEY-----\nAAAA\n"); // scan:allow (a made-up key)
         write(a, ".atlas/config.toml", "x = 1\n");
         assert_eq!(sync(a, s).sent, 2);
         assert_eq!(sync(b, s).brought, 2);

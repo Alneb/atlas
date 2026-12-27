@@ -34,6 +34,10 @@ pub struct Vault {
     /// The desktop's one core: already started, so switching to it is only a page load.
     #[serde(default, skip_deserializing)]
     pub warm: bool,
+    /// Atlas's own sync keeps the folder and its `mirror` in step on this device (sync_rounds.rs); never a folder Syncthing
+    /// shares.
+    #[serde(default)]
+    pub own_sync: bool,
     /// Started with the app and kept running whether or not a window shows it: its schedules, plugin rounds, hooks and
     /// notifications go on in the background (docs/design/DESIGN-vaults-together.md). Others start when opened.
     #[serde(default)]
@@ -199,9 +203,9 @@ pub fn remember(file: &Path, root: &Path, now_ms: i64) -> Result<()> {
         // a reopen keeps its mirror and its "always on"; a folder opened here for the first time is always on — both
         // vaults load and do their background work by themselves, the switch in Settings turns one off (left off, the
         // second vault silently stopped its schedules and notices: DESIGN-vaults-together.md §1)
-        let (mirror, always_on) = v.iter().find(|x| x.path == path).map(|x| (x.mirror.clone(), x.always_on)).unwrap_or((None, true));
+        let (mirror, own_sync, always_on) = v.iter().find(|x| x.path == path).map(|x| (x.mirror.clone(), x.own_sync, x.always_on)).unwrap_or((None, false, true));
         v.retain(|x| x.path != path);
-        v.insert(0, Vault { name, path, last_opened: now_ms, missing: false, url: None, mirror, warm: false, always_on, unseen: None });
+        v.insert(0, Vault { name, path, last_opened: now_ms, missing: false, url: None, mirror, warm: false, own_sync, always_on, unseen: None });
         Ok(())
     })
 }
@@ -230,6 +234,32 @@ pub fn set_always_on(file: &Path, path: &str, on: bool) -> Result<()> {
         entry.always_on = on;
         Ok(())
     })
+}
+
+/// Atlas's own sync on or off for the local vault `path` on this device: only with a copy on a server to sync with, and
+/// not while Syncthing shares the folder (two programs moving one file's bytes make conflict copies).
+pub fn set_own_sync(file: &Path, path: &str, on: bool) -> Result<()> {
+    if on && Path::new(path).join(".stfolder").exists() {
+        return Err(Error::BadRequest("Syncthing shares this folder: remove it there first, then switch this on".into()));
+    }
+    change(file, |v| {
+        let Some(entry) = v.iter_mut().find(|x| x.path == path && x.url.is_none()) else {
+            return Err(Error::NotFound(format!("{path}: not a folder on the vault list")));
+        };
+        if on && entry.mirror.is_none() {
+            return Err(Error::BadRequest("this vault has no copy on a server to sync with".into()));
+        }
+        entry.own_sync = on;
+        Ok(())
+    })
+}
+
+/// `POST /api/vaults/own-sync`.
+#[derive(Debug, Clone, Deserialize, TS)]
+#[ts(export)]
+pub struct OwnSyncRequest {
+    pub path: String,
+    pub on: bool,
 }
 
 /// `POST /api/vaults/always-on`.
@@ -287,7 +317,7 @@ pub fn remember_server(file: &Path, url: &str, now_ms: i64) -> Result<()> {
     let name = vault.map_or_else(|| host.to_string(), |v| format!("{host} · {v}"));
     change(file, |v| {
         v.retain(|x| x.path != url);
-        v.insert(0, Vault { name, path: url.to_string(), last_opened: now_ms, missing: false, url: Some(url.to_string()), mirror: None, warm: false, always_on: false, unseen: None });
+        v.insert(0, Vault { name, path: url.to_string(), last_opened: now_ms, missing: false, url: Some(url.to_string()), mirror: None, warm: false, own_sync: false, always_on: false, unseen: None });
         Ok(())
     })
 }
@@ -450,7 +480,16 @@ mod tests {
         assert_eq!(list(&file)[0].mirror.as_deref(), Some("https://atlas.example.org/v/notes/"), "reopening keeps it");
         assert!(set_mirror(&file, &path, Some("~/elsewhere")).is_err(), "a folder is not a mirror");
         assert!(set_mirror(&file, "/not/listed", Some("https://a.example/v/x/")).is_err());
+        // Atlas's own sync: with a server's copy, never beside Syncthing, kept when the vault is opened again
+        set_own_sync(&file, &path, true).unwrap();
+        remember(&file, Path::new(&path), 9).unwrap();
+        assert!(list(&file).iter().find(|v| v.path == path).unwrap().own_sync);
+        std::fs::create_dir(Path::new(&path).join(".stfolder")).unwrap();
+        assert!(set_own_sync(&file, &path, true).is_err());
+        set_own_sync(&file, &path, false).unwrap();
+        std::fs::remove_dir(Path::new(&path).join(".stfolder")).unwrap();
         set_mirror(&file, &path, None).unwrap();
+        assert!(set_own_sync(&file, &path, true).is_err(), "nothing to sync with");
         assert_eq!(list(&file)[0].mirror, None);
     }
 

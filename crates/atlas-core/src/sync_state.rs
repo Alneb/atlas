@@ -11,10 +11,11 @@ use crate::api::{Event, Notice, NoticeLevel};
 use crate::events::EventBus;
 use crate::mirror_guard::Bytes;
 use crate::server_role::Seat;
+use crate::sync_round::{Report, Said};
 use serde::Serialize;
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
-use std::sync::{Arc, LazyLock, Mutex};
+use std::sync::{Arc, Condvar, LazyLock, Mutex};
 use std::time::{Duration, Instant};
 
 /// A failure already told is told again only after this long (a server down all day: one notice in the morning, one
@@ -95,12 +96,79 @@ pub struct CatchUp {
     pub error: Option<String>,
 }
 
+/// How many deletions a round held back until a person answers.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, serde::Deserialize, ts_rs::TS)]
+#[ts(export)]
+pub struct HeldBack {
+    /// Files that would go from this device (deleted on the server).
+    pub here: u32,
+    /// Files that would go from the server (deleted here).
+    pub server: u32,
+}
+
+/// A file a round could not sync, and why; the next round tries again.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, ts_rs::TS)]
+#[ts(export)]
+pub struct NotSynced {
+    pub path: String,
+    pub why: String,
+}
+
+/// The last round of Atlas's own sync (sync_rounds.rs).
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, ts_rs::TS)]
+#[ts(export)]
+pub struct LastRound {
+    #[ts(type = "number")]
+    pub at: u64,
+    pub brought: u32,
+    pub sent: u32,
+    pub deleted: u32,
+    /// The first that failed (at most five); `failed_count` counts all.
+    pub failed: Vec<NotSynced>,
+    pub failed_count: u32,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub held_back: Option<HeldBack>,
+    /// It could not run at all, and why: nothing was touched.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub error: Option<String>,
+}
+
+/// `POST /api/sync/round`: a round now. About deletions held back: `delete` those shown (more than that by now: held
+/// back again), or `keep` the files, brought back where they are gone.
+#[derive(Debug, Clone, serde::Deserialize, ts_rs::TS)]
+#[ts(export)]
+pub struct RoundRequest {
+    pub path: String,
+    #[serde(default)]
+    #[ts(optional)]
+    pub delete: Option<HeldBack>,
+    #[serde(default)]
+    #[ts(optional)]
+    pub keep: Option<bool>,
+}
+
+pub fn ask_for_round(q: &RoundRequest) -> crate::Result<()> {
+    let root = Path::new(&q.path);
+    let state = SyncState::tracked(root).filter(|_| Bytes::of(root) == Bytes::Rounds);
+    let state = state.ok_or_else(|| crate::Error::BadRequest("Atlas's own sync is not on for this vault, or it is not open".into()))?;
+    state.ask(match (q.delete, q.keep) {
+        (_, Some(true)) => Said::Keep,
+        (Some(n), _) => Said::Delete(n.here as usize, n.server as usize),
+        _ => Said::Nothing,
+    });
+    Ok(())
+}
+
 /// What the guard and the catch-up saw, since this core started.
 #[derive(Debug, Clone, Default)]
 struct Seen {
     reach: Reach,
     why: Option<String>,
     caught_up: Option<CatchUp>,
+    round: Option<LastRound>,
+    syncing: bool,
     refused: Vec<Refusal>,
     refused_count: u32,
     /// writes made with the server unreachable, since it last answered
@@ -131,6 +199,18 @@ pub struct SyncState {
     seen: Mutex<Seen>,
     bus: Mutex<Option<EventBus>>,
     told: Mutex<HashMap<String, Instant>>,
+    /// a round asked for, with what was said about its deletions; the catch-up's thread takes it
+    asked: Mutex<Option<Said>>,
+    ask_came: Condvar,
+}
+
+/// Says a round runs, until dropped.
+pub struct Syncing<'a>(&'a SyncState);
+
+impl Drop for Syncing<'_> {
+    fn drop(&mut self) {
+        self.0.seen().syncing = false;
+    }
 }
 
 fn now_ms() -> u64 {
@@ -248,6 +328,59 @@ impl SyncState {
         self.seen().caught_up = Some(c);
     }
 
+    /// Whether this process serves the vault's pages (the app, a server), not a command run beside it.
+    pub fn serves(&self) -> bool {
+        self.bus.lock().unwrap_or_else(|e| e.into_inner()).is_some()
+    }
+
+    pub fn server_answers(&self) -> bool {
+        self.seen().reach == Reach::Answers
+    }
+
+    /// Asks for a round now.
+    pub fn ask(&self, said: Said) {
+        *self.asked.lock().unwrap_or_else(|e| e.into_inner()) = Some(said);
+        self.ask_came.notify_all();
+    }
+
+    pub fn take_ask(&self) -> Option<Said> {
+        self.asked.lock().unwrap_or_else(|e| e.into_inner()).take()
+    }
+
+    /// Waits until a round is asked for, at most `for_`; whether one is.
+    pub fn wait_for_ask(&self, for_: Duration) -> bool {
+        let asked = self.asked.lock().unwrap_or_else(|e| e.into_inner());
+        self.ask_came.wait_timeout_while(asked, for_, |a| a.is_none()).unwrap_or_else(|e| e.into_inner()).0.is_some()
+    }
+
+    pub fn syncing(&self) -> Syncing<'_> {
+        self.seen().syncing = true;
+        Syncing(self)
+    }
+
+    /// A round ended. Deletions held back are told: they wait for a person.
+    pub fn round_ended(&self, outcome: std::result::Result<Report, String>) {
+        let mut last = LastRound { at: now_ms(), ..LastRound::default() };
+        match outcome {
+            Err(e) => last.error = Some(e),
+            Ok(r) => {
+                (last.brought, last.sent, last.deleted) = (r.brought as u32, r.sent as u32, r.deleted as u32);
+                last.failed_count = r.failed.len() as u32;
+                last.failed = r.failed.into_iter().take(KEEP_REFUSED).map(|(path, why)| NotSynced { path, why }).collect();
+                last.held_back = r.wary.map(|(here, server)| HeldBack { here: here as u32, server: server as u32 });
+                match last.held_back {
+                    Some(n) => {
+                        let notice = Notice::new(format!("Sync wants to delete {}", plural(n.here + n.server, "file", "files")))
+                            .body(format!("{} The rest is synced. Say whether to delete them or bring them back in Settings → Vaults & sync.", held_back_words(&n)));
+                        self.tell("sync:deletions", notice.level(NoticeLevel::Warning));
+                    }
+                    None => self.clear("sync:deletions"),
+                }
+            }
+        }
+        self.seen().round = Some(last);
+    }
+
     /// Publishes `notice` under `id` unless told within [`RETELL`]; true when it was published (or would be, with no
     /// bus: the dedupe is the same).
     fn tell(&self, id: &str, notice: Notice) -> bool {
@@ -295,6 +428,11 @@ pub struct SyncStatus {
     #[serde(skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
     pub caught_up: Option<CatchUp>,
+    /// Atlas's own sync: its last round since this core started, and whether one runs now.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub round: Option<LastRound>,
+    pub syncing: bool,
     /// The newest refused writes (at most five); `refused_count` counts all since start.
     pub refused: Vec<Refusal>,
     pub refused_count: u32,
@@ -330,6 +468,8 @@ pub fn status(root: &Path) -> SyncStatus {
         server: Reach::Unknown,
         server_why: None,
         caught_up: None,
+        round: None,
+        syncing: false,
         refused: vec![],
         refused_count: 0,
         here_only: 0,
@@ -340,7 +480,8 @@ pub fn status(root: &Path) -> SyncStatus {
         words: String::new(),
     };
     if let Some(s) = live {
-        (st.server, st.server_why, st.caught_up, st.refused, st.refused_count, st.here_only) = (s.reach, s.why, s.caught_up, s.refused, s.refused_count, s.here_only);
+        (st.server, st.server_why, st.caught_up, st.round, st.syncing) = (s.reach, s.why, s.caught_up, s.round, s.syncing);
+        (st.refused, st.refused_count, st.here_only) = (s.refused, s.refused_count, s.here_only);
     }
     (st.level, st.words) = words(&st, now_ms());
     st
@@ -385,6 +526,32 @@ fn syncthing_words(here: &crate::syncthing_here::SyncthingHere) -> Option<String
     }
 }
 
+/// "3 files deleted here would go from the server."
+fn held_back_words(n: &HeldBack) -> String {
+    let one = |n: u32, by: &str, from: &str| (n > 0).then(|| format!("{} deleted {by} would go from {from}.", plural(n, "file", "files")));
+    [one(n.server, "here", "the server"), one(n.here, "on the server", "this device")].into_iter().flatten().collect::<Vec<_>>().join(" ")
+}
+
+/// The last round: whether it needs looking at, and how it went.
+fn round_words(r: &LastRound, now: u64) -> (bool, String) {
+    let when = ago(r.at, now);
+    if let Some(e) = &r.error {
+        // the server's Atlas has no such call
+        let why = if e.contains("404") { "the server's Atlas is older than this one: update it".to_string() } else { short(e) };
+        return (true, format!("not synced {when}: {why}"));
+    }
+    let done = [(r.brought, "brought"), (r.sent, "sent"), (r.deleted, "deleted")];
+    let done: Vec<String> = done.iter().filter(|(n, _)| *n > 0).map(|(n, what)| format!("{n} {what}")).collect();
+    let mut line = if done.is_empty() { format!("in step {when}") } else { format!("synced {when} ({})", done.join(", ")) };
+    if let (n @ 1.., Some(f)) = (r.failed_count, r.failed.first()) {
+        line += &format!(" · {} not synced, the first {} ({})", plural(n, "file", "files"), f.path, short(&f.why));
+    }
+    if let Some(n) = &r.held_back {
+        line += &format!(" · {} wait for your answer", plural(n.here + n.server, "deletion", "deletions"));
+    }
+    (r.failed_count > 0 || r.held_back.is_some(), line)
+}
+
 /// The status line, and how much it needs looking at: what carries the vault, whether its server answers, then only
 /// what is worth saying (a catch-up, refused writes, writes or captures waiting, conflict copies). Every warning says
 /// what happened and what to do about it.
@@ -413,9 +580,21 @@ pub fn words(s: &SyncStatus, now: u64) -> (NoticeLevel, String) {
             });
             parts.push(match s.bytes {
                 Some(Bytes::Syncthing) => "Syncthing carries the files".into(),
+                Some(Bytes::Rounds) => "Atlas syncs every file".into(),
                 _ => "the mirror carries the files".into(),
             });
+            if s.syncing {
+                parts.push("syncing now".into());
+            }
             match &s.caught_up {
+                // the round says more than the catch-up beside it
+                _ if s.round.is_some() => {
+                    let (bad, line) = s.round.as_ref().map(|r| round_words(r, now)).unwrap_or_default();
+                    if bad {
+                        warn(&mut level);
+                    }
+                    parts.push(line);
+                }
                 // a failure while the server answers is news of its own; else the line above already says why
                 Some(CatchUp { at, error: Some(e), .. }) if s.server == Reach::Answers => {
                     warn(&mut level);
@@ -479,6 +658,8 @@ mod tests {
             server: Reach::Unknown,
             server_why: None,
             caught_up: None,
+            round: None,
+            syncing: false,
             refused: vec![],
             refused_count: 0,
             here_only: 0,
@@ -520,6 +701,28 @@ mod tests {
         );
         m.open = false;
         assert_eq!(words(&m, NOW).1, "Mirrored on notes.example.org; not open here, so not followed · 2 writes made here only, sent when the server answers");
+    }
+
+    #[test]
+    fn a_round_says_how_it_went_and_what_waits_for_an_answer() {
+        let mut s = status(Seat::MirroredDevice, Some("https://notes.example.org/"), false);
+        (s.bytes, s.server) = (Some(Bytes::Rounds), Reach::Answers);
+        s.caught_up = Some(CatchUp { at: NOW, brought: Some(1), error: None });
+        s.round = Some(LastRound { at: NOW - 2 * MIN, ..LastRound::default() });
+        assert_eq!(words(&s, NOW), (NoticeLevel::Success, "notes.example.org answers · Atlas syncs every file · in step 2 min ago".into()));
+        s.round = Some(LastRound { at: NOW, brought: 3, sent: 1, held_back: Some(HeldBack { here: 0, server: 40 }), ..LastRound::default() });
+        assert_eq!(words(&s, NOW), (NoticeLevel::Warning, "notes.example.org answers · Atlas syncs every file · synced just now (3 brought, 1 sent) · 40 deletions wait for your answer".into()));
+        s.round = Some(LastRound { at: NOW, error: Some("lease: 404 Not Found".into()), ..LastRound::default() });
+        assert!(words(&s, NOW).1.ends_with("not synced just now: the server's Atlas is older than this one: update it"));
+    }
+
+    #[test]
+    fn an_asked_round_is_taken_once_and_waited_for_no_longer_than_said() {
+        let s = SyncState::default();
+        assert!(!s.wait_for_ask(Duration::from_millis(5)) && s.take_ask().is_none());
+        s.ask(Said::Keep);
+        assert!(s.wait_for_ask(Duration::from_secs(60)));
+        assert_eq!((s.take_ask(), s.take_ask()), (Some(Said::Keep), None));
     }
 
     #[test]

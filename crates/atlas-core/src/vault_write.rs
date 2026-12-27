@@ -537,6 +537,18 @@ pub mod cache {
         check(abs);
         raw::append(abs, bytes)
     }
+    /// `f` run by one process of this machine at a time, `lock` (made if missing) being held; `None` at once, without
+    /// `f`, when another holds it.
+    pub fn alone<T>(lock: &Path, f: impl FnOnce() -> T) -> Result<Option<T>> {
+        check(lock);
+        raw::mkdir_parent(lock)?;
+        let held = std::fs::OpenOptions::new().create(true).truncate(false).write(true).open(lock)?;
+        match held.try_lock() {
+            Ok(()) => Ok(Some(f())), // released when `held` is dropped
+            Err(std::fs::TryLockError::WouldBlock) => Ok(None),
+            Err(std::fs::TryLockError::Error(e)) => Err(e.into()),
+        }
+    }
     pub fn rename(from: &Path, to: &Path) -> Result<()> {
         check(from);
         check(to);

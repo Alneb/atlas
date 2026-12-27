@@ -97,6 +97,29 @@ test("the catalog's library is the library page: kinds as tabs, shelves, covers 
   await expect(lib.locator(".row")).toHaveCount(2);
 });
 
+test("the Libraries page starts with what is next and why, and the last ratings with their reviews", async ({ page, request }) => {
+  // a rating out of 20 is read in its own scale
+  await put(request, "Shelf/Films/Sicario.md", '---\ntype: film\ntitle: Sicario\ndirector: "[[D. V.]]"\nstatus: "[[watched]]"\nrating: 18\n---\n\n## Review\n\nNo daylight in it.\n');
+  await put(request, "Shelf/Films/Enemy.md", '---\ntype: film\ntitle: Enemy\ndirector: "[[D. V.]]"\nstatus: "[[to-watch]]"\n---\n');
+  await page.goto("/");
+  await page.getByText("Finish the GW notes.").waitFor();
+  await page.keyboard.press("F1");
+  await page.keyboard.type("Libraries");
+  await page.getByTestId("palette").getByText("Libraries (drawings, references, films, comics…)").click();
+  const start = page.locator(".libraries .start");
+  await expect(start.locator(".next", { hasText: "Enemy" })).toContainText("By D. V.: you gave Sicario ★ 4.5", { timeout: 15_000 });
+  await expect(start.locator(".said", { hasText: "Sicario" })).toContainText("No daylight in it.");
+  // to its card, where the stars are; its scale stays the note's
+  await start.locator(".said", { hasText: "Sicario" }).click();
+  const card = page.locator(".library .detail");
+  await expect(card.getByRole("heading", { name: "Sicario" })).toBeVisible();
+  await expect(card.getByRole("group", { name: "Your rating: 4.5 of 5" })).toBeVisible();
+  const last = card.getByRole("button", { name: "4 of 5" }), box = (await last.boundingBox())!;
+  await last.click({ position: { x: box.width * 0.8, y: box.height / 2 } });
+  await expect.poll(async () => (await (await request.get(`/api/file?path=${encodeURIComponent("Shelf/Films/Sicario.md")}`, { headers: H })).json()).text).toMatch(/rating: ["']?16["']?\n/);
+  for (const f of ["Sicario", "Enemy"]) await request.post(`/api/fs/trash?path=${encodeURIComponent(`Shelf/Films/${f}.md`)}`, { headers: H });
+});
+
 test("the Libraries page: a library per group of kinds, each with its own kinds as tabs", async ({ page }) => {
   // libraries well separated, each with its own kinds as tabs (as References has)
   await page.goto("/");

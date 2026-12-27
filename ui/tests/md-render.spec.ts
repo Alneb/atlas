@@ -169,7 +169,7 @@ test("frontmatter shows as Obsidian-style properties (`[editor] properties = inl
 
 test("KaTeX accepts MathJax habits (\\newcommand over a built-in, _ in \\text, \\mbox)", async ({ page }) => {
   const ed = await open(page, "mdr/katex.md");
-  await expect(ed.locator(".cm-math-inline").first()).toBeVisible();
+  await expect(ed.locator(".cm-math-inline", { hasText: "E" }).first()).toBeVisible(); // the first formula only defines a command: nothing to see
   await expect(ed.locator(".katex-error")).toHaveCount(0);
 });
 

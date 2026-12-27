@@ -3,4 +3,4 @@
 /**
  * Who moves a mirrored vault's bytes between this copy and the server's. The lease is the same either way.
  */
-export type Bytes = "mirror" | "syncthing";
+export type Bytes = "mirror" | "rounds" | "syncthing";

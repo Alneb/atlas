@@ -72,6 +72,12 @@ page, the phone's native screens) ask; none of them writes such a note itself.
   plugin off there is no Libraries page. Its library page also draws the `catalog.library` and `catalog.app` blocks.
   A library whose items carry `progress` (0–1) and `lastUsed` gets a **Continue** row above the grid (the ones begun
   and not finished, latest first) and a bar under each cover; on a phone a tap on a cover opens the item.
+- **Start**, the page's first tab, over every library: *Go on with* (begun, the last used first), *Next* (what is on your
+  list, and what your servers hold that you have not had, each with its reason), *What you thought* (your last ratings and
+  reviews) and a row per server. The reasons come from your own ratings (a maker, someone in it, a genre you rate above
+  your usual): nothing is sent anywhere. *Look them up* asks the services for the details notes lack, after a question.
+- **Ratings** are read in the scale you write them in (out of 5, 10, 20 or 100, by the number) and written back in it;
+  what you wrote under a `## Review` heading is shown with them, before what the services say.
 - **Blocks**: `catalog.item` (the top of a catalogued note: cover, key fields, shelf chips, a five-star rating, buttons
   to the services, Refresh), `catalog.library` (a collection over its `.base` as shelves, covers or a table, with
   search, shelf chips and drag between shelves), `catalog.collections` (every collection as a tile, and a box that

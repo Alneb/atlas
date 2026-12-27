@@ -8,7 +8,7 @@ use atlas_core::server::{serve_on, Listen};
 use atlas_core::service_signin::{keep, Cookie};
 use atlas_core::sync_disk::{Folder, Here};
 use atlas_core::sync_net::{Server, PIECE};
-use atlas_core::sync_round::{round, Report};
+use atlas_core::sync_round::{round, Report, Said};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
@@ -24,7 +24,7 @@ impl Device {
             let near = Here { folder: Folder::of(&vault), device: link.holder.clone() };
             let mut synced = near.folder.synced();
             let far = Server { link: &link, root: &vault };
-            let r = round(&near, &far, &mut synced, false, |p| near.folder.may_touch(p)).unwrap();
+            let r = round(&near, &far, &mut synced, Said::Nothing, |p| near.folder.may_touch(p)).unwrap();
             near.folder.tidy(&synced).unwrap();
             assert!(r.failed.is_empty(), "{r:?}");
             r

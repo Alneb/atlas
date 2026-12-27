@@ -7,7 +7,7 @@
 //! - **What was last synced is noted per file, after it is done.** A round cut off anywhere is taken up by the next one:
 //!   a file already carried is then the same on both sides.
 //! - **A clash loses nothing**: this copy's version is set aside first, then the server's put in place.
-use crate::sync_plan::{plan, Copy, Step};
+use crate::sync_plan::{plan as make_plan, Copy, Step};
 
 /// What a change asked of one side came to.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -45,6 +45,17 @@ pub trait Near<H> {
     fn note(&self, path: &str, version: Option<&H>) -> Outcome<()>;
 }
 
+/// What a person said about the deletions a round before this one held back.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub enum Said {
+    #[default]
+    Nothing,
+    /// Do them, as long as they are no more than those shown: this many here, this many on the server.
+    Delete(usize, usize),
+    /// Bring the files back where they are gone.
+    Keep,
+}
+
 /// What a round did.
 #[derive(Debug, Default, PartialEq, Eq)]
 pub struct Report {
@@ -64,9 +75,9 @@ pub struct Report {
 /// This many failures in a row and the round stops: the server is gone, or the disk is full.
 const GIVE_UP: usize = 3;
 
-/// Runs a round. `synced`: what both copies last had, changed as files are done. `agreed`: a person said yes to a round
-/// with many deletions. An error means a copy could not be listed, and nothing was touched.
-pub fn round<H, F, N>(near: &N, far: &F, synced: &mut Copy<H>, agreed: bool, travels: impl Fn(&str) -> bool) -> Outcome<Report>
+/// Runs a round. `synced`: what both copies last had, changed as files are done. `said`: the answer to a round with
+/// many deletions. An error means a copy could not be listed, and nothing was touched.
+pub fn round<H, F, N>(near: &N, far: &F, synced: &mut Copy<H>, said: Said, travels: impl Fn(&str) -> bool) -> Outcome<Report>
 where
     H: Clone + PartialEq,
     F: Far<H>,
@@ -75,9 +86,17 @@ where
     // the server first: a file saved here while its list travels is then seen as changed here, not as missing there
     let there = far.list()?;
     let here = near.list()?;
-    let plan = plan(synced, &here, &there, travels);
-    let mut report = Report { wary: plan.wary.filter(|_| !agreed), ..Report::default() };
     let deletes = |s: &Step| matches!(s, Step::DeleteHere | Step::DeleteThere);
+    let mut plan = make_plan(synced, &here, &there, &travels);
+    if said == Said::Keep && plan.wary.is_some() {
+        // as if never synced: a file only one copy has is new to the other
+        for (path, _) in plan.steps.iter().filter(|(_, s)| deletes(s)) {
+            synced.remove(path);
+        }
+        plan = make_plan(synced, &here, &there, &travels);
+    }
+    let agreed = matches!((said, plan.wary), (Said::Delete(h, t), Some((here, there))) if here <= h && there <= t);
+    let mut report = Report { wary: plan.wary.filter(|_| !agreed), ..Report::default() };
     let (last, first): (Vec<_>, Vec<_>) = plan.allowed(agreed).partition(|(_, s)| deletes(s));
     let mut in_a_row = 0;
     for (path, step) in first.into_iter().chain(last) {
@@ -325,7 +344,7 @@ mod tests {
     /// A round from what was noted, as after a restart.
     fn sync(d: &Device, server: &RefCell<Copy<u64>>, dice: &Dice, fails: u64) {
         let mut synced = d.noted.borrow().clone();
-        round(d, &Server { files: server, dice, fails }, &mut synced, false, |_| true).unwrap();
+        round(d, &Server { files: server, dice, fails }, &mut synced, Said::Nothing, |_| true).unwrap();
         assert_eq!(synced, *d.noted.borrow());
     }
 
@@ -337,7 +356,7 @@ mod tests {
         });
         let dice = Dice(Cell::new(7));
         let server = RefCell::default();
-        let r = round(&d, &Server { files: &server, dice: &dice, fails: 1 }, &mut Copy::new(), false, |_| true).unwrap();
+        let r = round(&d, &Server { files: &server, dice: &dice, fails: 1 }, &mut Copy::new(), Said::Nothing, |_| true).unwrap();
         assert_eq!((r.failed.len(), r.sent), (GIVE_UP, 0));
     }
 
@@ -347,9 +366,16 @@ mod tests {
         let server = RefCell::new(all.clone());
         let dice = Dice(Cell::new(7));
         let far = Server { files: &server, dice: &dice, fails: 0 };
-        let r = round(&Device::default(), &far, &mut all.clone(), false, |_| true).unwrap();
+        let r = round(&Device::default(), &far, &mut all.clone(), Said::Nothing, |_| true).unwrap();
         assert_eq!((r.wary, r.deleted, server.borrow().len()), (Some((0, 50)), 0, 50));
-        let r = round(&Device::default(), &far, &mut all.clone(), true, |_| true).unwrap();
+        // yes to fewer than there are now is no yes to these
+        let r = round(&Device::default(), &far, &mut all.clone(), Said::Delete(0, 49), |_| true).unwrap();
+        assert_eq!((r.wary, r.deleted), (Some((0, 50)), 0));
+        let back = Device::default();
+        let r = round(&back, &far, &mut all.clone(), Said::Keep, |_| true).unwrap();
+        assert_eq!((r.wary, r.deleted, r.brought), (None, 0, 50), "kept: brought back here");
+        assert_eq!((back.list().unwrap(), server.borrow().clone()), (all.clone(), all.clone()));
+        let r = round(&Device::default(), &far, &mut all.clone(), Said::Delete(0, 50), |_| true).unwrap();
         assert_eq!((r.wary, r.deleted, server.borrow().len()), (None, 50, 0), "a person agreed");
     }
 }

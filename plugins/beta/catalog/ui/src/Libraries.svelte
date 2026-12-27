@@ -1,33 +1,35 @@
 <script lang="ts">
   // The vault's libraries in one page (docs/design/DESIGN-libraries-everywhere.md): a tab per library the vault shows
   // (`atlas.libraries`: those Atlas's features and the plugins register, as `[ui] libraries` says; those of one
-  // subject one tab), the chosen one drawn by the library page. Opened at one (`at`, the pane's anchor; later ones
-  // come to `atlas.pane.onAnchor`), else at the last one seen here.
+  // subject one tab), the chosen one drawn by the library page, after a first tab over all of them (Start.svelte).
+  // Opened at one (`at`, the pane's anchor; later ones come to `atlas.pane.onAnchor`), else at the start.
   import { onMount, untrack } from "svelte";
-  import { load, save } from "../../../../../ui/src/lib/prefs";
   import { errText } from "../../../../../ui/src/lib/text";
   import type { LibraryEntry, LibrarySource, PluginApi } from "../../../../../ui/src/lib/plugin-api";
-  import { bySubject } from "./library";
+  import { bySubject, place } from "./library";
   import Library from "./Library.svelte";
+  import Start from "./Start.svelte";
   import Icon from "./Icon.svelte";
 
   let { atlas }: { atlas: PluginApi } = $props();
-  const LAST = "atlas.libraries.last";
+  const START = "start";
   let entries = $state.raw<LibraryEntry[]>(untrack(() => atlas.libraries.list()));
   const list = $derived(bySubject(entries));
   // the vault's libraries, then the services' own (a server's library with nothing of the vault's kind beside it)
   const mine = $derived(list.filter((e) => !e.from));
   const services = $derived(list.filter((e) => e.from));
-  let chosen = $state(untrack(() => atlas.anchor) || load<string>(LAST, ""));
+  let chosen = $state(untrack(() => atlas.anchor) || START);
   onMount(() => {
     const offList = atlas.libraries.onChange((l) => (entries = l));
     const offAt = atlas.pane?.onAnchor((at) => (chosen = at)); // opened again at another library
     return () => { offList(); offAt?.(); };
   });
-  // nothing chosen here yet: the vault's fullest library, not merely the first (an empty Drawings page)
+  // a vault with nothing to start from (no rating, nothing begun): its fullest library, not merely the first (an empty
+  // Drawings page)
   let fullest = $state("");
   // (measured again as plugins add their libraries; nothing anywhere after a moment: the first one)
   $effect(() => {
+    if (chosen === START) return;
     const own = mine.length ? mine : services, first = list[0]?.id ?? "";
     if (list.some((e) => e.id === chosen || e.members?.includes(chosen))) return;
     let live = true;
@@ -49,11 +51,20 @@
     source = null;
     error = "";
     if (!e) return;
-    if (e.id === chosen) save(LAST, e.id); // what the person chose, not the page's own first guess
     let live = true;
     Promise.resolve(e.source()).then((s) => { if (live) source = s; }, (err) => { if (live) error = `${e.title}: ${errText(err)}`; });
     return () => { live = false; };
   });
+  /** From the start page: the library `id`, at its item. */
+  function show(id: string, item?: string): void {
+    const at = list.find((e) => e.id === id);
+    if (item && at) void Promise.resolve(at.source()).then((s) => {
+      const was = place.get(s.id);
+      place.set(s.id, { sortId: s.sorts[0]?.id ?? "", layout: s.layouts[0], scroll: 0, ...was, scope: { kind: "all" }, tab: null, q: "", selId: item, reveal: true });
+      chosen = id;
+    });
+    else chosen = id;
+  }
 </script>
 
 <div class="libraries">
@@ -62,6 +73,7 @@
   {/snippet}
   {#if list.length > 1}
     <div class="which" role="tablist" aria-label="Libraries">
+      <button role="tab" class:on={chosen === START} aria-selected={chosen === START} onclick={() => (chosen = START)}><Icon name="home" size={14} />Start</button>
       {#each mine as e (e.id)}{@render tab(e)}{/each}
       {#if services.length}
         <span class="apart" aria-hidden="true"></span><span class="label">On your servers</span>
@@ -69,7 +81,9 @@
       {/if}
     </div>
   {/if}
-  {#if !current && list.length}
+  {#if chosen === START && list.length}
+    <Start {atlas} {list} {show} onempty={() => { if (chosen === START) chosen = ""; }} />
+  {:else if !current && list.length}
     <p class="none">Looking for your things…</p>
   {:else if !current}
     <p class="none">No library in this vault yet. Show a folder as a library from its menu in the file explorer (“Show as a library”), or add one in Settings → Libraries.</p>

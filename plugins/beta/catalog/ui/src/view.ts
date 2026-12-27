@@ -5,6 +5,7 @@ import { mount, unmount } from "svelte";
 import type { LibrarySource, PluginApi } from "../../../../../ui/src/lib/plugin-api";
 import Libraries from "./Libraries.svelte";
 import Library from "./Library.svelte";
+import Stars from "./Stars.svelte";
 
 export default function (host: HTMLElement, atlas: PluginApi) {
   host.style.height = "100%";
@@ -16,5 +17,11 @@ export default function (host: HTMLElement, atlas: PluginApi) {
 export function mountLibrary(host: HTMLElement, source: LibrarySource, atlas: PluginApi): () => void {
   host.style.height = "100%"; // in a pane it fills it and its columns scroll; in a note, 100% of nothing is its own height
   const app = mount(Library, { target: host, props: { atlas, source } });
+  return () => void unmount(app);
+}
+
+/** The rating's stars, for main.js's block of one thing. */
+export function mountStars(host: HTMLElement, value: number, set: (n: number) => unknown): () => void {
+  const app = mount(Stars, { target: host, props: { value, set } });
   return () => void unmount(app);
 }

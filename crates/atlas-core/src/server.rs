@@ -1450,7 +1450,7 @@ async fn vaults_get(State(st): S) -> Result<Json<crate::vaults::VaultList>> {
     if let Some(served) = &st.served {
         // a server: its own vaults, each at its address (the picker goes there)
         let url = |name: &str| if served.len() == 1 { "/".to_string() } else { format!("/v/{name}/") };
-        let vaults = served.iter().map(|v| crate::vaults::Vault { name: v.name.clone(), path: v.root.to_string_lossy().into_owned(), last_opened: 0, missing: false, url: Some(url(&v.name)), mirror: None, warm: true, always_on: true, unseen: None }).collect();
+        let vaults = served.iter().map(|v| crate::vaults::Vault { name: v.name.clone(), path: v.root.to_string_lossy().into_owned(), last_opened: 0, missing: false, url: Some(url(&v.name)), mirror: None, warm: true, own_sync: false, always_on: true, unseen: None }).collect();
         return Ok(Json(crate::vaults::VaultList { current: st.ws.root().to_string_lossy().into_owned(), vaults, manage: false }));
     }
     let current = st.ws.root().to_string_lossy().into_owned();
@@ -1533,6 +1533,29 @@ async fn vaults_mirror_post(State(st): S, Json(q): Json<crate::vaults::MirrorReq
     })
     .await?;
     Ok(StatusCode::NO_CONTENT)
+}
+
+/// `POST /api/vaults/own-sync`: Atlas's own sync on or off for a local vault on this device; on, its first round begins.
+async fn vaults_own_sync_post(State(st): S, Json(q): Json<crate::vaults::OwnSyncRequest>) -> Result<StatusCode> {
+    if st.served.is_some() {
+        return Err(Error::BadRequest("each device switches its own sync on".into()));
+    }
+    blocking(move || {
+        crate::vaults::set_own_sync(&crate::vaults::list_file(), &q.path, q.on)?;
+        crate::mirror_guard::install_for_mirror(&Workspace::open(std::path::Path::new(&q.path))?);
+        Ok(())
+    })
+    .await?;
+    Ok(StatusCode::NO_CONTENT)
+}
+
+/// `POST /api/sync/round`: a round of Atlas's own sync now, with the answer to the deletions held back, if any.
+async fn sync_round_post(State(st): S, Json(q): Json<crate::sync_state::RoundRequest>) -> Result<StatusCode> {
+    if st.served.is_some() {
+        return Err(Error::BadRequest("a round is a device's: ask for it there".into()));
+    }
+    crate::sync_state::ask_for_round(&q)?;
+    Ok(StatusCode::ACCEPTED)
 }
 
 /// `POST /api/vaults/always-on`: a local vault started with the app and kept running (its background work goes on),
@@ -2946,6 +2969,8 @@ fn router(state: Arc<AppState>) -> Router {
         .route("/api/vaults/pick", post(vaults_pick_post))
         .route("/api/vaults/mirror", post(vaults_mirror_post))
         .route("/api/vaults/always-on", post(vaults_always_on_post))
+        .route("/api/vaults/own-sync", post(vaults_own_sync_post))
+        .route("/api/sync/round", post(sync_round_post))
         .route("/api/vaults/active", post(vaults_active_post))
         .route("/api/guest", get(guest_get))
         .route("/api/guest/edit", post(guest_edit_post))
