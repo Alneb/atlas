@@ -5,6 +5,11 @@ and versions follow [Semantic Versioning](https://semver.org/) once 1.0 is out.
 
 ## [Unreleased]
 
+## [0.6.6] - 2026-12-27
+
+### Changed
+- **The new phone app is Atlas on the phone now**: `atlas.apk` updates the app you have, which keeps its vaults, sign-ins, captures not sent yet, widget and shortcuts. There is no second app beside it any more. "Atlas (new)" from 0.6.5, if you installed it, can be removed. The Boox has an app of its own, `atlas-boox.apk`.
+
 ### Added
 - **Signing in at an Authelia happens in Atlas itself** (the desktop, a browser tab and the new phone app), for a vault on a server and for the plugins' services: name and password, then your security key or a code, without its web page (still one click away).
 - The new phone app says when two devices changed the same lines of a note, and lets you read the other version and choose.
@@ -16,7 +21,7 @@ and versions follow [Semantic Versioning](https://semver.org/) once 1.0 is out.
 - The new capture box can draw: + → Draw.
 - The new phone app has the home-screen widget: the day, what is next, open tasks, Capture.
 - The new phone app shows what is playing above its tabs: pause it, close it, or tap it to go to the player.
-- The new phone app can remind you with the app closed (Vaults → Reminders; off at first, since the first app does it too).
+- The new phone app reminds you with the app closed, as the one before did (Vaults → Reminders).
 - In the new phone app, "open the note" from a book or a PDF, a tap on a notice or on the player, and a finished sign-in come back to the app: they had no window to open.
 - In the new phone app a tap on an event shows the rest of it: its place, what it says, its calendar and its note, with links that open.
 

@@ -59,6 +59,8 @@
         <data android:mimeType="text/plain" />
       </intent-filter>
     </activity>
+    <!-- the box by its name in the app before this one: a shortcut or a gesture set to it goes on working -->
+    <activity-alias android:name="org.atlas.capture.CaptureActivity" android:targetActivity=".CaptureActivity" android:exported="true" />
     <!-- the box's own icon (CaptureWays): off until turned on in Settings → Capture; for the home screen, the drawer and a
          Pixel's Quick Tap (double tap on the back opens an app) -->
     <activity-alias android:name="org.atlas.capture.CaptureIcon" android:targetActivity=".CaptureActivity" android:label="Capture" android:icon="@mipmap/ic_launcher" android:enabled="false" android:exported="true">

@@ -472,7 +472,7 @@ impl Board {
 
     /// The content of one type, or (`None`) the list of types.
     fn read(self, mime: Option<&str>, limit: Duration) -> Result<Vec<u8>> {
-        let mut cmd = match self {
+        let cmd = match self {
             Board::Wayland(sel) => {
                 let mut c = Command::new("wl-paste");
                 if matches!(sel, Sel::Primary) {
