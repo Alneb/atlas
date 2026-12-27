@@ -1,4 +1,5 @@
 // The dockview-core host: pane mounting, opening/focusing panes, layout persistence.
+import { setNavigator } from "./nav";
 import { tabFacts } from "./tab-facts";
 import { keyText } from "./keys";
 import { onWide } from "./phone.svelte";
@@ -37,9 +38,10 @@ import { nearPaneEdge } from "./drop-edge";
 import { api } from "./api";
 import type { PaneRef } from "./types";
 import { shownPath } from "./paths";
-import { isApp } from "./apps.svelte";
+import { isApp } from "./app-tabs.svelte";
+import { canLook, isLooking, keepTab, markLooking } from "./looking-tabs.svelte";
 import { putBackScrolls } from "./pane-scroll";
-import { librariesSpec } from "./libraries.svelte";
+import { librariesSpec } from "./libraries-page";
 import { SveltePane, setOpening, type AnyLoader, type PaneComponents } from "./pane-host";
 import { readFirst } from "./touch";
 
@@ -176,7 +178,7 @@ function watchDirty(id: string, fn: (d: boolean) => void): () => void {
 }
 export function setDirty(id: string, dirty: boolean): void {
   if (!!app.dirty[id] === dirty) return;
-  if (dirty) app.dirty[id] = true;
+  if (dirty) { app.dirty[id] = true; keepTab(id); }
   else delete app.dirty[id];
   dirtyWatchers.get(id)?.forEach((fn) => fn(dirty));
 }
@@ -261,6 +263,7 @@ export function initDock(el: HTMLElement, components: PaneComponents): DockviewA
   dock.onDidAddGroup(() => putBackScrolls());
   reportPanes();
   let lastPos: string | undefined;
+  dock.onDidActivePanelChange(() => requestAnimationFrame(outlineFollows));
   onSettings(moveSidePanel);
   onWide(moveSidePanel);
   // `ui.one_tab` switched on: each editor pane keeps the tab it shows at once (terminals, unsaved and pinned ones stay)
@@ -469,6 +472,7 @@ export function open(spec: PaneSpec, opts: { activate?: boolean; beside?: boolea
   // a new group among the editors takes its room from them, not from the side panel or the terminal
   if (dock.groups.length > groupsBefore && specZone(spec) === "main") restoreTools();
   if (opts.activate !== false && !opts.beside) replaceInGroup(panel);
+  if (opts.activate !== false) replaceLooking(panel, spec);
   // a pane added to a hidden tool panel (a new shell, an SSH session while Ctrl+J hid the terminals) shows it, as
   // asking again for an open one does; added in the background it stays hidden, its always-rendered content too
   if (opts.activate !== false) reveal(panel.group);
@@ -492,6 +496,15 @@ function replaceInGroup(panel: IDockviewPanel): void {
     const spec = p.params as PaneSpec | undefined;
     if (p.id !== panel.id && spec?.kind !== "terminal" && !app.dirty[p.id] && !tabFacts.pinned(p.id)) p.api.close();
   }
+}
+
+/** The pane just opened takes the place of the one its split was only looking at (looking-tabs.svelte.ts). */
+function replaceLooking(panel: IDockviewPanel, spec: PaneSpec): void {
+  if (panelZone(panel) !== "main" || !canLook(panel.id, spec)) return;
+  for (const p of [...panel.group.panels]) {
+    if (p.id !== panel.id && isLooking(p.id) && !app.dirty[p.id] && !tabFacts.pinned(p.id)) p.api.close();
+  }
+  markLooking(panel.id, getDock()?.panels.map((p) => p.id) ?? []);
 }
 
 // the usage journal (toolsmith miners): one entry per file per 10 s, so tab-hopping is not "use"
@@ -644,7 +657,7 @@ export const openSide = (id: SideId): void => { open(sideSpec(id)); };
 const newShell = (): PaneSpec => ({ kind: "terminal", preset: "shell", n: nextTerminalN() });
 
 /** Ctrl+B (VS Code): the side panel (files, search, outline, git); its tabs stay open while hidden. */
-export const toggleSidePanel = (): void => (sideInBar() ? toggleSide() : togglePanel("side", () => ({ kind: "files" })));
+export const toggleSidePanel = (): void => { outlineAway = false; if (sideInBar()) toggleSide(); else togglePanel("side", () => ({ kind: "files" })); };
 
 /** Follows ui.side_panel: the side tools leave the dock for the left bar, or come back to it. */
 let sideWasInBar: boolean | undefined;
@@ -663,6 +676,23 @@ function moveSidePanel(): void {
     for (const p of docked) p.api.close();
   } else if (sideWasInBar && (moved || sidePanel.visible)) open(sideSpec(sidePanel.kind));
   sideWasInBar = inBar;
+}
+/** The side column on its Outline makes room for a pane with no outline (the calendar, Settings, a picture) and comes
+ *  back with the next note: it stood there empty, a fifth column saying "Open a note". Shown by hand, it stays. */
+let outlineAway = false;
+function outlineFollows(): void {
+  const dock = getDock(), side = zoneGroup("side"), front = dock?.activePanel;
+  if (!front || !side || panelZone(front) !== "main") return; // the keys are in a tool: nothing else is in front
+  const onOutline = side.activePanel && kindOf(side.activePanel) === "outline";
+  if (kindOf(front) === "editor") {
+    if (outlineAway && !side.api.isVisible) { reveal(side); }
+    outlineAway = false;
+  } else if (onOutline && side.api.isVisible) {
+    outlineAway = true;
+    side.api.setVisible(false);
+    setContentVisible(side, false);
+    window.dispatchEvent(new Event("atlas-layout"));
+  }
 }
 /** Super+J: the terminal panel; the shells keep running while hidden. */
 export const toggleTerminalPanel = (): void => togglePanel("bottom", newShell);
@@ -689,3 +719,6 @@ export function activeEditorId(): string | null {
   const p = getDock()?.activePanel;
   return p && editors.has(p.id) ? p.id : null;
 }
+
+// what the rest of the interface goes through (lib/nav.ts): it opens things without importing the dock
+setNavigator({ open, openPath, openPdfAt, openDrawingAt, openNative, openSide, focusPanel, focusOrOpen, restorePath, navigate, canNavigate, closePanel, setDirty });

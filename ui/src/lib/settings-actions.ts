@@ -2,8 +2,8 @@
 // and opens it (docs/guides/MALLEABLE.md R1: the step up costs one click, never a blank page).
 import { errText } from "./text";
 import { api } from "./api";
-import { openPath } from "./dock";
-import { homeDoc } from "./actions";
+import { openPath } from "./nav";
+import { homeDoc } from "./home-doc";
 import { SNIPPET_TEMPLATE } from "./css-snippets.svelte";
 import { toast } from "./state.svelte";
 import { slug } from "./paths";

@@ -3,7 +3,7 @@
 // view (components/views/SyncConflicts.svelte, the note on disk). Which files are copies is the core's one rule
 // (`GET /api/sync/conflicts`), never matched here.
 import { api } from "./api";
-import { open } from "./dock";
+import { open } from "./nav";
 import { readText } from "./vault-files";
 import { shownPath } from "./paths";
 import { toast } from "./state.svelte";

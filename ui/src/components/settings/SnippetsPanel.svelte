@@ -1,7 +1,7 @@
 <script lang="ts">
   // CSS snippets (rung 2): every .atlas/snippets/*.css restyles Atlas live; a switch per file.
   import Icon from "../Icon.svelte";
-  import { openPath } from "../../lib/dock";
+  import { openPath } from "../../lib/nav";
   import { settings, updateSettings } from "../../lib/settings.svelte";
   import { cssSnippets } from "../../lib/css-snippets.svelte";
 

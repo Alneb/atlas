@@ -19,7 +19,7 @@
   import { diff } from "../lib/frontmatter-edit";
   import { on, touches } from "../lib/bus";
   import { app, toast } from "../lib/state.svelte";
-  import { setDirty, closePanel, open } from "../lib/dock";
+  import { setDirty, closePanel, open } from "../lib/nav";
   import { editors, noteEditorActive, openIntent } from "../lib/registry";
   import { createEditor, isMarkdown, type AtlasEditor } from "../lib/editor/create";
   import FormatBar from "../components/FormatBar.svelte";
@@ -29,14 +29,14 @@
   import { openWikilink } from "../lib/links";
   import { applyMove } from "../lib/section-move";
   import { vaultReady } from "../lib/vault";
-  import type { PaneProps } from "../lib/dock";
+  import type { PaneProps } from "../lib/pane-host";
   import { setSelection } from "../lib/context.svelte";
   import Backlinks from "../components/Backlinks.svelte";
   import PropertiesPanel from "../components/PropertiesPanel.svelte";
   import { propsPanel, toggleProperties } from "../lib/properties-panel.svelte";
   import { tipFor } from "../lib/keymap.svelte";
   import { phone } from "../lib/phone.svelte";
-  import { nativeShell } from "../lib/native-shell.svelte";
+  import { nativeShell } from "../lib/native-bridge";
   import { frontmatterOf } from "../lib/property-model";
   import { noteViewFor, shownAsNote } from "../lib/note-views.svelte";
   import type { LiveNote } from "../lib/note-live";

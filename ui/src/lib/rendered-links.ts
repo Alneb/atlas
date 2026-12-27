@@ -2,7 +2,7 @@
 // middle button as a browser's new tab; a web link is left to its own handling. The one rule for the reading view
 // (components/Markdown.svelte) and the blocks the editor shows rendered (tables, nested callouts, embeds).
 import { openWikilink } from "./links";
-import { openPath } from "./dock";
+import { openPath } from "./nav";
 
 /** Follows the link under `e` from note `notePath`; whether it was one of the vault's. */
 export function followRenderedLink(e: MouseEvent, notePath: string, beside: boolean): boolean {

@@ -2,7 +2,7 @@
   // "What can Atlas do?": one card per area — its features (with shortcuts) and how many of its
   // options you changed. A card opens that page.
   import Icon from "../Icon.svelte";
-  import { actions } from "../../lib/actions";
+  import { actions } from "../../lib/command-list";
   import { keysOf } from "../../lib/keymap.svelte";
   import { chordLabel } from "../../lib/keys";
   import { pageDef, type Placed } from "../../lib/settings-pages";

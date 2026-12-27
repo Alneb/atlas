@@ -1,7 +1,7 @@
 <script lang="ts">
   // The `list` (and `table`) view: one row per item — a task's checkbox ticks it in its note.
   import type { ViewRow } from "../../lib/gen/ViewRow";
-  import { openPath } from "../../lib/dock";
+  import { openPath } from "../../lib/nav";
   import { shownPath } from "../../lib/paths";
   let { rows, ontick, table = false }: { rows: ViewRow[]; ontick: (r: ViewRow) => void; table?: boolean } = $props();
 </script>

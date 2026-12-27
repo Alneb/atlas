@@ -6,7 +6,7 @@
   import { toolItems, toolTip } from "../../lib/toolbar";
   import { SIDE_COMMANDS } from "../../lib/side-panel.svelte";
   import { sideTools, toolId } from "../../lib/side-tools.svelte";
-  import { openSide } from "../../lib/dock";
+  import { openSide } from "../../lib/nav";
   import Icon from "../Icon.svelte";
 
   let { items, host }: { items: unknown; host: BlockHost } = $props();

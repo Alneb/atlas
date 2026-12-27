@@ -6,7 +6,7 @@
   import PluginStore from "./PluginStore.svelte";
   import { pluginLog } from "../../lib/plugin-log.svelte";
   import { openPluginSettings, openPluginSettingsText } from "../../lib/plugin-settings.svelte";
-  import { open } from "../../lib/dock";
+  import { open } from "../../lib/nav";
   import { BUILTINS } from "../../lib/builtin-plugins";
   import { openSettingsAt } from "../../lib/settings-nav.svelte";
   import { plugins, pluginOn, pluginBlocked, pluginSpec, loadPlugins } from "../../lib/plugins.svelte";

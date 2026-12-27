@@ -2,8 +2,10 @@
 // native app. The app draws its bars, the open files' sheet, its menu and the phone's settings; this page shows
 // everything else — Home, Files, Search, the open files, any view. Only files are tabs: the rest is a "view", one at a time. This module hides the page's own
 // phone bars, reports the tabs to the app and takes its orders. Without the app's bridge it does nothing.
+import { bridge } from "./native-bridge";
 import { allCommands } from "./keymap.svelte";
-import { navigate, open, openPath, restorePath, setNativeOpener } from "./dock";
+import { navigate, open, openPath, restorePath } from "./nav";
+import { setNativeOpener } from "./dock";
 import { activate, closeTab, revealInTree, tabs } from "./tabs.svelte";
 import { dismiss } from "./back";
 import { api } from "./api";
@@ -16,49 +18,11 @@ import { wikiTarget } from "./draw-pages";
 import { loadPlugins } from "./plugins.svelte";
 import { deliverPenDraft, deliverPenStroke } from "./pen-target";
 import { openPluginSettings } from "./plugin-settings.svelte";
-import { librariesSpec, openLibraries } from "./libraries.svelte";
+import { librariesSpec } from "./libraries-page";
+import { openLibraries } from "./libraries.svelte";
 import { paneId } from "./panes";
 import { emit } from "./bus";
 import { attachPlaceSwipe } from "./place-swipe";
-
-/** What the app injects (AtlasActivity's `addJavascriptInterface`); strings only, as the bridge requires. */
-interface Bridge {
-  ready(): void;
-  tabs(json: string): void;
-  /** the phone's font size (1 = the default); older apps lack it */
-  fontScale?(): string;
-  /** "true" when a native plugin of the app opens this vault path (docs/refactor/REFACTOR-native-plugins.md) */
-  nativeOpens?(path: string): string;
-  openNative?(path: string): void;
-  /** a service's gate, signed in in the app's own window and handed to the in-app core (service-signin.ts) */
-  signInDoor?(url: string): void;
-  /** the app's own readers with a place of their own (Books, Manga): `[{ plugin, title }]`, and opening one */
-  /** a sideways fling on a place's page: "1" the next place of the bottom bar, "-1" the one before (place-swipe.ts) */
-  swipe?(by: string): void;
-  /** `atlas.signIn` in the app's own sign-in window (signin.ts) */
-  signIn?(url: string, back: string): void;
-  /** a PDF (base64) in Android's print dialog (SystemPrint.java) → "" or why not */
-  print?(title: string, base64: string): string;
-}
-
-const bridge = (globalThis as unknown as { AtlasNative?: Bridge }).AtlasNative;
-export const nativeShell = { on: !!bridge };
-
-/** The system's print dialog for a PDF's bytes (the phone's), or false when this app has none. */
-export function nativePrint(title: string, bytes: Uint8Array): boolean | string {
-  if (!bridge?.print) return false;
-  let bin = "";
-  for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
-  return bridge.print(title, btoa(bin)) || true;
-}
-export const nativePrints = (): boolean => !!bridge?.print;
-
-/** The app signs in to a service's gate itself (a browser tab can't hand its cookies over); false without that app. */
-export function nativeSignInDoor(url: string): boolean {
-  if (!bridge?.signInDoor) return false;
-  bridge.signInDoor(url);
-  return true;
-}
 
 /** A tab as the app needs it: `file` tabs are listed; the others are the one view. `place`: the app's own place the tab
  *  is (its Library: the Libraries page, a plugin's pane whose id the app does not know). */
@@ -66,10 +30,11 @@ export interface NativeTab { id: string; title: string; path: string | null; ico
 
 /** Starts the bridge (App.svelte, once the dock exists): the tabs reported on every change, the app's orders exposed. */
 export function attachNativeShell(): () => void {
-  if (!bridge) return () => {};
+  const phoneApp = bridge;
+  if (!phoneApp) return () => {};
   document.documentElement.classList.add("native-shell");
   // the phone's text size scales the whole interface, boxes with their words (base.css; the WebView's text zoom is off)
-  const font = Math.min(1.3, Math.max(0.85, Number(bridge.fontScale?.() ?? 1) || 1));
+  const font = Math.min(1.3, Math.max(0.85, Number(phoneApp.fontScale?.() ?? 1) || 1));
   document.documentElement.style.setProperty("--system-font", String(font));
   // the app's orders that put something in front, counted: one still loading when a later one came gives way (Home
   // looks its document up first; a Files tapped meanwhile was then covered by Home a moment later)
@@ -90,7 +55,7 @@ export function attachNativeShell(): () => void {
       if (target) openPath(resolveOrBeside(target, from.includes("/") ? from.slice(0, from.lastIndexOf("/")) : ""));
     }),
     // the vault's home document (`home` in its config: Home.page), as the desktop opens it; Today when it has none
-    home: front(() => { const mine = asked; void import("./actions").then((m) => m.openHome(() => asked === mine)); }),
+    home: front(() => { const mine = asked; void import("./home-doc").then((m) => m.openHome(() => asked === mine)); }),
     // "libraries": the Libraries page, a plugin's pane (libraries.svelte.ts); the app's Library place asks for it so
     view: front((kind: "files" | "search" | "settings" | "graph" | "outline" | "libraries" | "commands" | "git") => (kind === "libraries" ? openLibraries() : open({ kind }))),
     plugin: front((id: string, arg?: string) => open({ kind: "plugin", id, arg })),
@@ -130,17 +95,17 @@ export function attachNativeShell(): () => void {
       // one view at a time: a view left behind when another tab or view comes up is closed
       const shown = all.find((t) => t.active);
       for (const t of all) if (!t.file && !t.active && shown && t.id !== shown.id) queueMicrotask(() => closeTab(t.id));
-      bridge.tabs(JSON.stringify(all.filter((t) => t.file || t.active)));
+      phoneApp.tabs(JSON.stringify(all.filter((t) => t.file || t.active)));
     });
   });
   // a file a native plugin of the app opens (a .cbz, an .epub): the app shows it, no web tab
   setNativeOpener((path) => {
-    if (bridge.nativeOpens?.(path.split("#")[0]) !== "true") return false; // `x.excalidraw#Page 2`: asked of the file
-    bridge.openNative?.(path);
+    if (phoneApp.nativeOpens?.(path.split("#")[0]) !== "true") return false; // `x.excalidraw#Page 2`: asked of the file
+    phoneApp.openNative?.(path);
     return true;
   });
   // a fling on Home, the Library, Files or Search steps between them, as on the bottom bar (the app ignores it on a file)
-  const unswipe = bridge.swipe ? attachPlaceSwipe(document, (by) => bridge.swipe?.(String(by))) : () => {};
-  bridge.ready();
+  const unswipe = phoneApp.swipe ? attachPlaceSwipe(document, (by) => phoneApp.swipe?.(String(by))) : () => {};
+  phoneApp.ready();
   return () => { stop(); unswipe(); setNativeOpener(null); document.documentElement.classList.remove("native-shell"); };
 }

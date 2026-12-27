@@ -3,7 +3,7 @@
 // its items into the page's. The same answer feeds the phone's native Library (LibraryScreen.java).
 import { api } from "./api";
 import { on, touches } from "./bus";
-import { openPath } from "./dock";
+import { openPath } from "./nav";
 import { thumbUrl } from "./raw";
 import type { LibraryInfo } from "./gen/LibraryInfo";
 import type { LibraryKind } from "./gen/LibraryKind";

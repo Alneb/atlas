@@ -7,7 +7,7 @@ import { toast } from "./state.svelte";
 import { plugins, loadPlugins, runPluginCommand, type Plugin } from "./plugins.svelte";
 import { secretHint, type OptionField } from "./block-options";
 import { openSettingsAt, pluginPageId } from "./settings-nav.svelte";
-import { openPath } from "./dock";
+import { openPath } from "./nav";
 import type { SettingField } from "./gen/SettingField";
 
 /** The group `advanced = true` fields fold into, closed, at the end of the form. */

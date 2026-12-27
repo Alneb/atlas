@@ -3,7 +3,8 @@
 // The global key handler, the palette and the Commands pane all read this one list.
 import { emitPluginEvent } from "./plugin-events";
 import { builtinOn } from "./builtin-plugins";
-import { actions, runServerCommand, serverBuiltinToUi, type Action } from "./actions";
+import { actions, type Action } from "./command-list";
+import { runServerCommand, serverBuiltinToUi } from "./server-commands";
 import { api } from "./api";
 import { keySystem, onThisSystem, parseChord, sameChord, type Chord, type KeySystem } from "./keys";
 import type { CommandInfo } from "./types";

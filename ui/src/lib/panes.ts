@@ -8,7 +8,7 @@ import { basename, IMAGE_RE, shownName } from "./paths";
 export type PaneSpec =
   | { kind: "today" }
   | { kind: "editor"; path: RelPath; line?: number }
-  | { kind: "terminal"; preset: PtyPreset; n: number; /** the user's name for it (double-click the tab) */ title?: string; /** run directly (no interactive shell); the tab closes when it ends */ command?: string; /** a Claude tab's own session id: resumed when the layout is restored */ session?: string; /** an AI agent a plugin declares (`<plugin>/<id>`, agent_terminals.rs); its tab is an agent tab like Claude's */ agent?: string }
+  | { kind: "terminal"; preset: PtyPreset; n: number; /** the user's name for it (double-click the tab) */ title?: string; /** run directly (no interactive shell); the tab closes when it ends */ command?: string; /** the vault folder it starts in (default: the vault) */ cwd?: string; /** a Claude tab's own session id: resumed when the layout is restored */ session?: string; /** an AI agent a plugin declares (`<plugin>/<id>`, agent_terminals.rs); its tab is an agent tab like Claude's */ agent?: string }
   | { kind: "files" }
   // the file explorer (Dolphin-like): a folder of a file source — the vault, an SSH host, a copyparty server (lib/file-sources.svelte.ts)
   | { kind: "explorer"; source: string; place: string; path?: string; /** the entry to select there (a file shown in it) */ select?: string;
@@ -284,9 +284,15 @@ export function specFromOptions(kind: PaneKind, o: Record<string, unknown>): Pan
     case "commit": return str(o.hash) ? { kind, hash: str(o.hash)! } : "a commit block needs `hash:`";
     case "web": return str(o.url) ? { kind, url: str(o.url)! } : "a web block needs `url:`";
     // `n` and `title`: a pinned terminal keeps its number and name (lib/bookmarks.svelte.ts)
-    case "terminal": return { kind, preset: o.preset === "claude" ? "claude" : "shell", n: typeof o.n === "number" ? o.n : ++embeddedTerminals, title: str(o.title) };
+    case "terminal": return { kind, preset: o.preset === "claude" ? "claude" : "shell", n: typeof o.n === "number" ? o.n : ++embeddedTerminals, title: str(o.title), cwd: str(o.cwd) };
     case "plugin": return str(o.id) ? { kind, id: str(o.id)!, path, title: str(o.title), icon: str(o.icon), arg: str(o.arg), anchor: str(o.anchor) } : "a plugin block needs `id:`";
     case "block": return "a block cannot embed itself";
     case "explorer": return { kind, source: str(o.source) ?? "vault", place: str(o.place) ?? "", path, n: typeof o.n === "number" ? o.n : undefined };
   }
 }
+
+// Three pane kinds share a name with an older, lighter block (a saved search's results, one settings
+// page, a table of rows): the block keeps the name that files already use, the pane gets its own.
+const PANE_BLOCK_TYPE: Partial<Record<PaneKind, string>> = { search: "search-pane", settings: "settings-pane", table: "file-table" };
+/** The block type a pane kind is embedded (and bookmarked) as. */
+export const paneBlockType = (kind: PaneKind) => PANE_BLOCK_TYPE[kind] ?? kind;

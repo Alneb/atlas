@@ -4,6 +4,7 @@
 	// plugins/beta/audiobookshelf/abs.js
 	/** What a play session is opened with (here and by the helper, which opens one again when the server ended it): the
 	*  device (its listening stats are per device) and the audio played as the files are — the app's player takes them all. */
+	/** @param {string} device */
 	function playBody(device) {
 		return {
 			deviceInfo: {

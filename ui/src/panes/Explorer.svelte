@@ -10,13 +10,11 @@
   import { loadRaw, saveRaw } from "../lib/prefs";
   import { basename } from "../lib/paths";
   import { vaultReady, vaultFiles, onVaultChange } from "../lib/vault";
-  import { pick } from "../lib/palette.svelte";
-  import { createNote } from "../lib/notes-system";
-  import { inputDialog } from "../lib/confirm";
-  import { errText } from "../lib/text";
+  import { moveInto, vaultFileMenu } from "../lib/file-menu";
+  import { bytes } from "../lib/text";
   import { atPointer, below, type MenuAt } from "../lib/menu";
-  import type { PaneProps } from "../lib/dock";
-  import { open, openPath } from "../lib/dock";
+  import type { PaneProps } from "../lib/pane-host";
+  import { open, openPath } from "../lib/nav";
   import { hydrateEmbeds } from "../lib/embeds";
   import { embedClass } from "../lib/markdown";
   import { fileIcon, type IconName } from "../lib/panes";
@@ -24,8 +22,6 @@
   import ContextMenu from "../components/ContextMenu.svelte";
   import type { MenuItem } from "../lib/menu";
   import Places from "../components/explorer/Places.svelte";
-  import { pluginMenu } from "../lib/plugin-menus";
-  import { openWith } from "../lib/actions";
   import { on, touches } from "../lib/bus";
   import { api } from "../lib/api";
   import { explorerGo, paneFocus } from "../lib/registry";
@@ -40,7 +36,6 @@
   import type { Confirm, Editing, Here, SayKind } from "../lib/explorer/actions";
   import { thumb } from "../lib/explorer-thumbs";
   import "../lib/other-vaults"; // the other vaults as a source of places
-  import { bytes } from "../lib/text";
   import { dateTip, showDate } from "../lib/dates";
   import { paneSteps } from "../lib/pane-nav";
 
@@ -283,51 +278,27 @@
       menu = atPointer(ev, items);
       return;
     }
+    if (isVault) {
+      const more: MenuItem[] = e && e.kind !== "dir" ? [{ label: "Quick look", icon: "eye", hint: "Space", run: () => { looking = true; } }]
+        : [...(e ? [{ label: "Open", icon: "folder-open" as const, hint: "Enter", run: () => void enter(e) }] : []),
+          { label: "Upload from this computer…", icon: "arrow-up" as const, run: () => fileInput?.click() }];
+      menu = atPointer(ev, vaultFileMenu({ path: e ? path : "", dir: !e || e.kind === "dir", here: loc.path, more,
+        rename: () => { if (e) rename(e); }, trash: () => { if (e) run(act.askDelete, e); }, done: () => void b.reload() }));
+      return;
+    }
     if (e) items.push({ label: "Open", icon: e.kind === "dir" ? "folder-open" : "file", hint: "Enter", run: () => void enter(e) });
-    if (e && isVault && e.kind !== "dir") items.push({ label: "Quick look", icon: "eye", hint: "Space", run: () => { looking = true; } });
-    if (e && isVault && e.kind !== "dir") items.push({ label: "Open with…", icon: "plugin", run: () => openWith(path) });
     if (e && remote) items.push({ label: "Download into the vault…", icon: "arrow-down", run: () => run(act.download, e) });
-    if (isVault) items.push("sep", { label: "New note here", icon: "file-text", run: newNoteHere });
-    if (s.mkdir) { if (!isVault) items.push("sep"); items.push({ label: "New folder", icon: "folder", run: () => (editing = { kind: "new" }) }); }
-    if (s.upload || isVault) items.push({ label: "Upload from this computer…", icon: "arrow-up", run: () => fileInput?.click() });
+    if (s.mkdir) items.push("sep", { label: "New folder", icon: "folder", run: () => (editing = { kind: "new" }) });
+    if (s.upload) items.push({ label: "Upload from this computer…", icon: "arrow-up", run: () => fileInput?.click() });
     if (e) {
-      items.push("sep", { label: "Copy path", icon: "copy", run: () => void navigator.clipboard.writeText(isVault ? path : `${loc.place}:${path}`).then(() => toast("Copied", path)) });
+      items.push("sep", { label: "Copy path", icon: "copy", run: () => void navigator.clipboard.writeText(`${loc.place}:${path}`).then(() => toast("Copied", path)) });
       if (s.rename) items.push({ label: "Rename…", icon: "edit", hint: "F2", run: () => rename(e) });
-      if (s.rename && isVault) items.push({ label: "Move to…", icon: "folder-open", hint: "a folder of the vault", run: () => moveTo([e]) });
-      if (s.remove) items.push("sep", { label: isVault ? "Move to Trash…" : "Delete…", icon: "close", hint: "Del", danger: true, run: () => run(act.askDelete, e) });
-      if (isVault) items.push(...pluginMenu("file", { path, dir: e.kind === "dir" }));
+      if (s.remove) items.push("sep", { label: "Delete…", icon: "close", hint: "Del", danger: true, run: () => run(act.askDelete, e) });
     }
     menu = atPointer(ev, items);
   }
 
-  /** "Move to…": a folder of the vault chosen in the palette (the folders the vault has, this one's first), the entry
-   *  moved there with the source's own rename (the vault's: links into it kept up to date by the core's move). */
-  function moveTo(es: Entry[]): void {
-    const froms = es.map((e) => joinPath(loc.path, e.name));
-    const dirs = new Set<string>([""]);
-    for (const f of vaultFiles()) for (let i = f.indexOf("/"); i > 0; i = f.indexOf("/", i + 1)) dirs.add(f.slice(0, i));
-    const options = [...dirs].filter((d) => d !== loc.path && !froms.some((f) => d === f || d.startsWith(`${f}/`))).sort((a, b) => a.localeCompare(b));
-    const what = es.length === 1 ? es[0].name : `${es.length} items`;
-    pick({
-      placeholder: `Move ${what} into which folder?`, tag: "Move to", icon: "folder-open",
-      items: options.map((d) => ({ value: d, title: d || "The vault's top", detail: d ? undefined : "/", icon: "folder" })),
-      onpick: async (dir) => {
-        const failed: string[] = [];
-        for (const e of es) {
-          try { await src!.rename!(loc.place, joinPath(loc.path, e.name), joinPath(dir, e.name)); }
-          catch (err) { failed.push(`${e.name}: ${errText(err)}`); }
-        }
-        say(failed.length ? `Not all moved — ${failed.join("; ")}` : `Moved ${what} into ${dir || "the vault's top"}.`, failed.length ? "bad" : "ok", es.length === 1 ? joinPath(dir, es[0].name) : undefined);
-        picked = [];
-        void b.reload();
-      },
-    });
-  }
-  /** "New note here": a note in this folder, made the way every new note is (its template, the vault's rules). */
-  async function newNoteHere(): Promise<void> {
-    const title = await inputDialog(`New note in ${loc.path || "the vault's top"}`, "", "Its title").catch(() => null);
-    if (title?.trim()) await createNote(title.trim(), undefined, loc.path);
-  }
+  const moveTo = (es: Entry[]): void => moveInto(es.map((e) => joinPath(loc.path, e.name)), () => { picked = []; void b.reload(); });
 
   // ---- quick look (Space): the selected file large over the list, as copyparty-ui's lightbox ---------
   let looking = $state(false);

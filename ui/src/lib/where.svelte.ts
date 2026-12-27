@@ -8,7 +8,7 @@
 import { joinLive, type Live } from "./live";
 import { settings, onSettings } from "./settings.svelte";
 import { load, save } from "./prefs";
-import { openPath } from "./dock";
+import { openPath } from "./nav";
 import { fullscreen, toggleFullscreen } from "./fullscreen.svelte";
 import { closable } from "./back";
 import { pick } from "./palette.svelte";

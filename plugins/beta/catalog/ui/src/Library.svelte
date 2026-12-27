@@ -79,10 +79,9 @@
       // an item that did not change keeps its object, so its card and cover are not drawn again: a sync rewriting notes
       // one by one redrew the whole library each time
       const before = new Map(items.map((i) => [i.id, i]));
-      // only what is yours: a server's things (`from`) are its app's, reached by its button in the header — a thing
-      // joins the library when it becomes yours (its note). A source that is wholly a service's keeps its items.
+      // everything there is: the vault's own first, then what each server holds under its name (`sorted`)
       const loaded = await source.load();
-      items = (source.from ? loaded : loaded.filter((i) => !i.from)).map((i) => { const o = before.get(i.id); return o && JSON.stringify(o) === JSON.stringify(i) ? o : i; });
+      items = loaded.map((i) => { const o = before.get(i.id); return o && JSON.stringify(o) === JSON.stringify(i) ? o : i; });
       seen.set(source.id, items);
       error = "";
     }
@@ -353,8 +352,7 @@
       <button class="btn" title="Row height" aria-label="Row height" onclick={() => (density = density === "compact" ? "comfortable" : "compact")}><Icon name={density === "compact" ? "rows" : "menu"} size={14} /> {density === "compact" ? "Compact" : "Cozy"}</button>
       <button class="btn" title="Choose columns" aria-haspopup="menu" onclick={(e) => (colsMenuAt = colsMenuAt ? null : { x: e.clientX, y: e.currentTarget.getBoundingClientRect().bottom + 4 })}><Icon name="columns" size={14} /> Columns</button>
     {/if}
-    <!-- each service's own app, in its own tab (a server folder in the explorer, Suwayomi, Audiobookshelf): what is
-         there and not yet yours is found there, not listed here -->
+    <!-- each service's own app, in its own tab (a server folder in the explorer, Suwayomi, Audiobookshelf) -->
     {#each source.homes ?? [] as h (h.from)}
       <button class="btn home" title="Open {h.from} in its own tab: what is there, yours or not" onclick={() => void run(h.run)}><Icon name="server" size={14} /> {h.label} <Icon name="external-link" size={12} /></button>
     {/each}
@@ -477,7 +475,7 @@
           </button>
         {/if}
       {:else}
-        <p class="muted pad none">{items.length ? "Nothing matches." : source.homes?.length ? `Nothing of yours yet. What is on ${source.homes.map((h) => h.from).join(" or ")} is in its own tab (the button above); a thing comes here once you read it or write about it.` : source.empty}{#if !items.length && source.setup} <button class="btn primary" onclick={() => void run(async () => { await source.setup?.run(); await load(); })}>{source.setup.label}</button>{/if}</p>
+        <p class="muted pad none">{items.length ? "Nothing matches." : source.empty}{#if !items.length && source.setup} <button class="btn primary" onclick={() => void run(async () => { await source.setup?.run(); await load(); })}>{source.setup.label}</button>{/if}</p>
       {/each}
     </div>
     {#if pickedItems.length > 1}
@@ -672,7 +670,8 @@
   dt { color: var(--text-faint); }
   dd { margin: 0; overflow-wrap: anywhere; }
   .actions { display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 0 8px; }
-  .more-corner { float: right; margin: -2px 0 4px 8px; padding: 0 8px; }
+  /* in the card's corner, beside its kind line (the card is a column of rows: a float has no say in it) */
+  .more-corner { align-self: flex-end; margin: -4px 0 -24px 8px; padding: 0 8px; z-index: 1; }
   .choice { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 4px 0 10px; }
   .choice span { color: var(--text-faint); font-size: .85em; margin-right: 2px; }
   .links { display: flex; flex-wrap: wrap; gap: 14px; margin: 6px 0; }

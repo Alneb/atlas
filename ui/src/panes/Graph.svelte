@@ -14,9 +14,10 @@
   import { errText } from "../lib/text";
   import { shownName, shownPath } from "../lib/paths";
   import { reloadOnChange } from "../lib/reload-on-change";
-  import { getDock, open, openPath } from "../lib/dock";
+  import { getDock } from "../lib/dock-instance";
+  import { open, openPath } from "../lib/nav";
   import { editors, lastEditorId } from "../lib/registry";
-  import type { PaneProps } from "../lib/dock";
+  import type { PaneProps } from "../lib/pane-host";
   import { Sim, type SimNode } from "../lib/graph/sim";
   import { compile, propertiesIn, type Subject } from "../lib/graph/query";
   import { DEFAULTS, clean, hexOf, loadGraphSettings, saveGraphSettings, type GraphSettings, type GraphSettingsSource } from "../lib/graph/settings";

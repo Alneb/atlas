@@ -14,7 +14,7 @@
   import { parse as parseYaml, stringify } from "yaml";
   import { api } from "../../lib/api";
   import { queryRows, type Row } from "../../lib/base-rows";
-  import { openPath } from "../../lib/dock";
+  import { openPath } from "../../lib/nav";
   import { pick } from "../../lib/palette.svelte";
   import Markdown from "../Markdown.svelte";
 

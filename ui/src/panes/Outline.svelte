@@ -4,9 +4,9 @@
   import { onMount, tick } from "svelte";
   import { shownName } from "../lib/paths";
   import { moveBefore, moveBy, landsOn, type Head, type SectionMove } from "../lib/section-move";
-  import { editors } from "../lib/registry";
-  import { getDock, lastEditorId } from "../lib/dock";
-  import type { PaneProps } from "../lib/dock";
+  import { editors, lastEditorId } from "../lib/registry";
+  import { getDock } from "../lib/dock-instance";
+  import type { PaneProps } from "../lib/pane-host";
   import Icon from "../components/Icon.svelte";
 
   let { panel: _panel }: PaneProps<"outline"> = $props();

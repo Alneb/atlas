@@ -1,7 +1,7 @@
 // A plugin's commands in the palette and on keys (`registerCommand`), the palette entry that opens a plugin's pane, and
 // running a command by name with an argument (a settings card's button).
-import { actions, type Action } from "./actions";
-import { open } from "./dock";
+import { actions, type Action } from "./command-list";
+import { open } from "./nav";
 import { keymap } from "./keymap.svelte";
 import { toast } from "./state.svelte";
 import { guard } from "./plugin-log.svelte";

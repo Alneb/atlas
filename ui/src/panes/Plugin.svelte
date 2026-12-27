@@ -4,8 +4,8 @@
   // As a file's editor (`atlas.pane`, docs/guides/PLUGIN-API.md): the unsaved dot, Ctrl+S and saving on close.
   import { errText } from "../lib/text";
   import { onMount } from "svelte";
-  import type { PaneProps } from "../lib/dock";
-  import { setDirty } from "../lib/dock";
+  import type { PaneProps } from "../lib/pane-host";
+  import { setDirty } from "../lib/nav";
   import { app, toast } from "../lib/state.svelte";
   import { paneParks, pluginAnchors } from "../lib/registry";
   import { plugins, loadPlugins, loadView, pluginApi, pluginOn, type PluginPane } from "../lib/plugins.svelte";

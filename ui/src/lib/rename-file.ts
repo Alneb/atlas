@@ -1,7 +1,7 @@
 // Renaming a file from where it is open: the palette, the tab's menu, and a note's inline title (typed in place).
 // One rule for the new name (`renameTo`); open tabs follow the file.
 import { api } from "./api";
-import { openPath } from "./dock";
+import { openPath } from "./nav";
 import { movedTabs } from "./gone-files";
 import { pick } from "./palette.svelte";
 import { toast } from "./state.svelte";

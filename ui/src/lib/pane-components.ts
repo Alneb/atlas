@@ -1,7 +1,7 @@
 // Which Svelte component draws each pane kind. A Record over PaneKind: a kind without a loader is a
 // type error. Each loads on first use (CodeMirror, pdf.js, xterm stay out of the startup bundle).
 // Shared by the dock (a pane in a tab) and the block registry (the same pane embedded in a page or note).
-import type { PaneComponents } from "./dock";
+import type { PaneComponents } from "./pane-host";
 
 export const paneComponents: PaneComponents = {
   today: () => import("../panes/Today.svelte"),

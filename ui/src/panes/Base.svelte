@@ -3,8 +3,8 @@
   import BaseTable from "../components/BaseTable.svelte";
   import Icon from "../components/Icon.svelte";
   import PathCrumbs from "../components/PathCrumbs.svelte";
-  import { open } from "../lib/dock";
-  import type { PaneProps } from "../lib/dock";
+  import { open } from "../lib/nav";
+  import type { PaneProps } from "../lib/pane-host";
 
   let { spec, panel }: PaneProps<"base"> = $props();
 </script>

@@ -3,7 +3,7 @@
   // given the whole pane. Its context stays the document it came from.
   import { onMount } from "svelte";
   import { mountBlock } from "../lib/blocks";
-  import type { PaneProps } from "../lib/dock";
+  import type { PaneProps } from "../lib/pane-host";
 
   let { spec }: PaneProps<"block"> = $props();
   let host: HTMLDivElement;

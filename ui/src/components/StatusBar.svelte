@@ -3,7 +3,7 @@
   // Bottom status bar: workspace (horizontal tabs only), the plugins' cells, vim mode (click toggles vim), server connection.
   import { app } from "../lib/state.svelte";
   import { toggleVim } from "../lib/settings.svelte";
-  import { showProblems } from "../lib/actions";
+  import { showProblems } from "../lib/problems";
   import Icon from "./Icon.svelte";
   import { tabs } from "../lib/tabs.svelte";
   import { statusCells } from "../lib/plugin-status.svelte";
@@ -14,7 +14,7 @@
   import { elsewhere, openElsewhere, placeDetail } from "../lib/where.svelte";
   import { clockOf, nowPlaying, shellPlayer } from "../lib/player.svelte";
   import { plugins, pluginSpec } from "../lib/plugin-registry.svelte";
-  import { open, openPath } from "../lib/dock";
+  import { open, openPath } from "../lib/nav";
 
   /** A file's name as the tabs say it: no folders, a note without `.md`. */
   const short = (p: string) => p.split("/").pop()!.replace(/\.md$/i, "");

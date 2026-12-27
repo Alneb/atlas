@@ -261,7 +261,7 @@ The app had become a pure WebView, without access to native settings, and the mo
 
 ## The + is New…
 
-After trying atlas-boox.apk: the + was nice as quick capture, but the capture belongs on the accessibility button or another button; the + should create a normal note, a lecture drawing and so on, and focus on placing the new note in the vault quickly. The full apps' + (Home, Files) now opens the page's **New…** (`atlasShell.command("ui.new")`, lib/new-thing.ts): a note, a note per template (placed by its `create_in:`), a drawing, and the plugins' kinds (`atlas.registerNew`; in a vault with a Lectures plugin, e.g., *Lecture note* and *Lecture drawing*). **A long press on the + is the quick capture**, as are the Quick Settings tile and the accessibility button. Chosen as the default while "what does placing mean" is still open — to revisit.
+The + in the top bar (Home, Files; in a browser on a phone, every pane) opens the page's **New…** (`atlasShell.command("ui.new")`, lib/new-thing.ts): a note, a note per template (placed by its `create_in:`), a drawing, and the plugins' kinds (`atlas.registerNew`; with a Lectures plugin, e.g., *Lecture note* and *Lecture drawing*). It is in the bar, not a floating button, so nothing covers what is read. Quick capture is the Quick Settings tile, the launcher shortcut and the accessibility button.
 
 
 ## A server's vault shows the app's own interface

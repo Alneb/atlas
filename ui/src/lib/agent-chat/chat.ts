@@ -864,7 +864,14 @@ export function mountChat(host: HTMLElement, atlas: PluginApi, source: ChatSourc
   async function loop(): Promise<void> {
     while (!gone) {
       if (!visible()) { await new Promise((r) => setTimeout(r, 500)); continue; }
-      try { await readOnce(WAIT_MS); sub.classList.remove("error"); }
+      const asked = Date.now(), from = size;
+      try {
+        await readOnce(WAIT_MS);
+        sub.classList.remove("error");
+        // a reader that has nothing to wait on (no conversation yet) answers at once: asked again at once, the loop never
+        // let go of the page and the whole window froze
+        if (size === from && Date.now() - asked < WAIT_MS / 2) await new Promise((r) => setTimeout(r, WAIT_MS));
+      }
       catch (e) { sub.textContent = `Not read: ${(e as Error).message ?? e}`; sub.classList.add("error"); await new Promise((r) => setTimeout(r, 2000)); }
     }
   }

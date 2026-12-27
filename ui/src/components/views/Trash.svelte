@@ -8,7 +8,7 @@
   // Keys: j/k (↑/↓) move, Enter opens, r restores, Delete sends the item on to the system Trash (asked first).
   import { onMount, tick } from "svelte";
   import { api } from "../../lib/api";
-  import { openPath } from "../../lib/dock";
+  import { openPath } from "../../lib/nav";
   import { confirmDialog } from "../../lib/confirm";
   import { toast } from "../../lib/state.svelte";
   import { errText } from "../../lib/text";

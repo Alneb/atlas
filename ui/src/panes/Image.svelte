@@ -8,7 +8,7 @@
   import { blobUrl } from "../lib/raw";
   import { wheelPixels, wheelXY } from "../lib/wheel";
   import { attachTouchPinch } from "../lib/touch-pinch";
-  import type { PaneProps } from "../lib/dock";
+  import type { PaneProps } from "../lib/pane-host";
 
   let { spec }: PaneProps<"image"> = $props();
   let src = $state("");

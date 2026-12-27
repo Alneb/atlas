@@ -4,7 +4,7 @@
   import { onMount } from "svelte";
   import { api } from "../lib/api";
   import type { CommitDetail } from "../lib/types";
-  import type { PaneProps } from "../lib/dock";
+  import type { PaneProps } from "../lib/pane-host";
   import { rel } from "../lib/time";
   import DiffView from "../components/DiffView.svelte";
 

@@ -2,7 +2,7 @@
   // A board view: the notes in lanes by the view's `groupBy` property; dragging a card to another lane rewrites that
   // property of the note (`onwrite`). Double-click a card (or Enter on it) to open it; Alt+←/→ moves it a lane over.
   import CellValue from "./CellValue.svelte";
-  import { openPath } from "../../lib/dock";
+  import { openPath } from "../../lib/nav";
   import { context, setHover } from "../../lib/context.svelte";
   import { groupRows, NO_VALUE as NONE } from "../../lib/base-groups";
   import type { BaseView } from "../../lib/gen/BaseView";

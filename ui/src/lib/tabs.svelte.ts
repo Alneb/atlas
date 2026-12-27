@@ -6,11 +6,13 @@
 import { saveShellPrefs, shellPart } from "./shell-prefs";
 import { LocalSelectionTransfer, PanelTransfer, type DockviewApi, type DockviewGroupPanel, type IDockviewPanel } from "dockview-core";
 import { onPins, savePins as writePins, type Pin } from "./bookmarks.svelte";
-import { closePanel, focusPanel, getDock, open, sideIdOf } from "./dock";
+import { closePanel, focusPanel, open } from "./nav";
+import { sideIdOf } from "./dock";
+import { getDock, panelZone } from "./dock-instance";
 import { tabFacts } from "./tab-facts";
-import { isApp } from "./apps.svelte";
+import { isApp } from "./app-tabs.svelte";
+import { isLooking, keepTab } from "./looking-tabs.svelte";
 import type { SideId } from "./side-panel.svelte";
-import { panelZone } from "./dock-instance";
 import { paneIcon, paneId, paneTitle, type IconName, type PaneKind, type PaneSpec, type PaneZone } from "./panes";
 import { load, save, KEYS } from "./prefs";
 import { onSettings, settings } from "./settings.svelte";
@@ -18,12 +20,12 @@ import { glance, trackRecent } from "./tab-glance";
 import { toast } from "./state.svelte";
 import { iconSvg } from "./icons";
 import type { TabsLayout } from "./gen/TabsLayout";
-import type { Action } from "./actions";
+import type { Action } from "./command-list";
 
 /** `shown`: the one its split displays (active: the one with the keyboard). */
 export interface TabItem {
   /** The parent folder, when another open tab has the same name. */
-  hint?: string; id: string; title: string; icon: IconName; kind: PaneKind; path?: string; tip: string; active: boolean; shown: boolean }
+  hint?: string; /** only being looked at: the next file opened takes its place (looking-tabs.svelte.ts) */ looking: boolean; id: string; title: string; icon: IconName; kind: PaneKind; path?: string; tip: string; active: boolean; shown: boolean }
 export interface TabGroup { id: string; label: string; zone: PaneZone; visible: boolean; active: boolean; tabs: TabItem[] }
 export type { Pin };
 
@@ -61,7 +63,7 @@ function item(p: IDockviewPanel, activeId: string | null): TabItem {
   const spec = p.params as PaneSpec;
   const path = "path" in spec ? spec.path : undefined;
   return { id: p.id, title: p.title ?? paneTitle(spec), icon: paneIcon(spec), kind: spec.kind, path, tip: path ?? ("url" in spec ? spec.url : paneTitle(spec)),
-    active: p.id === activeId, shown: p.group.activePanel === p };
+    looking: isLooking(p.id), active: p.id === activeId, shown: p.group.activePanel === p };
 }
 
 /** The tab last marked current: kept marked while the keys are in the side panel (not a tab with vertical tabs). */
@@ -224,6 +226,7 @@ function savePins(): void { void writePins($state.snapshot(tabs.pins) as Pin[]);
 
 /** Pin (at `index`, default last) or move an existing pin there. */
 export function pin(id: string, index = tabs.pins.length): void {
+  keepTab(id);
   const p = panel(id);
   const existing = tabs.pins.find((x) => pinId(x) === id);
   const entry = existing ?? (p ? { spec: $state.snapshot(p.params) as PaneSpec, title: p.title ?? paneTitle(p.params as PaneSpec) } : null);
@@ -282,6 +285,7 @@ export function whenNoTabs(dock: DockviewApi, fn: () => void): void {
 
 /** Move a tab into a group at an index (the sidebar's drag and drop). */
 export function moveTab(id: string, groupId: string, index: number): void {
+  keepTab(id);
   const p = panel(id), g = getDock()?.groups.find((x) => x.id === groupId);
   if (!p || !g) return;
   p.api.moveTo({ group: g, position: "center", index });
@@ -364,7 +368,7 @@ export function cycle(delta: 1 | -1): void {
 /** Ctrl+Tab: the glance over the focused split (lib/tab-glance.ts), or the older cycle. */
 function switchTab(step: 1 | -1): void {
   const d = getDock();
-  if (d && (settings.config?.ui.tab_switcher ?? "glance") === "glance") glance(d, step);
+  if (d && (settings.config?.ui.tab_switcher ?? "glance") === "glance") glance(d, step, () => tabs.groups.flatMap((g) => g.tabs));
   else cycle(step);
 }
 

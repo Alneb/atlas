@@ -11,7 +11,8 @@
   import { onMount } from "svelte";
   import type { Document } from "yaml";
   import { api, ApiError } from "../lib/api";
-  import { open, type PaneProps } from "../lib/dock";
+  import { open } from "../lib/nav";
+  import { type PaneProps } from "../lib/pane-host";
   import { allBlocks, getBlock, mountBlock, optionFields } from "../lib/blocks";
   import BlockOptions from "../components/BlockOptions.svelte";
   import { rowViewTypes } from "../lib/views";

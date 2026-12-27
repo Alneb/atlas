@@ -2,7 +2,7 @@
 // note, where clicking creates them.
 import { resolveRel } from "./paths";
 import { resolveLink, vaultReady } from "./vault";
-import { openDrawingAt, openPath, openPdfAt } from "./dock";
+import { openDrawingAt, openPath, openPdfAt } from "./nav";
 import { placeOf } from "./pdf-place";
 import { anchorLine, MARK_ID } from "./note-anchor";
 import { api } from "./api";

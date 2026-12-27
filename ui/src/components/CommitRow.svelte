@@ -1,7 +1,7 @@
 <script lang="ts">
   // One commit: who (you / Claude), subject, age. Click opens the commit's diff.
   import type { GitCommit } from "../lib/types";
-  import { open } from "../lib/dock";
+  import { open } from "../lib/nav";
   import { rel } from "../lib/time";
   import Icon from "./Icon.svelte";
 

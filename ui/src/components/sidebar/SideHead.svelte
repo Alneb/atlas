@@ -2,7 +2,8 @@
   // The side panel's heading, the same row wherever the panel is (in the left bar, or beside the editors):
   // its tools — Files, Search, Outline, Git, then the plugins' — and on the right hide and "move to the other
   // place". The tools are not tabs: they are this row, never rows of the tab list.
-  import { openSide, toggleSidePanel } from "../../lib/dock";
+  import { openSide } from "../../lib/nav";
+  import { toggleSidePanel } from "../../lib/dock";
   import { atPointer, below } from "../../lib/menu";
   import { keysOf, tipFor } from "../../lib/keymap.svelte";
   import { paneIcon, paneTitle, type IconName } from "../../lib/panes";

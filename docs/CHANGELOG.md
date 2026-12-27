@@ -5,6 +5,29 @@ and versions follow [Semantic Versioning](https://semver.org/) once 1.0 is out.
 
 ## [Unreleased]
 
+### Added
+- **Projects in the left bar**, as a block to add to it (`projects`, "Sidebar: arrange its blocks…"): each project unfolds to its notes, its runs by study, its papers, its code folder and a terminal opened there. A project is a note of `type: Project` or any name `project:` properties point at.
+
+### Changed
+- **A file has the same menu wherever it is listed** (the tree, the explorer, a phone's Files): the same rows, order and questions, with *Move to…* and *Show as a library* in all of them. A note made from the tree gets its template, as everywhere else (it was an empty file); the tree's + is New….
+- **The phone's + is in the top bar**, no longer a floating button over the page; it opens New… (capture stays on the Quick Settings tile, the launcher shortcut and the accessibility button).
+- **Looking through files reuses one tab**: a file or a view opened takes the place of the last one opened and left untouched (its name in italics). A tab stays once its text changes, it is pinned, moved or double-clicked, or kept from its menu; shells, web pages and agents are never replaced. Settings → Appearance → "Reuse tab" turns it off.
+- **The side column on its Outline makes room** for a pane that has none (the calendar, Settings, the Library) and comes back with the next note, instead of standing there empty.
+- **Nudges are one a day at most, and only for a task with a date** (Plan 0.14.0): undated tasks no longer ring, the morning digest is off, and a number in Settings → Plan → "Nudges a day" now counts important tasks too. 0 brings back the measured budget.
+- **The Library opens on the vault's fullest library**, not on the first one (often an empty Drawings page); what a server holds is listed after the vault's own things, under its name. A thing's card no longer shows how Atlas files its note (icon, topics, service ids), and Update and Delete are in its ⋯ menu (Catalog 0.17.0).
+- **A new vault's Home has no capture box**; it is still a block to add, and Super+C still captures.
+- **The command palette leaves out commands that cannot act where you are** (a note's formatting with no note open, a PDF's export with no PDF).
+
+### Fixed
+- **An agent's tab with no conversation yet froze the whole window**: its rendered view asked for the transcript again and again without ever letting go of the page (Claude 0.11.14, Codex 0.3.13, omp 0.1.3).
+- **Notifications close with Escape** wherever the keys are, and with a phone's Back; the keys go back where they were.
+- **A note's name is no longer what its path bar cuts first**: the folders give way before it, and on a phone the bar shows only the folders (the name is in the top bar).
+- **A note with LaTeX in a quoted property had none of its properties read** (`question: "a $\mu$ scan"` is not valid YAML): such backslashes now count as text, in the core and in the properties panel.
+- The whole window could scroll sideways after it was made narrower with a terminal hidden: the hidden terminal kept its old width.
+- A block of a plugin that is not in the vault said "Waiting for the plugin…" for ever; it now says the plugin is not on, with a way to Plugins.
+- The top of a day's log failed to draw on a device whose language is not a valid locale name, and Home's chips could be in another language than the rest (Today 0.3.7).
+- Words cut in half in the log's captures button; deadlines that start alike all cut to the same words (two lines now); the ⋯ button of a library card stretched across it.
+
 ## [0.6.4] - 2026-12-15
 
 ### Fixed

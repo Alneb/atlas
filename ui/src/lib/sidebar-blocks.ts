@@ -6,6 +6,7 @@ import type { IconName } from "./panes";
 import SideToolbar from "../components/sidebar/SideToolbar.svelte";
 import SidePins from "../components/sidebar/SidePins.svelte";
 import SideTabs from "../components/sidebar/SideTabs.svelte";
+import Projects from "../components/sidebar/Projects.svelte";
 import Bookmarks from "../components/sidebar/Bookmarks.svelte";
 
 const shell = (type: string, title: string, icon: IconName, C: Component<never>, props: (c: BlockCtx) => Record<string, unknown> = (c) => ({ host: c.host })) =>
@@ -14,4 +15,5 @@ const shell = (type: string, title: string, icon: IconName, C: Component<never>,
 shell("toolbar", "Toolbar (buttons that run commands)", "command", SideToolbar as Component<never>, (c) => ({ items: c.options.items, host: c.host }));
 shell("pins", "Pinned tabs", "pin", SidePins as Component<never>);
 shell("bookmarks", "Bookmarks", "pin", Bookmarks as Component<never>);
+shell("projects", "Projects", "folder-tree", Projects as Component<never>);
 shell("tabs", "Open tabs", "panel-left", SideTabs as Component<never>);

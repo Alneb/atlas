@@ -4,7 +4,7 @@
   // note, with the ways out: compare the two line by line and choose per difference, look at it beside this one, keep
   // this one, or take the other.
   import { onMount } from "svelte";
-  import { openPath } from "../lib/dock";
+  import { openPath } from "../lib/nav";
   import { reloadOnChange } from "../lib/reload-on-change";
   import { shownPath, basename } from "../lib/paths";
   import { leftCopies, keepThis as keep, takeOther as take2, bothTexts, settleWith, type NoteSide } from "../lib/sync-copies";

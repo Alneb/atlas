@@ -5,7 +5,7 @@
 import { SvelteMap, SvelteSet } from "svelte/reactivity";
 import { untrack } from "svelte";
 import { sources, joinPath, why, type Entry, type FileSource, type Place } from "./file-sources.svelte";
-import { openPath } from "./dock";
+import { openPath } from "./nav";
 import { load, save } from "./prefs";
 import { toast } from "./state.svelte";
 

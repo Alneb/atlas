@@ -605,6 +605,20 @@ A native plugin becomes its own app in the phone's launcher with `[android] laun
 
 A new command, plugin or Settings page fails `cargo test -p atlas-android --lib -- parity` until `crates/atlas-android/parity.toml` has a line for it under `[commands]`, `[plugins]` or `[settings]`: `"page"`, `{ native = "Class" }` or `{ missing = "why" }` (an optional `note`; a `*` pattern only for a family that is wholly one way). The failure prints the line to paste; choose the true one. A plugin's line must agree with its manifest's Android support, and a removed feature's line must go. Discovery and checking are in `crates/atlas-android/src/parity.rs` (`discover` reads the repository, `check` is pure and unit-tested); a new place that defines commands or Settings pages is taught to `discover` in the same change (ANDROID.md, "Every feature has its Android path").
 
+## Import loops
+
+`node scripts/dev/check-loops.mjs` (part of the gate's `tidy`) fails when interface modules import each other in a loop:
+the files of a loop can only be read, changed and loaded together. Three small modules take the place of the imports
+that closed one, each with only types above it and its functions given by the module that owns them:
+
+- `lib/nav.ts` — open a pane, a file, a place in a PDF; step back; close. Import these from here, never from
+  `lib/dock.ts`, which is the layout itself and gives the implementation as it loads (`setNavigator`).
+- `lib/command-list.ts` — the list of commands. `actions.ts` fills it with the built-in ones (App.svelte imports it for
+  that alone), plugins add theirs; whatever shows or runs a command reads the list, not the features behind it.
+- `lib/block-mount.ts` — drawing a block from Markdown, which a block may itself contain (`lib/blocks.ts` gives it).
+
+When the check fails, move the shared part to a module of its own first; a new hook like these is the last resort.
+
 ## Conventions that keep it maintainable
 
 - **Make wrong states impossible**: closed unions with exhaustive `switch`, `Record<Kind, …>` tables, typed JSON generated from Rust. Prefer a compile error to a convention.

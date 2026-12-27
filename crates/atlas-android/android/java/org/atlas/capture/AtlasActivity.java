@@ -29,7 +29,7 @@ import org.json.JSONObject;
 
 /**
  * Atlas on the phone (docs/guides/ANDROID.md, "The native shell"): a native app — its top bar, its bottom bar (Home, Files,
- * Search, Settings), the capture button, the open files' sheet, the menu, the phone's settings — around one WebView, the
+ * Search, Settings), the open files' sheet, the menu, the phone's settings — around one WebView, the
  * note view, which shows the web's own Home, Files, Search, the open files and any other view (ui/src/lib/native-shell
  * .svelte.ts on that side). Only files are tabs. The vault's logic runs where its Atlas server runs: the core inside this
  * app (src/serve.rs) for a vault on the phone, the server itself for a vault there.
@@ -77,7 +77,7 @@ public final class AtlasActivity extends Activity {
     private ImageView back;
     private View brand;           // in Back's place where Back goes nowhere (Home)
     private final View[] pills = new View[6]; // the bottom bar's mark behind the current place's icon
-    private View fab, bottom, topBar, topLine;
+    private View plus, bottom, topBar, topLine;
     /** The bars' backgrounds, recoloured to the vault's palette when the page says it (Bridge.paper). */
     private final java.util.List<View> paper = new java.util.ArrayList<>();
     private View unfull;          // fullscreen's way out, in a corner
@@ -270,6 +270,10 @@ public final class AtlasActivity extends Activity {
         // the Agenda (AgendaScreen): a place of the app's own, one tap from anywhere, outside the bottom bar's five
         top.addView(iconButton("calendar", "Agenda", v -> go(new Screen(Kind.AGENDA, ""), true)));
         top.addView(tabsButton);
+        // New…: a note, a drawing, a plugin's kind, placed where it belongs (the page's ui.new). In the bar, not floating
+        // over what is being read
+        plus = iconButton("plus", "New…", v -> view("command('ui.new')"));
+        top.addView(plus);
         top.addView(iconButton("more", "More options", this::menu));
         root.addView(top, new LinearLayout.LayoutParams(-1, look.dp(64)));
         swipeBetweenFiles(top);
@@ -280,21 +284,6 @@ public final class AtlasActivity extends Activity {
         FrameLayout body = new FrameLayout(this);
         place = new FrameLayout(this);
         body.addView(place, new FrameLayout.LayoutParams(-1, -1));
-        TextView plus = new TextView(this);
-        plus.setBackground(look.pressable(look.accent, 16, 0));
-        plus.setElevation(look.elevation(6));
-        plus.setGravity(Gravity.CENTER);
-        plus.setCompoundDrawablesRelativeWithIntrinsicBounds(look.icon(this, "plus", look.accentFg), null, null, null);
-        plus.setPadding(look.dp(16), 0, 0, 0);
-        // New… (the + makes "a normal markdown note, a drawing for a lecture, etc" placed where it belongs:
-        // the page's ui.new); the quick capture stays a long press away, and on the Quick Settings tile
-        plus.setContentDescription("New… (long press: capture)");
-        plus.setOnClickListener(v -> view("command('ui.new')"));
-        plus.setOnLongClickListener(v -> { startActivity(new Intent(this, CaptureActivity.class)); return true; });
-        FrameLayout.LayoutParams fp = new FrameLayout.LayoutParams(look.dp(56), look.dp(56), Gravity.BOTTOM | Gravity.END);
-        fp.setMargins(0, 0, look.dp(16), look.dp(16));
-        body.addView(plus, fp);
-        fab = plus;
         ImageView out = iconButton("minimize", "Leave fullscreen", v -> setFull(false));
         out.setBackground(look.round(look.bg, 20, look.border));
         out.setAlpha(0.6f);
@@ -355,7 +344,6 @@ public final class AtlasActivity extends Activity {
             android.graphics.Insets s = full ? android.graphics.Insets.NONE : in.getInsets(WindowInsets.Type.systemBars()), k = in.getInsets(WindowInsets.Type.ime());
             typing = k.bottom > s.bottom;
             bottom.setVisibility(typing || full ? View.GONE : View.VISIBLE);
-            fab.setVisibility(fabShown() ? View.VISIBLE : View.GONE); // over the field being typed in otherwise
             x.setPadding(s.left, s.top, s.right, typing ? k.bottom : s.bottom);
             return WindowInsets.CONSUMED;
         });
@@ -1111,10 +1099,8 @@ public final class AtlasActivity extends Activity {
         js("atlasShell." + call);
     }
 
-    /** The keyboard is up (the insets listener): the + steps aside with the bottom bar. */
+    /** The keyboard is up (the insets listener): the bottom bar steps aside. */
     private boolean typing;
-
-    private boolean fabShown() { return !full && !typing && at != null && (at.kind == Kind.HOME || at.kind == Kind.FILES); }
 
     /** What the bars show for the place on screen — which views are shown, Back or the brand, the current place's
      *  pill — with no call to the page (relook draws it again in new colours this way). */
@@ -1123,7 +1109,7 @@ public final class AtlasActivity extends Activity {
         if (web != null) web.setVisibility(note ? View.VISIBLE : View.GONE);
         applyInk(); // a native screen over the page: no ink there
         place.setVisibility(note ? View.GONE : View.VISIBLE);
-        fab.setVisibility(fabShown() ? View.VISIBLE : View.GONE);
+        plus.setVisibility(at.kind == Kind.HOME || at.kind == Kind.FILES ? View.VISIBLE : View.GONE);
         boolean nowhere = history.isEmpty() || (at.kind != Kind.NOTE && at.kind != Kind.SETTINGS); // an app's own place: no Back
         back.setVisibility(nowhere ? View.GONE : View.VISIBLE);
         brand.setVisibility(nowhere ? View.VISIBLE : View.GONE);

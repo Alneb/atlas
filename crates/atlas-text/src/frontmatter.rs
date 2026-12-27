@@ -114,7 +114,37 @@ pub fn yaml_head(text: &str) -> Option<&str> {
 
 /// The frontmatter as a YAML mapping (empty when there is none or it does not read as one).
 pub fn mapping(text: &str) -> serde_yaml::Mapping {
-    split(text).0.and_then(|y| serde_yaml::from_str::<Value>(y).ok()).and_then(|v| v.as_mapping().cloned()).unwrap_or_default()
+    let Some(yaml) = split(text).0 else { return Default::default() };
+    serde_yaml::from_str::<Value>(yaml)
+        .or_else(|_| serde_yaml::from_str::<Value>(&tex_in_quotes(yaml)))
+        .ok()
+        .and_then(|v| v.as_mapping().cloned())
+        .unwrap_or_default()
+}
+
+/// The YAML with every backslash inside double quotes doubled (but `\\` and `\"`), for frontmatter that does not read as
+/// it is: LaTeX written there (`question: "a $\mu$ scan"`) is an escape YAML does not know, and one such line hid every
+/// property of the note. A quote opens a value only where one can start: after a space, `[`, `{`, `,` or on a new line.
+/// The UI reads it the same way (property-model.ts `texInQuotes`).
+fn tex_in_quotes(yaml: &str) -> String {
+    let mut out = String::with_capacity(yaml.len() + 16);
+    let (mut quoted, mut before) = (false, '\n');
+    let mut chars = yaml.chars().peekable();
+    while let Some(c) = chars.next() {
+        out.push(c);
+        if !quoted {
+            quoted = c == '"' && matches!(before, ' ' | '\t' | '\n' | '[' | '{' | ',');
+        } else if c == '"' {
+            quoted = false;
+        } else if c == '\\' {
+            match chars.peek() {
+                Some('"' | '\\') => out.extend(chars.next()),
+                _ => out.push('\\'),
+            }
+        }
+        before = c;
+    }
+    out
 }
 
 /// The frontmatter's body (between the fences) as a byte range of `text`, when the note has one.
@@ -192,6 +222,17 @@ pub fn has_property(text: &str, key: &str) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn latex_in_a_quoted_property_does_not_hide_the_others() {
+        let m = mapping("---\ntype: Study\nquestion: \"a $\\mu$ scan, $\\tau$, \\\"so\\\"\"\nup: \"[[P]]\"\n---\n");
+        let get = |k: &str| m.get(k).and_then(|v| v.as_str()).map(String::from);
+        assert_eq!(get("type").as_deref(), Some("Study"));
+        assert_eq!(get("question").as_deref(), Some("a $\\mu$ scan, $\\tau$, \"so\""));
+        assert_eq!(get("up").as_deref(), Some("[[P]]"));
+        // what reads as it is keeps YAML's own escapes
+        assert_eq!(mapping("---\na: \"x\\ty\"\n---\n").get("a").and_then(|v| v.as_str()), Some("x\ty"));
+    }
 
     #[test]
     fn an_inline_string_reads_back_as_the_text_on_a_line_and_in_a_list_item() {

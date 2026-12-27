@@ -1,19 +1,22 @@
 // Built from helper/helper.ts by scripts/dev/plugin-ui.mjs: edit the sources, not this file.
 (function() {
 	/** The address of one page of documents: the newest first, the content cut to a few hundred characters (the library
-	*  searches it), or those Paperless's own full-text search finds for `query`. */
+	*  searches it), or those Paperless's own full-text search finds for `query`.
+	*  @param {number} [page] @param {string} [query] */
 	function listPath(page = 1, query = "") {
 		const q = String(query ?? "").trim();
 		return `/api/documents/?page=${page}&page_size=100&ordering=-created&truncate_content=true${q ? `&query=${encodeURIComponent(q)}` : ""}`;
 	}
 	/** Paperless names things by number (a tag 3, a correspondent 7): one of its lists (`results` of /api/tags/…) → a map
 	*  from the number to the name. */
+	/** @param {any} answer @returns {Map<number, string>} */
 	function namesOf(answer) {
 		return new Map((answer?.results ?? []).map((x) => [Number(x.id), String(x.name ?? x.id)]));
 	}
 	/** A document's date, `2026-03-02`: `created` (a date since 2.16, a time before), else the older `created_date`. */
 	const dateOf = (d) => String(d?.created ?? d?.created_date ?? "").slice(0, 10);
-	/** A document of /api/documents/ → the library's row, its numbers named by `names` ({ tags, correspondents, types }). */
+	/** A document of /api/documents/ → the library's row, its numbers named by `names` ({ tags, correspondents, types }).
+	*  @param {any} d @param {{ tags?: Map<number, string>; correspondents?: Map<number, string>; types?: Map<number, string> }} [names] */
 	function rowOf(d, names = {}) {
 		const name = (map, id) => id == null ? "" : map?.get(Number(id)) ?? "";
 		const tags = (d.tags ?? []).map((t) => name(names.tags, t)).filter(Boolean);
@@ -32,9 +35,10 @@
 			added: d.added ? Date.parse(d.added) : 0
 		};
 	}
-	/** Where the document opens in Paperless's own pages. */
+	/** Where the document opens in Paperless's own pages. @param {string} base @param {string|number} id */
 	const detailsUrl = (base, id) => `${base}/documents/${id}/details`;
 	/** A document as an agent reads it (the `get` and `search` tools): its fields and, for `get`, its whole text. */
+	/** @param {any} r @param {string} [base] @param {boolean} [withText] */
 	function forAgent(r, base, withText = false) {
 		return {
 			id: r.id,

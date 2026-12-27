@@ -2,7 +2,7 @@
   // The `calendar` view: a month grid (Monday first) of dated items; ‹ › change month, undated items
   // are listed under it. A click opens the item (a task at its line); a checkbox ticks a task.
   import type { ViewRow } from "../../lib/gen/ViewRow";
-  import { openPath } from "../../lib/dock";
+  import { openPath } from "../../lib/nav";
   import ListView from "./ListView.svelte";
   import { localDay as iso } from "../../lib/local-day";
   let { rows, ontick }: { rows: ViewRow[]; ontick: (r: ViewRow) => void } = $props();

@@ -24,7 +24,21 @@
     const offAt = atlas.pane?.onAnchor((at) => (chosen = at)); // opened again at another library
     return () => { offList(); offAt?.(); };
   });
-  const current = $derived(list.find((e) => e.id === chosen || e.members?.includes(chosen)) ?? list[0]);
+  // nothing chosen here yet: the vault's fullest library, not merely the first (an empty Drawings page)
+  let fullest = $state("");
+  // (measured again as plugins add their libraries; nothing anywhere after a moment: the first one)
+  $effect(() => {
+    const own = mine.length ? mine : services, first = list[0]?.id ?? "";
+    if (list.some((e) => e.id === chosen || e.members?.includes(chosen))) return;
+    let live = true;
+    void Promise.all(own.map(async (e) => {
+      const n = await Promise.resolve(e.source()).then((x) => x.load()).then((l) => l.filter((i) => !i.from).length, () => 0);
+      return { id: e.id, n };
+    })).then((sizes) => { const top = sizes.reduce((a, b) => (b.n > a.n ? b : a), { id: "", n: 0 }); if (live && top.n) fullest = top.id; });
+    const late = setTimeout(() => { if (live) fullest ||= first; }, 4000);
+    return () => { live = false; clearTimeout(late); };
+  });
+  const current = $derived(list.find((e) => e.id === chosen || e.members?.includes(chosen)) ?? list.find((e) => e.id === fullest));
   // raw: a source is the plugin's own object (its functions, the arrays it fills after a load, as Immich's groupOrder);
   // a deep $state copied its arrays into proxies, and what the plugin filled in later never reached the page
   let source = $state.raw<LibrarySource | null>(null);
@@ -35,7 +49,7 @@
     source = null;
     error = "";
     if (!e) return;
-    save(LAST, e.id);
+    if (e.id === chosen) save(LAST, e.id); // what the person chose, not the page's own first guess
     let live = true;
     Promise.resolve(e.source()).then((s) => { if (live) source = s; }, (err) => { if (live) error = `${e.title}: ${errText(err)}`; });
     return () => { live = false; };
@@ -55,7 +69,9 @@
       {/if}
     </div>
   {/if}
-  {#if !current}
+  {#if !current && list.length}
+    <p class="none">Looking for your things…</p>
+  {:else if !current}
     <p class="none">No library in this vault yet. Show a folder as a library from its menu in the file explorer (“Show as a library”), or add one in Settings → Libraries.</p>
   {:else if error}
     <p class="none">{error}</p>

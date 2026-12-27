@@ -16,11 +16,12 @@ import { mount, unmount, type Component } from "svelte";
 import { parse as parseYaml, stringify } from "yaml";
 import type { DockviewPanelApi } from "dockview-core";
 import { api } from "./api";
-import { open, type PaneProps } from "./dock";
+import { open } from "./nav";
+import { type PaneProps } from "./pane-host";
 import { iconSvg } from "./icons";
 import { paneComponents } from "./pane-components";
-import { librariesSpec } from "./libraries.svelte";
-import { PANE_KINDS, blockType, paneIcon, paneId, paneTitle, specFromOptions, type IconName, type PaneKind, type PaneSpec } from "./panes";
+import { librariesSpec } from "./libraries-page";
+import { PANE_KINDS, blockType, paneBlockType, paneIcon, paneId, paneTitle, specFromOptions, type IconName, type PaneKind, type PaneSpec } from "./panes";
 import { renderView, rowViewTypes } from "./views";
 import { BUILTIN_FIELDS, ROW_VIEW_FIELDS, type OptionField } from "./block-options";
 import type { ViewRow } from "./gen/ViewRow";
@@ -29,10 +30,11 @@ import TodayParts from "../components/TodayParts.svelte";
 import type { TodayPart } from "./today-store.svelte";
 import { IMAGE_RE } from "./paths";
 import { reloadOnChange } from "./reload-on-change";
+import { onPluginsStarted, pluginsStarted } from "./plugins-started";
 import { keepCapped } from "./capped";
+import { setBlockMounter, type BlockHost } from "./block-mount";
 
-/** Where a block is drawn: inside a note, on a page, alone in a tab, or in the sidebar. */
-export type BlockHost = "note" | "page" | "tab" | "side";
+export type { BlockHost };
 
 export interface BlockCtx {
   /** The block's YAML, and the same parsed ({} when it does not parse). */
@@ -144,11 +146,6 @@ registerBlock(lazyBlock("suggestions", "Drafted for you", () => import("../compo
 
 // --- every pane is a block ------------------------------------------------------------------------
 
-// Three pane kinds share a name with an older, lighter block (a saved search's results, one settings
-// page, a table of rows): the block keeps the name that files already use, the pane gets its own.
-const PANE_BLOCK_TYPE: Partial<Record<PaneKind, string>> = { search: "search-pane", settings: "settings-pane", table: "file-table" };
-/** The block type a pane kind is embedded (and bookmarked) as. */
-export const paneBlockType = (kind: PaneKind) => PANE_BLOCK_TYPE[kind] ?? kind;
 // pane kinds that show a file, and which files (asked for when the block is added by hand)
 const PANE_FILES: Partial<Record<PaneKind, RegExp | true>> = {
   editor: true, pdf: /\.pdf$/i, image: IMAGE_RE, table: /\.(tsv|csv|tab|dat|txt)$/i,
@@ -239,6 +236,16 @@ function message(host: HTMLElement, cls: string, text: string): void {
   host.replaceChildren(Object.assign(document.createElement("p"), { className: cls, textContent: text }));
 }
 
+/** A plugin's block whose plugin has not registered it: nothing while the plugins start, then what is missing. */
+function waitForPlugin(body: HTMLElement, type: string): void {
+  if (!pluginsStarted()) { body.replaceChildren(); return; }
+  const from = capitalize(type.split(".")[0]);
+  message(body, "view-wait", `${from} is not on in this vault. `);
+  const b = Object.assign(document.createElement("button"), { type: "button", className: "link", textContent: "Plugins…" });
+  b.addEventListener("click", () => open({ kind: "settings" }));
+  body.firstElementChild!.append(b);
+}
+
 function parseOptions(src: string): Record<string, unknown> {
   try { const v = parseYaml(src); return v && typeof v === "object" && !Array.isArray(v) ? (v as Record<string, unknown>) : {}; }
   catch { return {}; }
@@ -295,7 +302,7 @@ export function mountBlock(el: HTMLElement, doc: string, src: string, host: Bloc
     clean = () => {};
     const b = registry.get(type);
     // a dotted type is a plugin's: wait for it to register, redraw when it re-registers (hot reload)
-    if (!b && type.includes(".")) { el.classList.add("own"); message(body, "view-wait", `Waiting for the plugin that draws “${type}”…`); return; }
+    if (!b && type.includes(".")) { el.classList.add("own"); waitForPlugin(body, type); return; }
     if (!b) { el.classList.remove("own"); clean = mountRows(body, doc, src); return; }
     el.classList.add("own");
     el.classList.toggle("framed", !!b.height && host !== "tab");
@@ -308,7 +315,8 @@ export function mountBlock(el: HTMLElement, doc: string, src: string, host: Bloc
   };
   draw();
   const off = onChange(type, draw);
-  return () => { off(); clean(); };
+  const offStarted = registry.has(type) ? () => {} : onPluginsStarted(() => { if (!registry.has(type)) draw(); });
+  return () => { off(); offStarted(); clean(); };
 }
 
 /** The tab a block opens as: its own pane when it has one (a PDF block → the PDF pane), else the
@@ -350,3 +358,6 @@ export function hydrateBlocks(root: HTMLElement, doc: string): () => void {
   hydrateFences(root, doc, (source) => docProps(doc, source), (clean) => cleans.push(clean)); // code fences a plugin draws (lib/fences.ts)
   return () => cleans.splice(0).forEach((c) => c());
 }
+
+// what renders Markdown mounts the blocks inside it through lib/block-mount.ts: a block may itself hold Markdown
+setBlockMounter({ mountBlock, hydrateBlocks, blockTab });

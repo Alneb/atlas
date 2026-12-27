@@ -11,7 +11,7 @@
   import { changedSettings, giftsOf, isOff, mayOf, partsOf, pluginDir, removePlugin, switchPlugin, updatePlugin } from "../../lib/plugin-manage";
   import { pluginOn, pluginBlocked, pluginSpec, plugins, type Plugin } from "../../lib/plugins.svelte";
   import { pluginLog, clearPluginLog } from "../../lib/plugin-log.svelte";
-  import { open, openPath } from "../../lib/dock";
+  import { open, openPath } from "../../lib/nav";
   import { openSettingsAt, pluginPageId } from "../../lib/settings-nav.svelte";
   import { isIconName } from "../../lib/icons";
   import { accountLists } from "../../lib/accounts.svelte";

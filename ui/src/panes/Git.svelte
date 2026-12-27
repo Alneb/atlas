@@ -8,13 +8,13 @@
   // housekeeping dimmed or hidden per settings).
   import { onMount, tick } from "svelte";
   import { api } from "../lib/api";
-  import { open } from "../lib/dock";
+  import { open } from "../lib/nav";
   import { atPointer, popMenu } from "../lib/menu";
   import { fileItems } from "../lib/app-menu";
   import { settings, updateSettings } from "../lib/settings.svelte";
   import { toast } from "../lib/state.svelte";
   import type { GitChange, GitCommit, GitStatus, StatusEntry } from "../lib/types";
-  import type { PaneProps } from "../lib/dock";
+  import type { PaneProps } from "../lib/pane-host";
   import CommitRow from "../components/CommitRow.svelte";
   import Icon from "../components/Icon.svelte";
   import InputDialog from "../components/InputDialog.svelte";

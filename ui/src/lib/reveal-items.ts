@@ -1,11 +1,11 @@
 // "Show in the explorer" (Atlas's, at the file's folder) and "Show in the system's file manager" (the desktop's own,
 // the file selected): the same two items in a tab's menu and the file tree's.
 import { api } from "./api";
-import { open } from "./dock";
+import { open } from "./nav";
 import { basename, dirOf } from "./paths";
 import { me } from "./me.svelte";
 import { phone } from "./phone.svelte";
-import { nativeShell } from "./native-shell.svelte";
+import { nativeShell } from "./native-bridge";
 import { toast } from "./state.svelte";
 import { errText } from "./text";
 import type { IconName } from "./panes";

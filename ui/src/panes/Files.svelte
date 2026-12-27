@@ -1,6 +1,5 @@
 <script lang="ts">
   // File tree over /api/tree, lazily expanded; open folders refresh on fs events.
-  import { addLibrary, openLibraries } from "../lib/libraries.svelte";
   import { VAULT_DRAG, dragRow } from "../lib/explorer/drag";
   import { dirOf, basename } from "../lib/paths";
   import { atPointer, type MenuAt } from "../lib/menu";
@@ -8,23 +7,19 @@
   import { onMount, untrack } from "svelte";
   import { api } from "../lib/api";
   import { onFilesAddedOrRemoved } from "../lib/vault";
-  import { app } from "../lib/state.svelte";
+  import { app, toast } from "../lib/state.svelte";
   import { toggleShowAll, treeView } from "../lib/tree-view.svelte";
   import type { TreeEntry } from "../lib/types";
-  import type { PaneProps } from "../lib/dock";
+  import type { PaneProps } from "../lib/pane-host";
   import FileTree from "../components/FileTree.svelte";
   import { onGitWorthyChange, refreshGitTree } from "../lib/gitstatus.svelte";
   import { revealPath } from "../lib/file-tree.svelte";
-  import { revealItems } from "../lib/reveal-items";
-  import { fileItems } from "../lib/app-menu";
   import { fileIcon } from "../lib/panes";
   import ContextMenu from "../components/ContextMenu.svelte";
-  import type { MenuItem } from "../lib/menu";
-  import { pluginMenu } from "../lib/plugin-menus";
-  import InputDialog from "../components/InputDialog.svelte";
-  import { open, openPath } from "../lib/dock";
-  import { movedTabs } from "../lib/gone-files";
-  import { toast } from "../lib/state.svelte";
+  import { open } from "../lib/nav";
+  import { inputDialog } from "../lib/confirm";
+  import { movePath, newFileIn, newFolderIn, trashPaths, vaultFileMenu } from "../lib/file-menu";
+  import { newThing } from "../lib/new-thing";
   import Icon from "../components/Icon.svelte";
   import { editors, lastEditorId, openIntent } from "../lib/registry";
   import { phone } from "../lib/phone.svelte";
@@ -37,72 +32,25 @@
 
   // --- managing files: menu, dialogs ------------------------------------------------------------
   let menu = $state<MenuAt | null>(null);
-  let dialog = $state<{ title: string; value?: string; hint?: string; ok?: string; confirm?: string; submit: (v: string) => void } | null>(null);
   const parentOf = dirOf;
-  const join = (dir: string, name: string) => (dir ? `${dir}/${name}` : name);
   const fail = (what: string) => (e: unknown) => toast(what, e instanceof Error && /409/.test(e.message) ? "Something with that name already exists." : errText(e), "error");
-
-  function newFile(dir: string) {
-    dialog = { title: dir ? `New file in ${dir}/` : "New file", hint: "No extension → a note (.md)", ok: "Create", submit: async (name) => {
-      const path = join(dir, /\.[a-z0-9]+$/i.test(name) ? name : `${name}.md`);
-      const exists = await api.file(path).then(() => true, () => false);
-      if (exists) { toast("Could not create the file", "Something with that name already exists.", "error"); return; }
-      try { await api.putFile(path, ""); openPath(path); } catch (e) { fail("Could not create the file")(e); }
-    } };
-  }
-  function newFolder(dir: string) {
-    dialog = { title: dir ? `New folder in ${dir}/` : "New folder", ok: "Create", submit: (name) => void api.mkdir(join(dir, name)).catch(fail("Could not create the folder")) };
-  }
-  /** Move or rename; the tabs that showed it follow to the new place (the old ones close: gone-files.ts). */
-  async function moveTo(from: string, to: string): Promise<void> {
-    const follow = movedTabs(from, to);
-    await api.move(from, to);
-    for (const p of follow) openPath(p);
-  }
-  // the row a dialog was about: the keyboard goes back to it when the dialog closes (its new name after a rename)
+  // the keyboard goes back to the row a dialog was about (its new name after a rename)
   let tree = $state<ReturnType<typeof FileTree>>();
-  let backTo = "";
-  function rename(path: string) {
-    backTo = path;
-    const name = basename(path);
-    dialog = { title: `Rename ${name}`, value: name, ok: "Rename", submit: (to) => {
-      if (to === name) return;
-      backTo = join(parentOf(path), to);
-      void moveTo(path, backTo).then(() => setTimeout(() => tree?.refocus(backTo), 300), fail("Could not rename"));
-    } };
+  async function rename(path: string) {
+    const name = basename(path), to = await inputDialog(`Rename ${name}`, name, "", "Rename");
+    if (!to || to === name) return void tree?.refocus(path);
+    const now = parentOf(path) ? `${parentOf(path)}/${to}` : to;
+    await movePath(path, now).then(() => setTimeout(() => tree?.refocus(now), 300), fail("Could not rename"));
   }
-  function remove(path: string) {
-    dialog = { title: `Move “${path}” to the Trash?`, confirm: "Move to Trash", hint: "Recoverable from the Trash.", submit: async () => {
-      try { const r = await api.trash(path); toast("Moved to " + r.to, path); } catch (e) { fail("Could not delete")(e); }
-    } };
-  }
+  const remove = (path: string) => void trashPaths([path]).then((ok) => { if (!ok) tree?.refocus(path); });
   function onContext(e: MouseEvent) {
     const row = (e.target as HTMLElement).closest<HTMLElement>(".row[data-path]");
     e.preventDefault();
     const path = row?.dataset.path ?? "";
     const isDir = !row || row.classList.contains("is-dir");
-    const dir = isDir ? path : parentOf(path);
-    // creating goes in the folder: the row's own, or the folder a file is in (a submenu on a file, first on a folder)
-    const create: MenuItem[] = [
-      { label: "New file…", icon: "file-plus", run: () => newFile(dir) },
-      { label: "New folder…", icon: "folder-plus", run: () => newFolder(dir) },
-    ];
-    // a folder of books, comics, films… or a Base, as one of the vault's libraries (libraries.rs guesses its kind)
-    const library: MenuItem[] = path && (isDir || path.endsWith(".base"))
-      ? [{ label: "Show as a library", icon: "library", run: () => void addLibrary(isDir ? { folder: path } : { base: path }).then((l) => l && openLibraries(l.id)) }] : [];
-    const own: MenuItem[] = path ? [
-      { label: "Rename…", icon: "edit", hint: "F2", run: () => rename(path) },
-      "sep",
-      { label: "Move to Trash…", icon: "trash", hint: "Del", danger: true, run: () => remove(path) },
-    ] : [];
-    const items: MenuItem[] = path && !isDir
-      // a file: what is done with any file, the same rows everywhere (app-menu.ts fileItems), then the tree's own
-      ? [...fileItems(path), ...library, "sep", { label: "New in this folder", icon: "plus", items: create }, ...own]
-      : [...create, "sep", ...revealItems(path || dir, true), ...library,
-        ...(path ? ["sep" as const, { label: "Copy path", icon: "copy" as const, run: () => void navigator.clipboard.writeText(path).then(() => toast("Copied", path)) }] : []),
-        ...(path ? ["sep" as const, ...own] : []), ...pluginMenu("file", { path: path || dir, dir: true })];
-    const where = dirOf(path || dir);
-    menu = atPointer(e, items, { title: path ? basename(path) : app.workspace?.name ?? "Vault", detail: where ? `${where}/` : path ? "the vault's top folder" : "the vault's top folder", icon: isDir ? "folder" : fileIcon(path) });
+    const where = dirOf(path);
+    menu = atPointer(e, vaultFileMenu({ path, dir: isDir, rename: (p) => void rename(p) }),
+      { title: path ? basename(path) : app.workspace?.name ?? "Vault", detail: where ? `${where}/` : "the vault's top folder", icon: isDir ? "folder" : fileIcon(path) });
   }
   // --- drag a row onto a folder (or the empty tree = the root) to move it --------------------------
   let dropDir = $state<string | null>(null);
@@ -133,14 +81,14 @@
     e.preventDefault();
     // no-ops: the same folder, or a folder into itself / its own subfolder
     if (parentOf(from) === dir || dir === from || dir.startsWith(from + "/")) return;
-    const to = join(dir, basename(from));
-    moveTo(from, to).then(() => toast("Moved", `${from} → ${to}`), fail("Could not move"));
+    const to = dir ? `${dir}/${basename(from)}` : basename(from);
+    movePath(from, to).then(() => toast("Moved", `${from} → ${to}`), fail("Could not move"));
   }
 
   function onKey(e: KeyboardEvent) {
     const row = (e.target as HTMLElement).closest<HTMLElement>(".row[data-path]");
     if (!row?.dataset.path) return;
-    if (e.key === "F2") { e.preventDefault(); rename(row.dataset.path); }
+    if (e.key === "F2") { e.preventDefault(); void rename(row.dataset.path); }
     else if (e.key === "Delete") { e.preventDefault(); remove(row.dataset.path); }
   }
 
@@ -178,14 +126,14 @@
 </script>
 
 {#if phone.on}
-  <PhoneFiles oncontext={onContext} onnewfile={newFile} onnewfolder={newFolder} />
+  <PhoneFiles oncontext={onContext} onnewfile={newFileIn} onnewfolder={newFolderIn} />
 {:else}
 <div class="side-pane">
   <div class="side-head">
     <span class="side-title">{app.workspace?.name ?? "Files"}</span>
     <span class="head-btns">
-      <button class="icon-btn" title="New file" aria-label="New file" onclick={() => newFile("")}><Icon name="plus" size={14} /></button>
-      <button class="icon-btn" title="New folder" aria-label="New folder" onclick={() => newFolder("")}><Icon name="folder" size={14} /></button>
+      <button class="icon-btn" title="New…: a note, from a template, a drawing" aria-label="New…" onclick={newThing}><Icon name="plus" size={14} /></button>
+      <button class="icon-btn" title="New folder" aria-label="New folder" onclick={() => void newFolderIn("")}><Icon name="folder" size={14} /></button>
       <button class="icon-btn" title="The explorer: a big list, SSH hosts and servers too" aria-label="Open the explorer" onclick={() => open({ kind: "explorer", source: "vault", place: "" })}><Icon name="folder-open" size={14} /></button>
       <button class="icon-btn" class:on={treeView.showAll} title={treeView.showAll ? "Hide the companions again (attachments, ink, data notes)" : "Show hidden files: companions, attachments, ink"} aria-label="Show hidden files" aria-pressed={treeView.showAll} onclick={toggleShowAll}><Icon name="eye" size={14} /></button>
       <button class="icon-btn" title="Refresh" aria-label="Refresh" onclick={refresh}><Icon name="refresh" size={14} /></button>
@@ -200,8 +148,6 @@
 </div>
 {/if}
 {#if menu}<ContextMenu {...menu} onclose={() => (menu = null)} />{/if}
-{#if dialog}<InputDialog title={dialog.title} value={dialog.value} hint={dialog.hint} ok={dialog.ok} confirm={dialog.confirm}
-  onsubmit={(v) => { const d = dialog!; dialog = null; d.submit(v); }} oncancel={() => { dialog = null; if (backTo) tree?.refocus(backTo); }} />{/if}
 
 <style>
   .head-btns { display: inline-flex; gap: 2px; }

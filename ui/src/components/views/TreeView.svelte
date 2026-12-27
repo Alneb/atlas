@@ -2,7 +2,7 @@
   // The `tree` view: notes nested under the note their `by` property names (default `up`) — a
   // hierarchy made of properties, not folders. A note whose parent is not among the rows is a root.
   import type { ViewRow } from "../../lib/gen/ViewRow";
-  import { openPath } from "../../lib/dock";
+  import { openPath } from "../../lib/nav";
 
   let { rows, by = "up" }: { rows: ViewRow[]; by?: string } = $props();
   interface Node { row: ViewRow; children: Node[] }

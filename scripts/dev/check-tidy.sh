@@ -18,3 +18,5 @@ echo "[tidy] findings: 0"
 node scripts/dev/check-gen.mjs || exit 1
 # and no literal colour in a component's style (UI-STYLE.md §1)
 node scripts/dev/check-styles.mjs || exit 1
+# and no import loop among the interface's modules (DEVELOPING.md, "Import loops")
+node scripts/dev/check-loops.mjs || exit 1

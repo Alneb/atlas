@@ -7,6 +7,7 @@
 	/** A player's report (`[media] progress`) → the requests that tell Jellyfin, in order, and the key for the next one.
 	*  The first report opens the play session (`/Sessions/Playing`); a pause or a tick is a progress; the end and a
 	*  close stop it (Jellyfin marks a film played when it stopped near its end). */
+	/** @param {any} report */
 	function reportRequests(report) {
 		const key = report.key ?? {};
 		if (!key.item) throw new Error("a report with no item (key.item)");
@@ -17,6 +18,7 @@
 			PlayMethod: "DirectPlay",
 			CanSeek: true
 		};
+		/** @type {any[]} */
 		const out = [];
 		const stopping = report.state === "closed" || report.state === "ended";
 		if (!key.started && !stopping) out.push(["/Sessions/Playing", base]);

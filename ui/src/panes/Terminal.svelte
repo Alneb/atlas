@@ -10,10 +10,10 @@
   import { openPty, ptyResize, ptyEnd, vaultScoped } from "../lib/api";
   import { app, toast } from "../lib/state.svelte";
   import { settings, onSettings } from "../lib/settings.svelte";
-  import type { PaneProps } from "../lib/dock";
+  import type { PaneProps } from "../lib/pane-host";
   import { terminals } from "../lib/registry";
   import { paneZoom, PANE_ZOOM_EVENT, wheelZoom } from "../lib/pane-zoom";
-  import { closePanel, focusPanel } from "../lib/dock";
+  import { closePanel, focusPanel } from "../lib/nav";
   import Icon from "../components/Icon.svelte";
   import { terminalButtons } from "../lib/terminal-buttons.svelte";
   import { terminalFaces, shownFace, keepFace } from "../lib/terminal-faces.svelte";
@@ -192,7 +192,7 @@
       conn = "connecting";
       try { fit.fit(); } catch { /* not laid out yet */ }
       // keyed by this window and tab: after a page reload this socket takes over the terminal still running
-      ws = openPty({ preset: spec.preset, agent: spec.agent, cols: term.cols, rows: term.rows, command: spec.command, session: claudeSession(), key: `${windowKey()}/${panel.id}` });
+      ws = openPty({ preset: spec.preset, agent: spec.agent, cols: term.cols, rows: term.rows, command: spec.command, cwd: spec.cwd, session: claudeSession(), key: `${windowKey()}/${panel.id}` });
       ws.onopen = () => {
         conn = "open";
         // when its program started (a face finds the session it began by it), kept across a reload of the window,

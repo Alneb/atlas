@@ -6,7 +6,7 @@
   import { reloadOnChange } from "../lib/reload-on-change";
   import { onMount } from "svelte";
   import { api } from "../lib/api";
-  import { openPath } from "../lib/dock";
+  import { openPath } from "../lib/nav";
   import { toast } from "../lib/state.svelte";
   import type { ToolDraft } from "../lib/gen/ToolDraft";
   import Icon from "./Icon.svelte";

@@ -8,7 +8,7 @@
   import { shownName, basename } from "../../lib/paths";
   import { onMount } from "svelte";
   import { api } from "../../lib/api";
-  import { openPath } from "../../lib/dock";
+  import { openPath } from "../../lib/nav";
   import type { TagCount } from "../../lib/gen/TagCount";
   import { atPointer, type MenuAt } from "../../lib/menu";
   import { toast } from "../../lib/state.svelte";

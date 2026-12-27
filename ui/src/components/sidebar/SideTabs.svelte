@@ -4,7 +4,9 @@
   import type { BlockHost } from "../../lib/blocks";
   import { keyText } from "../../lib/keys";
   import { below } from "../../lib/menu";
-  import { open, nextTerminalN, dockTerminal, toggleTerminalPanel } from "../../lib/dock";
+  import { open } from "../../lib/nav";
+  import { nextTerminalN, dockTerminal } from "../../lib/dock-panels";
+  import { toggleTerminalPanel } from "../../lib/dock";
   import { keysOf, tipFor } from "../../lib/keymap.svelte";
   import type { PaneZone } from "../../lib/panes";
   import { openPalette } from "../../lib/palette.svelte";
@@ -15,6 +17,7 @@
   } from "../../lib/sidebar.svelte";
   import { app } from "../../lib/state.svelte";
   import { tabs, activate, closeTab, closeHalf, unsplit, splitPair, type TabGroup, type TabItem } from "../../lib/tabs.svelte";
+  import { isLooking } from "../../lib/looking-tabs.svelte";
   import { flip } from "svelte/animate";
   import { tick } from "svelte";
   import Icon from "../Icon.svelte";
@@ -88,7 +91,7 @@
 <!-- a group's heading: its name, show / hide for the terminal, and what can be opened in it -->
 <!-- a tab: a row of the list, or a half of the split row (`half`: the title only, the close on hover) -->
 {#snippet tabRow(g: TabGroup, t: TabItem, half: boolean)}
-  <div class="tab side-row" class:half class:active={tabs.active === t.id} class:cursor={side.cursor === t.id} class:dirty={!!app.dirty[t.id]}
+  <div class="tab side-row" class:half class:active={tabs.active === t.id} class:cursor={side.cursor === t.id} class:dirty={!!app.dirty[t.id]} class:looking={isLooking(t.id)}
     class:mark-before={side.mark?.id === t.id && !side.mark.after} class:mark-after={side.mark?.id === t.id && side.mark.after} class:dragging={side.dragId === t.id} class:drop-into={half && side.into === t.id}
     data-tab-id={t.id} role="option" aria-selected={tabs.active === t.id} tabindex="-1" title={settings.config?.ui.tab_preview === false || half ? t.tip : undefined}
     draggable={side.renaming !== t.id} ondragstart={(e) => dragStart(e, t.id)} ondragend={dragEnd} ondragenter={acceptDrag}
@@ -217,6 +220,7 @@
   .tab.active .tab-icon { color: var(--accent); }
   .tab-title { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .tab.active .tab-title { font-weight: 500; }
+  .tab.looking .tab-title { font-style: italic; } /* only looked at: the next file opened takes its place */
   .tab-hint { margin-left: 6px; color: var(--text-faint); font-weight: 400; font-size: .88em; }
   .tab-rename { flex: 1; min-width: 0; font: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--accent); border-radius: 5px; padding: 1px 6px; outline: none; }
   .tab-close { position: relative; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 6px; color: var(--text-faint); opacity: .35; flex: none; transition: opacity .1s, background .1s; }

@@ -2,7 +2,7 @@
 // A swipe only navigates when nothing under the pointer scrolls sideways, even at its end (tables, code, tab strips, wide
 // formulas keep it; a reader's pages marked `data-swipe-edge` give it back at their edge) or took
 // the wheel itself (a drawing pans with it: Excalidraw's handler cancels the event).
-import { canNavigate, navigate } from "./dock";
+import { canNavigate, navigate } from "./nav";
 import { hideSwipe, swipeSign } from "./nav-signs";
 
 const SWIPE_PX = 140; // accumulated horizontal travel that counts as a swipe

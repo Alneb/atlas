@@ -1,7 +1,7 @@
 <script lang="ts">
   // Unified diff → per-file cards with old/new line numbers. Files collapse; big ones start collapsed.
   // With `hunkActions`, each hunk gets buttons that receive that hunk as a standalone patch.
-  import { openPath } from "../lib/dock";
+  import { openPath } from "../lib/nav";
   import Icon from "./Icon.svelte";
 
   export interface HunkAction { label: string; danger?: boolean; run: (patch: string) => void }

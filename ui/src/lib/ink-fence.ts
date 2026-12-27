@@ -2,7 +2,7 @@
 // `.drawing` file, not the drawing, so they are shown as what they are: a card linking that file, or saying it is not
 // in this vault. In live preview and the reading view alike, the block's text left as it is.
 import { registerFence, type FenceRender } from "./fences";
-import { openPath } from "./dock";
+import { openPath } from "./nav";
 import { shownName } from "./paths";
 import { resolveLink } from "./vault";
 

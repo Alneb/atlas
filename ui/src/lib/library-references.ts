@@ -4,7 +4,7 @@
 import { api } from "./api";
 import { openExplorer } from "./file-sources.svelte";
 import { on, touches } from "./bus";
-import { openPath } from "./dock";
+import { openPath } from "./nav";
 import { errText } from "./text";
 import { openReadingNote, readPaper } from "./papers";
 import { toast } from "./state.svelte";

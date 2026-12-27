@@ -2,6 +2,7 @@
 // `toolbar`, `pins`, `bookmarks`, `tabs`, or any other block (outline, backlinks, a calendar). Without
 // the file the default below is used; "Sidebar: arrange its blocks…" writes it and opens it as a page.
 // Also here: what the sidebar's own blocks share — the keyboard cursor, the filter, drag state, menu.
+import { isLooking, keepTab } from "./looking-tabs.svelte";
 import { renameFile } from "./rename-file";
 import { errText } from "./text";
 import { atPointer, type MenuAt, type MenuHead, type MenuItem } from "./menu";
@@ -9,19 +10,18 @@ import { dirOf, shownName, wikilinkFor } from "./paths";
 import { revealItems } from "./reveal-items";
 import { fullscreen } from "./fullscreen.svelte";
 import { tick } from "svelte";
-import type { Action } from "./actions";
+import type { Action } from "./command-list";
 import { api } from "./api";
 import { reloadOnChange } from "./reload-on-change";
-import { focusPanel, open, openSide } from "./dock";
+import { focusPanel, open, openSide } from "./nav";
 import { appLaunchers } from "./apps.svelte";
 import { SIDE_COMMANDS } from "./side-panel.svelte";
 import { sideTools, toolId } from "./side-tools.svelte";
 import { keysOf } from "./keymap.svelte";
 import { pluginMenu } from "./plugin-menus";
 import { parsePage, type PageBlock } from "./page-doc";
-import { paneBlockType } from "./blocks";
+import { paneBlockType, embedOptions, fileIcon, paneIcon, type PaneSpec } from "./panes";
 import { getDock } from "./dock-instance";
-import { embedOptions, fileIcon, paneIcon, type PaneSpec } from "./panes";
 import { editors, lastEditorId } from "./registry";
 import { toast } from "./state.svelte";
 import {
@@ -217,6 +217,7 @@ export function tabMenu(t: TabRef): { items: MenuItem[]; head: MenuHead } {
       { label: "Copy link", icon: "link" as const, detail: wikilinkFor(t.path), run: () => void navigator.clipboard.writeText(wikilinkFor(t.path!)).catch(() => {}) },
       { label: "Copy path", icon: "copy" as const, run: () => void copyPath(t.path!) },
     ] : []),
+    ...(isOpen && isLooking(t.id) ? [{ label: "Keep this tab open", icon: "check" as const, hint: "double-click", run: () => keepTab(t.id) }] : []),
     ...(t.kind === "terminal" ? [{ label: "Rename…", icon: "edit" as const, run: () => startRename(t.id) }] : []),
     ...(t.path ? [{ label: "Rename file…", icon: "edit" as const, run: () => renameFile(t.path!) }] : []),
     ...embedItem(t.id),
@@ -233,6 +234,7 @@ let renameArmed = false;
 const renameBox = () => document.querySelector<HTMLInputElement>(".tab-rename");
 export function startRename(id: string): void {
   const t = tabs.groups.flatMap((g) => g.tabs).find((x) => x.id === id);
+  if (t) keepTab(id);
   if (!t || t.kind !== "terminal") return;
   side.renaming = id; side.renameValue = t.title; renameArmed = false;
   void tick().then(() => { renameBox()?.focus(); renameBox()?.select(); });

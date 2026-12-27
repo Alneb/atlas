@@ -7,8 +7,12 @@ import { registerHome } from "./home.js";
 
 /** @param {import("../../../ui/src/lib/plugin-api").PluginApi} atlas */
 export function register(atlas) {
-  /** The setting's language, or this device's for `auto`. */
-  const lang = () => { const l = String(atlas.plugin.settings.language ?? "auto"); return l === "auto" ? navigator.language : l; };
+  /** The setting's language; for `auto` the interface's own (English), so one page never speaks two. Always one `Intl`
+   *  knows: a device's language may be a name it refuses ("C", "en_US.UTF-8"), and the day's header then failed to draw. */
+  const lang = () => {
+    const l = String(atlas.plugin.settings.language ?? "auto");
+    try { return l === "auto" ? "en" : Intl.getCanonicalLocales(l.replace(/_/g, "-"))[0] ?? "en"; } catch { return "en"; }
+  };
   registerDaily(atlas, lang);
   registerHome(atlas, lang);
 }

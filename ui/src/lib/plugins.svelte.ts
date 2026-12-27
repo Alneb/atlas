@@ -3,6 +3,7 @@
 // (`view.js`) and a rail button are opt-in. Plugins talk to Atlas only through the PluginApi, so the app never contains
 // plugin-specific code. This module starts, reloads and watches them; the list and the ledger of registrations are
 // plugin-registry.svelte.ts, commands plugin-commands.ts, what a plugin is handed plugin-host-api.svelte.ts.
+import { markPluginsStarted } from "./plugins-started";
 import { errText } from "./text";
 import { api, forgetRoles } from "./api";
 import { getDock } from "./dock-instance";
@@ -144,6 +145,7 @@ export async function loadPlugins(): Promise<void> {
   await startInit();
   // every main.js has run: what a test waits for before typing into what plugins shape (snippets, completions)
   if (typeof document !== "undefined") document.documentElement.dataset.pluginsStarted = "";
+  markPluginsStarted();
 }
 
 // `.atlas/init.js` (docs/guides/MALLEABLE.md rung 8): the workspace's own startup script — `register(atlas)`

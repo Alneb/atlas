@@ -17,7 +17,7 @@
   import { reloadOnChange } from "../../lib/reload-on-change";
   import { parse as parseYaml } from "yaml";
   import { api } from "../../lib/api";
-  import { openPath } from "../../lib/dock";
+  import { openPath } from "../../lib/nav";
   import { renderInlineMarkdown } from "../../lib/markdown";
   import { pick } from "../../lib/palette.svelte";
   import { openQuickCapture } from "../../lib/quick-capture.svelte";

@@ -1,9 +1,8 @@
 <script lang="ts">
   // Every command and its shortcut, rebindable in place (saved to .atlas/keys.toml).
   import { onMount } from "svelte";
-  import { allCommands, keymap, loadKeymap } from "../../lib/keymap.svelte";
+  import { allCommands, keymap, loadKeymap, keyClashes } from "../../lib/keymap.svelte";
   import ShortcutButton from "../ShortcutButton.svelte";
-  import { keyClashes } from "../../lib/keymap.svelte";
 
   let q = $state("");
   let onlyBound = $state(false);

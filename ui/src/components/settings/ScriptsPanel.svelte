@@ -2,7 +2,7 @@
   // Workspace commands (.atlas/commands/*.toml): what exists, what runs by itself, who added it.
   import { onMount } from "svelte";
   import { allCommands, keymap, loadKeymap } from "../../lib/keymap.svelte";
-  import { open, openPath } from "../../lib/dock";
+  import { open, openPath } from "../../lib/nav";
   import { rel } from "../../lib/time";
   import { gitTree, knowRepo } from "../../lib/gitstatus.svelte";
   import ShortcutButton from "../ShortcutButton.svelte";

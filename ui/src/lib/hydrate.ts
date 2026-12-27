@@ -3,7 +3,7 @@
 // → undoes them all: each mounted part pins its element, and through it the closed note, until it is unmounted.
 import { hydrateImages } from "./raw";
 import { hydrateEmbeds } from "./embeds";
-import { hydrateBlocks } from "./blocks";
+import { hydrateBlocks } from "./block-mount";
 import { hydrateExprs } from "./expr";
 import { equationLabel, equationTarget, forgetEquations, linkText } from "./equations";
 import { onVaultChange, resolveLink } from "./vault";

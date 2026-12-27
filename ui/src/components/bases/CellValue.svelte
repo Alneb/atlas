@@ -2,7 +2,7 @@
   // One Bases value as Obsidian draws it: a list as chips, a link as a link, a checkbox as a checkbox, a date in the
   // reader's words, a number aligned. Read-only; the cell editor (CellEditor.svelte) takes over when a cell is edited.
   import type { BaseCell } from "../../lib/gen/BaseCell";
-  import { openPath } from "../../lib/dock";
+  import { openPath } from "../../lib/nav";
   import Self from "./CellValue.svelte";
   import { dateTip, readDate, showDate } from "../../lib/dates";
 

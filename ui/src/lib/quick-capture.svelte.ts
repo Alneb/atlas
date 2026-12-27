@@ -4,7 +4,7 @@ import { load, save } from "./prefs";
 import { editors, lastEditorId } from "./registry";
 import { api } from "./api";
 import { toast } from "./state.svelte";
-import { open, openPath } from "./dock";
+import { open, openPath } from "./nav";
 import { landedAt } from "./capture-guides";
 import { errText } from "./text";
 import type { CaptureResult } from "./gen/CaptureResult";

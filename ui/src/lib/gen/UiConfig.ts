@@ -74,6 +74,12 @@ tabs: TabsLayout,
  */
 one_tab: boolean, 
 /**
+ * Looking reuses one tab: a file or a view opened takes the place of the last one opened and left untouched (its
+ * name in italics). A tab stays once you change its text, pin it, drag it or double-click it. Off: every file
+ * opened adds a tab.
+ */
+reuse_tab: boolean, 
+/**
  * New tabs on top: a tab opened goes first in its list (at the left of a horizontal strip) instead of last, so
  * the newest is always at the top. Terminals too; a tab opened beside another still goes beside it.
  */

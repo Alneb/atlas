@@ -40,11 +40,19 @@ export function splitFrontmatter(text: string): { yaml: string | null; body: str
 /** The YAML as a mapping, or null when it does not parse to one (the panel then says so). */
 export function parseYaml(yaml: string): Props | null {
   if (!yaml.trim()) return {};
-  try {
-    const v = parse(yaml);
+  const read = (y: string): Props | null => {
+    const v = parse(y);
     return v && typeof v === "object" && !Array.isArray(v) ? (v as Props) : v == null ? {} : null;
-  } catch { return null; }
+  };
+  try { return read(yaml); } catch { /* LaTeX in quotes? */ }
+  try { return read(texInQuotes(yaml)); } catch { return null; }
 }
+
+/** The YAML with every backslash inside double quotes doubled (but `\\` and `\"`): LaTeX written there is an escape YAML
+ *  does not know, and one such line hid every property. As the core reads it (atlas-text `tex_in_quotes`). */
+const texInQuotes = (yaml: string): string =>
+  yaml.replace(/(^|[ \t\n[{,])"((?:[^"\\]|\\[^])*)"/g, (_, before: string, body: string) =>
+    `${before}"${body.replace(/\\([^])/g, (e: string, c: string) => (c === '"' || c === "\\" ? e : `\\\\${c}`))}"`);
 
 /** The kind of a value by its shape alone, for a vault without a spec (or a key it does not list). */
 export function inferKind(key: string, v: unknown): PropertyKind {

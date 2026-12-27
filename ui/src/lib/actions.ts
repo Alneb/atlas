@@ -1,19 +1,24 @@
 // Built-in UI actions: one table drives the palette, the global keymap and the key hints.
+import { addActions } from "./command-list";
+import { openHome } from "./home-doc";
+import { openWith } from "./open-with";
+import { claudeTerminal } from "./run-terminal";
+import { showProblems } from "./problems";
 import { inbox, openInbox, closeInbox, unread } from "./inbox.svelte";
-import { builtinOn, type BuiltinId } from "./builtin-plugins";
+import { builtinOn } from "./builtin-plugins";
 import { openCaptures, openQuickCapture } from "./quick-capture.svelte";
 import { errText } from "./text";
 import { renameFile } from "./rename-file";
-import { shownName } from "./paths";
 import { api } from "./api";
 import { toggleProperties } from "./properties-panel.svelte";
-import { open, focusOrOpen, focusPanel, nextTerminalN, closeActive, resetLayout, openPath, toggleTerminalPanel, toggleSidePanel, focusTerminalPanel, navigate, historyList } from "./dock";
+import { open, focusPanel, openPath, navigate } from "./nav";
+import { nextTerminalN } from "./dock-panels";
+import { closeActive, resetLayout, toggleTerminalPanel, toggleSidePanel, focusTerminalPanel, historyList } from "./dock";
 import { drawingExports, editors, lastEditorId, noteFormat, searchRequest, terminals, type TerminalHandle } from "./registry";
 import { getDock } from "./dock-instance";
 import { openLibraries } from "./libraries.svelte";
 import { agentOfTab, agentsOn, fillSelection } from "./agents";
 import { context, currentSelection } from "./context.svelte";
-import { extOf, openersFor, setDefaultOpener } from "./openers";
 import { openPalette, pick } from "./palette.svelte";
 import { app, toast } from "./state.svelte";
 import { placeSidePanel, sideInBar } from "./side-panel.svelte";
@@ -27,51 +32,7 @@ import { vaultActions } from "./vaults";
 import { sidebarActions } from "./sidebar.svelte";
 import { notesActions } from "./notes-system";
 import { paperActions } from "./papers";
-import type { IconName, PaneSpec } from "./panes";
-import { setHomeSpec } from "./apps.svelte";
-
-export interface Action {
-  id: string;
-  title: string;
-  keys?: string;
-  /** More chords for the same command (not rebindable; `keys` is the one shown and overridden). */
-  alsoKeys?: string[];
-  /** "note": the chord counts only while the keyboard is in a note, and there it wins over a
-   *  command bound to the same chord everywhere (Ctrl+B: bold in a note, the side panel elsewhere). */
-  where?: "note";
-  /** A focused terminal keeps every key without Super (F-keys aside) for its shell; `true` lets this
-   *  command's keys reach it from a terminal too (switching tabs, the terminal toggle). */
-  fromTerminal?: boolean;
-  /** A built-in plugin's command (builtin-plugins.ts): it exists only while that plugin is on. */
-  plugin?: BuiltinId;
-  /** CSS selector of panes that keep this chord for themselves (the PDF zooms its page, not the app). */
-  yieldTo?: string;
-  /** As a toolbar button (lib/toolbar.ts): its icon, and a short name when the title is a sentence. */
-  icon?: IconName | (() => IconName);
-  label?: string;
-  /** A count shown on its toolbar button (the inbox's unread notices); 0 shows none. */
-  badge?: () => number;
-  run(): void | Promise<void>;
-}
-
-/** The home document (`home` in config; a note of live blocks), or the classic Today pane when off.
- *  Resolved once per setting: the first screen must not wait on a request twice, and a home chosen in Settings is the
- *  one opened next. */
-let home: { setting: string | undefined; doc: Promise<{ path: string | null; title: string | null }> } | null = null;
-export const homeDoc = () => {
-  const setting = settings.config?.home;
-  if (home && home.setting === undefined) home.setting = setting; // asked before the settings came: that answer is theirs
-  if (!home || home.setting !== setting) home = { setting, doc: api.home().then((h) => ({ path: h.path ?? null, title: h.title ?? null }), () => ({ path: null, title: null })) };
-  return home.doc;
-};
-export async function openHome(still: () => boolean = () => true): Promise<void> {
-  const { path, title } = await homeDoc();
-  if (!still()) return; // something else was asked for while the home document was looked up
-  const spec: PaneSpec = !path ? { kind: "today" } : path.endsWith(".page") ? { kind: "page", path, title: title ?? undefined } : { kind: "editor", path };
-  setHomeSpec(spec); // Home is an app, not a tab (lib/apps.svelte.ts)
-  open(spec);
-  if (path) void import("./deadlines").then((m) => m.offerOnHome(path)); // what is due lives on Home: offered once when it lacks the box
-}
+import type { PaneSpec } from "./panes";
 
 /** An address opens as it is (`example.org` gets https://), anything else is searched for, in a tab (web-links.ts). */
 function browse(): void {
@@ -121,45 +82,6 @@ async function toggleBlame(): Promise<void> {
   await editors.get(id)!.toggleBlame();
 }
 
-export function showProblems(): void {
-  const id = lastEditorId();
-  if (!id || !editors.get(id)?.showProblems()) toast("No problems list here", "Problems come from a language server: open a code file.");
-}
-
-export const shellTerminal = () => focusOrOpen("terminal", () => ({ kind: "terminal", preset: "shell", n: nextTerminalN() }), (id) => id.startsWith("terminal:shell:"));
-export const claudeTerminal = () => focusOrOpen("terminal", () => ({ kind: "terminal", preset: "claude", n: nextTerminalN() }), (id) => id.startsWith("terminal:claude:"));
-
-/** Runs a command in the shell terminal (opened when there is none; shown, not focused away from on purpose):
- *  typed and entered there, so the user sees it, its output, and can press ↑ to run it again. */
-export async function runInTerminal(command: string): Promise<boolean> {
-  shellTerminal();
-  return typeInto(() => [...terminals.values()].find((x) => x.preset === "shell" && x.ready()), command);
-}
-
-/** Opens a terminal tab (named `title`) running the command itself — no interactive shell, so no
- *  rc files or login banner — that closes when the command ends; e.g. an ssh connection. */
-export async function runInNewTerminal(command: string, title?: string): Promise<boolean> {
-  const n = nextTerminalN();
-  open({ kind: "terminal", preset: "shell", n, title, command });
-  for (let i = 0; i < 80; i++) {
-    const t = terminals.get(`terminal:shell:${n}`);
-    if (t) { t.focus(); return true; }
-    await new Promise((r) => setTimeout(r, 100));
-  }
-  return false;
-}
-
-/** Waits (up to 8 s) for the terminal `find` returns, then types and enters the command. */
-async function typeInto(find: () => { run(c: string): void } | undefined, command: string): Promise<boolean> {
-  for (let i = 0; i < 80; i++) {
-    const t = find();
-    if (t) { t.run(command); return true; }
-    await new Promise((r) => setTimeout(r, 100));
-  }
-  toast("The terminal is not ready", `Run it yourself: ${command}`, "info", 8000);
-  return false;
-}
-
 /** The selection (or the open file) typed into an AI agent's terminal, in that agent's own words (its plugin's
  *  `send_selection`, e.g. Claude Code's `@path#L10-20 `): the agent tab used last, else the first agent's (opened). */
 export async function sendToAgent(): Promise<void> {
@@ -189,45 +111,6 @@ export async function sendToAgent(): Promise<void> {
   toast("The agent is not ready yet", `Type it yourself: ${fillSelection(first.send_selection ?? "", path, lines)}`, "info", 8000);
 }
 
-/** Open with…: every view that can show the file, plus "always open .ext with…" (docs/guides/MALLEABLE.md R2). */
-export function openWith(path?: string): void {
-  const file = path ?? context.active?.path;
-  if (!file) { toast("Open with…", "Open or select a file first."); return; }
-  const ext = extOf(file);
-  const views = openersFor(file);
-  const custom = !!settings.config?.files.open_with?.[ext];
-  pick({
-    placeholder: `Open ${shownName(file)} with…`, tag: "Open with", icon: "file",
-    items: [
-      ...views.map((o) => ({ value: `once:${o.id}`, title: o.title, detail: o.isDefault ? "default" : "", icon: o.icon, section: "Open with" })),
-      ...views.filter((o) => !o.isDefault).map((o) => ({ value: `always:${o.id}`, title: `Always open .${ext} with ${o.title}`, icon: o.icon, section: "Default" })),
-      ...(custom ? [{ value: "always:", title: `Open .${ext} with Atlas's usual view again`, icon: "refresh" as const, section: "Default" }] : []),
-    ],
-    onpick: async (v) => {
-      const [how, id] = [v.slice(0, v.indexOf(":")), v.slice(v.indexOf(":") + 1)];
-      if (how === "always") {
-        try { await setDefaultOpener(file, id || null); } catch (e) { toast("Not saved", errText(e), "error"); return; }
-        openPath(file);
-      } else {
-        const o = views.find((x) => x.id === id);
-        if (o) open(o.spec(file));
-      }
-    },
-  });
-}
-
-export async function runServerCommand(id: string, title: string): Promise<void> {
-  try {
-    const r = await api.cmd(id);
-    if (r.ok) {
-      const body = r.result === undefined || r.result === null ? undefined : typeof r.result === "string" ? r.result : JSON.stringify(r.result, null, 1);
-      toast(title, body?.slice(0, 400), "success");
-    } else toast(`${title} failed`, r.error, "error");
-  } catch (err) {
-    toast(`${title} failed`, errText(err), "error");
-  }
-}
-
 /** This vault in the desktop's browser: a locked core gives a link that works once (DESIGN-local-lock.md), an open one its address. */
 async function openInBrowser(): Promise<void> {
   const url = await api.localLink().then((l) => l.url, () => location.href.split("#")[0]);
@@ -238,7 +121,7 @@ const PAGE_ZOOM = ".pdf-pane"; // panes with a zoom of their own
 
 // Every `run` calls its function when run, never holds it (`run: () => f()`, not `run: f`): this table is built while
 // modules load, and in an import cycle (dock.ts ↔ tabs ↔ libraries) an imported function may not exist yet.
-export const actions: Action[] = [
+addActions([
   { id: "ui.palette", title: "Command palette", keys: "Super+E", alsoKeys: ["F1"], run: () => openPalette("all") },
   { id: "ui.open-in-browser", title: "Open Atlas in the browser", run: () => openInBrowser() },
   // e-ink (Settings → Appearance: ui.eink_refresh): the ghosts of earlier screens cleared by one full refresh
@@ -358,11 +241,4 @@ export const actions: Action[] = [
   ...sidebarActions,
   ...notesActions,
   ...paperActions,
-];
-
-/** Server built-ins that the UI fronts with a better interaction than a bare POST. */
-export const serverBuiltinToUi: Record<string, string | null> = {
-  capture: "ui.capture",
-  open: "ui.quickOpen",
-  today: "ui.today",
-};
+]);

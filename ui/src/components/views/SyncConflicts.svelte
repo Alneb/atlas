@@ -5,7 +5,7 @@
   // Here no editor holds the note: it is read from disk and written back only if unchanged since.
   //   type: sync-conflicts
   import { onMount } from "svelte";
-  import { openPath } from "../../lib/dock";
+  import { openPath } from "../../lib/nav";
   import { reloadOnChange } from "../../lib/reload-on-change";
   import { dirOf, shownName, shownPath } from "../../lib/paths";
   import { leftCopies, keepThis, takeOther, bothTexts, settleWith, onDisk, madeLabel } from "../../lib/sync-copies";

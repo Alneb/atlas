@@ -241,7 +241,7 @@ test("a dismissal is recorded with the line's mark; nothing is ticked or given a
 test("explain gives the budget, the decisions and the ledger's last lines, and writes nothing", async () => {
   const c = core({ "notes/Thesis.md": "- [ ] Write the introduction ⏫ 📅 2026-11-17 ^t3f9a\n", [LEDGER]: "---\ntype: plan-ledger\n---\n- 2026-11-16 08:00 · digest · nothing due\n" });
   const r = await call("explain", "10:00");
-  assert.deepEqual(r.budget, { perDay: 6, gap: 45, measured: false, days: 1, nudges: 0, acted: 0 });
+  assert.deepEqual(r.budget, { perDay: 1, gap: 45, measured: false, days: 1, nudges: 0, acted: 0 });
   assert.equal(r.decisions[0].title, "Write the introduction");
   assert.deepEqual(r.recent, ["- 2026-11-16 08:00 · digest · nothing due"]);
   assert.ok(!c.files[LEDGER].includes("nudged"), "explaining records nothing");

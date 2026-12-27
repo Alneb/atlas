@@ -6,7 +6,7 @@
   import { shownPath } from "../../lib/paths";
   import { onMount } from "svelte";
   import { api } from "../../lib/api";
-  import { openPath } from "../../lib/dock";
+  import { openPath } from "../../lib/nav";
   import type { SearchResult } from "../../lib/types";
   let box = $state<HTMLElement>();
 

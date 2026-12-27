@@ -7,7 +7,7 @@
   import { onMount } from "svelte";
   import { api } from "../lib/api";
   import { reloadOnChange } from "../lib/reload-on-change";
-  import { openPath } from "../lib/dock";
+  import { openPath } from "../lib/nav";
   import { fileIcon } from "../lib/panes";
   import { closable, onScreen } from "../lib/back";
   import { load, save } from "../lib/prefs";

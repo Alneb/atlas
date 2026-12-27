@@ -3,7 +3,8 @@
   // under the tab list, at a height of its own: dragged by its top edge, never squeezed by the tabs
   // above (they scroll instead). Its heading is the row of tools (SideHead.svelte, the same beside the
   // editors). Each tool is the same pane as in the dock, kept once opened.
-  import { mountBlock, paneBlockType } from "../../lib/blocks";
+  import { mountBlock } from "../../lib/blocks";
+  import { paneBlockType } from "../../lib/panes";
   import type { PaneKind } from "../../lib/panes";
   import { SIDEBAR_FILE } from "../../lib/sidebar.svelte";
   import { sidePanel, sizeSide, type SideId } from "../../lib/side-panel.svelte";

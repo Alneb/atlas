@@ -1,7 +1,8 @@
 // Built from helper/helper.ts by scripts/dev/plugin-ui.mjs: edit the sources, not this file.
 (function() {
 	// plugins/beta/immich/im.js
-	/** The body of a smart search (Immich's CLIP search: "a dog on the beach", "whiteboard with equations"). */
+	/** The body of a smart search (Immich's CLIP search: "a dog on the beach", "whiteboard with equations").
+	*  @param {unknown} query @param {number} [size] */
 	const smartBody = (query, size = 50) => ({
 		query: String(query ?? "").trim(),
 		size: Math.min(250, Math.max(1, Number(size) || 50)),
@@ -23,7 +24,7 @@
 	];
 	/** When it was taken, as Immich keeps it: the camera's local time (`localDateTime`), else the file's. */
 	const takenOf = (a) => String(a?.localDateTime ?? a?.fileCreatedAt ?? "");
-	/** An asset of a search → the library's row. */
+	/** An asset of a search → the library's row. @param {any} a */
 	function rowOf(a) {
 		const taken = takenOf(a);
 		const ex = a.exifInfo ?? {};
@@ -48,9 +49,9 @@
 		items: answer?.assets?.items ?? [],
 		more: answer?.assets?.nextPage != null
 	});
-	/** Where it opens in Immich's own pages. */
+	/** Where it opens in Immich's own pages. @param {string} base @param {string} id */
 	const webUrl = (base, id) => `${base}/photos/${id}`;
-	/** An asset as an agent reads it (the `search` tool). */
+	/** An asset as an agent reads it (the `search` tool). @param {any} r @param {string} [base] */
 	function forAgent(r, base) {
 		return {
 			id: r.id,

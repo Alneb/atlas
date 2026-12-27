@@ -5,7 +5,7 @@
   import { onMount } from "svelte";
   import { builtinOn } from "../../lib/builtin-plugins";
   import { library, onLibraryChange } from "../../lib/entities";
-  import { openPath } from "../../lib/dock";
+  import { openPath } from "../../lib/nav";
   import { openLibraries } from "../../lib/libraries.svelte";
   import { richTitle } from "../../lib/rich-title";
   import { toast } from "../../lib/state.svelte";

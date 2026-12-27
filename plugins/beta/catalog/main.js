@@ -682,22 +682,24 @@ function librarySource(atlas, title = null) {
         // elsewhere (tags, links to services, the note's own bookkeeping)
         fields: (() => {
           const key = (k.library?.key ?? []).map((/** @type {string} */ x) => vaultName(k, x));
-          const skip = new Set(["title", cover, ...key, g && vaultName(k, g), "tags", "aliases", "cssclasses", "cover", "image", "poster", "kind", "type", "created", "updated", "modified"].filter(Boolean));
+          const skip = new Set(["title", cover, ...key, g && vaultName(k, g), "tags", "aliases", "cssclasses", "cover", "image", "poster", "kind", "type", "created", "updated", "modified",
+            // how Atlas files and draws the note, not something about the thing
+            "date", "icon", "topics", "sources", "source", "url", "up", "related", "cover-image", "banner", ...Object.keys(ID_LINKS), ...Object.keys(NAMES)].filter(Boolean));
           const own = propsOf(k).filter((/** @type {string} */ p) => !skip.has(p));
           // a service's id (IMDb's tt0002023, Wikidata's Q42, Open Library's OL7353617M) is what its link below is
           // made of, not something to read: left out by its shape whatever the property is called
           const idLike = (/** @type {string} */ v) => /^[a-z]{0,3}\d{4,}[a-z]?$/i.test(v.trim());
           const rest = Object.keys(props).filter((p) => !skip.has(p) && !own.includes(p) && !/^https?:/i.test(fieldText(props[p])) && !/(^|_)(url|id|ids)$/i.test(p) && !idLike(fieldText(props[p])));
-          return [...own.map((/** @type {string} */ p) => [human(p), cellText(value(row, p)) || fieldText(props[p])]), ...rest.map((/** @type {string} */ p) => [human(p), fieldText(props[p])])].filter((e) => e[1] && e[1].length < 400);
+          return [...own.map((/** @type {string} */ p) => [human(p), said(cellText(value(row, p)) || fieldText(props[p]))]), ...rest.map((/** @type {string} */ p) => [human(p), said(fieldText(props[p]))])].filter((e) => e[1] && e[1].length < 400);
         })(),
         actions: [
           { label: "Open note", icon: "edit", primary: true, run: () => atlas.open(item.id) },
           ...links.slice(0, 1).map((l) => ({ label: `Open on ${l.label}`, icon: "link", run: () => (atlas.openLink ? atlas.openLink(l.url) : window.open(l.url, "_blank", "noopener")) })), // as Atlas opens any link
           { label: "Copy link", icon: "copy", title: `[[${name}]]: to link it from a note`, run: () => navigator.clipboard.writeText(`[[${name}]]`).then(() => atlas.toast("Copied", `[[${name}]]`)) },
-          { label: "Update", icon: "refresh", title: "Fetch its details again from the services it is in (your own text is kept)", run: () => atlas.helper.call("refresh", { path: item.id }, { timeout: 120 }) },
+          { label: "Update", icon: "refresh", more: true, title: "Fetch its details again from the services it is in (your own text is kept)", run: () => atlas.helper.call("refresh", { path: item.id }, { timeout: 120 }) },
           // as References' Edit: its fields in place, each written to the note's property
           { label: "Edit", edit: { fields: editable.map((/** @type {string} */ p) => ({ key: p, label: human(p), value: fieldText(props[p]), half: editable.length > 3 })), save: async (/** @type {Record<string, any>} */ v) => { for (const p of editable) if (v[p] !== fieldText(props[p])) await atlas.writeProperty(item.id, p, v[p]); } } },
-          ...(atlas.trash ? [{ label: "Delete…", danger: true, confirm: { title: `Move ${item.title} to the Trash?`, hint: "Its note goes to .atlas/trash/, where it can be taken back.", button: "Delete" }, run: () => atlas.trash(item.id) }] : []),
+          ...(atlas.trash ? [{ label: "Delete…", danger: true, more: true, confirm: { title: `Move ${item.title} to the Trash?`, hint: "Its note goes to .atlas/trash/, where it can be taken back.", button: "Delete" }, run: () => atlas.trash(item.id) }] : []),
         ],
         links: links.slice(1), // the first is the button above
         // its shelf, changed in place (the kind's `group` property, as a link like the catalog writes it)
@@ -724,6 +726,9 @@ function librarySource(atlas, title = null) {
     open: (/** @type {any} */ item) => atlas.open(item.id),
   };
 }
+
+/** A value as a person reads it: a machine's moment (`2026-11-20T11:51:07Z`) as its day. @param {string} v */
+const said = (v) => v.replace(/^(\d{4}-\d{2}-\d{2})T\d{2}:\d{2}\S*$/, "$1");
 
 /** A property's value as one line to edit (a list joined by commas, a link by its words). @param {any} v */
 const fieldText = (v) => (Array.isArray(v) ? v.map((x) => linkText(String(x))).join(", ") : v == null ? "" : linkText(String(v)));

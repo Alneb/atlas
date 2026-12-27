@@ -6,13 +6,13 @@
   import { api } from "../lib/api";
   import { besides, titledNotes, type Titled } from "../lib/titled-notes";
   import { Newest } from "../lib/newest";
-  import { openPath } from "../lib/dock";
+  import { openPath } from "../lib/nav";
   import { fileIcon } from "../lib/panes";
   import { shownName, shownPath } from "../lib/paths";
   import type { SearchResult } from "../lib/types";
   import type { PluginHits } from "../lib/gen/PluginHits";
   import type { PluginHit } from "../lib/gen/PluginHit";
-  import type { PaneProps } from "../lib/dock";
+  import type { PaneProps } from "../lib/pane-host";
   import Icon from "../components/Icon.svelte";
   import InputDialog from "../components/InputDialog.svelte";
   import { editors, paneFocus, searchRequest } from "../lib/registry";

@@ -5,12 +5,13 @@
 	const READ = "user/-/state/com.google/read";
 	const STARRED = "user/-/state/com.google/starred";
 	const ALL = "user/-/state/com.google/reading-list";
-	/** The `Auth` token of a ClientLogin answer (`SID=…\nLSID=…\nAuth=…`), or null when the login was refused. */
+	/** The `Auth` token of a ClientLogin answer (`SID=…\nLSID=…\nAuth=…`), or null when the login was refused. @param {any} text */
 	function loginToken(text) {
 		const m = String(text ?? "").match(/^Auth=(.+)$/m);
 		return m ? m[1].trim() : null;
 	}
-	/** The address of one page of a stream: `feed/12`, ALL, STARRED; only the unread with `unread`; `c` a continuation. */
+	/** The address of one page of a stream: `feed/12`, ALL, STARRED; only the unread with `unread`; `c` a continuation.
+	*  @param {{ stream?: string; unread?: boolean; n?: number; c?: string }} [opts] */
 	function streamPath({ stream = ALL, unread = false, n = 50, c = "" } = {}) {
 		const q = [
 			`n=${n}`,
@@ -20,6 +21,7 @@
 		return `/reader/api/0/stream/contents/${encodeURIComponent(stream)}?output=json&${q.join("&")}`;
 	}
 	/** An item of a Google Reader stream → an article. */
+	/** @param {any} it */
 	function articleOf(it) {
 		const tags = (it.categories ?? []).map(String);
 		const has = (state) => tags.some((t) => t.endsWith(state.replace("user/-", "")));
@@ -43,8 +45,10 @@
 		articles: (answer?.items ?? []).map(articleOf),
 		more: String(answer?.continuation ?? "")
 	});
-	/** The subscriptions and the unread counts → the feeds, each with its folder and how many are unread, by name. */
+	/** The subscriptions and the unread counts → the feeds, each with its folder and how many are unread, by name.
+	*  @param {any} subs @param {any} counts */
 	function feedsOf(subs, counts) {
+		/** @type {Map<string, number>} */
 		const unread = new Map((counts?.unreadcounts ?? []).map((u) => [String(u.id), Number(u.count) || 0]));
 		return (subs?.subscriptions ?? []).map((s) => ({
 			id: String(s.id),
@@ -57,6 +61,7 @@
 	/** The body of an `edit-tag` (marking articles read, unread, starred…): one `i` per article — a repeated field, which
 	*  is why the helper writes this body itself instead of the core's form map — the tag to add or remove, and `T`, the
 	*  write token Google Reader asks of every change. */
+	/** @param {string[]} ids @param {{ add?: string; remove?: string }} opts @param {string} token */
 	function editTagBody(ids, { add = "", remove = "" }, token) {
 		const f = (k, v) => `${k}=${encodeURIComponent(v)}`;
 		return [
@@ -66,7 +71,7 @@
 			f("T", token)
 		].join("&");
 	}
-	/** A mark asked of the reader (`read`, `unread`, `star`, `unstar`) → the tag change. */
+	/** A mark asked of the reader (`read`, `unread`, `star`, `unstar`) → the tag change. @param {string} mark */
 	function changeOf(mark) {
 		const change = {
 			read: { add: READ },
@@ -78,6 +83,7 @@
 		return change;
 	}
 	/** A Fever item → an article (`feeds`: Fever's feed list, for the feed's name). Fever's ids are numbers. */
+	/** @param {any} it @param {Map<number, string>} [feeds] */
 	function feverArticle(it, feeds = /* @__PURE__ */ new Map()) {
 		return {
 			id: String(it.id),
@@ -95,6 +101,7 @@
 	}
 	/** Fever's `feeds` answer → feed names by id, and the feeds with their unread counts (from `unread_item_ids` and the
 	*  items' feeds, when known). */
+	/** @param {any} answer @param {Map<number, number>} [unreadByFeed] */
 	function feverFeeds(answer, unreadByFeed = /* @__PURE__ */ new Map()) {
 		const feeds = answer?.feeds ?? [];
 		return {
@@ -108,7 +115,8 @@
 			})).sort((a, b) => a.title.localeCompare(b.title))
 		};
 	}
-	/** A mark → Fever's `mark=item&as=…` query, or null when Fever cannot (it has no "unread" for an item before 1.0). */
+	/** A mark → Fever's `mark=item&as=…` query, or null when Fever cannot (it has no "unread" for an item before 1.0).
+	*  @param {string} mark @param {string|number} id */
 	function feverMark(mark, id) {
 		const as = {
 			read: "read",
@@ -120,6 +128,7 @@
 		return `mark=item&as=${as}&id=${encodeURIComponent(id)}`;
 	}
 	/** An article as an agent reads it: no HTML, its text (cut to `chars`), when, which feed, the marks. */
+	/** @param {any} a @param {string} [text] @param {number} [chars] */
 	function forAgent(a, text = "", chars = 0) {
 		return {
 			id: a.id,
@@ -134,12 +143,14 @@
 	}
 	/** The unread articles a round has not told yet: newer than the last round (`since`, ms; by FreshRSS's crawl time
 	*  where it gives one, else the publication time) and not among the ids it told (`told`), newest first. */
+	/** @param {any[]} articles @param {number} since @param {any[]} [told] */
 	function newSince(articles, since, told = []) {
 		const seen = new Set(told);
 		return articles.filter((a) => !a.read && (a.crawled || a.published) > since && !seen.has(a.id)).sort((a, b) => (b.crawled || b.published) - (a.crawled || a.published));
 	}
 	/** The one notice of a round: how many, from which feeds, the newest titles; opening it opens the reader. Replaces
 	*  the last round's (one id), so a day of rounds is one notice, not a pile. */
+	/** @param {any[]} fresh @param {number} [shown] */
 	function noticeOf(fresh, shown = 3) {
 		if (!fresh.length) return null;
 		const feeds = [...new Set(fresh.map((a) => a.feed).filter(Boolean))];

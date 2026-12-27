@@ -6,29 +6,25 @@
 // plugins/beta/catalog/ui) — which reads the list through `atlas.libraries`. The list's one rule for given libraries:
 // when it names none of them, every one shows; when it names some, only those not hidden. With no such plugin on there
 // is no page, and nothing opens.
+import { librariesPage, librariesSpec } from "./libraries-page";
 import { untrack } from "svelte";
 import type { LibraryEntry as Shown } from "./plugin-api";
 import type { LibrarySpec } from "./gen/LibrarySpec";
 import type { LibraryInfo } from "./gen/LibraryInfo";
 import type { LibraryAdd } from "./gen/LibraryAdd";
 import { settings, change } from "./settings.svelte";
-import { plugins, pluginOn } from "./plugin-registry.svelte";
-import { open } from "./dock";
+import { plugins } from "./plugin-registry.svelte";
+import { open } from "./nav";
 import { toast } from "./state.svelte";
 import { api } from "./api";
 import { errText } from "./text";
 import { folderSource, SUBJECT } from "./library-folders";
-import type { PaneSpec } from "./panes";
 
 export interface LibraryEntry extends Shown {
   /** Off for now (a built-in plugin switched off). */
   when?: () => boolean;
 }
 
-/** The role of the plugin whose pane is the Libraries page. */
-export const LIBRARIES_ROLE = "libraries";
-/** The plugin Atlas ships the page in: named only to read a layout or a note saved before the plugin list loaded. */
-const SHIPPED = "catalog";
 
 let given = $state.raw<LibraryEntry[]>([]);
 
@@ -158,15 +154,6 @@ export async function addLibrary(req: Partial<LibraryAdd>): Promise<LibrarySpec 
     toast("Not added as a library", errText(e), "error");
     return null;
   }
-}
-
-/** The plugin whose pane is the Libraries page, while one is on. */
-export const librariesPage = () => plugins.list.find((p) => p.provides.includes(LIBRARIES_ROLE) && p.view && pluginOn(p)) ?? null;
-
-/** The Libraries page as a pane, at library `at`: one tab whatever the library (`anchor` is not part of its id; an open
- *  page goes to it, `atlas.pane.onAnchor`). Before the plugin list is loaded, the plugin Atlas ships it in. */
-export function librariesSpec(at?: string): PaneSpec {
-  return { kind: "plugin", id: librariesPage()?.id ?? SHIPPED, title: "Library", icon: "library", ...(at ? { anchor: at } : {}) };
 }
 
 /** Opens the Libraries page (at library `at`); with no plugin giving it, says which to switch on. */

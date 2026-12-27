@@ -9,7 +9,9 @@
   import { besides, titledNotes, type Titled } from "../lib/titled-notes";
   import { Newest } from "../lib/newest";
   import { palette, closePalette, pickChosen, captureText, type PickItem } from "../lib/palette.svelte";
-  import { open, openPath, activeEditorId, getDock } from "../lib/dock";
+  import { open, openPath } from "../lib/nav";
+  import { activeEditorId } from "../lib/dock";
+  import { getDock } from "../lib/dock-instance";
   import { recentFiles, recentCommands, rememberCommand } from "../lib/recent";
   import { createNote } from "../lib/notes-system";
   import { editors } from "../lib/registry";
@@ -20,6 +22,8 @@
   import { toast } from "../lib/state.svelte";
   import { complete } from "../lib/textarea-complete";
   import { captureHint } from "../lib/capture-hints.svelte";
+  import { commandFits, type Place } from "../lib/command-fit";
+  import { nowPlaying } from "../lib/player.svelte";
   import Icon from "./Icon.svelte";
   import CaptureGuides from "./CaptureGuides.svelte";
   import { PROMPT } from "../lib/capture-guides";
@@ -164,6 +168,9 @@
       .map((x) => ({ key: `f:${x.p}`, section, title: shownName(x.p), path: x.p, detail: x.p.includes("/") ? x.p.slice(0, x.p.lastIndexOf("/")) : "", icon: fileIcon(x.p), score: x.s, hl: x.hl, run: () => openPath(x.p), beside: () => openPath(x.p, undefined, { beside: true }) }));
   }
 
+  /** What is in front as the palette opens: it decides which commands can act. */
+  const here = $derived<Place>({ spec: palette.open ? (getDock()?.activePanel?.params as PaneSpec | undefined) : undefined, playing: !!nowPlaying.s });
+
   const items = $derived.by<Item[]>(() => {
     const query = q.trim();
     switch (palette.mode) {
@@ -211,7 +218,7 @@
         const cq = query.startsWith(">") ? query.slice(1).trim() : query;
         // the palette's own command is no use from inside it; with nothing typed, the ones run lately lead
         const ran = cq ? [] : recentCommands();
-        const cmds = score(allCommands().filter((c) => c.id !== "ui.palette"), (c) => c.title, cq)
+        const cmds = score(allCommands().filter((c) => c.id !== "ui.palette" && commandFits(c.id, here)), (c) => c.title, cq)
           .sort((a, b) => ranAt(ran, a.item.id) - ranAt(ran, b.item.id))
           .slice(0, query ? 12 : 50)
           .map(({ item: c, score: s, hl }) => ({ key: `c:${c.id}`, section: ran.includes(c.id) ? "Recent commands" : "Commands", title: c.title, detail: c.description ?? (c.source === "script" ? "script" : undefined), keys: c.keys, icon: "command" as IconName, score: s, hl, run: c.run }));

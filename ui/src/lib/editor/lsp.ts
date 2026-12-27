@@ -7,12 +7,13 @@ import { keymap, type EditorView } from "@codemirror/view";
 import { forEachDiagnostic } from "@codemirror/lint";
 import { api, lspSocket } from "../api";
 import { pick } from "../palette.svelte";
-import { openPath } from "../dock";
+import { openPath } from "../nav";
 import { toast } from "../state.svelte";
 import { onSettings } from "../settings.svelte";
 import type { LspLang, LspServerInfo } from "../types";
 import { inlayHints } from "./inlay-hints";
 import { goToDefinition } from "./definition";
+import { roots } from "./lsp-roots";
 
 let servers: Promise<LspServerInfo[]> | null = null;
 const clients = new Map<LspLang, Promise<LSPClient | null>>();
@@ -170,7 +171,6 @@ function settleRename(m: { result?: WorkspaceEdit | null }, lang: LspLang, rootU
 // --- code actions (Ctrl+.): the server's quick fixes and refactorings for the caret or selection ---
 
 type CodeAction = { title: string; kind?: string; edit?: WorkspaceEdit; command?: { command: string; arguments?: unknown[] } | string; arguments?: unknown[]; disabled?: { reason: string } };
-const roots = new WeakMap<LSPClient, string>();
 
 /** Asks the server what it can do here and offers the answers in the palette's chooser. */
 function codeActions(view: EditorView): boolean {
@@ -329,9 +329,6 @@ export async function restartLanguage(lang: LspLang): Promise<void> {
   if (old) { old.onclose = null; old.close(); } // its server stops with it (lsp.rs: kill_on_drop)
   try { c.connect(await connect(lang, root)); } catch (e) { clients.delete(lang); toast(`The ${lang} language server did not start again`, errText(e), "error"); }
 }
-
-/** The workspace root URI of the server serving `view` (definitions under it open in a tab), else undefined. */
-export const lspRoot = (view: EditorView): string | undefined => { const p = LSPPlugin.get(view); return p ? roots.get(p.client) : undefined; };
 
 /** The LSP keys, ahead of vim (whose normal mode swallows F2). Each command declines (false) in a
  *  file without a server, so the key falls through. */

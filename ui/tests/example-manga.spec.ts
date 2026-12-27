@@ -344,8 +344,9 @@ test("Suwayomi: its library in its own tab, a chapter read from it, where you ar
     await page.getByTestId("palette").getByText("Manga: library", { exact: true }).first().click();
     const libs = page.locator(".libraries");
     await expect(libs.locator(".card", { hasText: "Blue Period" })).toBeVisible(); // the vault's
-    // only what is yours is listed: the server's series are in its own tab, behind the header's button
-    await expect(libs.locator(".card", { hasText: "BLAME!" })).toHaveCount(0);
+    // the server's series are listed after the vault's, under its name; its own tab is behind the header's button
+    await expect(libs.locator(".from-head", { hasText: "Suwayomi" })).toBeVisible();
+    await expect(libs.locator(".card", { hasText: "BLAME!" })).toBeVisible();
     await libs.getByRole("button", { name: "Suwayomi", exact: false }).first().click();
     const pane = page.locator(".manga");
     const blame = pane.locator(".m-found", { hasText: "BLAME!" });

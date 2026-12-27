@@ -9,7 +9,7 @@
 // several Claude tabs are otherwise all "Claude". A card can be clicked. The cards wrap into rows that fit the window
 // (one column on a phone) instead of one strip scrolled sideways; the arrow keys move among them while Ctrl is held.
 import type { DockviewApi } from "dockview-core";
-import { tabs } from "./tabs.svelte";
+import type { TabItem } from "./tabs.svelte";
 import { iconSvg } from "./icons";
 import { terminals } from "./registry";
 
@@ -52,7 +52,9 @@ let state: { ids: string[]; at: number; el: HTMLElement | null; timer: ReturnTyp
   titleOf: (id: string) => string } | null = null;
 
 /** Ctrl+Tab (+1) or Ctrl+Shift+Tab (-1) while the glance is open or to open it. */
-export function glance(d: DockviewApi, step: 1 | -1): void {
+/** `items`: every open tab as the tab list shows it (its name, icon). */
+export function glance(d: DockviewApi, step: 1 | -1, items: () => TabItem[]): void {
+  itemsNow = items;
   if (state) {
     state.at = (state.at + step + state.ids.length) % state.ids.length;
     state.show();
@@ -124,10 +126,12 @@ function terminalLine(id: string): string | undefined {
   return t.title() || t.lines(12).slice(0, -1).map((l) => l.trim()).filter(Boolean).at(-1);
 }
 
+let itemsNow: () => TabItem[] = () => [];
+
 function draw(): void {
   if (!state) return;
   clearTimeout(state.timer);
-  const items = tabs.groups.flatMap((g) => g.tabs);
+  const items = itemsNow();
   if (!state.el) {
     const el = document.createElement("div");
     el.className = "tab-glance";

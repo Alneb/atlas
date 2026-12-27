@@ -31,6 +31,8 @@ const FAKE_SSH = fileURLToPath(new URL("./tests/fixtures/fake_ssh.sh", import.me
 // …and its sftp is the machine's sftp-server in this folder (example-sftp.spec.ts): the "remote" files
 export const SFTP_ROOT = `${WS}-sftp`;
 const files: Record<string, string> = {
+  // Home with its capture box: a new vault's has none, and the capture tests type into it
+  "Home.page": "title: Today\nrows:\n  - [greeting]\n  - [capture]\n  - columns:\n      - [focus, log]\n      - [deadlines, tasks, activity]\n",
   "FOCUS.md": "# Focus\n\n<!-- author note: must not render -->\nFinish the GW notes.\n",
   "notes/hubbard.md": "# Hubbard\n\nEnergy $E = -t\\sum_{ij} c^\\dagger_i c_j$.\n\n- [ ] check the sign of t\n",
   // snippet paths are static fixture config: tests run in parallel against one server, so a
@@ -48,7 +50,7 @@ const files: Record<string, string> = {
   ".atlas/plugins/snippets/main.js": readFileSync(fileURLToPath(new URL("../plugins/beta/snippets/main.js", import.meta.url)), "utf8"),
   ".atlas/plugins/snippets/words.txt": readFileSync(fileURLToPath(new URL("../plugins/beta/snippets/words.txt", import.meta.url)), "utf8"),
   ".atlas/plugins/snippets/starter.js": readFileSync(fileURLToPath(new URL("../plugins/beta/snippets/starter.js", import.meta.url)), "utf8"),
-  ".atlas/config.toml": `log_dir = "log"\nfocus = "FOCUS.md"\nvim = true\n\n[ui]\nrestore_layout = false\n\n[latex]\nsnippets_file = "snippets/snips.js"\nvariables_file = "snippets/vars.js"\n\n[terminal]\nrenderer = "text"\n\n[lsp]\npython = "python3 ${FAKE_LS}"\nrust = "off"\nlatex = "off"\nc = "off"\n`,
+  ".atlas/config.toml": `log_dir = "log"\nfocus = "FOCUS.md"\nvim = true\n\n[ui]\nrestore_layout = false\nreuse_tab = false\n\n[latex]\nsnippets_file = "snippets/snips.js"\nvariables_file = "snippets/vars.js"\n\n[terminal]\nrenderer = "text"\n\n[lsp]\npython = "python3 ${FAKE_LS}"\nrust = "off"\nlatex = "off"\nc = "off"\n`,
   "data/sweep.tsv": "U\tE_kin\tZ\n3.0\t-1.25\t0.81\n5.5\t-0.90\t0.42\n4.0\t-1.10\t0.66\n",
   "themes/test-color-theme.json": '{\n  // VS Code themes are JSONC\n  "name": "Test Zed", "type": "dark",\n  "colors": { "editor.background": "#050505", "focusBorder": "#7de486", },\n  "tokenColors": [ { "scope": "keyword", "settings": { "foreground": "#c678dd" } }, { "scope": ["variable"], "settings": { "foreground": "#4cc2fb", "fontStyle": "bold" } } ]\n}\n',
   "snippets/snips.js": '[\n  { trigger: "mk", replacement: "$$0$", options: "tA" },\n  { trigger: "//", replacement: "\\\\frac{$0}{$1}$2", options: "mA" },\n  { trigger: "([A-Za-z])(\\\\d)", replacement: "[[0]]_{[[1]]}", options: "rmA" },\n  { trigger: "@${GREEK}", replacement: "\\\\[[0]]", options: "rmA" },\n  { trigger: "U", replacement: "\\\\underbrace{${VISUAL}}_{$0}", options: "mA" },\n  { trigger: "beg", replacement: "\\\\begin{$0}", options: "mA" },\n  { trigger: "sumk", replacement: "\\\\sum_{k=$0}^{$1}$2", options: "mA" },\n  { trigger: "sumq", replacement: "\\\\sum_{q}$0", options: "mA" },\n  { trigger: "kV", replacement: "\\\\text{kV}", options: "mA" },\n  { trigger: "VA", replacement: "\\\\text{VA}", options: "mA" },\n  { trigger: "kVA", replacement: "\\\\text{kVA}", options: "mA" },\n'

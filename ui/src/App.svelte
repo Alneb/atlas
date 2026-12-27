@@ -7,23 +7,25 @@
   // Shell: tab sidebar (or the rail, with horizontal tabs) | dockview | status bar, plus palette
   // and toasts. Wires server events and keys.
   import { onMount } from "svelte";
-  import { apiBase } from "./lib/api";
+  import { apiBase, api, connectEvents } from "./lib/api";
   import { installPreviews } from "./lib/preview";
   import { loadMath } from "./lib/math";
   import { loadHighlight } from "./lib/highlight";
-  import { api, connectEvents } from "./lib/api";
   import { watchServiceSignins } from "./lib/service-signin";
   import { emit, on, touches } from "./lib/bus";
   import { sweep, counts as hibernationCounts } from "./lib/hibernate";
   import { guardMiddlePaste } from "./lib/middle-paste";
-  import { initDock, open, openPath, getDock, activeEditorId, navigate, steppedJustNow } from "./lib/dock";
+  import { initDock, activeEditorId, steppedJustNow } from "./lib/dock";
+  import { navigate, open, openPath } from "./lib/nav";
+  import { getDock } from "./lib/dock-instance";
   import { attachBrowserBack } from "./lib/back";
   import { attachTouch } from "./lib/touch";
   import { attachAppMenu } from "./lib/app-menu";
   import { paneComponents as components } from "./lib/pane-components";
   import type { FocusTarget } from "./lib/types";
   import { editors, lastEditorId, parkAll } from "./lib/registry";
-  import { homeDoc, openHome, shellTerminal, claudeTerminal } from "./lib/actions";
+  import { homeDoc, openHome } from "./lib/home-doc";
+  import { shellTerminal, claudeTerminal } from "./lib/run-terminal";
   import { openQuickCapture } from "./lib/quick-capture.svelte";
   import { appChord, matches, systemEditingChord } from "./lib/keys";
   import { palette, openPalette } from "./lib/palette.svelte";
@@ -42,7 +44,8 @@
   import { attachFullscreen, fullscreen } from "./lib/fullscreen.svelte";
   import { attachPhone, keyboardBar, phone } from "./lib/phone.svelte";
   import { attachEink } from "./lib/eink";
-  import { attachNativeShell, nativeShell } from "./lib/native-shell.svelte";
+  import { attachNativeShell } from "./lib/native-shell.svelte";
+  import { nativeShell } from "./lib/native-bridge";
   import { attachPlayer } from "./lib/player.svelte";
   import PhoneBar from "./components/PhoneBar.svelte";
   import KeyboardBar from "./components/KeyboardBar.svelte";
@@ -52,6 +55,8 @@
   import { initBookmarks } from "./lib/bookmarks.svelte";
   import { initSidebar } from "./lib/sidebar.svelte";
   import { initRecent } from "./lib/recent";
+  import "./lib/actions"; // the built-in commands (lib/command-list.ts)
+  import "./lib/blocks"; // the block registry (lib/block-mount.ts)
   import "./lib/sidebar-blocks";
   import "./lib/core-libraries";
   import StatusBar from "./components/StatusBar.svelte";

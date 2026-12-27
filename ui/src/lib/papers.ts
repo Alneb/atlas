@@ -2,10 +2,10 @@
 // `<paper folder>/<citekey>.md`, beside its PDF. The core makes the note on first use (properties, the
 // `library.paper` block, a place to write) and renames a legacy `notes.md`; this module only opens it.
 import { errText } from "./text";
-import type { Action } from "./actions";
+import type { Action } from "./command-list";
 import { api } from "./api";
 import { context } from "./context.svelte";
-import { open, openPath } from "./dock";
+import { open, openPath } from "./nav";
 import type { Paper } from "./gen/Paper";
 import { toast } from "./state.svelte";
 

@@ -362,6 +362,10 @@ pub struct UiConfig {
     /// a tab beside it (Back and Forward step through what it showed). Splits each keep their own; terminals keep
     /// their tabs; an unsaved or pinned tab is never replaced.
     pub one_tab: bool,
+    /// Looking reuses one tab: a file or a view opened takes the place of the last one opened and left untouched (its
+    /// name in italics). A tab stays once you change its text, pin it, drag it or double-click it. Off: every file
+    /// opened adds a tab.
+    pub reuse_tab: bool,
     /// New tabs on top: a tab opened goes first in its list (at the left of a horizontal strip) instead of last, so
     /// the newest is always at the top. Terminals too; a tab opened beside another still goes beside it.
     pub new_tabs_first: bool,
@@ -1239,7 +1243,7 @@ impl Default for Config {
 
 impl Default for UiConfig {
     fn default() -> Self {
-        Self { theme: Theme::System, accent: String::new(), palette: Palette::default(), palette_dark: None, contrast: Contrast::default(), shape: Shape::default(), ui_font: String::new(), font_size: 14, gpu_rendering: GpuRendering::Auto, css_snippets_off: Vec::new(), tabs: TabsLayout::Vertical, one_tab: false, new_tabs_first: false, side_panel: SidePanelPlace::Dock, motion: Motion::default(), notices: NoticeCorner::default(), eink: Eink::Auto, eink_refresh: EinkRefresh::Often, restore_layout: true, tab_preview: true, share_place: true, tab_switcher: TabSwitcher::Glance, sleep_after_min: 10, awake_tabs: 8, libraries: Vec::new(), apps_order: Vec::new(), apps_hidden: Vec::new() }
+        Self { theme: Theme::System, accent: String::new(), palette: Palette::default(), palette_dark: None, contrast: Contrast::default(), shape: Shape::default(), ui_font: String::new(), font_size: 14, gpu_rendering: GpuRendering::Auto, css_snippets_off: Vec::new(), tabs: TabsLayout::Vertical, one_tab: false, reuse_tab: true, new_tabs_first: false, side_panel: SidePanelPlace::Dock, motion: Motion::default(), notices: NoticeCorner::default(), eink: Eink::Auto, eink_refresh: EinkRefresh::Often, restore_layout: true, tab_preview: true, share_place: true, tab_switcher: TabSwitcher::Glance, sleep_after_min: 10, awake_tabs: 8, libraries: Vec::new(), apps_order: Vec::new(), apps_hidden: Vec::new() }
     }
 }
 

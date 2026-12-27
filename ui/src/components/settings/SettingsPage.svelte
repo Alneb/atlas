@@ -31,7 +31,7 @@
   import { chordLabel } from "../../lib/keys";
   import { pageDef, type Placed, type NextRung } from "../../lib/settings-pages";
   import { settings } from "../../lib/settings.svelte";
-  import { openPath } from "../../lib/dock";
+  import { openPath } from "../../lib/nav";
   import { newSnippet, newPlugin, newBlock, editHome, copyViewExample } from "../../lib/settings-actions";
   import type { Schema } from "../../lib/settings-schema";
 

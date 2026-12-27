@@ -13,7 +13,7 @@
   import { shownName, shownPath } from "../lib/paths";
   import { api } from "../lib/api";
   import { reloadOnChange } from "../lib/reload-on-change";
-  import { openPath } from "../lib/dock";
+  import { openPath } from "../lib/nav";
   import { toast } from "../lib/state.svelte";
   import { propertySpec, watchPropertySpec } from "../lib/property-spec.svelte";
   import { allProps, fieldType, kindOf, propLabel } from "../lib/base-props";

@@ -1,10 +1,10 @@
 // The note system's commands (docs/guides/NOTES-SYSTEM.md): a new note from a template, and installing the
 // starter kit — files copied into the vault, only the ones that are not there, after the user says so.
 import { capitalize, errText } from "./text";
-import type { Action } from "./actions";
+import type { Action } from "./command-list";
 import { api } from "./api";
 import { context } from "./context.svelte";
-import { openPath } from "./dock";
+import { openPath } from "./nav";
 import { pick, type PickItem } from "./palette.svelte";
 import { settings } from "./settings.svelte";
 import { toast } from "./state.svelte";

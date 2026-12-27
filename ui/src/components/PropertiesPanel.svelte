@@ -5,7 +5,7 @@
   // Every change is one edit of the editor's text (lib/frontmatter-edit.ts): undo and save as typing.
   import { editRawProperties } from "../lib/editor/live/live-preview.js";
   import { known, loadKnown, otherSpellings, valuesOf } from "../lib/known-properties.svelte";
-  import { open as openPane } from "../lib/dock";
+  import { open as openPane } from "../lib/nav";
   import { errText } from "../lib/text";
   import { tick } from "svelte";
   import type { EditorView } from "@codemirror/view";

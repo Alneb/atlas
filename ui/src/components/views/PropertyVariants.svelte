@@ -8,7 +8,7 @@
   // Opened by the command "Properties: values written several ways".
   import { onMount } from "svelte";
   import { api } from "../../lib/api";
-  import { openPath } from "../../lib/dock";
+  import { openPath } from "../../lib/nav";
   import { toast } from "../../lib/state.svelte";
   import { errText } from "../../lib/text";
   import Icon from "../Icon.svelte";

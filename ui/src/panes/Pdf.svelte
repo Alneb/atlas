@@ -23,7 +23,7 @@
   import { tellWhere } from "../lib/where.svelte";
   import { MARK_ID } from "../lib/note-anchor";
   import { flushSync, onMount } from "svelte";
-  import type { PaneProps } from "../lib/dock";
+  import type { PaneProps } from "../lib/pane-host";
   import { openReader, type OutlineItem, type Reader, type Zoom } from "../lib/pdf-reader";
   import { attachTools, COLORS, type ToolName, type Tools } from "../lib/pdf-tools";
   import { attachPdfMarks, markAt, recoloured, reworded, STAMPS, type Mark, type MarksView, type Stamp } from "../lib/pdf-marks";

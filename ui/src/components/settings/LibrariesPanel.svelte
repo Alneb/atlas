@@ -9,8 +9,9 @@
   import type { LibraryKind } from "../../lib/gen/LibraryKind";
   import { vaultFiles } from "../../lib/vault";
   import {
-    libraryChoices, libraryHidden, setLibraryHidden, moveLibrary, ownLibrary, editLibrary, removeLibrary, addLibrary, librariesPage,
+    libraryChoices, libraryHidden, setLibraryHidden, moveLibrary, ownLibrary, editLibrary, removeLibrary, addLibrary,
   } from "../../lib/libraries.svelte";
+  import { librariesPage } from "../../lib/libraries-page";
 
   const KINDS: { value: LibraryKind; label: string }[] = [
     { value: "books", label: "Books" }, { value: "comics", label: "Comics" }, { value: "audio", label: "Audio" },

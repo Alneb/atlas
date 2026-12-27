@@ -4,7 +4,7 @@
   // preview of what it makes. Edit opens the template; New makes one with an example rule.
   import Icon from "../Icon.svelte";
   import { api } from "../../lib/api";
-  import { openPath } from "../../lib/dock";
+  import { openPath } from "../../lib/nav";
   import { templateLabel } from "../../lib/notes-system";
   import { settings } from "../../lib/settings.svelte";
   import { toast } from "../../lib/state.svelte";

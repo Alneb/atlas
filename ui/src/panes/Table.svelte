@@ -11,8 +11,8 @@
   import { shownPath } from "../lib/paths";
   import { superOf } from "../lib/keys";
   import { on, touches } from "../lib/bus";
-  import { open } from "../lib/dock";
-  import type { PaneProps } from "../lib/dock";
+  import { open } from "../lib/nav";
+  import type { PaneProps } from "../lib/pane-host";
   import { toast } from "../lib/state.svelte";
   import { api, ApiError } from "../lib/api";
   import { readViews, writeViews, type TableView } from "../lib/csv/views";

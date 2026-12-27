@@ -6,7 +6,7 @@
   import { untrack } from "svelte";
   import { SvelteMap } from "svelte/reactivity";
   import { api } from "../lib/api";
-  import { openPath } from "../lib/dock";
+  import { openPath } from "../lib/nav";
   import { fileIcon } from "../lib/panes";
   import type { TreeEntry } from "../lib/types";
   import Icon from "./Icon.svelte";

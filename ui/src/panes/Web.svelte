@@ -3,10 +3,10 @@
   // lifts the headers that forbid framing, lib/web-links.ts) and carries a page script (atlas-app frame_page.js) for
   // address, title, history and find; elsewhere (a browser, the phone) a plain iframe.
   import { onMount } from "svelte";
-  import type { PaneProps } from "../lib/dock";
+  import type { PaneProps } from "../lib/pane-host";
   import { allCommands, bindings } from "../lib/keymap.svelte";
   import { matches } from "../lib/keys";
-  import { open } from "../lib/dock";
+  import { open } from "../lib/nav";
   import { framesAnything, frameToken, openOutside } from "../lib/web-links";
   import Icon from "../components/Icon.svelte";
   import { paneSteps } from "../lib/pane-nav";

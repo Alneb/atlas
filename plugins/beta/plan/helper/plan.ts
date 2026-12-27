@@ -70,15 +70,15 @@ export function settingsOf(raw: Record<string, unknown> = {}): Settings {
     quietTo: to ?? 8 * 60,
     quietMeasured: raw.quiet_measured === true,
     horizon: num("horizon", 7),
-    stale: num("stale", 2),
+    stale: num("stale", 0),
     staleMax: num("stale_max", 30),
     threshold: num("threshold", 1),
-    maxPerDay: num("max_per_day", 0),
+    maxPerDay: num("max_per_day", 1),
     minGap: num("min_gap", 0),
     minutes: num("minutes", 30),
     durations,
     exclude: String(raw.exclude ?? "").split(",").map((s) => s.trim().replace(/^\/+|\/+$/g, "")).filter(Boolean),
-    digest: raw.digest !== false,
+    digest: raw.digest === true,
     digestAt: minuteOf(String(raw.digest_at ?? "08:00")) ?? 8 * 60,
     snoozeMinutes: num("snooze_minutes", 60),
   };
@@ -357,7 +357,7 @@ export function judge(t: Task, s: Settings, today: string): Judged {
     task: t,
     key: keyOf(name),
     titleKey: titleKey(name),
-    eligible: !t.done && !excluded && started && !!t.title.trim() && (within || high || stale),
+    eligible: !t.done && !excluded && started && !!t.title.trim() && (within || (high && !!date) || stale),
     important: high || (!!t.due && t.due <= today),
     urgency: (WEIGHT[t.priority] ?? 1) * p,
     minutes: minutesOf(t, s),
@@ -611,9 +611,11 @@ export function plan(input: Input): Output {
       if (score < s.threshold) { held ||= `score ${round1(score)} below ${s.threshold}${presence(t) < 1 ? awayNote : ""}`; continue; }
       const win = windowOf(t, c);
       if (nudged.some((e) => (e.key === j.key || e.titleKey === j.titleKey) && windowOf(e.at, c) === win)) { held = "nudged in this window"; continue; }
+      const day = wall(t, c).day, thatDay = taken.filter((x) => wall(x.at, c).day === day);
+      // a number in Settings is the most a day may ring, whatever the task; the measured budget spares important ones
+      if (s.maxPerDay && thatDay.length >= s.maxPerDay) { held = `${s.maxPerDay} a day already`; continue; }
       if (!j.important) {
-        const day = wall(t, c).day;
-        if (taken.filter((x) => !x.important && wall(x.at, c).day === day).length >= budget.perDay) { held = `${budget.perDay} a day already`; continue; }
+        if (thatDay.filter((x) => !x.important).length >= budget.perDay) { held = `${budget.perDay} a day already`; continue; }
         if (taken.some((x) => Math.abs(x.at - t) < budget.gap * MIN)) { held = `within ${budget.gap} min of another`; continue; }
       }
       const ranked = score * habitFactor(habit, t, c);

@@ -8,8 +8,8 @@
   // saves now. No image beside it: a note embeds the
   // drawing itself; "Drawing: export as SVG" writes `<file>.svg` on demand.
   import { onMount } from "svelte";
-  import type { PaneProps } from "../lib/dock";
-  import { setDirty } from "../lib/dock";
+  import type { PaneProps } from "../lib/pane-host";
+  import { setDirty } from "../lib/nav";
   import { api, ApiError } from "../lib/api";
   import { keepRecovery, recoveryPath } from "../lib/recovery";
   import { settings } from "../lib/settings.svelte";
@@ -18,7 +18,7 @@
   import { mountDrawing, isPluginDrawing, sceneJson, writeSceneInto, type Drawing, type Notepad } from "../lib/draw-excalidraw";
   import NotepadBar from "../components/NotepadBar.svelte";
   import Icon from "../components/Icon.svelte";
-  import { nativeShell } from "../lib/native-shell.svelte";
+  import { nativeShell } from "../lib/native-bridge";
   import { hostOf, mirrorState, type MirrorState } from "../lib/mirror";
   import { drawingExports, drawingPages } from "../lib/registry";
 

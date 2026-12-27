@@ -3,7 +3,7 @@
 // how it went in the tab's status line; panes/Explorer.svelte only wires them to buttons, keys, menus and drops.
 import { basename, shownName, shownPath } from "../paths";
 import { listVault } from "../vault";
-import { openPath } from "../dock";
+import { openPath } from "../nav";
 import { ApiError } from "../api";
 import { pick } from "../palette.svelte";
 import { toast } from "../state.svelte";

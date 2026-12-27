@@ -5,11 +5,11 @@
   import { settings, loadSuggestions } from "../../lib/settings.svelte";
   import { leaves, sectionTitle, fieldHere } from "../../lib/settings-schema";
   import { placeFields, hostOf } from "../../lib/settings-pages";
-  import { nativeShell } from "../../lib/native-shell.svelte";
+  import { nativeShell } from "../../lib/native-bridge";
   import { apiBase } from "../../lib/api";
   import { me, loadMe } from "../../lib/me.svelte";
   import SettingsPage from "./SettingsPage.svelte";
-  import { open } from "../../lib/dock";
+  import { open } from "../../lib/nav";
 
   let { src }: { src: string } = $props();
   const want = $derived(/^\s*page:\s*["']?([\w-]+)/m.exec(src)?.[1] ?? "appearance");

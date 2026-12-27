@@ -29,7 +29,7 @@ import { registerLibrary as addLibrary, openLibraries, shownLibraries, watchLibr
 import { registerEmbed } from "./embed-registry";
 import { pick } from "./palette.svelte";
 import { pickNote } from "./pick-note";
-import { nativePrint, nativePrints } from "./native-shell.svelte";
+import { nativePrint, nativePrints } from "./native-bridge";
 import { registerSuggestion } from "./suggestions";
 import { isIconName } from "./icons";
 import Plot from "../components/Plot.svelte";
@@ -56,7 +56,7 @@ import { addSettingsSection } from "./settings-sections.svelte";
 import { api, apiBase } from "./api";
 import { pageSvg } from "./pdf-marks";
 import { encodeSamples, decodeSamples } from "./pdf-samples";
-import { open, openNative, openPath, openSide } from "./dock";
+import { open, openNative, openPath, openSide } from "./nav";
 import { guard, logPlugin } from "./plugin-log.svelte";
 import { pluginAssetUrl } from "./plugin-files";
 import { createProseEditor } from "./editor/prose-editor";
@@ -250,8 +250,8 @@ export function pluginApi(p: Plugin, at: PaneAt = {}): PluginApi {
       thumb: async (source, place, path) => { const s = sourceNamed(source); return s.thumb ? sourcePicture(s, place, path) : null; },
     },
     terminal: {
-      run: (command) => import("./actions").then((m) => m.runInTerminal(String(command))),
-      open: (command, title) => import("./actions").then((m) => m.runInNewTerminal(String(command), title === undefined ? undefined : String(title))),
+      run: (command) => import("./run-terminal").then((m) => m.runInTerminal(String(command))),
+      open: (command, title) => import("./run-terminal").then((m) => m.runInNewTerminal(String(command), title === undefined ? undefined : String(title))),
       shell: () => terminalShell(),
       quote: (arg, shell) => quoteWord(String(arg), shell),
       line: (shell, program, ...args) => commandLine(shell, String(program), ...args),

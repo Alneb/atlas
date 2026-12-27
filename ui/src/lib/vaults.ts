@@ -2,7 +2,7 @@
 // its own with its own `.atlas/` (settings, plugins, pages, workspaces), so vaults share nothing
 // but the app. The list lives in ~/.config/atlas/vaults.toml (core vaults.rs).
 import { errText } from "./text";
-import type { Action } from "./actions";
+import type { Action } from "./command-list";
 import { api, apiBase, ApiError, ownCore } from "./api";
 import { pick } from "./palette.svelte";
 import { toast } from "./state.svelte";

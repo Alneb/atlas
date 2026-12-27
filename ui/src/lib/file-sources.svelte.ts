@@ -8,7 +8,7 @@ import { api, ApiError } from "./api";
 // "already there" is the 409 status, never a 409 somewhere in a message (a file named report-409.pdf)
 const isConflict = (e: unknown) => e instanceof ApiError && e.status === 409;
 import { app, toast } from "./state.svelte";
-import { open, openPath } from "./dock";
+import { open, openPath } from "./nav";
 import { claimLinks, openPage } from "./web-links";
 import { movedTabs } from "./gone-files";
 import { onPluginEvent } from "./plugin-events";

@@ -7,7 +7,7 @@
 // (`openWorkspacesMenu`) lists them with the one this window last opened or saved marked, and updates, renames and
 // deletes them (a deleted one goes to `.atlas/trash/`).
 import { errText } from "./text";
-import type { Action } from "./actions";
+import type { Action } from "./command-list";
 import { api, apiBase, vaultScoped } from "./api";
 import { reloadOnChange } from "./reload-on-change";
 import { applyLayout, currentLayout, onLayoutChange } from "./dock";

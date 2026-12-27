@@ -60,3 +60,22 @@ test("switching one tab on leaves each pane with the tab it shows", async ({ pag
   await expect(tab("one-a"), "closed as soon as the setting is on").toHaveCount(0);
   await expect(tab("one-b")).toHaveCount(1);
 });
+
+test("looking reuses one tab: a file left untouched gives its place, one that was changed or double-clicked stays", async ({ page, request }) => {
+  const reuse = async (on: boolean) => { const c = await cfg(request); c.ui.one_tab = false; c.ui.reuse_tab = on; await request.put("/api/config", { headers: H, data: c }); };
+  await reuse(true);
+  try {
+    await page.goto("/");
+    await page.getByText("Finish the GW notes.").waitFor();
+    const tab = (n: string) => page.getByTestId("sidebar").locator(".tab", { hasText: n });
+    await openNote(page, "one-a");
+    await expect(tab("one-a")).toHaveClass(/looking/);
+    await openNote(page, "one-b");
+    await expect(tab("one-a"), "only looked at").toHaveCount(0);
+    await tab("one-b").dblclick();
+    await expect(tab("one-b")).not.toHaveClass(/looking/);
+    await openNote(page, "one-c");
+    await expect(tab("one-b"), "kept by the double-click").toHaveCount(1);
+    await expect(tab("one-c")).toHaveClass(/looking/);
+  } finally { await reuse(false); }
+});

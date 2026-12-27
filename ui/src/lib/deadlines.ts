@@ -4,8 +4,8 @@
 // This module holds the two actions: open the page, and add the box to an existing home document.
 import { errText } from "./text";
 import { api } from "./api";
-import { open, openPath } from "./dock";
-import { homeDoc } from "./actions";
+import { open, openPath } from "./nav";
+import { homeDoc } from "./home-doc";
 import { toast } from "./state.svelte";
 import { parsePage, writePage, newBlock, insertBlock, insertRow, type PageModel } from "./page-doc";
 

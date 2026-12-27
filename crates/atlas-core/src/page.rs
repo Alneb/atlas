@@ -85,7 +85,6 @@ title: Today
 rows:
   - [welcome]
   - [greeting]
-  - [capture]
   - columns:
       - [focus, log]
       - [deadlines, tasks, activity, { view: suggestions, title: Drafted for you }]

@@ -4,9 +4,9 @@
 // a link chip ("pdf's, some blocks … dont render correctly"). Any other file: sound and video play here, a file with a view (a table, a page,
 // code, a book in its plugin's reader — the "Open with" default) is that view, the rest a card that opens it. Editor
 // widgets and reading views alike, as bases.ts does for `.base`.
-import { embedOptions, fileIcon } from "./panes";
+import { embedOptions, fileIcon, paneBlockType } from "./panes";
 import { basename } from "./paths";
-import { mountBlock, paneBlockType } from "./blocks";
+import { mountBlock } from "./block-mount";
 import { openWikilink, resolveWikilink } from "./links";
 import { openersFor, resolveSpec } from "./openers";
 import { blobUrl } from "./raw";

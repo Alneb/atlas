@@ -610,11 +610,11 @@ mod tests {
             std::fs::write(d.path().join(".atlas/cache/server.json"), f.to_string()).unwrap();
         };
         file(fake.port, "n1");
-        assert_eq!(running_server(d.path()).as_deref(), Some(format!("http://127.0.0.1:{}", fake.port)), "the pid is absent, the identity matches");
+        assert_eq!(running_server(d.path()).as_deref(), Some(format!("http://127.0.0.1:{}", fake.port).as_str()), "the pid is absent, the identity matches");
         file(fake.port, "n2");
         assert_eq!(running_server(d.path()), None, "the nonce does not match: a stale file or another server");
         file(fake.port, "n1");
-        assert_eq!(served_elsewhere(d.path()).as_deref(), Some(format!("http://127.0.0.1:{}", fake.port)), "another run of this vault");
+        assert_eq!(served_elsewhere(d.path()).as_deref(), Some(format!("http://127.0.0.1:{}", fake.port).as_str()), "another run of this vault");
         file(fake.port, "n2");
         assert_eq!(served_elsewhere(d.path()), None, "it does not prove it is this vault's run");
     }

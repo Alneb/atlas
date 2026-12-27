@@ -70,7 +70,7 @@ test("a folder shown as a library: its kind guessed, its things and Continue fro
   expect(view.items[1]).toMatchObject({ sub: "Frank Herbert", progress: 0.42, note: "Bookshelf/Dune.md" });
 });
 
-test("before and after: a server's books in its own tab behind its button, a server's own library after the vault's", async ({ page, request }) => {
+test("before and after: a server's books after the vault's under its name, a server's own library after the vault's", async ({ page, request }) => {
   await request.post("/api/libraries/add", { headers: H, data: { folder: "Bookshelf" } });
   await page.setViewportSize({ width: 1280, height: 820 });
 
@@ -89,11 +89,11 @@ test("before and after: a server's books in its own tab behind its button, a ser
   await expect.poll(async () => JSON.stringify(await (await request.get("/api/plugins", { headers: H })).json())).toContain("lib-films");
   libs = await openLibraries(page);
   await libs.getByRole("tab", { name: "Bookshelf" }).click();
-  // only what is yours is listed: the server's books are in its own tab, its button in the header
+  // the vault's own first, then the server's under its name; its app is a button in the header
   await expect(libs.getByRole("button", { name: /Open Example server/ })).toBeVisible({ timeout: 20_000 });
-  await expect(libs.locator(".from-head")).toHaveCount(0);
+  await expect(libs.locator(".from-head")).toHaveText(/From Example server/);
   await expect(libs.locator("section.continue .go .t")).toHaveText(["Dune"]);
-  await expect(libs.locator(".list > .card .t")).toHaveText(["Solaris", "Dune", "Hyperion"]);
+  await expect(libs.locator(".list > .card .t")).toHaveText(["Solaris", "Dune", "Hyperion", "Foundation", "Ubik"]);
   // a server's own library is a tab after the vault's
   const tabs = libs.getByRole("tablist", { name: "Libraries" });
   await expect(tabs.locator(".label")).toHaveText("On your servers");

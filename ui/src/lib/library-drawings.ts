@@ -3,7 +3,7 @@
 // (tags, project, topics) to filter by. Its cover is its first page, drawn only when it comes near the view.
 import { api } from "./api";
 import { on, touches } from "./bus";
-import { openPath } from "./dock";
+import { openPath } from "./nav";
 import { movedTabs } from "./gone-files";
 import { toast } from "./state.svelte";
 import { queryRows, type Row } from "./base-rows";

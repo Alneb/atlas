@@ -3,7 +3,7 @@
 // of the vault, `.atlas/note-triage.base`, written once from the vault's folders the first time the command runs and
 // never again: from then on it is the owner's, its views edited like any Base's.
 import { api } from "./api";
-import { open } from "./dock";
+import { open } from "./nav";
 import { settings } from "./settings.svelte";
 import { toast } from "./state.svelte";
 import { errText } from "./text";

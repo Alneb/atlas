@@ -576,15 +576,15 @@
 			quietTo: to ?? 480,
 			quietMeasured: raw.quiet_measured === true,
 			horizon: num("horizon", 7),
-			stale: num("stale", 2),
+			stale: num("stale", 0),
 			staleMax: num("stale_max", 30),
 			threshold: num("threshold", 1),
-			maxPerDay: num("max_per_day", 0),
+			maxPerDay: num("max_per_day", 1),
 			minGap: num("min_gap", 0),
 			minutes: num("minutes", 30),
 			durations,
 			exclude: String(raw.exclude ?? "").split(",").map((s) => s.trim().replace(/^\/+|\/+$/g, "")).filter(Boolean),
-			digest: raw.digest !== false,
+			digest: raw.digest === true,
 			digestAt: minuteOf(String(raw.digest_at ?? "08:00")) ?? 480,
 			snoozeMinutes: num("snooze_minutes", 60)
 		};
@@ -798,7 +798,7 @@
 			task: t,
 			key: keyOf(name),
 			titleKey: titleKey(name),
-			eligible: !t.done && !excluded && started && !!t.title.trim() && (within || high || stale),
+			eligible: !t.done && !excluded && started && !!t.title.trim() && (within || high && !!date || stale),
 			important: high || !!t.due && t.due <= today,
 			urgency: (WEIGHT[t.priority] ?? 1) * p,
 			minutes: minutesOf(t, s),
@@ -1133,9 +1133,13 @@
 					held = "nudged in this window";
 					continue;
 				}
+				const day = wall(t, c).day, thatDay = taken.filter((x) => wall(x.at, c).day === day);
+				if (s.maxPerDay && thatDay.length >= s.maxPerDay) {
+					held = `${s.maxPerDay} a day already`;
+					continue;
+				}
 				if (!j.important) {
-					const day = wall(t, c).day;
-					if (taken.filter((x) => !x.important && wall(x.at, c).day === day).length >= budget.perDay) {
+					if (thatDay.filter((x) => !x.important).length >= budget.perDay) {
 						held = `${budget.perDay} a day already`;
 						continue;
 					}

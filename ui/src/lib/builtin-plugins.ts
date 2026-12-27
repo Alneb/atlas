@@ -7,7 +7,7 @@
 import type { IconName, PaneSpec } from "./panes";
 import type { PageId } from "./settings-pages";
 import { settings } from "./settings.svelte";
-import { librariesPage, librariesSpec } from "./libraries.svelte";
+import { librariesPage, librariesSpec } from "./libraries-page";
 
 /** The built-in plugins' ids — the core's `BuiltinPlugin` (config.rs) has the same; a typo is a type error. */
 export type BuiltinId = "library" | "latex";

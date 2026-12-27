@@ -6,10 +6,11 @@
 // the WebView's (spelling suggestions, Inspect); a long press by a finger or a pen stays the phone's own.
 import type { MenuItem } from "./menu";
 import { atPointer, popMenu, pressedByHand } from "./menu";
-import { open, openPath } from "./dock";
+import { open, openPath } from "./nav";
 import { revealItems } from "./reveal-items";
 import { pluginMenu } from "./plugin-menus";
-import { actions, openWith } from "./actions";
+import { actions } from "./command-list";
+import { openWith } from "./open-with";
 import { keysOf } from "./keymap.svelte";
 import { toast } from "./state.svelte";
 import { resolveLink } from "./vault";

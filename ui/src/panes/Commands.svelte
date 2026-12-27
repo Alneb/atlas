@@ -1,19 +1,18 @@
 <script lang="ts">
   import { errText } from "../lib/text";
   import { keyText } from "../lib/keys";
-  import { keysOf } from "../lib/keymap.svelte";
+  import { keysOf, allCommands, keymap, loadKeymap, type Cmd } from "../lib/keymap.svelte";
   // Commands & shortcuts: every command (Atlas's own and the workspace's scripts), where each script
   // came from (you or Claude, from git), its shortcut (click → press keys → saved to .atlas/keys.toml),
   // run it and see its output, and create a new one — recurring work becomes a button, no Claude needed.
   import { onMount, tick } from "svelte";
   import { api } from "../lib/api";
-  import { openPath } from "../lib/dock";
-  import { allCommands, keymap, loadKeymap, type Cmd } from "../lib/keymap.svelte";
+  import { openPath } from "../lib/nav";
   import ShortcutButton from "../components/ShortcutButton.svelte";
   import { toast } from "../lib/state.svelte";
   import { rel } from "../lib/time";
   import { gitTree, knowRepo } from "../lib/gitstatus.svelte";
-  import type { PaneProps } from "../lib/dock";
+  import type { PaneProps } from "../lib/pane-host";
 
   let { panel: _panel }: PaneProps<"commands"> = $props();
   import Icon from "../components/Icon.svelte";

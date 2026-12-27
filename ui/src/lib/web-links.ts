@@ -4,7 +4,7 @@
 // is kept per site for the session. In the desktop app every site is a tab: an iframe whose forbidding headers
 // are lifted for Atlas's own page (Linux: the libsoup hook, Windows: the WebView2 extension; atlas-app main.rs). "window" and "browser" go straight to window.open, which the app routes.
 import { api, ownCore } from "./api";
-import { open } from "./dock";
+import { open } from "./nav";
 import { settings } from "./settings.svelte";
 import { confirmDialog } from "./confirm";
 import { toast } from "./state.svelte";

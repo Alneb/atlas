@@ -53,7 +53,7 @@ export function paneMenuItems(el: Element): MenuItem[] {
     const path = spec.path;
     const link = wikilinkFor(path);
     rows.push("sep",
-      { label: "Open with…", icon: "plugin", run: () => void import("./actions").then((m) => m.openWith(path)) },
+      { label: "Open with…", icon: "plugin", run: () => void import("./open-with").then((m) => m.openWith(path)) },
       { label: "Copy link", icon: "link", detail: link, run: () => void navigator.clipboard.writeText(link).catch(() => {}) });
   }
   rows.push("sep",

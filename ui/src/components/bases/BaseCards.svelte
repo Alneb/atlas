@@ -3,7 +3,7 @@
   // labelled values (lists as chips), its picture on top when the view names an `image` property; in groups when the
   // view has a `groupBy`. Click a card to open its note.
   import CellValue from "./CellValue.svelte";
-  import { openPath } from "../../lib/dock";
+  import { openPath } from "../../lib/nav";
   import { shownName } from "../../lib/paths";
   import { context, setHover } from "../../lib/context.svelte";
   import { groupRows } from "../../lib/base-groups";

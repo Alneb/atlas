@@ -7,8 +7,8 @@
   import { onMount } from "svelte";
   import { api } from "../lib/api";
   import type { Patch } from "../lib/types";
-  import type { PaneProps } from "../lib/dock";
-  import { openPath } from "../lib/dock";
+  import type { PaneProps } from "../lib/pane-host";
+  import { openPath } from "../lib/nav";
   import DiffView, { type HunkAction } from "../components/DiffView.svelte";
   import InputDialog from "../components/InputDialog.svelte";
   import { toast } from "../lib/state.svelte";

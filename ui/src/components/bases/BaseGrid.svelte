@@ -12,7 +12,7 @@
   import CellValue from "./CellValue.svelte";
   import CellEditor from "./CellEditor.svelte";
   import { below, type MenuAt } from "../../lib/menu";
-  import { openPath } from "../../lib/dock";
+  import { openPath } from "../../lib/nav";
   import { reorder } from "../../lib/base-drag";
   import { context, setHover } from "../../lib/context.svelte";
   import { groupRows } from "../../lib/base-groups";

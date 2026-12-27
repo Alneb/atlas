@@ -68,7 +68,8 @@ hours. Limits:
   days: N is the largest rank of the day (1st, 2nd… nudge) you still acted on — done or snoozed within two hours — at
   least a quarter of the time and at half the rate of the first, one more when even the last one was; G is the
   shortest gap (15, 30, 45, 60, 90, 120 minutes) whose acted-on rate is within 80 % of the best. Until then 6 and 45.
-  A number in Settings pins either;
+  **Settings starts at one a day**, and a number there is the most a day may ring, important tasks included; 0 is the
+  measured budget above;
 - **important tasks are not held back by N or G**: ⏫ / 🔺, overdue, or due today (quiet hours and the window rule
   still hold);
 - **a snooze is a promise**: the task rings at the time chosen, whatever its score.

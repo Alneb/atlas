@@ -1,6 +1,6 @@
 // "New drawing": tiny on purpose, so the startup bundle never loads Excalidraw. It asks the page format first; pages added later take the last page's size.
 import { api } from "./api";
-import { openPath } from "./dock";
+import { openPath } from "./nav";
 import { pick } from "./palette.svelte";
 import { settings } from "./settings.svelte";
 import type { Paper } from "./draw-notepad";

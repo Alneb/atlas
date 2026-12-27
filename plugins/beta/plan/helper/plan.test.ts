@@ -8,6 +8,9 @@ import { add, hoursOf, hoursText, keyOf, lineMark, markOf, parse, renderLine, ty
 import { blockOf, DISMISS_PAUSE, groupOf, judge, measure, minutesOf, plan, quietOf, settingsOf, shown, type Busy, type Input, type Task } from "./plan";
 import { addDays, fixedClock, instant, MIN, type Clock } from "./time";
 
+/** The settings with the measured budget, undated tasks and the digest on: what most of these tests are about. */
+const measured = (raw: Record<string, unknown> = {}) => settingsOf({ max_per_day: 0, stale: 2, digest: true, ...raw });
+
 const OFFSET = 60;
 /** 2026-11-16 at a local time. */
 const at = (hhmm: string, day = "2026-11-16") => instant(day, Number(hhmm.slice(0, 2)) * 60 + Number(hhmm.slice(3)), fixedClock(0, OFFSET));
@@ -23,7 +26,7 @@ function task(text: string, over: Partial<Task> = {}): Task {
 }
 
 function input(c: Clock, tasks: Task[], over: Partial<Input> = {}): Input {
-  return { tasks, busy: [], calendarRead: true, entries: [], settings: settingsOf({ digest: false }), clock: c, ...over };
+  return { tasks, busy: [], calendarRead: true, entries: [], settings: measured({ digest: false }), clock: c, ...over };
 }
 
 const intro = task("Write the introduction ⏫ 📅 2026-11-17 ^t3f9a");
@@ -121,8 +124,8 @@ test("a snooze is honoured at its moment, whatever the score, and then rings", (
   assert.deepEqual(due.writes.map((w) => [w.entry.kind, w.entry.important]), [["nudged", true]]);
 });
 
-test("the budget: N a day and G minutes apart for ordinary tasks; important ones are not held back", () => {
-  const s = settingsOf({ digest: false, max_per_day: 2, min_gap: 60 });
+test("the budget: N a day, whatever the task, and G minutes apart for ordinary ones", () => {
+  const s = measured({ digest: false, min_gap: 60, max_per_day: 3 });
   const plain = ["Draft A", "Draft B", "Draft C"].map((t, i) => task(`${t} 📅 2026-11-18`, { line: i + 1 }));
   const out = plan(input(clock("10:00"), [...plain, intro], { settings: s }));
   const today = out.planned.filter((p) => p.at.startsWith("2026-11-16") && p.id !== `plan:${keyOf(intro)}`).map((p) => p.at).sort();
@@ -134,7 +137,7 @@ test("the budget: N a day and G minutes apart for ordinary tasks; important ones
 
 test("the budget is measured from the ledger once there are 14 days of it", () => {
   const c = clock("10:00");
-  assert.deepEqual(measure([], settingsOf({}), c), { perDay: 6, gap: 45, measured: false, days: 0, nudges: 0, acted: 0 });
+  assert.deepEqual(measure([], measured({}), c), { perDay: 6, gap: 45, measured: false, days: 0, nudges: 0, acted: 0 });
   // 20 days: three nudges a day 30 minutes apart; the first two acted on (done within 2 h), the third never
   const entries: Entry[] = [];
   for (let d = 1; d <= 20; d++) {
@@ -146,15 +149,15 @@ test("the budget is measured from the ledger once there are 14 days of it", () =
       if (k < 2) entries.push({ at: t + 20 * MIN, kind: "done", key, titleKey: key, detail: "" });
     });
   }
-  const b = measure(entries, settingsOf({}), c);
+  const b = measure(entries, measured({}), c);
   assert.equal(b.measured, true);
   assert.equal(b.perDay, 2, "the third of the day is never acted on");
   assert.equal(b.gap, 30);
-  assert.equal(measure(entries, settingsOf({ max_per_day: 9 }), c).perDay, 9, "a number in Settings wins");
+  assert.equal(measure(entries, measured({ max_per_day: 9 }), c).perDay, 9, "a number in Settings wins");
 });
 
 test("which tasks may nudge: dated within the week or overdue, or ⏫; not before 🛫; not in a folder left out", () => {
-  const s = settingsOf({ exclude: "archive" }), today = "2026-11-16";
+  const s = measured({ exclude: "archive" }), today = "2026-11-16";
   assert.equal(judge(task("someday"), s, today).eligible, false);
   assert.equal(judge(task("far 📅 2026-12-20"), s, today).eligible, false, "in the digest only");
   assert.equal(judge(task("far but ⏫ 📅 2026-12-20"), s, today).eligible, true);
@@ -162,11 +165,11 @@ test("which tasks may nudge: dated within the week or overdue, or ⏫; not befor
   assert.equal(judge(task("week 📅 2026-11-20", { start: "2026-11-18" }), s, today).eligible, false, "not started");
   assert.equal(judge(task("old 📅 2026-11-17", { path: "archive/x.md" }), s, today).eligible, false);
   assert.equal(minutesOf(task("long ⏱ 1h30m 📅 2026-11-17"), s), 90);
-  assert.equal(minutesOf(task("tagged", { tags: ["writing"] }), settingsOf({ durations: "writing=60, admin=15" })), 60);
+  assert.equal(minutesOf(task("tagged", { tags: ["writing"] }), measured({ durations: "writing=60, admin=15" })), 60);
 });
 
 test("an undated task left open for days may nudge (a daily log's - [ ] line), budgeted, never important", () => {
-  const s = settingsOf({}), today = "2026-11-16";
+  const s = measured({}), today = "2026-11-16";
   const log = (day: string, title: string) => task(title, { path: `notes/log/2026/11-November/${day}.md` });
   const old = judge(log("2026-11-12", "probar las soluciones"), s, today);
   assert.equal(old.eligible, true, "written 4 days ago in the log, still open");
@@ -176,11 +179,11 @@ test("an undated task left open for days may nudge (a daily log's - [ ] line), b
   assert.equal(judge(task("created ➕ 2026-11-10"), s, today).eligible, true, "its ➕ date when it has one");
   assert.equal(judge(task("someday"), s, today).eligible, false, "no date anywhere: never");
   assert.equal(judge(log("2026-11-01", "  "), s, today).eligible, false, "an empty template line is no task");
-  assert.equal(judge(log("2026-11-01", "old"), settingsOf({ stale: 0 }), today).eligible, false, "0: off");
+  assert.equal(judge(log("2026-11-01", "old"), measured({ stale: 0 }), today).eligible, false, "0: off");
   // open for months: a someday, not a to-do (164 to 418 days old ones rang)
   const months = task("Ver [[Chungking Express]]", { path: "notes/periodic/2025/09-septiembre/2025-09-28 dom..md" });
   assert.equal(judge(months, s, today).eligible, false, "past stale_max (30)");
-  assert.equal(judge(months, settingsOf({ stale_max: 500 }), today).eligible, true, "its own limit");
+  assert.equal(judge(months, measured({ stale_max: 500 }), today).eligible, true, "its own limit");
   // the planner nudges it in a free gap
   const n = plan(input(clock("10:00"), [log("2026-11-10", "check host bath hyb")])).planned;
   assert.equal(n.length, 1);
@@ -195,7 +198,7 @@ test("a nudge says a task's words: no pasted picture, links as their text", () =
 });
 
 test("the morning digest: once, at the first moment after quiet hours", () => {
-  const s = settingsOf({});
+  const s = measured({});
   const late = task("Pay the rent 📅 2026-11-14"), today = task("Send the form 📅 2026-11-16", { line: 4 });
   const early = plan(input(clock("07:00"), [late, today], { settings: s, digestOpens: "Deadlines.page" }));
   const d = early.planned.find((p) => p.id === "plan:digest:2026-11-16");
@@ -211,7 +214,7 @@ test("the morning digest: once, at the first moment after quiet hours", () => {
 });
 
 test("the morning digest stays silent when nothing is due, but the ledger records the day", () => {
-  const r = plan(input(clock("09:12"), [], { settings: settingsOf({}) }));
+  const r = plan(input(clock("09:12"), [], { settings: measured({}) }));
   assert.ok(!r.planned.some((p) => p.id.startsWith("plan:digest")), "no notice saying there is nothing");
   assert.equal(r.writes.find((w) => w.entry.kind === "digest")?.entry.detail, "nothing due");
 });
@@ -307,7 +310,7 @@ test("a habit never moves a nudge to another day, nor into busy time", () => {
 });
 
 test("fatigue: a nudge in the hour before lowers the score of the next one", () => {
-  const s = settingsOf({ digest: false, threshold: 1.8 });
+  const s = measured({ digest: false, threshold: 1.8 });
   const big = task("Finish the referee report ⏫ 📅 2026-11-23 ^b1"); // ⏫ × due in 7 days: 2
   const other = { path: "notes/Other.md", title: "Other", block: "o1" };
   const before: Entry = { at: at("08:50"), kind: "nudged", key: keyOf(other), important: true, detail: "" };
@@ -362,7 +365,7 @@ test("presence: no one at this device for 30 min weighs a nudge now by 0.6, not 
   const away = decided(at("09:10"));
   assert.equal(away.at, at1015, "away 50 min: 0.8 is under the threshold now; the next moment is not weighed");
   assert.equal(away.score, 1.3);
-  const held = plan(input(clock("10:00"), [essay], { activeAt: at("09:10"), settings: settingsOf({ digest: false, threshold: 1.2 }) }));
+  const held = plan(input(clock("10:00"), [essay], { activeAt: at("09:10"), settings: measured({ digest: false, threshold: 1.2 }) }));
   assert.equal(held.decisions[0].at, at1015);
   const urgent = plan(input(clock("10:00"), [intro], { activeAt: at("08:00") })).decisions[0];
   assert.equal(urgent.at, at10, "3.2 × 0.6 still passes: an urgent task rings whoever is there");
@@ -388,7 +391,7 @@ test("a day's use is one ledger line of hour ranges, read back as its hours", ()
   assert.equal(e.kind, "used", "a line about no task, as the digest");
   assert.equal(e.key, undefined);
   assert.deepEqual(hoursOf(e.detail), [8, 9]);
-  assert.equal(measure(usedDays(20, 8, 23), settingsOf({}), c).measured, false, "days of use are not days of nudging: the budget is not measured from them");
+  assert.equal(measure(usedDays(20, 8, 23), measured({}), c).measured, false, "days of use are not days of nudging: the budget is not measured from them");
 });
 
 test("quiet hours measured: the longest run of hours unused on 80 % of 14 days or more, ticks counting as use", () => {
@@ -416,10 +419,10 @@ test("the measured quiet hours replace Settings' range only with `quiet_measured
   const off = plan(input(clock("22:00"), [long], { entries }));
   assert.equal(off.planned[0].at, "2026-11-17T08:00:00+01:00", "22:30 is quiet: 30 min do not hold 45");
   assert.deepEqual([off.quiet.from, off.quiet.used], [23 * 60, false], "proposed, not used");
-  const on = plan(input(clock("22:00"), [long], { entries, settings: settingsOf({ digest: false, quiet_measured: true }) }));
+  const on = plan(input(clock("22:00"), [long], { entries, settings: measured({ digest: false, quiet_measured: true }) }));
   assert.equal(on.planned[0].at, "2026-11-16T22:00:00+01:00", "quiet from 23:00: an hour free now");
   assert.equal(on.quiet.used, true);
-  const early = plan(input(clock("22:00"), [long], { entries: usedDays(5, 8, 23), settings: settingsOf({ digest: false, quiet_measured: true }) }));
+  const early = plan(input(clock("22:00"), [long], { entries: usedDays(5, 8, 23), settings: measured({ digest: false, quiet_measured: true }) }));
   assert.equal(early.planned[0].at, "2026-11-17T08:00:00+01:00", "too few days: Settings' range holds");
 });
 
@@ -433,4 +436,15 @@ test("a nudge whose title holds brackets is read back from the ledger (it rang e
   const line = renderLine({ at: at("09:33", "2026-11-16"), kind: "nudged", key: keyOf(t), detail: "score 1.5" }, c, t);
   const [e] = parse(line, c);
   assert.equal(e?.key, keyOf(t), line);
+});
+
+test("as installed: one nudge a day, the most pressing, and only for a task with a date", () => {
+  const s = settingsOf({}), c = clock("10:00");
+  const undated = task("Ideas ⏫", { priority: "high", line: 7 });
+  assert.equal(judge(undated, s, "2026-11-16").eligible, false, "no date: never, however important");
+  assert.equal(judge(task("old", { path: "notes/log/2026-11-01.md" }), s, "2026-11-16").eligible, false);
+  const due = ["2026-11-18", "2026-11-16", "2026-11-14"].map((d, i) => task(`Task ${i} 📅 ${d}`, { due: d, line: i + 1 }));
+  const r = plan(input(c, [...due, undated], { settings: s }));
+  const today = r.planned.filter((p) => p.at.startsWith("2026-11-16"));
+  assert.deepEqual(today.map((p) => p.id), [`plan:${keyOf(due[2])}`], "the overdue one, alone; no digest");
 });

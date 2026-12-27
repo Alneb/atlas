@@ -8,24 +8,23 @@
   import { load, save } from "../lib/prefs";
   import { leaves, sectionDescription, isModified, fieldTitle, sectionTitle, fieldHere } from "../lib/settings-schema";
   import { placeFields, GROUPS, hostOf, pageDef } from "../lib/settings-pages";
-  import { nativeShell } from "../lib/native-shell.svelte";
+  import { nativeShell } from "../lib/native-bridge";
   import { apiBase } from "../lib/api";
   import { me, loadMe } from "../lib/me.svelte";
   import { phone } from "../lib/phone.svelte";
-  import { actions } from "../lib/actions";
+  import { actions } from "../lib/command-list";
   import Icon from "../components/Icon.svelte";
   import SettingsPage from "../components/settings/SettingsPage.svelte";
   import PluginPage from "../components/settings/PluginPage.svelte";
   import AccountsPage from "../components/settings/AccountsPage.svelte";
   import { accountLists, refreshStatus, statuses } from "../lib/accounts.svelte";
   import { isIconName } from "../lib/icons";
-  import { pluginBlocked } from "../lib/plugins.svelte";
-  import { plugins, loadPlugins } from "../lib/plugins.svelte";
+  import { pluginBlocked, plugins, loadPlugins } from "../lib/plugins.svelte";
   import { settingsNav, pluginPageId } from "../lib/settings-nav.svelte";
   import { isOff } from "../lib/plugin-manage";
   import SettingField from "../components/settings/SettingField.svelte";
   import { forgetPaths } from "../components/settings/SettingField.svelte";
-  import type { PaneProps } from "../lib/dock";
+  import type { PaneProps } from "../lib/pane-host";
 
   let { panel: _panel }: PaneProps<"settings"> = $props();
 

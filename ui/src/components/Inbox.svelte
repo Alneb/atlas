@@ -2,7 +2,10 @@
   // The notification inbox (lib/inbox.svelte.ts), opened from the footer's bell (`ui.inbox`): the notices of this
   // session newest first, each with its buttons again, and below them what waits elsewhere — sync conflicts left to
   // settle, captures not yet filed — as links to their own views.
+  import { tick } from "svelte";
   import Icon from "./Icon.svelte";
+  import { closable } from "../lib/back";
+  import { holdFocus, trapTab } from "../lib/focus-return";
   import { api } from "../lib/api";
   import { inbox, closeInbox, clearInbox, dropItem } from "../lib/inbox.svelte";
   import { leftCopies, openSyncConflicts } from "../lib/sync-copies";
@@ -18,18 +21,27 @@
     if (!inbox.open) return;
     void leftCopies().then((c) => (conflicts = c.length));
     void api.captures().then((c) => (captures = c.open), () => (captures = 0));
-    queueMicrotask(() => panel?.focus());
   });
+  // as every box over the page: the keys go in and come back out, Escape and a phone's Back close it
+  $effect(() => {
+    if (!inbox.open) return;
+    const back = holdFocus(), off = closable(closeInbox);
+    void tick().then(() => panel?.focus());
+    return () => { off(); back(); };
+  });
+  /** Escape wherever the keys are: a pane that finishes loading under the box may have taken them. */
+  const onkeydown = (e: KeyboardEvent) => { if (inbox.open && e.key === "Escape") { e.preventDefault(); e.stopPropagation(); closeInbox(); } };
 
   const go = (run: () => void) => { closeInbox(); run(); };
   const icon = (kind: string) => (kind === "error" ? "warning" : kind === "success" ? "check" : "bell");
 </script>
 
+<svelte:window onkeydowncapture={onkeydown} />
 {#if inbox.open}
   <!-- svelte-ignore a11y_no_static_element_interactions -->
   <div class="scrim" onpointerdown={closeInbox}></div>
   <div class="inbox" role="dialog" aria-label="Notifications" tabindex="-1" bind:this={panel} data-testid="inbox"
-    onkeydown={(e) => { if (e.key === "Escape") { e.stopPropagation(); closeInbox(); } }}>
+    onkeydown={(e) => trapTab(e, e.currentTarget)}>
     <header>
       <Icon name="bell" size={15} /><span class="title">Notifications</span>
       {#if inbox.items.length}<button class="link" onclick={clearInbox}>Clear</button>{/if}

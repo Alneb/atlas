@@ -8,7 +8,7 @@
   import { shownName, basename } from "../lib/paths";
   import { onMount } from "svelte";
   import { api } from "../lib/api";
-  import { openPath } from "../lib/dock";
+  import { openPath } from "../lib/nav";
   import { toast } from "../lib/state.svelte";
   import type { Backlink } from "../lib/types";
   import type { RelatedNote } from "../lib/gen/RelatedNote";

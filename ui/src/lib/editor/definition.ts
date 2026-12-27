@@ -11,7 +11,7 @@ import { LSPPlugin, jumpToDefinition } from "@codemirror/lsp-client";
 import { api } from "../api";
 import { toast } from "../state.svelte";
 import { errText } from "../text";
-import { lspRoot } from "./lsp";
+import { lspRoot } from "./lsp-roots";
 import { atlasTheme } from "./theme";
 
 type Loc = { uri?: string; targetUri?: string; range?: { start: { line: number } }; targetSelectionRange?: { start: { line: number } } };

@@ -1,9 +1,9 @@
 <script lang="ts">
   // The phone's bottom bar (lib/phone.svelte.ts): home, files, search, the open tabs as a sheet, the commands.
   // Thumb-sized (56 px, the platform's own bottom bars), clear of the system's gesture area.
-  import { openHome } from "../lib/actions";
+  import { openHome } from "../lib/home-doc";
   import { closable } from "../lib/back";
-  import { open } from "../lib/dock";
+  import { open } from "../lib/nav";
   import { openPalette } from "../lib/palette.svelte";
   import { phone } from "../lib/phone.svelte";
   import { activate, closeTab, tabs } from "../lib/tabs.svelte";

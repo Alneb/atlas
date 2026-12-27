@@ -3,7 +3,7 @@
   // the other values faint after it, a date at the end (in the table's words). Click opens the note.
   import Icon from "../Icon.svelte";
   import CellValue from "./CellValue.svelte";
-  import { openPath } from "../../lib/dock";
+  import { openPath } from "../../lib/nav";
   import { shownName } from "../../lib/paths";
   import { context, setHover } from "../../lib/context.svelte";
   import { groupRows } from "../../lib/base-groups";

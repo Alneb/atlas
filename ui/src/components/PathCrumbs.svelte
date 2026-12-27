@@ -6,15 +6,14 @@
   // (the copy rows, then the plugins' rows for a tab: Export…, Print) and ⋯, the tab's own menu (one menu per tab).
   import type { Snippet } from "svelte";
   import Icon from "./Icon.svelte";
-  import { open } from "../lib/dock";
+  import { open } from "../lib/nav";
   import { fileIcon } from "../lib/panes";
-  import { shownName } from "../lib/paths";
+  import { shownName, wikilinkFor } from "../lib/paths";
   import { settings } from "../lib/settings.svelte";
   import { below, popMenu, type MenuItem } from "../lib/menu";
   import { copy } from "../lib/app-menu";
   import { pluginMenu } from "../lib/plugin-menus";
   import { tabMenu } from "../lib/sidebar.svelte";
-  import { wikilinkFor } from "../lib/paths";
   import { addBookmark, bookmarks, removeBookmark } from "../lib/bookmarks.svelte";
 
   let { path, tab, kind, children }: { path: string; tab?: string; kind?: string; children?: Snippet } = $props();
@@ -53,7 +52,7 @@
           <button class="seg" title="Show {upTo(i)} in the explorer"
             onclick={() => open({ kind: "explorer", source: "vault", place: "", path: upTo(i), select: segs[i + 1] })}>{seg}</button>
         {:else}
-          <span class="seg file"><Icon name={fileIcon(path)} size={13} />{shownName(seg)}</span>
+          <span class="seg file"><Icon name={fileIcon(path)} size={13} /><span class="own">{shownName(seg)}</span></span>
         {/if}
       {/each}
     </span>
@@ -71,10 +70,14 @@
 <style>
   .crumbs { flex: none; display: flex; align-items: center; gap: 2px; padding: 4px calc(14px + var(--half-close-room, 0px)) 4px 14px; min-height: 26px; overflow: hidden; white-space: nowrap;
     font-size: calc(12px * var(--ui-scale, 1)); color: var(--text-faint); border-bottom: 1px solid var(--border); }
-  .seg { padding: 1px 4px; border-radius: 4px; color: var(--text-muted); }
+  /* short of room, the folders give way first: the file's own name is what one reads */
+  .seg { flex: 0 20 auto; min-width: 1.6em; overflow: hidden; text-overflow: ellipsis; padding: 1px 4px; border-radius: 4px; color: var(--text-muted); }
   button.seg:hover { background: var(--bg-hover); color: var(--text); }
-  .seg.file { display: inline-flex; gap: 5px; align-items: center; color: var(--text); }
-  .sep { opacity: .6; }
+  .seg.file { flex-shrink: 1; display: inline-flex; gap: 5px; align-items: center; color: var(--text); }
+  .own { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  /* a phone's top bar has the name already: here only where it is */
+  :global(html.phone) :is(.seg.file, .sep:has(+ .seg.file)) { display: none; }
+  .sep { flex: none; opacity: .6; }
   .crumb-act { flex: none; display: grid; place-items: center; width: calc(24px * var(--ui-scale, 1)); height: calc(22px * var(--ui-scale, 1)); padding: 0; border-radius: var(--radius-sm); color: var(--text-faint); }
   .crumb-act:hover { background: var(--bg-hover); color: var(--text); }
   .mark.on { color: var(--accent); }

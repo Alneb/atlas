@@ -22,7 +22,7 @@ pub const FILE: &str = ".atlas/cache/search/notes.idx";
 const MAGIC: &[u8; 4] = b"ATNI";
 /// Raised whenever what a note's parse holds, or how it is read, changes. The core's version is checked as well, so a
 /// release never trusts another release's parses.
-const VERSION: u32 = 1;
+const VERSION: u32 = 2;
 /// A vault's index is saved at most this often (each change is a rebuild; what a save misses, the next start reads).
 const SAVE_GAP: Duration = Duration::from_secs(20);
 

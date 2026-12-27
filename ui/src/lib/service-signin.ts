@@ -9,7 +9,7 @@ import { api, apiBase } from "./api";
 import { signIn } from "./signin";
 import { toast } from "./state.svelte";
 import type { Needed } from "./gen/Needed";
-import { nativeSignInDoor } from "./native-shell.svelte";
+import { nativeSignInDoor } from "./native-bridge";
 
 const offered = new Map<string, number>();
 const QUIET_MS = 60_000;

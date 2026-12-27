@@ -6,7 +6,7 @@
   // and grouped (crates/atlas-core/src/tasks.rs); this only draws, and ticks. A deadlines list (`from: deadlines`) also
   // has notes and calendar events (`props.from`): no box to tick, a mark of what they are instead.
   import type { ViewRow } from "../../lib/gen/ViewRow";
-  import { openPath } from "../../lib/dock";
+  import { openPath } from "../../lib/nav";
   import Icon from "../Icon.svelte";
   import { partMenu } from "../../lib/app-menu";
   import { taskMenu } from "../../lib/task-menu";
@@ -96,7 +96,8 @@
   .empty.calm { display: flex; gap: 8px; align-items: baseline; line-height: 1.45; }
   .empty.calm strong { color: var(--text-muted); font-weight: 600; }
   .empty code { font-size: .9em; }
-  .title { text-align: left; color: var(--text); flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  /* two lines before it is cut: four deadlines that start alike read as one ("File the UdeS fee…") */
+  .title { text-align: left; color: var(--text); flex: 1; min-width: 0; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow-wrap: anywhere; }
   .title:hover { color: var(--accent); }
   .done .title { text-decoration: line-through; color: var(--text-faint); }
   /* priority: a mark and a tint, strongest for the two that should catch the eye */
