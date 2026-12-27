@@ -132,7 +132,7 @@ fun TodayScreen(day: LocalDate, from: Loaded<Today>, vault: String, tick: (Task,
         }
         if (t.soon.isNotEmpty()) { item { Part("Next 7 days") }; items(t.soon, key = { "${it.path}:${it.line}" }) { TaskLine(it, day, tick, openAt) } }
         item { Part("Notes", "Today's log", log) }
-        items(t.recent) { Line(shownName(it), it.substringBeforeLast('/', ""), Icons.File, lines = 1) { open(it) } }
+        items(t.recent) { FileLine(it, shownName(it), it.substringBeforeLast('/', "")) { open(it) } }
         t.noCalendar?.let { item { Quiet(it) } }
     }
 }
@@ -158,7 +158,7 @@ private fun count(n: Int, of: String) = if (n == 0) "" else if (n == 1) "1 $of" 
 
 private fun androidx.compose.foundation.lazy.LazyListScope.entries(all: List<Entry>, folder: (String) -> Unit, open: (String) -> Unit) {
     items(all, key = { "file ${it.path}" }) { e ->
-        Line(if (e.folder) e.name else e.name.removeSuffix(".md"), icon = if (e.folder) Icons.Folder else Icons.File, lines = 1) { if (e.folder) folder(e.path) else open(e.path) }
+        FileLine(e.path, if (e.folder) e.name else e.name.removeSuffix(".md"), folder = e.folder) { if (e.folder) folder(e.path) else open(e.path) }
     }
 }
 
@@ -176,7 +176,7 @@ fun ProjectScreen(p: Project, back: () -> Unit, folder: (String) -> Unit, open: 
         fun group(title: String, list: List<Item>) {
             if (list.isEmpty()) return
             item { Part("$title · ${list.size}") }
-            items(list) { Line(it.title, it.status, Icons.File, it.date) { open(it.path) } }
+            items(list) { FileLine(it.path, it.title, it.status, end = it.date, lines = 2) { open(it.path) } }
         }
         group("Notes", p.notes); group("Runs", p.runs); group("Papers", p.papers)
         if (p.folder != null) { item { Part("Files") }; item { Line(p.folder, icon = Icons.Folder, lines = 1) { folder(p.folder) } } }
@@ -198,7 +198,7 @@ fun SearchScreen(words: String, type: (String) -> Unit, from: Loaded<Hits>, open
         from.error?.let { item { Quiet(it) } }
         if (words.isBlank() || h == null) return@LazyColumn
         if (h.files.isEmpty() && h.lines.isEmpty()) item { Quiet("Nothing has “$words”.") }
-        if (h.files.isNotEmpty()) { item { Part("Names") }; items(h.files.take(12)) { Line(shownName(it), it.substringBeforeLast('/', ""), Icons.File, lines = 1) { open(it) } } }
+        if (h.files.isNotEmpty()) { item { Part("Names") }; items(h.files.take(12)) { FileLine(it, shownName(it), it.substringBeforeLast('/', "")) { open(it) } } }
         // a note once, and not again under the names
         val inside = h.lines.filter { it.path !in h.files.take(12) }.distinctBy { it.path }.take(60)
         if (inside.isNotEmpty()) { item { Part("Inside notes") }; items(inside) { Line(shownName(it.path), it.text) { openAt(it.path, it.line) } } }
@@ -251,7 +251,13 @@ private fun AsideCard(a: Aside, read: () -> Unit, choose: (Boolean) -> Unit) = C
 @Composable
 fun NoteScreen(path: String, from: Loaded<Note>, mentions: List<Mention>, actions: NoteActions, back: () -> Unit, open: (String) -> Unit, retry: () -> Unit, asides: List<Aside> = emptyList(), settle: (Aside, Boolean) -> Unit = { _, _ -> }, at: Spot? = null, openAt: (String, Int) -> Unit = { p, _ -> open(p) }) = Column(Modifier.fillMaxSize()) {
     val views = remember(from.value) { from.value?.blocks.orEmpty().filterIsInstance<Block.View>().map { it.type } }
-    Bar(if ("daily.header" in views) dayTitle(path) else shownName(path), back, path.substringBeforeLast('/', "")) { IconButton(actions.edit) { Icon(Icons.Edit, "Edit") } }
+    Bar(if ("daily.header" in views) dayTitle(path) else shownName(path), back, path.substringBeforeLast('/', "")) {
+        IconButton(actions.edit) { Icon(Icons.Edit, "Edit") }
+        if (LocalFiles.current != null) {
+            var menu by remember { mutableStateOf(false) }
+            Box { IconButton({ menu = true }) { Icon(Icons.More, "More") }; FileMenu(path, false, menu) { menu = false } }
+        }
+    }
     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
     var props by rememberSaveable(path) { mutableStateOf(false) }
     val list = rememberLazyListState()
@@ -306,10 +312,13 @@ fun plain(s: String): String = spans(s).joinToString("") { when (it) { is Span.T
 /** Reminders with the app closed: on or off, and whether Android lets the app show them. */
 class ReminderSetup(val on: Boolean, val allowed: Boolean, val turn: (Boolean) -> Unit, val allow: () -> Unit)
 
-class CaptureSetup(val on: Boolean, val players: Boolean, val turnOn: () -> Unit, val allowPlayers: () -> Unit)
+class CaptureSetup(val on: Boolean, val players: Boolean, val turnOn: () -> Unit, val allowPlayers: () -> Unit, val ways: CaptureMore? = null)
+
+/** The box's other ways in, each on or off, and the captures still waiting for a server. */
+class CaptureMore(val icon: Boolean, val notice: Boolean, val waiting: Int, val setIcon: (Boolean) -> Unit, val setNotice: (Boolean) -> Unit, val tile: (() -> Unit)?, val send: () -> Unit)
 
 @Composable
-fun VaultsScreen(known: List<Pair<String, String>>, found: List<Pair<String, String>>?, current: String?, mayRead: Boolean, use: (String) -> Unit, allow: () -> Unit, server: () -> Unit, back: (() -> Unit)?, sync: Sync? = null, syncNow: () -> Unit = {}, settings: (() -> Unit)? = null, capture: CaptureSetup? = null, reminders: ReminderSetup? = null) = Column(Modifier.fillMaxSize()) {
+fun VaultsScreen(known: List<Pair<String, String>>, found: List<Pair<String, String>>?, current: String?, mayRead: Boolean, use: (String) -> Unit, allow: () -> Unit, server: () -> Unit, back: (() -> Unit)?, sync: Sync? = null, syncNow: () -> Unit = {}, settings: (() -> Unit)? = null, capture: CaptureSetup? = null, reminders: ReminderSetup? = null, details: ((String) -> Unit)? = null) = Column(Modifier.fillMaxSize()) {
     Bar(if (back == null) "Choose your vault" else "Vaults", back)
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp)) {
         if (settings != null) {
@@ -321,13 +330,22 @@ fun VaultsScreen(known: List<Pair<String, String>>, found: List<Pair<String, Str
             } }
             item { Line("Settings", icon = Icons.Settings) { settings() } }
         }
-        if (known.isNotEmpty()) { item { Part("On this phone") }; items(known) { (name, path) -> Line(name, path, Icons.Vault, if (path == current) "Open" else "", 1) { use(path) } } }
+        if (known.isNotEmpty()) { item { Part("On this phone") }; items(known) { (name, path) -> Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.weight(1f)) { Line(name, path, Icons.Vault, if (path == current) "Open" else "", 1, hold = if (details == null) null else ({ details(path) })) { use(path) } }
+            if (details != null) IconButton({ details(path) }, Modifier.padding(end = 8.dp)) { Icon(Icons.More, "About $name") }
+        } } }
         val others = found.orEmpty().filter { f -> known.none { it.second == f.second } }
         if (others.isNotEmpty()) { item { Part("Found in your folders") }; items(others) { (name, path) -> Line(name, path, Icons.Folder, "", 1) { use(path) } } }
         if (capture != null) {
             item { Part("Capture over any app") }
             item { Line(if (capture.on) "Hold both volume keys" else "Turn it on", if (capture.on) "Or press the accessibility button. Android's settings choose which." else "Android asks you to allow “Atlas: capture”, then holds the volume keys for it.", Icons.Plus, if (capture.on) "On" else "", 3) { capture.turnOn() } }
             if (!capture.players) item { Line("Link the exact video or song", "Android calls this notification access. Atlas only asks what is playing.", Icons.Play, "", 2) { capture.allowPlayers() } }
+            capture.ways?.let { w ->
+                if (w.waiting > 0) item { Line(if (w.waiting == 1) "1 capture not sent yet" else "${w.waiting} captures not sent yet", "Kept on the phone until the server answers. Tap to try now.", Icons.Sync, "", 2) { w.send() } }
+                if (w.tile != null) item { Line("Add it to the quick settings", "", Icons.Plus, "", 1) { w.tile.invoke() } }
+                item { Line("Capture icon", "Its own icon among your apps.", Icons.Plus, if (w.icon) "On" else "Off", 2) { w.setIcon(!w.icon) } }
+                item { Line("Always in the notifications", "A quiet one, on the lock screen too.", Icons.Bell, if (w.notice) "On" else "Off", 2) { w.setNotice(!w.notice) } }
+            }
         }
         if (reminders != null) {
             item { Part("Reminders") }

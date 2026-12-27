@@ -37,6 +37,7 @@ import org.atlas.capture.Sketch
 class CaptureActivity : ComponentActivity(), CaptureHost {
     private lateinit var state: CaptureState
     private var drawing by mutableStateOf(false)
+    private var marking by mutableStateOf(false)
     private val work by lazy { Catching(this) }
 
     private val speech = registerForActivityResult(ActivityResultContracts.RequestPermission()) { yes -> if (yes) state.hear() else Toast.makeText(this, "Android does not let Atlas use the microphone", Toast.LENGTH_LONG).show() }
@@ -57,6 +58,8 @@ class CaptureActivity : ComponentActivity(), CaptureHost {
             BackHandler(state.open) { if (state.side == Side.WRITE) state.close() else state.back() }
             if (!state.open && state.bar != null) Box(Modifier.align(Alignment.BottomCenter).windowInsetsPadding(WindowInsets.safeDrawing)) { CaptureSaid(state) { finish() } }
             if (drawing) Sketch({ drawing = false; state.files = state.files + it }, { drawing = false; state.refused(it) }) { drawing = false }
+            val shot = state.screen
+            if (marking && shot != null) Sketch({ marking = false; state.screen = it; state.withScreen = true }, { marking = false; state.refused(it) }, shot.file) { marking = false }
         } } }
         if (saved == null) intent.getStringExtra(ASK)?.let { ask(state, Ask.valueOf(it)) }
     }
@@ -83,6 +86,7 @@ class CaptureActivity : ComponentActivity(), CaptureHost {
         Ask.SPEECH -> speech.launch(Manifest.permission.RECORD_AUDIO)
         Ask.PHOTO -> try { camera.launch(CaptureShots.place(this)) } catch (e: android.content.ActivityNotFoundException) { Toast.makeText(this, "No camera app here", Toast.LENGTH_SHORT).show() }
         Ask.DRAWING -> drawing = true
+        Ask.MARK -> marking = true
         Ask.PICTURE -> pictures.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
     } }
     override fun ear(heard: (String, Boolean) -> Unit, level: (Float) -> Unit, ended: (String?) -> Unit): Ear? {

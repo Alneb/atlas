@@ -1,5 +1,12 @@
 package org.atlas.phone
 
+import androidx.activity.result.contract.ActivityResultContracts
+import android.widget.Toast
+import android.webkit.WebChromeClient
+import android.webkit.ValueCallback
+import android.util.Base64
+import android.speech.RecognizerIntent
+import android.content.ActivityNotFoundException
 import android.annotation.SuppressLint
 import android.content.Context
 import android.content.Intent
@@ -44,6 +51,23 @@ import java.io.ByteArrayInputStream
  *  second note opens at once and leaving never cuts a save short. */
 class EditorActivity : ComponentActivity() {
     companion object { const val VAULT = "vault"; const val PATH = "path"; const val COMMAND = "command"; const val PLUGIN = "plugin" }
+
+    /** What the page waits for from another window: a chosen file, dictated words. */
+    private var choosing: ValueCallback<Array<Uri>>? = null
+    private val files = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { r -> choosing?.onReceiveValue(picked(r.data?.takeIf { r.resultCode == RESULT_OK })); choosing = null }
+    private val words = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { r -> said(r.data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)?.firstOrNull().orEmpty()) }
+    private fun picked(i: Intent?): Array<Uri>? = i?.clipData?.let { c -> Array(c.itemCount) { c.getItemAt(it).uri } } ?: i?.data?.let { arrayOf(it) }
+    private fun said(w: String) { Page.now?.run("globalThis.atlasDictated && atlasDictated(${JSONObject.quote(w)})") }
+
+    fun choose(p: WebChromeClient.FileChooserParams, to: ValueCallback<Array<Uri>>): Boolean {
+        choosing?.onReceiveValue(null) // one picker at a time: the last one asked wins
+        choosing = null
+        val pick = p.createIntent()
+        if (p.mode == WebChromeClient.FileChooserParams.MODE_OPEN_MULTIPLE) pick.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true)
+        return try { files.launch(pick); choosing = to; true } catch (e: ActivityNotFoundException) { false }
+    }
+    fun dictate() = try { words.launch(Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)) }
+        catch (e: ActivityNotFoundException) { Toast.makeText(this, "This phone has no speech recognition", Toast.LENGTH_LONG).show(); said("") }
 
     override fun onCreate(state: Bundle?) {
         super.onCreate(state)
@@ -101,6 +125,9 @@ class EditorActivity : ComponentActivity() {
 
         init { load() }
 
+        /** The window it is in now, if any. */
+        private fun window() = wrapper.baseContext as? EditorActivity
+
         /** Runs `js` once the page has its interface. */
         fun run(js: String) { if (ready) web.evaluateJavascript(js, null) else waiting.add(js) }
 
@@ -108,6 +135,9 @@ class EditorActivity : ComponentActivity() {
         private fun load() {
             web.settings.apply { javaScriptEnabled = true; domStorageEnabled = true; allowFileAccess = false; textZoom = 100 }
             web.addJavascriptInterface(Bridge(), "AtlasNative")
+            web.webChromeClient = object : WebChromeClient() {
+                override fun onShowFileChooser(v: WebView, to: ValueCallback<Array<Uri>>, p: FileChooserParams) = window()?.choose(p, to) ?: false
+            }
             web.webViewClient = object : WebViewClient() {
                 override fun onRenderProcessGone(v: WebView, d: RenderProcessGoneDetail): Boolean { dead = true; state = "The editor stopped. Go back and open the note again."; return true }
                 override fun shouldInterceptRequest(v: WebView, r: WebResourceRequest): WebResourceResponse? = if (door.onServer(vault) && r.method == "GET") own(r.url) else null
@@ -148,7 +178,17 @@ class EditorActivity : ComponentActivity() {
             }
             @JavascriptInterface fun fontScale(): String = wrapper.resources.configuration.fontScale.toString()
             @JavascriptInterface fun nativeOpens(path: String): String = (wrapper.baseContext is EditorActivity && door.reads(path)).toString()
-            @JavascriptInterface fun openNative(path: String) { ui.post { (wrapper.baseContext as? EditorActivity)?.let { door.read(it, path) } } }
+            @JavascriptInterface fun openNative(path: String) { ui.post { window()?.let { door.read(it, path) } } }
+            @JavascriptInterface fun deviceId(): String = door.deviceId()
+            @JavascriptInterface fun dictate() { ui.post { window()?.dictate() } }
+            /** "" or why it could not. */
+            @JavascriptInterface fun print(title: String, base64: String): String {
+                val from = window() ?: return "Open Atlas to print"
+                return runCatching { door.print(from, title, Base64.decode(base64, Base64.DEFAULT)) }.fold({ "" }) { it.message ?: it.toString() }
+            }
+            @JavascriptInterface fun signIn(url: String, back: String) { ui.post { window()?.let { w -> door.signIn(w, url, back) { run("atlasShell.signedIn(${JSONObject.quote(it)})") } } } }
+            @JavascriptInterface fun signInDoor(url: String) { ui.post { window()?.let { door.signInTo(it, vault, url) } } }
+            @JavascriptInterface fun player(command: String, what: String) { ui.post { door.play(vault, web.url, command, what) { now -> ui.post { run("window.__atlasPlayer&&window.__atlasPlayer($now)") } } } }
         }
     }
 }

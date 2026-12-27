@@ -13,7 +13,9 @@ import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTouchInput
 import com.github.takahirom.roborazzi.captureRoboImage
 import org.junit.Assert.assertEquals
 import org.junit.Before
@@ -159,6 +161,27 @@ class PicturesTest {
         Sync("notes.example.org answers · Atlas syncs every file · in step 4 min ago", false, true, false, "/storage/emulated/0/Notes"), {}, {}) }
     @Test fun player() = picture("player") { PlayerBar(Playing("An example of a long title that has to be cut somewhere", "Chapter two", true, 0.4f, "books", ""), {}, {}, {}) }
     @Test fun sketch() = picture("sketch") { org.atlas.capture.Sketch({}, {}, {}) }
+    @Test fun `drawing on a screenshot`() {
+        val f = java.io.File.createTempFile("shot", ".png")
+        val shot = android.graphics.Bitmap.createBitmap(540, 1200, android.graphics.Bitmap.Config.ARGB_8888).apply { eraseColor(android.graphics.Color.rgb(200, 220, 240)) }
+        f.outputStream().use { shot.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
+        picture("sketch-screenshot") { org.atlas.capture.Sketch({}, {}, f) {} }
+        f.delete()
+    }
+    @Test fun `a file's menu`() {
+        val asked = mutableListOf<String>()
+        val does = FileActions({ p, _ -> asked += "rename $p" }, { asked += "link $it" }, { asked += "folder $it" }, { p, _ -> asked += "trash $p" })
+        picture("folder") { androidx.compose.runtime.CompositionLocalProvider(LocalFiles provides does) { FolderScreen("notes/trips", Loaded(listOf(Entry("2026", "notes/trips/2026", true), Entry("Lisbon.md", "notes/trips/Lisbon.md", false))), {}, {}, {}, {}) } }
+        rule.onNodeWithText("Lisbon").performTouchInput { longClick() }
+        rule.onNodeWithText("Show its folder").assertIsDisplayed()
+        rule.onNodeWithText("Rename").performClick()
+        assertEquals(listOf("rename notes/trips/Lisbon.md"), asked)
+        rule.onNodeWithText("2026").performTouchInput { longClick() }
+        rule.onNodeWithText("Copy a link to it").assertDoesNotExist() // a folder has none
+        rule.onNodeWithText("Move to the trash").performClick()
+        assertEquals("trash notes/trips/2026", asked.last())
+    }
+    @Test fun `capture's other ways`() = picture("capture-ways") { VaultsScreen(listOf("Notes" to "/storage/emulated/0/Notes"), emptyList(), "/storage/emulated/0/Notes", true, {}, {}, {}, {}, capture = CaptureSetup(true, true, {}, {}, CaptureMore(false, true, 2, {}, {}, {}, {})), details = {}) }
     @Test fun reminders() = picture("reminders") { VaultsScreen(listOf("Notes" to "/storage/emulated/0/Notes"), emptyList(), "/storage/emulated/0/Notes", true, {}, {}, {}, {}, reminders = ReminderSetup(true, false, {}, {})) }
     @Test fun vaults() = picture("vaults") { VaultsScreen(emptyList(), listOf("Notes" to "/storage/emulated/0/Notes"), null, true, {}, {}, {}, null) }
 

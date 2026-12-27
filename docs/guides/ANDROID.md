@@ -41,7 +41,10 @@ pen have **Atlas for Boox** (`atlas-boox.apk`, `org.atlas.boox`), the older Java
 - **What plays** is above the tabs (`NowPlaying`); reminders ring with the app closed.
 - **The home-screen widget** is shared (`TodayWidget`); its taps come here through `Edition.front` and `Edition.box`.
 - **The pen**: + → Draw in the capture box opens a sheet of paper (`Sketch.kt`, the pen canvas `PenView`); the drawing goes with the
-  capture as an Excalidraw file. Drawing on a screenshot is still only in the other two apps.
+  capture as an Excalidraw file. "Draw on the screenshot" puts the ink into a copy of the picture, which takes its place.
+- **A file's menu** (`FileMenu`: held in a list, ⋯ on a note): rename, copy a link, show its folder, the trash. The dialogs
+  and a vault's details (its name, server, sign-in, removal) are the shared Java ones, reached through `Door.kt`.
+- **The editor's page** may ask the phone for a file, dictation, printing, a sign-in and the player (`EditorActivity.Bridge`).
 
 ## What it is
 

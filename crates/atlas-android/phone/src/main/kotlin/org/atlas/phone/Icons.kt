@@ -37,5 +37,6 @@ object Icons {
     val Bell = icon("bell", "M6 16v-5a6 6 0 0 1 12 0v5l2 2H4z M10 21h4")
     val Start = icon("start", "M8 5.5v13l10.5-6.5z")
     val Pause = icon("pause", "M9 5.5v13 M15 5.5v13")
+    val More = icon("more", "M12 5.5v.01 M12 12v.01 M12 18.5v.01")
     val Close = icon("close", "M6 6l12 12 M18 6L6 18")
 }

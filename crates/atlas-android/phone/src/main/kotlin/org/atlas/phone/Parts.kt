@@ -1,5 +1,14 @@
 package org.atlas.phone
 
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -44,9 +53,10 @@ fun Bar(title: String, back: (() -> Unit)? = null, under: String = "", actions: 
     }
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
-fun Line(title: String, detail: String = "", icon: ImageVector? = null, end: String = "", lines: Int = 2, lead: (@Composable () -> Unit)? = null, faint: Boolean = false, click: (() -> Unit)? = null) {
-    Row(Modifier.fillMaxWidth().then(if (click != null) Modifier.clickable(onClick = click) else Modifier).heightIn(min = 52.dp).padding(horizontal = 20.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {
+fun Line(title: String, detail: String = "", icon: ImageVector? = null, end: String = "", lines: Int = 2, lead: (@Composable () -> Unit)? = null, faint: Boolean = false, hold: (() -> Unit)? = null, click: (() -> Unit)? = null) {
+    Row(Modifier.fillMaxWidth().then(if (click != null) Modifier.combinedClickable(onLongClick = hold, onClick = click) else Modifier).heightIn(min = 52.dp).padding(horizontal = 20.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {
         lead?.invoke()
         if (icon != null) Icon(icon, null, Modifier.padding(end = 14.dp).size(20.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
         Column(Modifier.weight(1f)) {
@@ -96,5 +106,30 @@ fun PlayerBar(p: Playing, go: () -> Unit, turn: () -> Unit, close: () -> Unit) =
         }
         IconButton(turn) { Icon(if (p.on) Icons.Pause else Icons.Start, if (p.on) "Pause" else "Play") }
         IconButton(close) { Icon(Icons.Close, "Close the player") }
+    }
+}
+
+/** What can be done with a file or folder besides opening it. Null where there is nothing to do it with. */
+class FileActions(val rename: (path: String, folder: Boolean) -> Unit, val copyLink: (String) -> Unit, val showFolder: (String) -> Unit, val trash: (path: String, folder: Boolean) -> Unit)
+val LocalFiles = staticCompositionLocalOf<FileActions?> { null }
+
+@Composable
+fun FileMenu(path: String, folder: Boolean, on: Boolean, close: () -> Unit) {
+    val f = LocalFiles.current ?: return
+    DropdownMenu(on, close) {
+        @Composable fun item(words: String, act: () -> Unit) = DropdownMenuItem({ Text(words) }, { close(); act() })
+        item("Rename") { f.rename(path, folder) }
+        if (!folder) { item("Copy a link to it") { f.copyLink(path) }; item("Show its folder") { f.showFolder(path.substringBeforeLast('/', "")) } }
+        item("Move to the trash") { f.trash(path, folder) }
+    }
+}
+
+/** A file or folder of the vault: a tap opens it, held it shows its menu. */
+@Composable
+fun FileLine(path: String, title: String, detail: String = "", folder: Boolean = false, end: String = "", lines: Int = 1, open: () -> Unit) {
+    var menu by remember { mutableStateOf(false) }
+    Box {
+        Line(title, detail, if (folder) Icons.Folder else Icons.File, end, lines, hold = { menu = true }, click = open)
+        Box(Modifier.align(Alignment.BottomEnd).padding(end = 20.dp)) { FileMenu(path, folder, menu) { menu = false } }
     }
 }

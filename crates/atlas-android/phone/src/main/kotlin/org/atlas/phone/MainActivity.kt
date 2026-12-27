@@ -105,6 +105,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(state)
         enableEdgeToEdge()
         val door = Door(this)
+        door.came()
         if (state == null) ask(intent)
         setContent { AtlasTheme { Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) { App(door, this, asked, place, { place = null }) { asked = null } } } }
     }
@@ -133,12 +134,17 @@ private fun App(door: Door, from: ComponentActivity, asked: Asked?, place: Strin
         else if (of != vault) use(of)
     }
     val here = asked?.takeIf { it.vault == null || of == chosen }
-    if (chosen == null) Box(Modifier.windowInsetsPadding(WindowInsets.safeDrawing)) { Vaults(door, from, null, null, use = ::use) }
-    else key(chosen) { Open(door, from, chosen, ::use, here, taken, place, there) }
+    if (chosen == null) Box(Modifier.windowInsetsPadding(WindowInsets.safeDrawing)) { Vaults(door, from, null, null, moved = { vault = door.current }, use = ::use) }
+    else key(chosen) { Open(door, from, chosen, ::use, { vault = door.current }, here, taken, place, there) }
 }
 
 @Composable
-private fun Vaults(door: Door, from: ComponentActivity, current: String?, back: (() -> Unit)?, sync: Sync? = null, syncNow: () -> Unit = {}, settings: (() -> Unit)? = null, use: (String) -> Unit) {
+private fun Vaults(door: Door, from: ComponentActivity, current: String?, back: (() -> Unit)?, sync: Sync? = null, syncNow: () -> Unit = {}, settings: (() -> Unit)? = null, moved: () -> Unit, use: (String) -> Unit) {
+    // `moved`: the vault in use may be another one now, or none
+    var changed by remember { mutableIntStateOf(0) }
+    var waiting by remember { mutableIntStateOf(0) }
+    val work = rememberCoroutineScope()
+    LaunchedEffect(changed) { waiting = withContext(Dispatchers.IO) { door.waiting() } }
     var may by remember { mutableStateOf(door.mayReadFolders()) }
     var capture by remember { mutableStateOf(door.captures() to door.hearsPlayers()) }
     var reminds by remember { mutableStateOf(door.reminds()) }
@@ -149,17 +155,25 @@ private fun Vaults(door: Door, from: ComponentActivity, current: String?, back: 
         capture = door.captures() to door.hearsPlayers()
         notifies = door.mayNotify()
         if (may) door.find { all -> found = all.map { it.name to it.path } }
+        changed++
         door.current?.let { if (back == null) use(it) } // signed in to a server in another window
         onPauseOrDispose { }
     }
-    VaultsScreen(door.all().map { it.name to it.path }, found, current, may, use, { door.askForFolders(from) }, { door.askForServer(from, use) }, back, sync, syncNow, settings,
-        if (current == null) null else CaptureSetup(capture.first, capture.second, { from.startActivity(Intent(android.provider.Settings.ACTION_ACCESSIBILITY_SETTINGS)) }, { door.askForPlayers(from) }),
+    VaultsScreen(remember(changed) { door.all().map { it.name to it.path } }, found, current, may, use, { door.askForFolders(from) }, { door.askForServer(from, use) }, back, sync, syncNow, settings,
+        if (current == null) null else CaptureSetup(capture.first, capture.second, { from.startActivity(Intent(android.provider.Settings.ACTION_ACCESSIBILITY_SETTINGS)) }, { door.askForPlayers(from) }, remember(changed, waiting) {
+            CaptureMore(door.captureIcon(), door.captureNotice(), waiting, { door.captureIcon(it); changed++ }, { door.captureNotice(from, it); changed++ }, if (android.os.Build.VERSION.SDK_INT >= 33) ({ door.captureTile(from) }) else null) {
+                work.launch {
+                    val sent = withContext(Dispatchers.IO) { door.sendWaiting() }
+                    Toast.makeText(from, if (sent > 0) "Sent $sent" else "Not sent: the server still does not answer", Toast.LENGTH_LONG).show(); changed++
+                }
+            }
+        }),
         // a server's vault reminds from the server, never from here
-        if (door.all().all { door.onServer(it.path) }) null else ReminderSetup(reminds, notifies, { reminds = it; door.remind(from, it) }, { door.notifySettings(from) }))
+        if (door.all().all { door.onServer(it.path) }) null else ReminderSetup(reminds, notifies, { reminds = it; door.remind(from, it) }, { door.notifySettings(from) }), { path -> door.details(from, path) { changed++; if (door.current != current) moved() } })
 }
 
 @Composable
-private fun Open(door: Door, from: ComponentActivity, vault: String, use: (String) -> Unit, asked: Asked?, taken: () -> Unit, place: String?, there: () -> Unit) {
+private fun Open(door: Door, from: ComponentActivity, vault: String, use: (String) -> Unit, moved: () -> Unit, asked: Asked?, taken: () -> Unit, place: String?, there: () -> Unit) {
     val context = LocalContext.current
     val kept = remember { Kept(File(context.cacheDir, "answers/" + vault.hashCode().toUInt().toString(16)), DoorWire(door, vault)) }
     val live = remember { Vault(kept) }
@@ -209,11 +223,20 @@ private fun Open(door: Door, from: ComponentActivity, vault: String, use: (Strin
     val tick: (Task, () -> Unit) -> Unit = { t, refused -> change("Not ticked", refused) { live.tick(t) } }
     val retry = { again++; Unit }
 
+    /** Renamed or gone: the places that show it follow, so that Back never leads to a file that is not there. */
+    fun follows(old: String, new: String?) {
+        fun of(p: String) = if (p == old) new else if (p.startsWith("$old/")) new?.plus(p.removePrefix(old)) else p
+        val now = stack.mapNotNull { p -> if (p.kind == Kind.NOTE || p.kind == Kind.FOLDER) of(p.of)?.let { if (it == p.of) p else p.copy(of = it) } else p }
+        stack.clear(); stack.addAll(now); again++
+    }
+    val fileActions = remember { FileActions({ p, folder -> door.rename(from, vault, p, folder) { follows(p, it) } }, { p -> val link = "[[${shownName(p)}]]"; door.copy(link); say("Copied $link") },
+        { dir -> if (dir.isEmpty()) { stack.clear(); tab = Kind.NOTES } else go(Place(Kind.FOLDER, dir)) }, { p, folder -> door.trash(from, vault, p, folder) { follows(p, null) } }) }
+
     BackHandler(stack.isNotEmpty() || tab != Kind.TODAY) { if (stack.isNotEmpty()) stack.removeAt(stack.lastIndex) else tab = Kind.TODAY }
     val at = stack.lastOrNull() ?: Place(tab)
     Column(Modifier.fillMaxSize()) {
         Box(Modifier.weight(1f).windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal))) {
-            held.SaveableStateProvider("${stack.size} ${at.kind} ${at.of} ${at.at}") { key(at) { CompositionLocalProvider(LocalNote provides NoteActions({ to, wiki -> follow("", to, wiki) })) { when (at.kind) {
+            held.SaveableStateProvider("${stack.size} ${at.kind} ${at.of} ${at.at}") { key(at) { CompositionLocalProvider(LocalFiles provides fileActions, LocalNote provides NoteActions({ to, wiki -> follow("", to, wiki) })) { when (at.kind) {
                 Kind.TODAY -> TodayScreen(today, loaded(kept, again to today) { v ->
                     val events = runCatching { v.events(today, today) }
                     todayOf(today, LocalTime.now(), v.dated(), events.getOrDefault(emptyList()), v.recent(), events.exceptionOrNull()?.let(::calendarSays))
@@ -255,7 +278,7 @@ private fun Open(door: Door, from: ComponentActivity, vault: String, use: (Strin
                     // asked again while it is looked at: a round runs, or ends
                     produceState<Sync?>(null, again) { while (true) { withContext(Dispatchers.IO) { runCatching { live.sync() }.getOrNull() }?.let { value = it }; delay(3000) } }.value,
                     { change("Not synced") { live.syncNow(live.sync()) } },
-                    { context.startActivity(Intent(context, EditorActivity::class.java).putExtra(EditorActivity.VAULT, vault).putExtra(EditorActivity.COMMAND, "ui.settings")) }) { if (it == vault) stack.clear() else use(it) }
+                    { context.startActivity(Intent(context, EditorActivity::class.java).putExtra(EditorActivity.VAULT, vault).putExtra(EditorActivity.COMMAND, "ui.settings")) }, moved) { if (it == vault) stack.clear() else use(it) }
             } } } }
         }
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)

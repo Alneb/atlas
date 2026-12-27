@@ -24,7 +24,7 @@ final class Shortcuts {
         ShortcutManager sm = c.getSystemService(ShortcutManager.class);
         if (sm == null) return;
         List<ShortcutInfo> all = new ArrayList<>();
-        all.add(make(c, look, "capture", "Capture", "plus", new Intent(c, CaptureActivity.class)));
+        all.add(make(c, look, "capture", "Capture", "plus", Edition.box(c)));
         all.add(make(c, look, "new", "New note", "note", place(c, "new")));
         all.add(make(c, look, "home", "Today", "today", place(c, "home")));
         all.add(make(c, look, "agenda", "Agenda", "calendar", place(c, "agenda")));

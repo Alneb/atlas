@@ -57,7 +57,7 @@ final class CaptureWays {
         if (!notificationOn(c)) { nm.cancel(ID); return; }
         // the lowest importance that still shows in the shade: no sound, no icon in the status bar
         nm.createNotificationChannel(new NotificationChannel(CHANNEL, "Capture, always at hand", NotificationManager.IMPORTANCE_MIN));
-        Intent box = new Intent(c, CaptureActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        Intent box = Edition.box(c).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         int icon = c.getResources().getIdentifier("ic_plus", "drawable", c.getPackageName());
         Notification n = new Notification.Builder(c, CHANNEL)
             .setSmallIcon(icon != 0 ? icon : android.R.drawable.ic_input_add)

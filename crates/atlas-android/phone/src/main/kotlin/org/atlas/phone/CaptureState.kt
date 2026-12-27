@@ -62,7 +62,7 @@ interface CaptureHost {
     /** A recogniser of speech, or null when the phone has none. */
     fun ear(heard: (words: String, settled: Boolean) -> Unit, level: (Float) -> Unit, ended: (why: String?) -> Unit): Ear?
 }
-enum class Ask { FOLDERS, SPEECH, PHOTO, PICTURE, DRAWING }
+enum class Ask { FOLDERS, SPEECH, PHOTO, PICTURE, DRAWING, MARK }
 interface Ear { fun listen(); fun stop() }
 
 enum class Side { WRITE, TODAY, FIND }

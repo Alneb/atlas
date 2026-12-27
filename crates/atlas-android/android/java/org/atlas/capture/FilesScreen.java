@@ -204,10 +204,10 @@ final class FilesScreen {
         if (it.folder) item(a, look, card, pop, "library", "Show as a library", () -> inVault(a, vault, "Not shown as a library",
             f -> ((VaultFiles.OnServer) f).send("POST", "/api/libraries/add", "application/json",
                 ("{\"folder\":" + org.json.JSONObject.quote(it.path) + "}").getBytes(java.nio.charset.StandardCharsets.UTF_8)),
-            "In the Library now: " + it.title, changed));
-        item(a, look, card, pop, "pen", "Rename…", () -> rename(a, vault, it, changed));
+            "In the Library now: " + it.title, done -> changed.run()));
+        item(a, look, card, pop, "pen", "Rename…", () -> rename(a, vault, it, to -> changed.run()));
         if (!it.folder) item(a, look, card, pop, "link", "Copy a link to it", () -> shell.copyLink(path));
-        item(a, look, card, pop, "trash", "Move to the trash…", () -> trash(a, vault, it, changed));
+        item(a, look, card, pop, "trash", "Move to the trash…", () -> trash(a, vault, it, done -> changed.run()));
         pop.showAsDropDown(anchor, Math.max(0, anchor.getWidth() - look.dp(244)), -look.dp(8), Gravity.START);
     }
 
@@ -218,7 +218,8 @@ final class FilesScreen {
         card.addView(r);
     }
 
-    private static void rename(Activity a, String vault, PlaceItem it, Runnable changed) {
+    /** Asks for the new name; `renamed` gets the new path, or null when the vault refused. */
+    static void rename(Activity a, String vault, PlaceItem it, java.util.function.Consumer<String> renamed) {
         android.widget.EditText name = new android.widget.EditText(a);
         String base = it.path.substring(it.path.lastIndexOf('/') + 1);
         String shown = it.folder ? base : Look.shownName(it.path);
@@ -234,29 +235,30 @@ final class FilesScreen {
             .setPositiveButton("Rename", (d, w) -> {
                 String to = FileRows.renamed(it.path, name.getText().toString(), it.folder ? p -> base : Look::shownName);
                 if (to == null) return;
-                inVault(a, vault, "Not renamed", f -> f.move(it.path, to), "Renamed", changed);
+                inVault(a, vault, "Not renamed", f -> f.move(it.path, to), "Renamed", done -> renamed.accept(done ? to : null));
             })
             .setNegativeButton("Cancel", null).show();
     }
 
-    private static void trash(Activity a, String vault, PlaceItem it, Runnable changed) {
+    static void trash(Activity a, String vault, PlaceItem it, java.util.function.Consumer<Boolean> trashed) {
         new AlertDialog.Builder(a).setTitle("Move to the trash?")
             .setMessage((it.folder ? it.title + " and everything in it go" : Look.shownName(it.path) + " goes") + " to the vault's .atlas/trash/, where it can be taken back.")
-            .setPositiveButton("Move to the trash", (d, w) -> inVault(a, vault, "Not moved to the trash", f -> f.trash(it.path), "Moved to the trash", changed))
+            .setPositiveButton("Move to the trash", (d, w) -> inVault(a, vault, "Not moved to the trash", f -> f.trash(it.path), "Moved to the trash", trashed))
             .setNegativeButton("Cancel", null).show();
     }
 
     private interface Change { void run(VaultFiles f) throws Exception; }
 
-    /** A change to the vault off the main thread, said in a toast, then `changed`. */
-    private static void inVault(Activity a, String vault, String failed, Change change, String done, Runnable changed) {
+    /** A change to the vault off the main thread, said in a toast; `after` gets whether it was made. */
+    private static void inVault(Activity a, String vault, String failed, Change change, String done, java.util.function.Consumer<Boolean> after) {
         new Thread(() -> {
             String why = null;
             try { change.run(VaultFiles.of(a, vault)); } catch (Exception e) { why = e.getMessage() == null ? e.toString() : e.getMessage(); }
-            String said = why == null ? done : failed + ": " + why;
+            boolean made = why == null;
+            String said = made ? done : failed + ": " + why;
             a.runOnUiThread(() -> {
                 Toast.makeText(a, said, Toast.LENGTH_LONG).show();
-                changed.run();
+                after.accept(made);
             });
         }, "files-change").start();
     }

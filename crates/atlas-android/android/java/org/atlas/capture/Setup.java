@@ -27,7 +27,7 @@ final class Setup {
     private final Vaults vaults;
     final LinearLayout view;
     /** What a Setup draws: everything (the capture app's one screen), or one page of the full app's Settings. */
-    enum Part { ALL, VAULTS, CAPTURE }
+    enum Part { ALL, VAULTS, CAPTURE, NONE }
     private final Part part;
 
     Setup(Activity a, Look look) { this(a, look, Part.ALL); }
@@ -46,14 +46,23 @@ final class Setup {
         draw();
     }
 
+    /** One vault's details as a dialog over any screen; `changed` runs after each change. */
+    static void details(Activity a, String vault, Runnable changed) {
+        Setup s = new Setup(a, new Look(a), Part.NONE);
+        s.changed = changed;
+        s.details(vault);
+    }
+    private Runnable changed;
+
     /** Again from what is true now (back from a permission screen, a vault chosen). */
     void draw() {
+        if (part == Part.NONE) { if (changed != null) changed.run(); return; }
         view.removeAllViews();
         if (part != Part.CAPTURE) vaultSection();
         if (part == Part.VAULTS) return;
         quickSection();
         TextView capture = look.button(a, "New capture", true);
-        capture.setOnClickListener(v -> a.startActivity(new Intent(a, CaptureActivity.class)));
+        capture.setOnClickListener(v -> a.startActivity(Edition.box(a)));
         LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-1, -2);
         p.setMargins(look.dp(4), look.dp(22), look.dp(4), 0);
         view.addView(capture, p);
@@ -425,7 +434,9 @@ final class Setup {
         return t;
     }
 
-    private void addTile() {
+    private void addTile() { addTile(a); }
+
+    static void addTile(Activity a) {
         if (Build.VERSION.SDK_INT < 33) return;
         StatusBarManager sb = a.getSystemService(StatusBarManager.class);
         sb.requestAddTileService(new ComponentName(a, CaptureTile.class), "Capture", Icon.createWithResource(a, a.getResources().getIdentifier("ic_plus", "drawable", a.getPackageName())),

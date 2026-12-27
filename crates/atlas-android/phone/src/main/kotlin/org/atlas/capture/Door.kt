@@ -95,6 +95,42 @@ class Door(context: Context) {
     /** The screen of what plays (`audiobookshelf:playing`), if the plugin that plays it has one in this app. */
     fun showPlaying(from: Activity, plugin: String) { Natives.byId(plugin)?.takeIf { it.opens("$plugin:playing") }?.let { PluginActivity.start(from, plugin, "$plugin:playing") } }
 
+    /** A file or folder renamed, or moved to the vault's trash, each asked first. `then`: where it is now; nothing when refused. */
+    fun rename(from: Activity, vault: String, path: String, folder: Boolean, then: (String) -> Unit) = FilesScreen.rename(from, vault, row(path, folder)) { if (it != null) then(it) }
+    fun trash(from: Activity, vault: String, path: String, folder: Boolean, then: () -> Unit) = FilesScreen.trash(from, vault, row(path, folder)) { if (it) then() }
+    private fun row(path: String, folder: Boolean) = PlaceItem.row(path.substringAfterLast('/')).also { it.path = path; it.folder = folder }
+    fun copy(link: String) = app.getSystemService(android.content.ClipboardManager::class.java).setPrimaryClip(android.content.ClipData.newPlainText("link", link))
+
+    /** A vault's name, server, sign-in and removal from this phone. */
+    fun details(from: Activity, vault: String, changed: () -> Unit) = Setup.details(from, vault) { changed() }
+
+    /** The other ways to the capture box, and the captures a server has not taken yet. */
+    fun captureIcon() = CaptureWays.iconOn(app)
+    fun captureIcon(on: Boolean) = CaptureWays.setIcon(app, on)
+    fun captureNotice() = CaptureWays.notificationOn(app)
+    fun captureNotice(from: Activity, on: Boolean) { CaptureWays.setNotification(app, on); if (on) CaptureWays.askToNotify(from) }
+    fun captureTile(from: Activity) = Setup.addTile(from)
+    fun waiting() = vaults.list().filter(::onServer).sumOf { Outbox.waiting(app, it) + Outbox.waiting(app, it, true) }
+    /** How many went. Not on the main thread. */
+    fun sendWaiting() = Outbox.retryRefused(app)
+    /** As the app opens: the capture notification again after a restart of the phone. */
+    fun came() = CaptureWays.post(app)
+
+    /** What the editor's page asks of the phone. */
+    fun print(from: Activity, title: String, pdf: ByteArray) { val f = SystemPrint.keep(app, pdf); from.runOnUiThread { runCatching { SystemPrint.show(from, title, f) }.onFailure { android.widget.Toast.makeText(from, "Not printed: ${it.message}", android.widget.Toast.LENGTH_LONG).show() } } }
+    fun deviceId(): String = AtlasActivity.deviceId(app)
+    fun signIn(from: Activity, url: String, back: String, done: (String) -> Unit) = SignInWebActivity.oauth(from, url, back) { done(it) }
+    /** A service's own sign-in page, handed to the vault's core; a server's vault signs in on the server. */
+    fun signInTo(from: Activity, vault: String, url: String) {
+        if (onServer(vault)) { from.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(url))); return }
+        Web.signIn(from, url) { Thread { Core.keepSignin(vault, url, Web.cookies(app, url)) }.start() }
+    }
+    fun play(vault: String, page: String?, command: String, what: String, told: (String) -> Unit) {
+        MediaService.listener = MediaService.Listener { told(it) }
+        val cookie = page?.let { android.webkit.CookieManager.getInstance().getCookie(it) }
+        MediaService.command(app, command, what, if (onServer(vault)) Server.headerMap(app, vault) else if (cookie != null) mapOf("Cookie" to cookie) else emptyMap())
+    }
+
     /** Whether one of the app's readers (books, PDFs, comics, drawings) shows this file. */
     fun reads(path: String) = Natives.forPath(path) { true } != null
     /** `part`: the place in it a link names (`page=3`). */
