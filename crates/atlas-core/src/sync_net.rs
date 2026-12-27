@@ -202,8 +202,10 @@ pub fn change(root: &Path, abs: &Path, leases: &Leases<ContentHash>, q: &ChangeB
         held.kept();
         Ok(ChangeAnswer { done: true })
     })?;
-    if let (true, Some(p)) = (answer.done, &parcel) {
-        cache::remove_file(p)?;
+    match &parcel {
+        Some(p) if answer.done => cache::remove_file(p)?,
+        None if answer.done => crate::vault_write::remove_emptied(root, &q.path),
+        _ => {}
     }
     Ok(answer)
 }

@@ -38,6 +38,11 @@ pub trait LeaseLink: Send + Sync {
     fn carries(&self) -> bool {
         false
     }
+    /// Whether rounds of Atlas's own sync carry this copy's files: a file deleted here is theirs to delete there, and
+    /// a version set aside here stays here.
+    fn rounds(&self) -> bool {
+        false
+    }
     /// [`LeaseLink::done`] with the content the server writes into its copy as this lease's holder.
     fn done_with(&self, path: &str, version: Option<ContentHash>, _carry: Carry) {
         self.done(path, version)
@@ -326,6 +331,9 @@ impl<L: LeaseLink> LeaseGuard<L> {
         match written {
             Ok(()) => {
                 self.keep_base(rel);
+                if last.is_none() && self.link.rounds() {
+                    crate::vault_write::remove_emptied(&self.root, rel);
+                }
                 true
             }
             Err(e) => {
@@ -355,8 +363,9 @@ impl<L: LeaseLink> LeaseGuard<L> {
             }
         };
         let mut brought = 0;
+        let synced = std::cell::LazyCell::new(|| crate::sync_disk::Folder::of(&self.root).synced());
         for r in recent {
-            if r.path.starts_with(".atlas/cache/") || crate::stays_here::by_name(&r.path) || self.granted.lock().unwrap_or_else(|e| e.into_inner()).contains_key(&r.path) {
+            if self.set_aside(&r.path) || r.path.starts_with(".atlas/cache/") || crate::stays_here::by_name(&r.path) || self.granted.lock().unwrap_or_else(|e| e.into_inner()).contains_key(&r.path) {
                 continue;
             }
             let here = self.disk(&r.path);
@@ -364,6 +373,10 @@ impl<L: LeaseLink> LeaseGuard<L> {
                 continue;
             }
             let base = std::fs::read(base_path(&self.root, &r.path)).ok().map(|b| ContentHash::of(&b));
+            // it was here: another program deleted it, and the round says so to the server
+            if self.link.rounds() && here.is_none() && (base.is_some() || synced.contains_key(&r.path)) {
+                continue;
+            }
             let older = here.is_none() || here == base || r.past.contains(&here);
             if older && self.pull(&r.path, &r.version) {
                 brought += 1;
@@ -442,9 +455,23 @@ fn leased(rel: &str, kind: &WriteKind) -> Vec<(String, bool)> {
     paths
 }
 
+impl<L: LeaseLink> LeaseGuard<L> {
+    /// A version own sync set aside: this copy's alone. The server has no such file, and asked for a lease it would say
+    /// that is the last version: the copy would be taken away here.
+    fn set_aside(&self, rel: &str) -> bool {
+        self.link.rounds() && crate::sync_merge::original_of(rel).is_some()
+    }
+
+    fn leased(&self, rel: &str, kind: &WriteKind) -> Vec<(String, bool)> {
+        let mut paths = leased(rel, kind);
+        paths.retain(|(p, _)| !self.set_aside(p));
+        paths
+    }
+}
+
 impl<L: LeaseLink> WriteGuard for LeaseGuard<L> {
     fn before(&self, rel: &str, kind: &WriteKind, current: Option<ContentHash>) -> Result<()> {
-        let paths = leased(rel, kind);
+        let paths = self.leased(rel, kind);
         for (i, (path, adds)) in paths.iter().enumerate() {
             // `current` is `rel`'s; a rename's destination only adds
             if let Err(e) = self.take(path, *adds, if path == rel { current } else { None }) {
@@ -462,12 +489,12 @@ impl<L: LeaseLink> WriteGuard for LeaseGuard<L> {
                 self.finish(rel, None);
                 self.finish(to, new);
             }
-            _ => leased(rel, kind).iter().for_each(|(path, _)| self.finish(path, new)),
+            _ => self.leased(rel, kind).iter().for_each(|(path, _)| self.finish(path, new)),
         }
     }
 
     fn abort(&self, rel: &str, kind: &WriteKind) {
-        leased(rel, kind).iter().for_each(|(p, _)| self.release(p));
+        self.leased(rel, kind).iter().for_each(|(p, _)| self.release(p));
     }
 }
 
@@ -711,6 +738,9 @@ impl LeaseLink for Remote {
     fn carries(&self) -> bool {
         self.bytes != Bytes::Syncthing
     }
+    fn rounds(&self) -> bool {
+        self.bytes == Bytes::Rounds
+    }
     fn done_with(&self, path: &str, version: Option<ContentHash>, carry: Carry) {
         let carry = (carry != Carry::Nothing).then_some(carry);
         if let Err(e) = self.post("done", DoneBody { path: path.into(), holder: self.holder.clone(), version, carry }) {
@@ -795,11 +825,18 @@ fn catch_up_due(since: Duration, shown: bool) -> bool {
     since >= if shown { CATCH_UP_EVERY } else { CATCH_UP_UNSHOWN }
 }
 
+/// Whether a round that failed `failed` times in a row is tried again: after a minute, then two, four… A server that has
+/// just started is still reading its vault, and a new device would wait [`CATCH_UP_UNSHOWN`] for its first file.
+fn retry_due(since: Duration, failed: u32) -> bool {
+    failed > 0 && since >= CATCH_UP_EVERY * 2u32.pow((failed - 1).min(4))
+}
+
 /// A thread that catches this copy up at once, then every [`CATCH_UP_EVERY`] while a page shows the vault and every
 /// [`CATCH_UP_UNSHOWN`] while none does (looked at each minute, so a window opened catches up within one), while the
 /// guard lives (a vault closed or unmirrored drops it, and the thread ends).
 fn catch_up_now_and_then<L: LeaseLink + 'static>(guard: std::sync::Weak<LeaseGuard<L>>) {
     let mut last_round: Option<Instant> = None;
+    let mut failed = 0;
     let spawned = std::thread::Builder::new().name("mirror-catch-up".into()).spawn(move || loop {
         let Some(g) = guard.upgrade() else { return };
         let n = g.catch_up();
@@ -809,14 +846,17 @@ fn catch_up_now_and_then<L: LeaseLink + 'static>(guard: std::sync::Weak<LeaseGua
         let pages = crate::notify::Presence::of_vault(&g.root);
         let asked = g.state.take_ask();
         let due = asked.is_some() || last_round.is_none_or(|t| crate::sync_rounds::due(t.elapsed(), pages.connected()));
-        if due && g.round(asked.unwrap_or_default()) {
-            last_round = Some(Instant::now());
+        if due {
+            if g.round(asked.unwrap_or_default()) {
+                last_round = Some(Instant::now());
+            }
+            failed = if g.state.round_failed() { failed + 1 } else { 0 };
         }
         let state = g.state.clone();
         drop(g);
         let last = Instant::now();
         // a round asked for (Settings) is made at once
-        while !state.wait_for_ask(CATCH_UP_EVERY) && !catch_up_due(last.elapsed(), pages.connected()) {}
+        while !state.wait_for_ask(CATCH_UP_EVERY) && !catch_up_due(last.elapsed(), pages.connected()) && !retry_due(last.elapsed(), failed) {}
     });
     if let Err(e) = spawned {
         eprintln!("atlas: mirror: no catch-up thread: {e}");
@@ -912,6 +952,8 @@ mod tests {
         assert!(catch_up_due(min, true), "a shown vault: every minute");
         assert!(!catch_up_due(min, false) && !catch_up_due(min * 9, false), "unshown: not every minute");
         assert!(catch_up_due(min * 10, false));
+        assert!(!retry_due(min * 10, 0), "nothing failed");
+        assert!(retry_due(min, 1) && !retry_due(min, 2) && retry_due(min * 2, 2), "a failed round: soon, then less often");
         assert!(catch_up_due(min * 3, true), "a window opened meanwhile: at once, at the next minute's look");
     }
 

@@ -241,7 +241,12 @@ impl Near<ContentHash> for Here {
     }
 
     fn delete(&self, path: &str, was: &ContentHash) -> Outcome<Did> {
-        self.folder.if_still(path, Some(was), |abs| incoming::rename(abs, &self.folder.root.join(crate::files::trash_slot(&self.folder.root, path)?)))
+        let root = &self.folder.root;
+        let did = self.folder.if_still(path, Some(was), |abs| incoming::rename(abs, &root.join(crate::files::trash_slot(root, path)?)))?;
+        if did == Did::Done {
+            crate::vault_write::remove_emptied(root, path);
+        }
+        Ok(did)
     }
 
     fn note(&self, path: &str, version: Option<&ContentHash>) -> Outcome<()> {
@@ -338,6 +343,14 @@ mod tests {
         assert_eq!((r.brought, r.deleted), (1, 1));
         assert_eq!((read(a, "notes/day.md"), read(a, "notes/monday.md").as_deref()), (None, Some("one\ntwo\n")));
         assert_eq!(std::fs::read_dir(a.join(".atlas/trash")).unwrap().count(), 1, "deleted into the trash");
+        // a folder deleted on one device goes on the other, and what else is in its parent stays
+        write(b, "notes/old/deep/x.md", "x\n");
+        sync(b, s);
+        sync(a, s);
+        std::fs::remove_dir_all(b.join("notes/old")).unwrap();
+        sync(b, s);
+        sync(a, s);
+        assert!(!a.join("notes/old").exists() && a.join("notes/monday.md").exists());
     }
 
     #[test]

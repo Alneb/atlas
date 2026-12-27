@@ -112,16 +112,28 @@ export function topicTree(rows, min = 2) {
   return sort(roots);
 }
 
-/** @param {any} atlas @param {() => string} language */
+/** How long after a file's change the count of what is due is asked again: a note being typed is saved every moment. */
+const SETTLED = 2000;
+
+/** @param {any} atlas @param {() => string} language @returns {() => void} */
 export function registerHome(atlas, language) {
   const lang = () => (language().startsWith("es") ? "es" : "en"); // its words exist in English and Spanish
   const W = () => WORDS[lang()];
+  let stop = () => {};
 
   if (atlas.shell.greetingItem) {
     const icon = (/** @type {string} */ name, /** @type {string} */ older) => (atlas.version >= 21 ? name : older); // app icons in chips since API 21
-    const now = new Date(), { week, yday } = weekOf(now), moon = moonOf(now);
-    atlas.shell.greetingItem({ id: "week", icon: icon("calendar", "📅"), text: `${W().week} ${week} · ${W().day} ${yday}`, order: 30 });
-    atlas.shell.greetingItem({ id: "moon", icon: MOONS[moon.phase], text: W().moon[moon.phase], title: `${moon.lit} %`, order: 31 });
+    /** @type {any[]} */
+    let ofTheDay = [];
+    const dayChips = () => {
+      const now = new Date(), { week, yday } = weekOf(now), moon = moonOf(now);
+      ofTheDay.forEach((c) => c.remove()); // a chip's icon is set once: made again for the new day
+      ofTheDay = [
+        atlas.shell.greetingItem({ id: "week", icon: icon("calendar", "📅"), text: `${W().week} ${week} · ${W().day} ${yday}`, order: 30 }),
+        atlas.shell.greetingItem({ id: "moon", icon: MOONS[moon.phase], text: W().moon[moon.phase], title: `${moon.lit} %`, order: 31 }),
+      ];
+    };
+    dayChips();
     const due = atlas.shell.greetingItem({ id: "due", icon: icon("check", "☑"), text: "…", order: 20 });
     // the core's deadlines (dated tasks, notes with due:, deadline calendars): the same query as Home's box and the
     // Deadlines page, counted by its groups; a core older than `from: deadlines` counts the dated tasks as before
@@ -134,9 +146,28 @@ export function registerHome(atlas, language) {
       const n = (/** @type {string} */ g) => rows.filter((/** @type {any} */ r) => r.props?.group === g && !r.done).length;
       return [n("Today"), n("Overdue")];
     };
-    void count().then(([today, over]) => {
-      due.set([today ? W().due(today) : W().free, over ? W().over(over) : ""].filter(Boolean).join(" · "));
-    }, () => due.remove());
+    let asked = 0;
+    const dueChip = () => {
+      const mine = ++asked;
+      // could not be asked now: the last answer stays
+      void count().then(([today, over]) => { if (mine === asked) due.set([today ? W().due(today) : W().free, over ? W().over(over) : ""].filter(Boolean).join(" · ")); }, () => {});
+    };
+    dueChip();
+    // the app stays open for days: counted again when a note changes, and at the new day (looked at each minute: a timer
+    // set for midnight sleeps with the computer)
+    let later = 0, day = new Date().toDateString();
+    const off = atlas.onFilesChanged((/** @type {string[]} */ paths) => {
+      if (paths.length && !paths.some((p) => p.endsWith(".md") && !p.startsWith(".atlas/"))) return;
+      clearTimeout(later);
+      later = setTimeout(dueChip, SETTLED);
+    });
+    const clock = setInterval(() => {
+      if (day === new Date().toDateString()) return;
+      day = new Date().toDateString();
+      dayChips();
+      dueChip();
+    }, 60_000);
+    stop = () => { off(); clearTimeout(later); clearInterval(clock); };
   }
 
   atlas.registerBlock("home.map", (/** @type {HTMLElement} */ host, /** @type {any} */ block) => {
@@ -233,4 +264,5 @@ export function registerHome(atlas, language) {
     { key: "notes", label: "Latest notes in each", kind: "number" },
     { key: "skip", label: "Folders left out", kind: "text", hint: "comma-separated top folders" },
   ] });
+  return () => stop();
 }

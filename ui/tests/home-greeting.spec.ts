@@ -80,6 +80,19 @@ test("plugins put chips under the date; Activity says what was made; the map is 
   await expect(areas.locator(".area .head", { hasText: /^\.atlas/ })).toHaveCount(0);
 });
 
+test("what is due today is counted again when a task changes, with the app left open", async ({ page, request }) => {
+  await page.goto("/");
+  const due = page.locator(".greet-chip", { hasText: /due today/ });
+  await expect(due).toBeVisible();
+  const before = Number(/^\D*(\d+) due/.exec(await due.innerText())?.[1] ?? 0);
+  const d = new Date(), iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  await put(request, "notes/due-now.md", `# Due\n\n- [ ] send the parcel 📅 ${iso}\n`);
+  await expect(due).toContainText(`${before + 1} due today`, { timeout: 10_000 });
+  await put(request, "notes/due-now.md", `# Due\n\n- [x] send the parcel 📅 ${iso} ✅ ${iso}\n`);
+  await expect(due).toContainText(before ? `${before} due today` : "nothing due today", { timeout: 10_000 });
+  await request.post("/api/fs/trash?path=notes/due-now.md", { headers: H });
+});
+
 test("the log card's one button makes today's log from the template, then opens it", async ({ page, request }) => {
   const today = (await (await request.get("/api/today", { headers: H })).json()).log.path as string;
   await request.post(`/api/fs/trash?path=${today}`, { headers: H });

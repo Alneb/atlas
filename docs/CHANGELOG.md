@@ -36,6 +36,9 @@ and versions follow [Semantic Versioning](https://semver.org/) once 1.0 is out.
 - **Mail done offline is no longer undone**: archive, move, delete to the Trash, star and mark read stand, and reach the server when it answers again. Mail also catches up at once when the network is back, not up to five minutes later (Email 1.14.0).
 - **"Links to this note" was empty for a note linked twice on one line**: the panel stopped drawing. A line now shows once; a repeated tag, label, guest or event no longer stops a list either.
 - **Removing a calendar account from the desktop app did not wait for an answer**: it asked with a dialog the window blocks. It asks with the app's own (Calendar 1.19.5).
+- **Atlas's own sync**: a file another program deleted stays deleted (it came back), a deleted folder leaves no empty one on the other devices, a version set aside is never taken away, and a new device tries again within a minute while its server is starting.
+- **A subscribed calendar was half empty while it was fetched again**, and kept the calendar and the planner waiting, up to a minute with thousands of events: only what changed is written, at once (Calendar 1.19.5).
+- **What is due today, the week and the moon on Home** were worked out once, when Atlas started: they follow a ticked task and the new day (Today 0.3.8).
 - **A click on a cover opened its note** when the library sat in a narrow column of a note: it picks the item, as in the wide page.
 - **An action that fails says so**, with the reason, where nothing used to happen. The log keeps the message as well as the place.
 - An event that could not be saved was lost with its form: the notice now has **Try again**, with everything typed (Calendar 1.19.5).

@@ -14,5 +14,5 @@ export function register(atlas) {
     try { return l === "auto" ? "en" : Intl.getCanonicalLocales(l.replace(/_/g, "-"))[0] ?? "en"; } catch { return "en"; }
   };
   registerDaily(atlas, lang);
-  registerHome(atlas, lang);
+  return registerHome(atlas, lang);
 }

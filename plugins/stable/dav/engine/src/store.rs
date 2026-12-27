@@ -6,6 +6,7 @@ use crate::recur;
 use crate::zone::Zone;
 use rusqlite::{params, Connection, OptionalExtension};
 use serde::Serialize;
+use std::collections::HashMap;
 use std::path::Path;
 use std::sync::Mutex;
 
@@ -252,17 +253,8 @@ impl Store {
 
     /// Keeps one calendar object (replacing the one at that address).
     pub fn put(&self, source: &str, href: &str, etag: Option<&str>, text: &str) -> Result<(), String> {
-        let cal = ics::parse(text)?.into_iter().find(|c| c.name == "VCALENDAR").ok_or("no VCALENDAR in it")?;
-        let uid = cal.subs.iter().find(|c| c.name == "VEVENT").and_then(|e| e.text("UID")).unwrap_or_default();
-        let (lo, hi) = recur::bounds(&cal, &Zone::UTC);
-        let words = ["SUMMARY", "LOCATION", "DESCRIPTION"].map(|k| recur::texts(&cal, k)).join("\n").to_lowercase();
-        self.db()
-            .execute(
-                "INSERT OR REPLACE INTO objects (source, href, etag, uid, ics, lo, hi, words) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)",
-                params![source, href, etag, uid, text, lo, hi, words],
-            )
-            .map(|_| ())
-            .map_err(err)
+        let row = Row::of(text)?; // read before the lock: others wait for it
+        row.write(&self.db(), source, href, etag, text).map_err(err)
     }
 
     pub fn delete(&self, source: &str, href: &str) {
@@ -276,17 +268,40 @@ impl Store {
         q.query_map(params![source], |r| Ok((r.get(0)?, r.get(1)?))).map(|r| r.flatten().collect()).unwrap_or_default()
     }
 
-    /// Replaces every object of a source at once (a subscription's whole file).
-    pub fn replace(&self, source: &str, objects: &[(String, String)]) -> Result<usize, String> {
-        self.db().execute("DELETE FROM objects WHERE source = ?1", params![source]).map_err(err)?;
-        let mut n = 0;
+    /// Makes a source's objects these (a subscription's whole file), writing only what changed, in one go: a calendar
+    /// of thousands of events is never seen half there, and a question asked meanwhile waits for no more than that.
+    /// How many there are, and whether any changed.
+    pub fn replace(&self, source: &str, objects: &[(String, String)]) -> Result<(usize, bool), String> {
+        let mut gone: HashMap<String, String> = self.of_source(source).into_iter().map(|o| (o.href, o.ics)).collect();
+        let (mut n, mut changed) = (0, Vec::new());
         for (href, text) in objects {
-            match self.put(source, href, None, text) {
-                Ok(()) => n += 1,
+            if gone.get(href).is_some_and(|had| same_event(had, text)) {
+                gone.remove(href);
+                n += 1;
+                continue;
+            }
+            match Row::of(text) {
+                Ok(row) => {
+                    gone.remove(href);
+                    changed.push((href, text, row));
+                    n += 1;
+                }
                 Err(e) => eprintln!("dav: {source}: an event left out ({e})"),
             }
         }
-        Ok(n)
+        if gone.is_empty() && changed.is_empty() {
+            return Ok((n, false));
+        }
+        let mut db = self.db();
+        let tx = db.transaction().map_err(err)?;
+        for href in gone.keys() {
+            tx.execute("DELETE FROM objects WHERE source = ?1 AND href = ?2", params![source, href]).map_err(err)?;
+        }
+        for (href, text, row) in &changed {
+            row.write(&tx, source, href, None, text).map_err(err)?;
+        }
+        tx.commit().map_err(err)?;
+        Ok((n, true))
     }
 
     fn rows(&self, sql: &str, p: &[&dyn rusqlite::ToSql]) -> Vec<Object> {
@@ -381,6 +396,36 @@ impl Store {
     }
 }
 
+/// What the cache keeps of an object beside its text, to find it by.
+struct Row {
+    uid: String,
+    lo: i64,
+    hi: Option<i64>,
+    words: String,
+}
+
+impl Row {
+    fn of(text: &str) -> Result<Self, String> {
+        let cal = ics::parse(text)?.into_iter().find(|c| c.name == "VCALENDAR").ok_or("no VCALENDAR in it")?;
+        let uid = cal.subs.iter().find(|c| c.name == "VEVENT").and_then(|e| e.text("UID")).unwrap_or_default();
+        let (lo, hi) = recur::bounds(&cal, &Zone::UTC);
+        let words = ["SUMMARY", "LOCATION", "DESCRIPTION"].map(|k| recur::texts(&cal, k)).join("\n").to_lowercase();
+        Ok(Self { uid, lo, hi, words })
+    }
+
+    fn write(&self, db: &Connection, source: &str, href: &str, etag: Option<&str>, text: &str) -> rusqlite::Result<()> {
+        db.prepare_cached("INSERT OR REPLACE INTO objects (source, href, etag, uid, ics, lo, hi, words) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)")?
+            .execute(params![source, href, etag, self.uid, text, self.lo, self.hi, self.words])
+            .map(drop)
+    }
+}
+
+/// Whether two texts are the same event: a server may stamp each with the time it was asked (Google's `DTSTAMP`).
+fn same_event(a: &str, b: &str) -> bool {
+    let stamp = |l: &&str| !l.starts_with("DTSTAMP");
+    a == b || a.lines().filter(stamp).eq(b.lines().filter(stamp))
+}
+
 /// What a LIKE with a typed value says: `\` escapes the value's own `%` and `_` ([`literal`]).
 const LIKE_ESC: &str = r" ESCAPE '\'";
 
@@ -411,6 +456,18 @@ mod tests {
         assert_eq!(s.of_account("a").len(), 1);
         s.remove_source("c1");
         assert!(s.by_uid("a1").is_empty() && s.sources().is_empty());
+    }
+
+    #[test]
+    fn a_subscription_fetched_again_writes_only_what_changed() {
+        let s = Store::memory();
+        let ev = |uid: &str, title: &str, stamp: &str| (uid.to_string(), format!("BEGIN:VCALENDAR\r\nBEGIN:VEVENT\r\nUID:{uid}\r\nDTSTAMP:{stamp}\r\nSUMMARY:{title}\r\nDTSTART:20261104T150000Z\r\nDTEND:20261104T160000Z\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n"));
+        assert_eq!(s.replace("sub", &[ev("a", "One", "20261101T000000Z"), ev("b", "Two", "20261101T000000Z"), ev("c", "Three", "20261101T000000Z")]).unwrap(), (3, true));
+        let n = s.replace("sub", &[ev("a", "One", "20261102T000000Z"), ev("b", "Two, moved", "20261102T000000Z"), ("d".into(), "not a calendar".into())]).unwrap();
+        assert_eq!(n, (2, true));
+        let now: Vec<_> = s.of_source("sub").into_iter().map(|o| (o.href, o.ics.contains("DTSTAMP:20261102"))).collect();
+        assert_eq!(now, [("a".to_string(), false), ("b".to_string(), true)], "a untouched, b written, c gone, d left out");
+        assert_eq!(s.replace("sub", &[ev("a", "One", "20261103T000000Z"), ev("b", "Two, moved", "20261103T000000Z")]).unwrap(), (2, false));
     }
 
     #[test]

@@ -3,12 +3,13 @@
 //! `sync_round.rs`; here, that the pieces fit.
 #![allow(clippy::disallowed_methods)] // a test writes its fixtures directly
 use atlas_core::auth::{hash_password, Auth, AuthMode, ServerSettings};
-use atlas_core::mirror_guard::{Bytes, Remote};
+use atlas_core::mirror_guard::{Bytes, LeaseGuard, Remote};
 use atlas_core::server::{serve_on, Listen};
 use atlas_core::service_signin::{keep, Cookie};
 use atlas_core::sync_disk::{Folder, Here};
 use atlas_core::sync_net::{Server, PIECE};
 use atlas_core::sync_round::{round, Report, Said};
+use atlas_core::vault_write::{ContentHash, WriteGuard, WriteKind};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
@@ -99,5 +100,30 @@ async fn two_devices_and_a_server_have_the_same_files() {
     let left = atlas_core::sync_merge::left_copies(&b.vault, Some("log.md"));
     assert_eq!(left.len(), 1);
     assert_eq!(read(&b.vault, &left[0].path).as_deref(), Some(&b"one, on the phone\n"[..]));
+
+    // the catch-up beside the rounds: what another program deleted here is not brought back (the round deletes it on
+    // the server), and the version set aside is this device's alone — changing it asks the server nothing
+    let put = http.put(format!("{base}/api/file")).header("x-atlas", "1").header("cookie", &session).json(&serde_json::json!({ "path": "gone.md", "text": "a while\n" }));
+    assert!(put.send().await.unwrap().status().is_success());
+    let link = Remote { mirror: format!("{base}/"), holder: "phone".into(), store: atlas_core::secrets::Store::in_dir(secrets.path(), phone.path()), bytes: Bytes::Rounds };
+    let guard = Arc::new(LeaseGuard::new(phone.path(), link));
+    let catch_up = |g: Arc<LeaseGuard<Remote>>| tokio::task::spawn_blocking(move || g.catch_up());
+    catch_up(guard.clone()).await.unwrap();
+    assert!(read(&b.vault, "gone.md").is_some(), "a new file of the server's comes");
+    b.sync().await;
+    std::fs::remove_file(phone.path().join("gone.md")).unwrap();
+    catch_up(guard.clone()).await.unwrap();
+    assert_eq!(read(&b.vault, "gone.md"), None);
+    b.sync().await;
+    assert_eq!(read(server.path(), "gone.md"), None);
+    b.write("old/deep/x.md", b"x\n");
+    b.sync().await;
+    std::fs::remove_dir_all(phone.path().join("old")).unwrap();
+    b.sync().await;
+    assert!(!server.path().join("old").exists(), "a folder deleted here is not left there empty");
+    let (g, aside) = (guard.clone(), left[0].path.clone());
+    let was = ContentHash::of(b"one, on the phone\n");
+    tokio::task::spawn_blocking(move || g.before(&aside, &WriteKind::Write, Some(was))).await.unwrap().unwrap();
+    assert!(read(&b.vault, &left[0].path).is_some());
     drop(srv);
 }

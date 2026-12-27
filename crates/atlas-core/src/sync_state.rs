@@ -337,6 +337,11 @@ impl SyncState {
         self.seen().reach == Reach::Answers
     }
 
+    /// Whether the last round could not run at all.
+    pub fn round_failed(&self) -> bool {
+        self.seen().round.as_ref().is_some_and(|r| r.error.is_some())
+    }
+
     /// Asks for a round now.
     pub fn ask(&self, said: Said) {
         *self.asked.lock().unwrap_or_else(|e| e.into_inner()) = Some(said);

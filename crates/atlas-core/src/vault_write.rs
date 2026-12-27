@@ -606,6 +606,16 @@ pub mod cache {
     }
 }
 
+/// The folders of `rel` a synced deletion left empty, up to the vault's root: a folder deleted on one device would stay on
+/// the others as an empty one. A folder with anything in it, even a hidden file, is refused by the system.
+pub(crate) fn remove_emptied(root: &Path, rel: &str) {
+    for dir in Path::new(rel).ancestors().skip(1).filter(|d| !d.as_os_str().is_empty()) {
+        if std::fs::remove_dir(root.join(dir)).is_err() {
+            return;
+        }
+    }
+}
+
 /// A sync tool's own settings at a vault's root, which that tool never carries to another device (Syncthing's
 /// `.stignore`, sync_ignore.rs): no guard, since no other copy of the vault ever has the file.
 pub mod sync_tool {

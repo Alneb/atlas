@@ -108,7 +108,9 @@ pub fn calendar(store: &Store, client: &Remote, src: &Source) -> Result<bool, Da
     }
     let changed = fetch(store, client, &url, &src.id, &want)? || !gone.is_empty();
     store.set_state(&src.id, ctag.as_deref(), token.as_deref(), now, None);
-    eprintln!("dav: {}: {} listed, {} fetched, {} gone", src.id, listed.len(), want.len(), gone.len());
+    if changed {
+        eprintln!("dav: {}: {} listed, {} fetched, {} gone", src.id, listed.len(), want.len(), gone.len());
+    }
     Ok(changed)
 }
 
@@ -169,12 +171,19 @@ fn subscription(store: &Store, src: &Source, etag: Option<&str>, modified: Optio
         Fetched::Body { text, etag, modified } => subs::objects(&text).map(|o| Some((o, etag, modified))),
     }) {
         Ok(None) => store.set_state(&src.id, etag, modified, now, None),
-        Ok(Some((objects, etag, modified))) => {
-            let n = store.replace(&src.id, &objects).unwrap_or(0);
-            store.set_state(&src.id, etag.as_deref(), modified.as_deref(), now, None);
-            eprintln!("dav: subscription {}: {n} event(s)", src.name);
-            out.changed = true;
-        }
+        Ok(Some((objects, etag, modified))) => match store.replace(&src.id, &objects) {
+            Ok((n, changed)) => {
+                store.set_state(&src.id, etag.as_deref(), modified.as_deref(), now, None);
+                if changed {
+                    eprintln!("dav: subscription {}: {n} event(s)", src.name);
+                }
+                out.changed = changed;
+            }
+            Err(e) => {
+                eprintln!("dav: subscription {} not kept: {e}", src.name);
+                out.errors.push(format!("{}: {e}", src.name));
+            }
+        },
         Err(e) => {
             eprintln!("dav: subscription {}: {e}", src.name);
             store.set_state(&src.id, etag, modified, 0, Some(&e));
