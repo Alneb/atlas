@@ -12,6 +12,8 @@ and versions follow [Semantic Versioning](https://semver.org/) once 1.0 is out.
 - Calendar: a Google calendar you subscribe to is no longer taken as changed at every fetch because its repeating events came in another order (1.19.6).
 - **A `.zst` file opens as the file it holds**, without a plugin: `results.tsv.zst` as its table. The `.zst` is never changed; the copies are cleared by themselves, on the phone too. The Zstandard plugin is no longer needed and can be removed.
 - The new phone app opens the vault's plugins too (Notes → Apps): mail, the Library, money, manga, audiobooks.
+- The new capture box can draw: + → Draw.
+- The new phone app has the home-screen widget: the day, what is next, open tasks, Capture.
 - The new phone app shows what is playing above its tabs: pause it, close it, or tap it to go to the player.
 - The new phone app can remind you with the app closed (Vaults → Reminders; off at first, since the first app does it too).
 - In the new phone app, "open the note" from a book or a PDF, a tap on a notice or on the player, and a finished sign-in come back to the app: they had no window to open.

@@ -28,7 +28,6 @@ final class SignIn {
 
     /** The server's name for this app (server.rs `APPS`): the token comes back to this package's own address. */
     static String app(Context c) {
-        if ("org.atlas.phone".equals(c.getPackageName())) return "phone";
         switch (Edition.of(c)) {
             case BOOX: return "boox";
             case ATLAS: return "atlas";

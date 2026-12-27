@@ -1,13 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The new phone app, beside the first one under its own package. Its own two screens, and those of the first app it
-     still opens: the readers (PluginActivity), the sign-in, the player. -->
+<!-- Atlas on the phone (docs/guides/ANDROID.md, "The phone app"). Its own screens, and those it shares with the Boox app:
+     the readers (PluginActivity), the sign-in, the player. The package and the names of what Android remembers (the icon,
+     the accessibility service, the tile, the widget) are those of the app before it, so an update keeps them all. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
   <uses-permission android:name="android.permission.INTERNET" />
   <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
   <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
   <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
   <uses-permission android:name="android.permission.WAKE_LOCK" />
-  <!-- reminders on time with the phone asleep (ReminderAlarms), once switched on: exact alarms, as in the first app -->
+  <!-- reminders on time with the phone asleep (ReminderAlarms): exact alarms -->
   <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" android:maxSdkVersion="32" />
   <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
   <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" />
@@ -22,8 +23,10 @@
     <intent><action android:name="android.speech.RecognitionService" /></intent>
     <intent><action android:name="android.media.action.IMAGE_CAPTURE" /></intent>
   </queries>
-  <application android:networkSecurityConfig="@xml/network" android:label="Atlas (new)" android:icon="@mipmap/ic_launcher" android:extractNativeLibs="true" android:requestLegacyExternalStorage="true" android:theme="@style/Phone">
-    <activity android:name=".MainActivity" android:exported="true" android:windowSoftInputMode="adjustResize" android:launchMode="singleTask" android:enableOnBackInvokedCallback="true">
+  <application android:networkSecurityConfig="@xml/network" android:label="Atlas" android:icon="@mipmap/ic_launcher" android:extractNativeLibs="true" android:requestLegacyExternalStorage="true" android:theme="@style/Phone">
+    <activity android:name=".MainActivity" android:exported="true" android:windowSoftInputMode="adjustResize" android:launchMode="singleTask" android:enableOnBackInvokedCallback="true" />
+    <!-- its icon, under the name it always had: an icon put on the home screen stays there after an update -->
+    <activity-alias android:name="org.atlas.capture.AtlasActivity" android:targetActivity=".MainActivity" android:exported="true">
       <intent-filter>
         <action android:name="android.intent.action.MAIN" />
         <category android:name="android.intent.category.LAUNCHER" />
@@ -33,7 +36,7 @@
         <action android:name="org.atlas.action.OPEN" />
         <category android:name="android.intent.category.DEFAULT" />
       </intent-filter>
-    </activity>
+    </activity-alias>
     <activity android:name=".EditorActivity" android:exported="false" android:windowSoftInputMode="adjustResize" android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|uiMode" />
     <!-- the capture box: a see-through window; out of the recent apps, its own task -->
     <activity android:name=".CaptureActivity" android:exported="true" android:theme="@style/Box" android:excludeFromRecents="true" android:taskAffinity="" android:launchMode="singleTask" android:windowSoftInputMode="stateAlwaysVisible|adjustResize" android:enableOnBackInvokedCallback="true" android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|uiMode">
@@ -54,11 +57,36 @@
         <data android:mimeType="text/plain" />
       </intent-filter>
     </activity>
-    <service android:name="org.atlas.capture.CaptureService" android:exported="true" android:label="@string/capture_service" android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+    <!-- the box's own icon (CaptureWays): off until turned on in Settings → Capture; for the home screen, the drawer and a
+         Pixel's Quick Tap (double tap on the back opens an app) -->
+    <activity-alias android:name="org.atlas.capture.CaptureIcon" android:targetActivity=".CaptureActivity" android:label="Capture" android:icon="@mipmap/ic_launcher" android:enabled="false" android:exported="true">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity-alias>
+    <!-- plugin launchers (scripts/dev/android-launchers.mjs) -->
+    <!-- "Open with → Atlas" for a book, a comic or a PDF from another app (OpenWithActivity): read in the app's own reader -->
+    <activity android:name="org.atlas.capture.OpenWithActivity" android:exported="true" android:theme="@android:style/Theme.Translucent.NoTitleBar" android:excludeFromRecents="true" android:noHistory="true">
+      <intent-filter>
+        <action android:name="android.intent.action.VIEW" />
+        <category android:name="android.intent.category.DEFAULT" />
+        <data android:scheme="content" />
+        <data android:scheme="file" />
+        <data android:mimeType="application/epub+zip" />
+        <data android:mimeType="application/pdf" />
+        <data android:mimeType="application/x-mobipocket-ebook" />
+        <data android:mimeType="application/vnd.amazon.ebook" />
+        <data android:mimeType="application/x-fictionbook+xml" />
+        <data android:mimeType="application/x-cbz" />
+        <data android:mimeType="application/vnd.comicbook+zip" />
+      </intent-filter>
+    </activity>
+    <service android:name="org.atlas.capture.ScreenService" android:exported="true" android:label="@string/screen_service" android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
       <intent-filter><action android:name="android.accessibilityservice.AccessibilityService" /></intent-filter>
       <meta-data android:name="android.accessibilityservice" android:resource="@xml/screen_service" />
     </service>
-    <service android:name="org.atlas.capture.CaptureQuickTile" android:exported="true" android:label="@string/tile" android:icon="@drawable/ic_capture" android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+    <service android:name="org.atlas.capture.CaptureTile" android:exported="true" android:label="@string/tile" android:icon="@drawable/ic_capture" android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
       <intent-filter><action android:name="android.service.quicksettings.action.QS_TILE" /></intent-filter>
     </service>
     <!-- what is playing (Playing): media sessions are shown only to an app with notification access; it reads none -->
@@ -73,9 +101,14 @@
         <action android:name="android.intent.action.VIEW" />
         <category android:name="android.intent.category.DEFAULT" />
         <category android:name="android.intent.category.BROWSABLE" />
-        <data android:scheme="org.atlas.phone" />
+        <data android:scheme="org.atlas.app" />
       </intent-filter>
     </activity>
+    <!-- the home-screen widget: the day, what is next, the open tasks, Capture -->
+    <receiver android:name="org.atlas.capture.TodayWidget" android:exported="false" android:label="@string/widget">
+      <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+      <meta-data android:name="android.appwidget.provider" android:resource="@xml/today_widget" />
+    </receiver>
     <!-- the reminders' alarms: exported for the system's broadcasts; a ring is checked against the app's vaults -->
     <receiver android:name="org.atlas.capture.ReminderAlarms" android:exported="true">
       <intent-filter>
@@ -87,6 +120,6 @@
     <!-- the buttons on a notice, other than Open -->
     <receiver android:name="org.atlas.capture.NoticeActions" android:exported="false" />
     <service android:name="org.atlas.capture.MediaService" android:exported="false" android:foregroundServiceType="mediaPlayback" />
-    <provider android:name="org.atlas.capture.PhotoProvider" android:authorities="org.atlas.phone.photos" android:exported="false" android:grantUriPermissions="true" />
+    <provider android:name="org.atlas.capture.PhotoProvider" android:authorities="org.atlas.app.photos" android:exported="false" android:grantUriPermissions="true" />
   </application>
 </manifest>

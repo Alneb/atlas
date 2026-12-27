@@ -5,14 +5,14 @@
 // its own task (`taskAffinity`, so it shows as its own app in recents) — that opens the plugin's native place `home`
 // in the same process, the same core and the vault in use (PluginActivity reads the plugin and the place from the
 // entry's meta-data). Each entry needs a class of its own: an empty subclass in the generated PluginLaunchers.java.
-//   node scripts/dev/android-launchers.mjs <manifest in> <manifest out> <res dir> <PluginLaunchers.java out>
+//   node scripts/dev/android-launchers.mjs <manifest in> <manifest out> <res dir> <PluginLaunchers.java out> <the app's package>
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 
 const log = (m) => console.error(`[android-launchers] ${m}`);
 
-/** Where the generated entries go in the manifest (AndroidManifest.atlas.xml). */
+/** Where the generated entries go in the manifest (the Boox app's and the phone app's). */
 export const MARKER = "<!-- plugin launchers (scripts/dev/android-launchers.mjs) -->";
 
 /** `[android] launcher = { … }` of a plugin.toml: `{ label, icon, home }`, or null when it has none. Throws when one is
@@ -39,14 +39,14 @@ const xml = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replac
 /** A plugin id as a Java identifier and a resource name (`my-plugin` → `my_plugin`). */
 export const javaName = (id) => id.replace(/[^A-Za-z0-9_]/g, "_");
 
-/** The manifest's entries for the launchers ({ id, label, icon, home } each). */
-export function manifestFragment(entries) {
+/** The manifest's entries for the launchers ({ id, label, icon, home } each) of the app `pkg`. */
+export function manifestFragment(entries, pkg) {
   return entries.map((e) => {
     const n = javaName(e.id);
     return [
       `    <!-- ${xml(e.label)}: plugin ${xml(e.id)} as its own app (its own task in recents), on its native place ${xml(e.home)} -->`,
       `    <activity android:name="org.atlas.capture.PluginLaunchers$${n}" android:label="${xml(e.label)}" android:icon="@mipmap/ic_plugin_${n}" android:roundIcon="@mipmap/ic_plugin_${n}"`,
-      `        android:taskAffinity="org.atlas.plugin.${n}" android:exported="true" android:theme="@style/App" android:enableOnBackInvokedCallback="true" android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden">`,
+      `        android:taskAffinity="${pkg}.plugin.${n}" android:exported="true" android:theme="@style/App" android:enableOnBackInvokedCallback="true" android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden">`,
       `      <intent-filter>`,
       `        <action android:name="android.intent.action.MAIN" />`,
       `        <category android:name="android.intent.category.LAUNCHER" />`,
@@ -83,10 +83,10 @@ ${entries.map((e) => `    public static final class ${javaName(e.id)} extends Pl
 }
 
 /** `manifest` with the fragment at its marker (which must be there exactly once). */
-export function withLaunchers(manifest, entries) {
+export function withLaunchers(manifest, entries, pkg) {
   const parts = manifest.split(MARKER);
   if (parts.length !== 2) throw new Error(`the manifest must hold ${MARKER} exactly once`);
-  return parts[0] + MARKER + (entries.length ? "\n" + manifestFragment(entries) : "") + parts[1];
+  return parts[0] + MARKER + (entries.length ? "\n" + manifestFragment(entries, pkg) : "") + parts[1];
 }
 
 /** Every plugin's launcher, by id. */
@@ -101,10 +101,10 @@ export async function entries() {
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
-  const [inManifest, outManifest, resDir, javaOut] = process.argv.slice(2);
-  if (!javaOut) { console.error("usage: android-launchers.mjs <manifest in> <manifest out> <res dir> <PluginLaunchers.java out>"); process.exit(2); }
+  const [inManifest, outManifest, resDir, javaOut, pkg] = process.argv.slice(2);
+  if (!pkg) { console.error("usage: android-launchers.mjs <manifest in> <manifest out> <res dir> <PluginLaunchers.java out> <package>"); process.exit(2); }
   const all = await entries();
-  writeFileSync(outManifest, withLaunchers(readFileSync(inManifest, "utf8"), all));
+  writeFileSync(outManifest, withLaunchers(readFileSync(inManifest, "utf8"), all, pkg));
   mkdirSync(join(resDir, "mipmap-anydpi-v26"), { recursive: true });
   for (const e of all) writeFileSync(join(resDir, "mipmap-anydpi-v26", `ic_plugin_${javaName(e.id)}.xml`), adaptiveIcon(e));
   writeFileSync(javaOut, javaClasses(all));

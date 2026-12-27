@@ -2791,11 +2791,10 @@ async fn server_token_delete(State(st): S, UrlPath(name): UrlPath<String>) -> Re
 /// The apps a device token may be handed to, by `app=`: each by its own address (scheme), so a token never leaves for a
 /// web address. The phone opens `/auth/app?app=…&name=…` in the browser, where the sign-in in front (Authelia, Authentik…,
 /// security keys included) or this server's own runs first (docs/guides/SERVER.md, "Signing in a phone").
-const APPS: [(&str, &str, &str, crate::auth::Scope); 4] = [
+const APPS: [(&str, &str, &str, crate::auth::Scope); 3] = [
     ("capture", "Atlas capture", "org.atlas.capture", crate::auth::Scope::Capture),
     ("atlas", "Atlas", "org.atlas.app", crate::auth::Scope::Full),
     ("boox", "Atlas for Boox", "org.atlas.boox", crate::auth::Scope::Full),
-    ("phone", "Atlas on the phone", "org.atlas.phone", crate::auth::Scope::Full),
 ];
 
 #[derive(serde::Deserialize)]

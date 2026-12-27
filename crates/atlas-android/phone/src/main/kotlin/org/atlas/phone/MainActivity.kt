@@ -90,21 +90,23 @@ class Asked(val vault: String?, val path: String, val line: Int, val inEditor: B
 
 class MainActivity : ComponentActivity() {
     private var asked by mutableStateOf<Asked?>(null)
+    private var place by mutableStateOf<String?>(null)
     private fun ask(i: Intent) {
+        Door(this).placeOf(i)?.let { place = it }
         val vault = i.getStringExtra("org.atlas.vault")
         i.getStringExtra("org.atlas.open")?.let { asked = Asked(vault, it, i.getIntExtra("org.atlas.line", 0), i.getBooleanExtra("org.atlas.web", false)) }
         i.getStringExtra("org.atlas.link")?.let { asked = Asked(vault, it, 0, linkFrom = i.getStringExtra("org.atlas.link-from").orEmpty()) }
     }
     override fun onNewIntent(intent: Intent) { super.onNewIntent(intent); ask(intent) }
 
-    override fun onStop() { super.onStop(); Door(this).planReminders() }
+    override fun onStop() { super.onStop(); Door(this).left() }
 
     override fun onCreate(state: Bundle?) {
         super.onCreate(state)
         enableEdgeToEdge()
         val door = Door(this)
         if (state == null) ask(intent)
-        setContent { AtlasTheme { Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) { App(door, this, asked) { asked = null } } } }
+        setContent { AtlasTheme { Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) { App(door, this, asked, place, { place = null }) { asked = null } } } }
     }
 }
 
@@ -119,7 +121,7 @@ private fun <T> loaded(kept: Kept, again: Any?, read: (Vault) -> T): Loaded<T> {
 }
 
 @Composable
-private fun App(door: Door, from: ComponentActivity, asked: Asked?, taken: () -> Unit) {
+private fun App(door: Door, from: ComponentActivity, asked: Asked?, place: String?, there: () -> Unit, taken: () -> Unit) {
     var vault by remember { mutableStateOf(door.current) }
     val chosen = vault
     fun use(v: String) { door.use(v); vault = v }
@@ -132,7 +134,7 @@ private fun App(door: Door, from: ComponentActivity, asked: Asked?, taken: () ->
     }
     val here = asked?.takeIf { it.vault == null || of == chosen }
     if (chosen == null) Box(Modifier.windowInsetsPadding(WindowInsets.safeDrawing)) { Vaults(door, from, null, null, use = ::use) }
-    else key(chosen) { Open(door, from, chosen, ::use, here, taken) }
+    else key(chosen) { Open(door, from, chosen, ::use, here, taken, place, there) }
 }
 
 @Composable
@@ -157,7 +159,7 @@ private fun Vaults(door: Door, from: ComponentActivity, current: String?, back: 
 }
 
 @Composable
-private fun Open(door: Door, from: ComponentActivity, vault: String, use: (String) -> Unit, asked: Asked?, taken: () -> Unit) {
+private fun Open(door: Door, from: ComponentActivity, vault: String, use: (String) -> Unit, asked: Asked?, taken: () -> Unit, place: String?, there: () -> Unit) {
     val context = LocalContext.current
     val kept = remember { Kept(File(context.cacheDir, "answers/" + vault.hashCode().toUInt().toString(16)), DoorWire(door, vault)) }
     val live = remember { Vault(kept) }
@@ -196,6 +198,7 @@ private fun Open(door: Door, from: ComponentActivity, vault: String, use: (Strin
         val path = if (to.startsWith("#")) within.ifEmpty { null } else resolve(to, files)
         if (path == null) say("No note is called “${shownName(to)}” yet") else goTo(path, spotOf(to))
     }
+    LaunchedEffect(place) { if (place != null) { there(); stack.clear(); tab = if (place == "agenda") Kind.CALENDAR else Kind.TODAY } }
     // a link needs the vault's files to be found among: it waits for them
     LaunchedEffect(asked, files.isEmpty()) {
         if (asked == null || asked.linkFrom != null && files.isEmpty()) return@LaunchedEffect

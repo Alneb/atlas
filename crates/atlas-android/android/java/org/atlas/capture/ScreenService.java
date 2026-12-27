@@ -16,16 +16,17 @@ import java.io.FileOutputStream;
  * Takes "the screen I was on" for the box (Android 11+): the only way an app may take a screenshot without asking each time is an
  * accessibility service the user turned on. At the same moment it reads what the app shows (Page → Onscreen): a browser's
  * page, a YouTube video, a Spotify song, a Letterboxd film, a Wikipedia article; nothing at any other time. Also answers the accessibility button / gesture,
- * and floats the box over the app (CaptureOverlay), whose windows coming up are the only events it looks at. An app with a
- * box of its own overrides [show] and [appCameUp].
+ * and floats the box over the app (CaptureOverlay, or the app's own window: Edition.window), whose windows coming up are the only events it looks at.
  */
-public class ScreenService extends AccessibilityService {
+public final class ScreenService extends AccessibilityService {
     private static ScreenService on;
+    private ScreenBox box;
     private final Handler ui = new Handler(Looper.getMainLooper());
 
     @Override
     protected void onServiceConnected() {
         on = this;
+        box = Edition.window(this);
         if (Build.VERSION.SDK_INT >= 26) {
             getAccessibilityButtonController().registerAccessibilityButtonCallback(new AccessibilityButtonController.AccessibilityButtonCallback() {
                 @Override
@@ -37,6 +38,8 @@ public class ScreenService extends AccessibilityService {
     @Override
     public boolean onUnbind(Intent i) {
         on = null;
+        if (box != null) box.end();
+        box = null;
         return super.onUnbind(i);
     }
 
@@ -48,6 +51,9 @@ public class ScreenService extends AccessibilityService {
     }
 
     static boolean isOn() { return on != null; }
+
+    /** The app's own window over other apps, while the service is on. */
+    static ScreenBox window() { return on == null ? null : on.box; }
 
     /** The gesture: the box opens as soon as the screen's pixels and the page are in hand; the picture's file is
      *  written after (Screens). `fromShade`: the tile, whose shade must close first or the picture is of the shade. */
@@ -114,7 +120,7 @@ public class ScreenService extends AccessibilityService {
     }
 
     private void open(String screen, Page page, long t0) {
-        Intent i = new Intent(this, CaptureActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK).putExtra(CaptureClock.EXTRA, t0);
+        Intent i = Edition.box(this).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK).putExtra(CaptureClock.EXTRA, t0);
         if (screen != null) i.putExtra("screen", screen);
         Onscreen.Found f = page == null ? null : page.found;
         if (f != null && f.url != null) i.putExtra("link", f.markdown());
@@ -127,10 +133,14 @@ public class ScreenService extends AccessibilityService {
     }
 
     /** The box for what was on screen: floating over the app, which keeps running; else a screen of its own. */
-    protected void show(Intent box) { if (!CaptureOverlay.open(this, box)) startActivity(box); }
+    private void show(Intent i) {
+        // a window of the service holds a keyboard properly from Android 11 on
+        if (box != null && Build.VERSION.SDK_INT >= 30) box.open(i);
+        else if (box != null || !CaptureOverlay.open(this, i)) startActivity(i);
+    }
 
     /** Another app's window came up (home, a switch): a floating box goes, its draft kept. */
-    protected void appCameUp(String pkg) { CaptureOverlay.appCameUp(pkg, this); }
+    private void appCameUp(String pkg) { if (box != null) box.appCameUp(pkg); else CaptureOverlay.appCameUp(pkg, this); }
 
     @Override
     public void onAccessibilityEvent(AccessibilityEvent e) {

@@ -158,6 +158,7 @@ class PicturesTest {
     @Test fun vault() = picture("vault") { VaultsScreen(listOf("Notes" to "/storage/emulated/0/Notes"), emptyList(), "/storage/emulated/0/Notes", true, {}, {}, {}, {},
         Sync("notes.example.org answers · Atlas syncs every file · in step 4 min ago", false, true, false, "/storage/emulated/0/Notes"), {}, {}) }
     @Test fun player() = picture("player") { PlayerBar(Playing("An example of a long title that has to be cut somewhere", "Chapter two", true, 0.4f, "books", ""), {}, {}, {}) }
+    @Test fun sketch() = picture("sketch") { org.atlas.capture.Sketch({}, {}, {}) }
     @Test fun reminders() = picture("reminders") { VaultsScreen(listOf("Notes" to "/storage/emulated/0/Notes"), emptyList(), "/storage/emulated/0/Notes", true, {}, {}, {}, {}, reminders = ReminderSetup(true, false, {}, {})) }
     @Test fun vaults() = picture("vaults") { VaultsScreen(emptyList(), listOf("Notes" to "/storage/emulated/0/Notes"), null, true, {}, {}, {}, null) }
 

@@ -113,7 +113,7 @@ fun NoteBlock(b: Block) {
     val scheme = MaterialTheme.colorScheme
     val type = MaterialTheme.typography
     when (b) {
-        is Block.Heading -> Words(b.text, Modifier.padding(top = if (b.level <= 2) 18.dp else 12.dp, bottom = 2.dp), when (b.level) {
+        is Block.Heading -> Words(b.text, Modifier.padding(top = if (b.level <= 2) 18.dp else 12.dp, bottom = 6.dp), when (b.level) {
             1 -> type.headlineMedium.copy(fontSize = 23.sp, lineHeight = 30.sp); 2 -> type.titleLarge.copy(fontSize = 19.sp); 3 -> type.titleMedium; else -> type.titleSmall.copy(fontSize = 15.sp)
         })
         is Block.Paragraph -> Words(b.text, Modifier.padding(vertical = 5.dp), type.bodyLarge)

@@ -5,7 +5,6 @@
   <style name="Phone" parent="App">
     <item name="android:windowBackground">@color/page</item>
   </style>
-  <string name="capture_service">Atlas (new): capture</string>
   <!-- the capture box over what was on screen: it dims it itself (CaptureBox.kt) -->
   <style name="Box" parent="Capture">
     <item name="android:backgroundDimEnabled">false</item>

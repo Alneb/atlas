@@ -62,7 +62,7 @@ interface CaptureHost {
     /** A recogniser of speech, or null when the phone has none. */
     fun ear(heard: (words: String, settled: Boolean) -> Unit, level: (Float) -> Unit, ended: (why: String?) -> Unit): Ear?
 }
-enum class Ask { FOLDERS, SPEECH, PHOTO, PICTURE }
+enum class Ask { FOLDERS, SPEECH, PHOTO, PICTURE, DRAWING }
 interface Ear { fun listen(); fun stop() }
 
 enum class Side { WRITE, TODAY, FIND }
@@ -156,6 +156,8 @@ class CaptureState(val work: CaptureWork, var host: CaptureHost, val app: String
         val v = vault ?: return
         scope.launch { withContext(Dispatchers.IO) { runCatching { work.today(v) } }.fold({ if (vault == v) today = it }, { trouble = Trouble(said(it)) }) }
     }
+    /** What only the host could do went wrong. */
+    fun refused(why: String) { trouble = Trouble(why) }
     fun find() { hush(); side = Side.FIND }
     fun back() { side = Side.WRITE }
     fun go(path: String, line: Int = 0) { val v = vault ?: return; close(false); host.openNote(v, path, line) }

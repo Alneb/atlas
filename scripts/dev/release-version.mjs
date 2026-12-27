@@ -73,7 +73,7 @@ const PLACES = [
     set: (t, v) => t.replace(/^(  "version": ")[^"]+"/m, `$1${v}"`).replace(/("": \{\n\s*"name": "[^"]+",\n\s*"version": ")[^"]+"/, `$1${v}"`),
   }],
   ["crates/atlas-app/tauri.conf.json", one(/^  "version": "([^"]+)"/m)],
-  ["crates/atlas-android/android/AndroidManifest.atlas.xml", manifest],
+  ["crates/atlas-android/android/AndroidManifest.boox.xml", manifest],
   ["crates/atlas-android/android/AndroidManifest.capture.xml", manifest],
   ["packaging/flatpak/io.github.alneb.Atlas.metainfo.xml", metainfo],
 ];

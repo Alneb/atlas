@@ -72,11 +72,8 @@ public final class ReminderAlarms extends BroadcastReceiver {
         if (on(c)) arm(c, true);
     }
 
-    /** Whether this app rings with its process gone: always, but in the new phone app only once switched on there. Both
-     *  apps may have the same vault, and would each ring. */
-    static boolean on(Context c) {
-        return c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(ON, !c.getPackageName().equals(Edition.PHONE));
-    }
+    /** Whether this app rings with its process gone: yes, until the person switches it off. */
+    static boolean on(Context c) { return c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(ON, true); }
 
     /** Switched on or off by the person: the alarms set, or taken back. Not on the main thread. */
     static void turn(Context c, boolean on) {

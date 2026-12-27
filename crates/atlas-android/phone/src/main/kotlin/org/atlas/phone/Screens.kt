@@ -326,13 +326,13 @@ fun VaultsScreen(known: List<Pair<String, String>>, found: List<Pair<String, Str
         if (others.isNotEmpty()) { item { Part("Found in your folders") }; items(others) { (name, path) -> Line(name, path, Icons.Folder, "", 1) { use(path) } } }
         if (capture != null) {
             item { Part("Capture over any app") }
-            item { Line(if (capture.on) "Hold both volume keys" else "Turn it on", if (capture.on) "Or press the accessibility button. Android's settings choose which." else "Android asks you to allow “Atlas (new): capture”, then holds the volume keys for it.", Icons.Plus, if (capture.on) "On" else "", 3) { capture.turnOn() } }
+            item { Line(if (capture.on) "Hold both volume keys" else "Turn it on", if (capture.on) "Or press the accessibility button. Android's settings choose which." else "Android asks you to allow “Atlas: capture”, then holds the volume keys for it.", Icons.Plus, if (capture.on) "On" else "", 3) { capture.turnOn() } }
             if (!capture.players) item { Line("Link the exact video or song", "Android calls this notification access. Atlas only asks what is playing.", Icons.Play, "", 2) { capture.allowPlayers() } }
         }
         if (reminders != null) {
             item { Part("Reminders") }
-            item { Line("Remind me with Atlas closed", if (reminders.on) "For the vaults kept on this phone. Tap to turn it off." else "For the vaults kept on this phone. The first Atlas app reminds you too: with both, each reminder may come twice.", Icons.Bell, if (reminders.on) "On" else "Off", 3) { reminders.turn(!reminders.on) } }
-            if (reminders.on && !reminders.allowed) item { Line("Android hides them", "Allow Atlas (new) to show notifications.", Icons.Settings, "", 2) { reminders.allow() } }
+            item { Line("Remind me with Atlas closed", if (reminders.on) "For the vaults kept on this phone. Tap to turn it off." else "For the vaults kept on this phone.", Icons.Bell, if (reminders.on) "On" else "Off", 3) { reminders.turn(!reminders.on) } }
+            if (reminders.on && !reminders.allowed) item { Line("Android hides them", "Allow Atlas to show notifications.", Icons.Settings, "", 2) { reminders.allow() } }
         }
         item { Part("Another one") }
         if (!mayRead) item { Column(Modifier.padding(horizontal = 20.dp, vertical = 8.dp)) {

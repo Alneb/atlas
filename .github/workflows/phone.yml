@@ -1,4 +1,4 @@
-# The new phone app's screens (crates/atlas-android/phone): compiled, tested and drawn as pictures in a few minutes, with
+# The phone app's screens (crates/atlas-android/phone): compiled, tested and drawn as pictures in a few minutes, with
 # no core inside. The app itself, core and all, is made with the other APKs (packages.yml).
 name: Phone screens
 on:

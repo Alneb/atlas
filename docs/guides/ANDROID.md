@@ -2,35 +2,46 @@
 
 The requirements: a native Rust app for Android, built without downloading the whole Android SDK; the app is simple — the capture part, a small UI to find the vault, and plugins. It must be very fast and reachable by a shortcut like the screenshot one, offering the last screen as a screenshot, the clipboard, typed text, or all of them; sharing files into it stays important. Android came first.
 
-## The new app
+## The phone app
 
-`crates/atlas-android/phone` is the app that will take the place of the full app below: Kotlin and Compose, installed
-beside it as "Atlas (new)" (`org.atlas.phone`). The first app stays until this one does what it does.
+`crates/atlas-android/phone` is Atlas on a phone (`atlas.apk`, `org.atlas.app`): Kotlin and Compose. Tablets with a Boox
+pen have **Atlas for Boox** (`atlas-boox.apk`, `org.atlas.boox`), the older Java screens described further down.
+
+- **An update of the app before it.** The Java screens were `org.atlas.app` until this app took their place. It keeps
+  their package, signing key and data, and the names Android remembers: the icon (`AtlasActivity`, now an alias of
+  `MainActivity`), `ScreenService`, `CaptureTile`, `TodayWidget`, `CaptureIcon`. Renaming one would take the icon off the
+  home screen or switch capture off in the accessibility settings.
+- **PDFs and drawings** open in the app's own readers and editor. On a Boox they open in Folium when it is installed
+  (`Folium.java`): a PDF by `io.github.alneb.folium.READ`, a drawing by `…DRAW`, each with the extra `link` = the vault's
+  address on its server, the path, the place. A folder with no server, or a Folium that cannot take the file, stays in
+  Atlas's own.
 
 - **One design.** Today, Notes (projects, then folders), Search and Calendar are native screens made of the few pieces
   in `Parts.kt`; one look (`Theme.kt`). A note opens to read natively (`Markdown.kt` takes it apart, `NoteText.kt` draws
   it, formulas included); only writing opens the page's editor (`EditorActivity`), loaded once and kept.
 - **One core.** `Door.kt` is the only way to what is under the screens: the vaults, the core inside the app or the
-  server, the sign-ins, the readers of books and PDFs, which are the first app's Java compiled in. `Data.kt` asks the
+  server, the sign-ins, the readers of books and PDFs, which are Java shared with the Boox app. `Data.kt` asks the
   core and decides nothing it decides.
 - **There at once, and offline.** A folder's vault is on the phone. What the core last answered is kept (`Kept`) and
   shown while it starts; a fault is said beside what is known, never instead of it.
 - **Seen without a phone.** `.github/workflows/phone.yml` compiles it, runs its tests and draws every screen, light and
-  dark, as pictures (the run's `phone-pictures`). The app itself is made after the other APKs: `build-apk.sh` with
+  dark, as pictures (the run's `phone-pictures`). The app itself is made after the other two APKs: `build-apk.sh` with
   `ATLAS_PHONE_PARTS=<folder>` leaves the core, the plugins and the icons there, and Gradle takes them.
 - **Capture over any app** (`CaptureState.kt` what it holds and does, `CaptureBox.kt` how it looks). The volume keys, the
-  accessibility button and the tile open it in a window of the accessibility service (`CaptureFloat.kt`), so the app under
+  accessibility button and the tile open it in a window of the accessibility service (`CaptureFloat.kt`, made by `ScreenService` through `Edition.window`), so the app under
   it keeps running; a share, and whatever only a screen may ask (the microphone, the camera, a folder), opens it as
   `CaptureActivity`, the same box moved whole. The page or video on screen is in it already, with a video's time when
   Android lets Atlas know what is playing; one only guessed at is offered instead. A tap outside closes it and what was
   written is kept, with the page it was about. Saving closes it at once; a refusal brings it back whole with the reason.
   Undo is offered only when the core says which line it wrote. Speech uses the phone's own recogniser, on the device where
   Android has it there, else the phone's speech service, which may send the sound to its maker.
-  Reading the screen, sending and the outbox are the first app's (`ScreenService`, `CaptureIn`, `CaptureSend`, `Outbox`).
+  Reading the screen, sending and the outbox are shared with the other apps (`ScreenService`, `CaptureIn`, `CaptureSend`, `Outbox`).
 - **The vault's plugins** are under Notes → Apps: those with a screen of their own in the app (Manga, Audiobookshelf) open
   there, the others (mail, the calendar's full page, the Library) in the vault's page.
-- **What plays** is above the tabs (`NowPlaying`); reminders ring with the app closed once switched on.
-- **Not there yet:** the pen (in the capture box too), the home-screen widgets.
+- **What plays** is above the tabs (`NowPlaying`); reminders ring with the app closed.
+- **The home-screen widget** is shared (`TodayWidget`); its taps come here through `Edition.front` and `Edition.box`.
+- **The pen**: + → Draw in the capture box opens a sheet of paper (`Sketch.kt`, the pen canvas `PenView`); the drawing goes with the
+  capture as an Excalidraw file. Drawing on a screenshot is still only in the other two apps.
 
 ## What it is
 
@@ -160,7 +171,7 @@ Asked for: offer the last screenshot taken, not only a new one; show shared pict
 
 Two versions were asked for: one with just the capture, where opening the app normally (not through the accessibility options) shows a normal app to configure it; and one that keeps the capture but is also a port of the desktop app, native where possible, knowing most features matter less on a phone. Then the sign-in (docs/guides/SERVER.md, "Signing in a phone").
 
-**Two apps from one library and one dex** (`build-apk.sh` → `target/dist/android/atlas-capture.apk` and `atlas.apk`; `android/AndroidManifest.{capture,atlas}.xml`). The Java stays in package `org.atlas.capture` (the JNI names); the full app's manifest package is `org.atlas.app` and names the shared components in full. Both can be installed side by side.
+**Two apps from one library and one dex** (`build-apk.sh` → `target/dist/android/atlas-capture.apk` and `atlas-boox.apk`; `android/AndroidManifest.{capture,boox}.xml`). The Java stays in package `org.atlas.capture` (the JNI names); the full app's manifest package is `org.atlas.app` and names the shared components in full. Both can be installed side by side.
 
 - **Atlas capture**: the launcher opens **`SettingsActivity`** — a normal app in the recent apps — showing `Setup`: *Where captures go* (the known vaults, the current one in the accent; a server's row says how this phone is signed in, a tap signs in again; the vaults found on the phone; "Allow access to your folders"; "An Atlas server…"; "A folder in the app"), *Capture quickly* (**Add the Capture tile** — one tap on Android 13+ with `StatusBarManager.requestAddTileService`; the screen-and-page service on/off and what it does; Share), **New capture**, the version. The box (`CaptureActivity`, no longer the launcher) opens from the tile, the accessibility button, a share, or New capture.
 - **Atlas** (`AtlasActivity`): the desktop app's phone part, natively, in the platform's patterns (Material 3): a top bar (the screen's name, Back when deeper, its one action), a **bottom bar** — Home, Library, Files, Search, **Apps**, Settings; Apps is no place but a menu of direct links over the bar (the plugins' own apps with their launcher icons — Manga, Audiobooks — and the Agenda) — and a **capture button** (FAB) on Today and Files. Back goes up the stack, then to Today, then out.
@@ -311,7 +322,7 @@ For YouTube and YT Music the URL matters: it is passed on to TubeArchivist or an
 
 ## The reader app, the mirror, the Library tab
 
-- **Open with → Atlas** (`OpenWithActivity`, `AndroidManifest.atlas.xml`): a book, a comic or a PDF from another app
+- **Open with → Atlas** (`OpenWithActivity`, the manifests): a book, a comic or a PDF from another app
   (a file manager, a download, a mail) — EPUB, MOBI/AZW, FB2, PDF, CBZ — is copied into the app's own folder `Opened/`
   (a vault of its own, so the reader keeps its place and notes beside the file as in any vault; the same file again is
   not copied twice) and opened by the native plugin that reads its kind (`PluginActivity.start(…, vault)`). CBR and

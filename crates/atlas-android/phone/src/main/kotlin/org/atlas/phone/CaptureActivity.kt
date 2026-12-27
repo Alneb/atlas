@@ -16,6 +16,9 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.lifecycleScope
@@ -24,15 +27,16 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.atlas.capture.CaptureFloat
-import org.atlas.capture.CaptureService
 import org.atlas.capture.CaptureShots
 import org.atlas.capture.Catching
 import org.atlas.capture.Door
+import org.atlas.capture.Sketch
 
 /** The capture box as a screen of its own, over a see-through window: a share, the app's own button, and whatever only a
  *  screen may ask (a permission, the camera, a picture). */
 class CaptureActivity : ComponentActivity(), CaptureHost {
     private lateinit var state: CaptureState
+    private var drawing by mutableStateOf(false)
     private val work by lazy { Catching(this) }
 
     private val speech = registerForActivityResult(ActivityResultContracts.RequestPermission()) { yes -> if (yes) state.hear() else Toast.makeText(this, "Android does not let Atlas use the microphone", Toast.LENGTH_LONG).show() }
@@ -52,6 +56,7 @@ class CaptureActivity : ComponentActivity(), CaptureHost {
             CaptureFrame(state)
             BackHandler(state.open) { if (state.side == Side.WRITE) state.close() else state.back() }
             if (!state.open && state.bar != null) Box(Modifier.align(Alignment.BottomCenter).windowInsetsPadding(WindowInsets.safeDrawing)) { CaptureSaid(state) { finish() } }
+            if (drawing) Sketch({ drawing = false; state.files = state.files + it }, { drawing = false; state.refused(it) }) { drawing = false }
         } } }
         if (saved == null) intent.getStringExtra(ASK)?.let { ask(state, Ask.valueOf(it)) }
     }
@@ -67,7 +72,7 @@ class CaptureActivity : ComponentActivity(), CaptureHost {
         lifecycleScope.launch {
             delay(200)
             if (s.open) return@launch // not saved: back already
-            val over = CaptureService.float
+            val over = CaptureFloat.on()
             if (over != null) { s.host = over; over.tell(s); finish() } else if (s.bar == null) finish()
         }
     }
@@ -77,6 +82,7 @@ class CaptureActivity : ComponentActivity(), CaptureHost {
         Ask.FOLDERS -> Door(this).askForFolders(this)
         Ask.SPEECH -> speech.launch(Manifest.permission.RECORD_AUDIO)
         Ask.PHOTO -> try { camera.launch(CaptureShots.place(this)) } catch (e: android.content.ActivityNotFoundException) { Toast.makeText(this, "No camera app here", Toast.LENGTH_SHORT).show() }
+        Ask.DRAWING -> drawing = true
         Ask.PICTURE -> pictures.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
     } }
     override fun ear(heard: (String, Boolean) -> Unit, level: (Float) -> Unit, ended: (String?) -> Unit): Ear? {

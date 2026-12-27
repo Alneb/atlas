@@ -62,7 +62,7 @@ class Door(context: Context) {
         String(VaultFiles.OnServer(app, vault).send(method, path, "application/json", json.toByteArray()))
 
     /** Capture over any app: whether its service is on, and whether Android tells what is playing (a video's exact address and time). */
-    fun captures() = CaptureService.float != null
+    fun captures() = ScreenService.isOn()
     fun hearsPlayers() = Playing.allowed(app)
     fun askForPlayers(from: Activity) = from.startActivity(Playing.setup(from))
 
@@ -74,8 +74,10 @@ class Door(context: Context) {
         Thread { ReminderAlarms.turn(app, on) }.start()
     }
     fun notifySettings(from: Activity) = from.startActivity(android.content.Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, app.packageName))
-    /** The next alarms, set as the app is left. */
-    fun planReminders() { Thread { runCatching { ReminderAlarms.plan(app) } }.start() }
+    /** As the app is left: the next alarms set, the home screen's widget drawn with what was just done here. */
+    fun left() { TodayWidget.refresh(app); Thread { runCatching { ReminderAlarms.plan(app) } }.start() }
+    /** Where the widget's taps go: `home`, `agenda`; null for any other intent. */
+    fun placeOf(i: android.content.Intent): String? = i.getStringExtra(Shortcuts.PLACE)
 
     /** The plugins with a library of their own among this app's screens, and its address (Manga's, Audiobookshelf's). */
     val screens: Map<String, String> = NativePlugins.ALL.filter { it.opens(it.id() + ":library") }.associate { it.id() to it.id() + ":library" }

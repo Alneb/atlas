@@ -75,7 +75,7 @@ events.onmessage = async (e) => {
 ## Opening a note in the Android app
 
 From another app on the same device, an intent with the action `org.atlas.action.OPEN`, sent to the package
-`org.atlas.app` (or `org.atlas.phone`, the new app):
+`org.atlas.app` (`org.atlas.boox`: Atlas for Boox):
 
 | Extra | |
 |---|---|

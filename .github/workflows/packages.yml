@@ -289,21 +289,20 @@ jobs:
           else
             echo "::warning::no ANDROID_KEYSTORE_B64: the APKs are signed with a key made for this run"
           fi
-      - name: The APKs
+      - name: The capture and Boox APKs
         env:
           ATLAS_PHONE_PARTS: ${{ github.workspace }}/target/phone-parts
         run: bash crates/atlas-android/build-apk.sh
-      # The new app, from the same core and plugins. Not yet one to wait for: its failure leaves the three others.
+      # Atlas on the phone, from the same core and plugins
       - uses: gradle/actions/setup-gradle@v5
         with:
           gradle-version: "8.14.3"
-      - name: The new app
-        continue-on-error: true
+      - name: The phone app
         env:
           ATLAS_PHONE_PARTS: ${{ github.workspace }}/target/phone-parts
         run: |
           gradle --no-daemon -p crates/atlas-android/phone assembleRelease
-          cp crates/atlas-android/phone/build/outputs/apk/release/*.apk target/dist/android/atlas-phone.apk
+          cp crates/atlas-android/phone/build/outputs/apk/release/*.apk target/dist/android/atlas.apk
       - uses: actions/upload-artifact@v7
         with:
           name: android-apks

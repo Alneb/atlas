@@ -36,35 +36,16 @@ import org.atlas.phone.Ear
 import org.atlas.phone.MainActivity
 import org.atlas.phone.R
 
-/** The volume keys, the accessibility button and the tile: the screen read as in the first app, the new box over it. */
-class CaptureService : ScreenService() {
-    override fun onServiceConnected() { super.onServiceConnected(); float = CaptureFloat(this) }
-    override fun onUnbind(i: Intent?): Boolean { float?.end(); float = null; return super.onUnbind(i) }
-    override fun show(box: Intent) {
-        val f = float
-        // a window of the service holds a keyboard properly from Android 11 on
-        if (f != null && Build.VERSION.SDK_INT >= 30) f.open(box) else startActivity(Intent(box).setClass(this, CaptureActivity::class.java))
-    }
-    override fun appCameUp(pkg: String) { float?.appCameUp(pkg) }
-
-    companion object {
-        /** The window over other apps, while the service is on. */
-        var float: CaptureFloat? = null
-            private set
-    }
-}
-
-class CaptureQuickTile : CaptureTile() { override fun box(): Class<*> = CaptureActivity::class.java }
-
-/** The box in a window over the app one was in, which keeps running: a video plays on, a page keeps its place. */
-class CaptureFloat(private val service: Context) : CaptureHost {
+/** The box in a window over the app one was in, which keeps running: a video plays on, a page keeps its place. Made by the
+ *  screen service (Edition.window), which opens it for the volume keys, the accessibility button and the tile. */
+class CaptureFloat(private val service: Context) : CaptureHost, ScreenBox {
     private val windows = service.getSystemService(WindowManager::class.java)
     private val work = Catching(service)
     private var box: Window? = null
     private var bar: Window? = null
     private var state: CaptureState? = null
 
-    fun open(i: Intent) {
+    override fun open(i: Intent) {
         val now = state
         if (box != null && now != null && now.open) { work.take(i, now); return } // open already: what is new joins it
         bar?.close(); bar = null
@@ -100,12 +81,12 @@ class CaptureFloat(private val service: Context) : CaptureHost {
     }
 
     /** Another app in front (home, a switch): the box goes, what was written kept. The keyboard and the system's own windows are not that. */
-    fun appCameUp(pkg: String) {
+    override fun appCameUp(pkg: String) {
         val s = state ?: return
         if (box == null || !s.open || pkg == s.app || pkg == service.packageName || pkg == "com.android.systemui" || CaptureOverlay.isKeyboard(service, pkg)) return
         s.close()
     }
-    fun end() { box?.close(); bar?.close(); box = null; bar = null }
+    override fun end() { box?.close(); bar?.close(); box = null; bar = null }
 
     override fun openNote(vault: String, path: String, line: Int) = service.startActivity(note(service, vault, path, line))
 
@@ -161,6 +142,8 @@ class CaptureFloat(private val service: Context) : CaptureHost {
     }
 
     companion object {
+        /** The window, while the screen service is on. */
+        fun on(): CaptureFloat? = ScreenService.window() as? CaptureFloat
         fun note(c: Context, vault: String, path: String, line: Int): Intent = Intent(c, MainActivity::class.java).putExtra("org.atlas.open", path).putExtra("org.atlas.vault", vault).putExtra("org.atlas.line", line)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
     }

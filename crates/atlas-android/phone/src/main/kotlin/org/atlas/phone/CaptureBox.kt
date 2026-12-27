@@ -135,7 +135,7 @@ private fun Write(s: CaptureState) {
     Row(Modifier.fillMaxWidth().padding(start = 8.dp, end = 8.dp, top = 6.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
         Tool(Icons.Task, "A task", s.task) { s.toggleTask() }
         if (s.canHear) Tool(Icons.Speak, if (s.hearing) "Stop listening" else "Speak", s.hearing) { s.hear() }
-        Tool(Icons.Plus, "Add a photo or a picture", s.adding) { s.adding = !s.adding }
+        Tool(Icons.Plus, "Add a photo, a picture or a drawing", s.adding) { s.adding = !s.adding }
         TextButton({ s.nextVault() }, Modifier.weight(1f)) {
             Text(if (s.vault == null) s.vaultName else "to ${s.vaultName}", Modifier.fillMaxWidth(), color = scheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium, textAlign = androidx.compose.ui.text.style.TextAlign.End, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
@@ -201,7 +201,7 @@ private fun Next(s: CaptureState) = Row(Modifier.fillMaxWidth().height(48.dp).ho
     val fit = naming?.let { fitting(it.typed, if (it.note) s.names.notes else s.names.tags, 8) }.orEmpty()
     when {
         s.hearing -> Wave(s.level)
-        s.adding -> { Chip("Take a photo") { s.ask(Ask.PHOTO) }; Chip("Choose a picture") { s.ask(Ask.PICTURE) } }
+        s.adding -> { Chip("Take a photo") { s.ask(Ask.PHOTO) }; Chip("Choose a picture") { s.ask(Ask.PICTURE) }; Chip("Draw") { s.ask(Ask.DRAWING) } }
         naming != null && fit.isNotEmpty() -> { for (n in fit) Chip(if (naming.note) shownName(n) else "#" + n.removePrefix("#")) { s.name(naming, n) } }
         s.task -> Chip("Task" + (dayIn(words)?.let { ", ${day(it)}" } ?: ""), true) { s.toggleTask() }
         words.isBlank() -> { Chip("Diary") { s.seeToday() }; Chip("Find a note") { s.find() }; for (n in s.names.recent.take(2)) Chip(shownName(n)) { s.go(n) } }

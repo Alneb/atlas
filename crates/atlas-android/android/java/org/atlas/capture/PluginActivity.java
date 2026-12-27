@@ -15,6 +15,7 @@ public class PluginActivity extends Activity {
     private static final String ID = "org.atlas.plugin", PATH = "org.atlas.path", VAULT = "org.atlas.vault";
 
     static void start(Activity from, String id, String path) {
+        if (Folium.takes(from, path)) return;
         from.startActivity(new Intent(from, PluginActivity.class).putExtra(ID, id).putExtra(PATH, path));
     }
 

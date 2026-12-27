@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Atlas (docs/guides/ANDROID.md, "The full app"): the desktop app's phone part, native — Today, Files, Search, notes — and the
+<!-- Atlas for Boox (docs/guides/ANDROID.md, "The full app"): always in e-ink mode, with the pen; native — Today, Files, Search, notes — and the
      capture box, tile and screen service of the capture app. The same Java (package org.atlas.capture) and Rust library. -->
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="org.atlas.app" android:versionCode="36" android:versionName="0.6.5">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="org.atlas.boox" android:versionCode="36" android:versionName="0.6.5">
   <uses-permission android:name="android.permission.INTERNET" />
   <!-- Outbox: a job that waits for a network (JobScheduler asks for it; without it the app was killed, 2026-10-19) -->
   <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
@@ -23,8 +23,12 @@
   <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
   <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />
   <!-- the camera apps, visible to Host.hasCamera / takePhoto (package visibility, Android 11+) -->
-  <queries><intent><action android:name="android.media.action.IMAGE_CAPTURE" /></intent></queries>
-  <application android:networkSecurityConfig="@xml/network" android:label="Atlas" android:icon="@mipmap/ic_launcher" android:extractNativeLibs="true" android:requestLegacyExternalStorage="true">
+  <queries>
+    <intent><action android:name="android.media.action.IMAGE_CAPTURE" /></intent>
+    <!-- PDFs and drawings open in it when it is installed (Folium.java) -->
+    <package android:name="io.github.alneb.folium" />
+  </queries>
+  <application android:networkSecurityConfig="@xml/network" android:label="Atlas for Boox" android:icon="@mipmap/ic_launcher" android:extractNativeLibs="true" android:requestLegacyExternalStorage="true">
     <!-- rotating keeps this window and its page (configChanges): recreated, the WebView and the vault opened anew -->
     <!-- enableOnBackInvokedCallback (here, the box and a plugin's screen; Android 14+): predictive back, the gesture
          reaching the activity's own Back path (Shell.onBack); not the application's, so the capture overlay keeps the Back key -->
@@ -74,7 +78,7 @@
         <action android:name="android.intent.action.VIEW" />
         <category android:name="android.intent.category.DEFAULT" />
         <category android:name="android.intent.category.BROWSABLE" />
-        <data android:scheme="org.atlas.app" />
+        <data android:scheme="org.atlas.boox" />
       </intent-filter>
     </activity>
     <activity android:name="org.atlas.capture.SignInWebActivity" android:exported="false" android:theme="@style/App" />
@@ -94,7 +98,7 @@
         <data android:mimeType="application/vnd.comicbook+zip" />
       </intent-filter>
     </activity>
-    <provider android:name="org.atlas.capture.PhotoProvider" android:authorities="org.atlas.app.photos" android:exported="false" android:grantUriPermissions="true" />
+    <provider android:name="org.atlas.capture.PhotoProvider" android:authorities="org.atlas.boox.photos" android:exported="false" android:grantUriPermissions="true" />
     <!-- a native plugin's screen (docs/refactor/REFACTOR-native-plugins.md): Manga, Books… -->
     <activity android:name="org.atlas.capture.PluginActivity" android:enableOnBackInvokedCallback="true" android:exported="false" android:theme="@style/App" android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden" />
     <service android:name="org.atlas.capture.CaptureTile" android:exported="true" android:label="@string/tile" android:icon="@drawable/ic_plus" android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">

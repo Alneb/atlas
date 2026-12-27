@@ -86,7 +86,7 @@ public final class TodayWidget extends AppWidgetProvider {
         for (String id : new String[] { "widget_vault", "widget_log_head", "widget_next_head", "widget_tasks_head", "widget_status" }) v.setTextColor(res(c, id, "id"), muted);
         v.setTextColor(res(c, "widget_log", "id"), text);
         // the box, as the tile and the launcher's Capture start it (CaptureTile, Shortcuts)
-        v.setOnClickPendingIntent(res(c, "widget_capture", "id"), activity(c, 1, new Intent(c, CaptureActivity.class)));
+        v.setOnClickPendingIntent(res(c, "widget_capture", "id"), activity(c, 1, Edition.box(c)));
         v.setOnClickPendingIntent(res(c, "widget_head", "id"), activity(c, 2, Shortcuts.place(c, "home")));
         int tasks = res(c, "widget_tasks", "id");
         v.removeAllViews(tasks);
@@ -165,7 +165,7 @@ public final class TodayWidget extends AppWidgetProvider {
 
     /** Atlas on a vault path (and line), as a notification's click and a plugin's "open this note" do (Host.open). */
     private static Intent open(Context c, String path, int line) {
-        return new Intent(c, AtlasActivity.class).putExtra(AtlasActivity.OPEN, path).putExtra(AtlasActivity.LINE, line)
+        return Edition.front(c).putExtra(AtlasActivity.OPEN, path).putExtra(AtlasActivity.LINE, line)
             .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
     }
 

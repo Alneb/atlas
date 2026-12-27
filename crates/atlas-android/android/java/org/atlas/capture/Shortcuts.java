@@ -35,7 +35,7 @@ final class Shortcuts {
 
     /** Atlas brought forward at a place (`PLACE`); also the home-screen widget's way to Today (TodayWidget). */
     static Intent place(Context c, String where) {
-        return new Intent(c, AtlasActivity.class).putExtra(PLACE, where)
+        return Edition.front(c).putExtra(PLACE, where)
             .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP); // the running one gets onNewIntent
     }
 

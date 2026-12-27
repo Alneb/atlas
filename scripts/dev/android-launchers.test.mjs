@@ -24,11 +24,11 @@ test("a malformed launcher fails the build", () => {
 });
 
 test("each entry is an activity of its own: label, icon, task, launcher filter, the plugin and its place", () => {
-  const f = manifestFragment([{ id: "my-plugin", label: "Demo & Co", icon: "music", home: "demo:home" }]);
+  const f = manifestFragment([{ id: "my-plugin", label: "Demo & Co", icon: "music", home: "demo:home" }], "org.example.app");
   assert.match(f, /android:name="org\.atlas\.capture\.PluginLaunchers\$my_plugin"/);
   assert.match(f, /android:label="Demo &amp; Co"/);
   assert.match(f, /android:icon="@mipmap\/ic_plugin_my_plugin"/);
-  assert.match(f, /android:taskAffinity="org\.atlas\.plugin\.my_plugin"/);
+  assert.match(f, /android:taskAffinity="org\.example\.app\.plugin\.my_plugin"/);
   assert.match(f, /android\.intent\.category\.LAUNCHER/);
   assert.match(f, /<meta-data android:name="org\.atlas\.plugin" android:value="my-plugin" \/>/);
   assert.match(f, /<meta-data android:name="org\.atlas\.path" android:value="demo:home" \/>/);
@@ -38,9 +38,9 @@ test("each entry is an activity of its own: label, icon, task, launcher filter, 
 
 test("the fragment goes at the manifest's marker, which must be there once", () => {
   const m = `<application>\n    ${MARKER}\n</application>`;
-  const out = withLaunchers(m, [{ id: "a", label: "A", icon: "music", home: "a:home" }]);
+  const out = withLaunchers(m, [{ id: "a", label: "A", icon: "music", home: "a:home" }], "org.example.app");
   assert.ok(out.indexOf("PluginLaunchers$a") > out.indexOf(MARKER) && out.indexOf("PluginLaunchers$a") < out.indexOf("</application>"));
-  assert.equal(withLaunchers(m, []), m);
+  assert.equal(withLaunchers(m, [], "org.example.app"), m);
   assert.throws(() => withLaunchers("<application/>", []), /exactly once/);
 });
 
