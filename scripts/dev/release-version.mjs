@@ -3,7 +3,7 @@
 //   node scripts/dev/release-version.mjs <x.y.z> [--date YYYY-MM-DD] [--check]
 // --check: only say where the version stands, changing nothing (fails when the places disagree).
 // The places: the workspace's Cargo.toml and its crates in Cargo.lock, ui/package.json and its lock, tauri.conf.json,
-// the two Android manifests (versionName; versionCode one more, so a phone installs it over the last), the flatpak
+// the capture app's Android manifest (versionName; versionCode one more, so a phone installs it over the last), the flatpak
 // metainfo (a release line). Each place must hold the old version in the shape expected, or nothing is written.
 import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -73,7 +73,6 @@ const PLACES = [
     set: (t, v) => t.replace(/^(  "version": ")[^"]+"/m, `$1${v}"`).replace(/("": \{\n\s*"name": "[^"]+",\n\s*"version": ")[^"]+"/, `$1${v}"`),
   }],
   ["crates/atlas-app/tauri.conf.json", one(/^  "version": "([^"]+)"/m)],
-  ["crates/atlas-android/android/AndroidManifest.boox.xml", manifest],
   ["crates/atlas-android/android/AndroidManifest.capture.xml", manifest],
   ["packaging/flatpak/io.github.alneb.Atlas.metainfo.xml", metainfo],
 ];

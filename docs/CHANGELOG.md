@@ -5,6 +5,15 @@ and versions follow [Semantic Versioning](https://semver.org/) once 1.0 is out.
 
 ## [Unreleased]
 
+### Changed
+- **Atlas for Boox is the phone's app now, made for e-ink**: black on white, a little larger, nothing that fades or slides. `atlas-boox.apk` updates the app you have and keeps its vaults and sign-ins.
+- **On a phone, drawings open in the app's own notepad** instead of the web editor. Without a pen a finger writes: two fingers move and zoom, a tap of two undoes; the hand moves the page with one. "Open in Excalidraw" is in its menu.
+- On a phone without a pen, the pen tools of a PDF work with a finger.
+
+### Fixed
+- On a Boox, PDFs and drawings with pages open in Folium whichever build of it is installed (an endless drawing in Atlas); Vaults says where they open, and why.
+- Coming back from Folium finds a vault that is a folder on the tablet mirroring the server.
+
 ## [0.6.6] - 2026-12-27
 
 ### Changed

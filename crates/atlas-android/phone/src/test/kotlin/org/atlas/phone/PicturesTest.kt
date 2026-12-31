@@ -39,8 +39,8 @@ class PicturesTest {
     @Before fun formulas() = JLatexMathAndroid.init(RuntimeEnvironment.getApplication())
     private val day = LocalDate.of(2026, 11, 16)
 
-    private fun picture(name: String, dark: Boolean = false, content: @Composable () -> Unit) {
-        rule.setContent { AtlasTheme(dark) { Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) { Box { content() } } } }
+    private fun picture(name: String, dark: Boolean = false, eink: Boolean = false, content: @Composable () -> Unit) {
+        rule.setContent { AtlasTheme(dark, eink) { Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) { Box { content() } } } }
         rule.waitForIdle()
         Thread.sleep(400) // what a screen reads off the main thread
         rule.waitForIdle()
@@ -60,18 +60,52 @@ class PicturesTest {
 
     @Composable private fun Today() = TodayScreen(day, Loaded(todayOf(day, java.time.LocalTime.of(9, 0), tasks, events, recent, null)), "Notes", { _, _ -> }, {}, {}, {}, {})
     @Test fun today() = picture("today") { Today() }
+    @Config(qualifiers = "w992dp-h1323dp-300dpi") @Test fun `today on e-ink`() = picture("today-eink", eink = true) { Today() }
     @Test fun `today in the dark`() = picture("today-dark", true) { Today() }
 
     private val projects = listOf(
         Project("a", "Lattice models", "p/Lattice models.md", "projects/lattice", listOf(Item("Green function", "n/g.md", "2026-11-12", "")), listOf(Item("Sweep over U, 4 sites", "r/1.md", "2026-11-14", "running"), Item("Sweep over U, 2 sites", "r/2.md", "2026-11-10", "done")), listOf(Item("Hubbard 1963", "refs/h.md", "", "")), "2026-11-14"),
         Project("b", "Course notes", null, null, listOf(Item("Lecture 1", "n/1.md", "2026-10-02", "")), emptyList(), emptyList(), "2026-10-02"),
     )
-    @Test fun notes() = picture("notes") { NotesScreen(Loaded(projects), Loaded(listOf(Entry("notes", "notes", true), Entry("projects", "projects", true), Entry("FOCUS.md", "FOCUS.md", false))), {}, {}, {}, {}, {}, listOf(PluginPage("email", "Email"), PluginPage("catalog", "Library"), PluginPage("manga", "Manga", "manga:library"))) }
+    private val plugins = listOf(PluginPage("email", "Email", null, "Mail: conversations, search, fast triage", "mail"), PluginPage("catalog", "Library", null, "Books, papers, films and music", "grid", true), PluginPage("finance", "Finance", null, "Accounts and budgets", "chart"), PluginPage("manga", "Manga", "manga:library", "Read manga and comics", "book"), PluginPage("audiobookshelf", "Audiobookshelf", "audiobookshelf:home", "Listen to your audiobooks", "headphones"))
+    @Test fun apps() = picture("apps") { AppsScreen(Loaded(plugins), mapOf("email" to "12 unread", "manga" to "Opens Tankobon"), {}, {}) }
+    private val post = Mail(object : Wire { override fun get(path: String) = ByteArray(0); override fun send(method: String, path: String, json: String) = "{}" }, java.time.ZoneId.of("UTC"))
+    private val nine = day.atTime(9, 0)
+    private fun ago(hours: Long) = nine.minusHours(hours).toEpochSecond(java.time.ZoneOffset.UTC)
+    private val ana = Person("Ana Ruiz", "ana@example.org"); private val me = Person("Me", "me@example.org")
+    private val mails = listOf(
+        MailRow(1, 1, "Work", "The figure for the paper", listOf(ana, me), 3, true, true, true, false, ago(1), "I changed the axis as you said. Can you look at the second panel?", "inbox"),
+        MailRow(2, 2, "Work", "Seminar next week", listOf(Person("Bob", "bob@example.org")), 1, true, false, false, false, ago(20), "Dear all, the seminar is moved to room 4", "inbox"),
+        MailRow(3, 3, "Home", "", listOf(Person("", "library@example.org")), 1, false, false, false, false, ago(90), "Your loan ends on Friday", "inbox"))
+    private val nothing = MailActs({}, {}, { _, _ -> }, {}, {}, { _, _ -> }, { _, _ -> }, {})
+    @Composable private fun Inbox() = MailScreen(MailBox.INBOX, "", Loaded(MailList(mails, 60, setOf("me@example.org"))), emptySet(), post, nine, nothing, {}, {}, {}, {}, {}, {}, {})
+    @Test fun mail() = picture("mail") { Inbox() }
+    @Test fun `mail in the dark`() = picture("mail-dark", true) { Inbox() }
+    @Config(qualifiers = "w992dp-h1323dp-300dpi") @Test fun `mail on e-ink`() = picture("mail-eink", eink = true) { Inbox() }
+    @Test fun `a conversation`() = picture("mail-talk") { TalkScreen(mails[0], Loaded(Talk(1, "The figure for the paper", listOf(
+        Message(1, me, listOf(ana), emptyList(), ago(30), true, false, "", "Could you change the axis?", 0, emptyList(), "", "Could you change the axis?"),
+        Message(2, ana, listOf(me), listOf(Person("Bob", "bob@example.org")), ago(1), true, false, "", "I changed the axis as you said.\n\nCan you look at the second panel?\n\nOn Sunday you wrote:\n> Could you change the axis?", 0, listOf(MailFile("figure 2.pdf", "application/pdf", 482_000)), "", "", Invitation("Look at the figure", "Tue 17 Nov, 10:00 – 11:00", "Room 2", "", true))))),
+        post, nine, nothing, {}, { _, _ -> }, {}, { _, _ -> }, {}, {}, {}) }
+    @Test fun `a mail being written`() = picture("mail-write") { LetterScreen(Letter("Work", "", "Ana Ruiz <ana@example.org>", subject = "Re: The figure for the paper", body = "Much better, thank you.", files = listOf(MailFile("notes.txt", "", 2100)), replyTo = 2, quote = "Ana Ruiz\nI changed the axis as you said."),
+        listOf(Identity("Work", "", "Me <me@example.org>"), Identity("Home", "", "me@home.example")), { emptyList() }, { Result.failure(Exception()) }, {}, {}, {}, { null }) }
+    private fun film(t: String, year: Int, by: String, shelf: String, stars: Double = 0.0, library: String = "Films & Series") = Held("f/$t.md", t, "$year · $by", library, "movie", shelf, stageOf(shelf), "$t.png", stars, 5, listOf(Trait("maker", by)), emptyList(), year, "2026-11-0${year % 9}", words = t)
+    private val films = listOf(film("Stalker", 1979, "Andrei Tarkovsky", "watched", 5.0), film("Mirror", 1975, "Andrei Tarkovsky", "to-watch"), film("Dune", 2021, "Denis Villeneuve", "watched", 4.0), film("Arrival", 2016, "Denis Villeneuve", "to-watch"), film("Playtime", 1967, "Jacques Tati", "watching"), film("Solaris", 1961, "Stanisław Lem", "to-read", library = "Books"))
+    private val sort = Sort("movie", "Films", listOf("to-watch", "watching", "watched", "dropped"), "status", "rating", emptySet())
+    private val drawn = Covers { t -> if (t.title == "Playtime") null else android.graphics.Bitmap.createBitmap(200, 300, android.graphics.Bitmap.Config.ARGB_8888).run { eraseColor(android.graphics.Color.rgb(t.title.hashCode() and 127, 90, 120)); java.io.ByteArrayOutputStream().also { compress(android.graphics.Bitmap.CompressFormat.PNG, 90, it) }.toByteArray() } }
+    @Composable private fun Shelf() = LibraryScreen(Loaded(Shelves(films, listOf("Films & Series", "Books"), mapOf("movie" to sort))), drawn, {}, { Result.success(emptyList()) }, { _, _ -> null }, {}, {}, {})
+    @Test fun library() = picture("library") { Shelf() }
+    @Config(qualifiers = "w992dp-h1323dp-300dpi") @Test fun `library on e-ink`() = picture("library-eink", eink = true) { Shelf() }
+    @Composable private fun Film() = ThingScreen(films[0], sort, Loaded(About("A guide leads two men through the Zone, to a room that grants wishes.", "Slow, and right to be.", listOf("Duration" to "162 min", "Genres" to "Drama, science fiction"), listOf("IMDb" to "", "Letterboxd" to ""))), drawn, ThingActs({ _, _ -> }, { _, _ -> }, {}, {}, {}), {}, {})
+    @Test fun thing() = picture("thing") { Film() }
+    @Config(qualifiers = "w992dp-h1323dp-300dpi") @Test fun `thing on e-ink`() = picture("thing-eink", eink = true) { Film() }
+    @Test fun `no apps`() = picture("apps-none") { AppsScreen(Loaded(emptyList()), emptyMap(), {}, {}) }
+    @Test fun notes() = picture("notes") { NotesScreen(Loaded(projects), Loaded(listOf(Entry("notes", "notes", true), Entry("projects", "projects", true), Entry("FOCUS.md", "FOCUS.md", false))), {}, {}, {}, {}, {}) }
     @Test fun project() = picture("project", true) { ProjectScreen(projects[0], {}, {}, {}) }
 
     @Test fun search() = picture("search") { SearchScreen("hubbard", {}, Loaded(Hits(listOf("refs/papers/Hubbard 1963.md"), listOf(Hit("notes/Lecture 7.md", 10, "# Lecture 7, the Fermi–Hubbard model"), Hit("notes/Lattice.md", 3, "The Hubbard model keeps one orbital per site.")))), {}) }
 
     @Test fun calendar() = picture("calendar") { CalendarScreen(day, day, Loaded(days(day, 42, day, events, tasks)), null, {}, { _, _ -> }, {}, {}) }
+    @Config(qualifiers = "w992dp-h1323dp-300dpi") @Test fun `calendar on e-ink`() = picture("calendar-eink", eink = true) { CalendarScreen(day, day, Loaded(days(day, 42, day, events, tasks)), null, {}, { _, _ -> }, {}, {}) }
     @Test fun `calendar in the dark`() = picture("calendar-dark", true) { CalendarScreen(day.plusDays(1), day, Loaded(days(day, 42, day, events, tasks)), "No calendar in this vault: your dated tasks are shown.", {}, { _, _ -> }, {}, {}) }
 
     private val note = """
@@ -115,6 +149,7 @@ class PicturesTest {
         ```
     """.trimIndent()
     @Test fun note() = picture("note") { NoteScreen("notes/Green function.md", Loaded(readNote(note)), emptyList(), NoteActions(), {}, {}, {}) }
+    @Config(qualifiers = "w992dp-h1323dp-300dpi") @Test fun `note on a Boox`() = picture("note-eink", eink = true) { NoteScreen("notes/Green function.md", Loaded(readNote(note)), emptyList(), NoteActions(), {}, {}, {}) }
     @Test fun `note in the dark`() = picture("note-dark", true) { NoteScreen("notes/Green function.md", Loaded(readNote(note)), listOf(Mention("notes/Lattice.md", "See [[Green function]]")), NoteActions(), {}, {}, {}) }
     @Test fun `a note with a second version`() = picture("note-versions") { NoteScreen("notes/Green function.md", Loaded(readNote(note)), emptyList(), NoteActions(), {}, {}, {},
         listOf(Aside("notes/Green function.sync-conflict-20261116-101500-LAPTOP.md", "LAPTOP", java.time.LocalDateTime.of(2026, 11, 16, 10, 15)))) }
@@ -130,6 +165,26 @@ class PicturesTest {
         rule.setContent { AtlasTheme { SearchScreen("tail", {}, Loaded(Hits(emptyList(), listOf(Hit("notes/G.md", 12, "The tail.")))), {}) { p, l -> went = p to l } } }
         rule.onNodeWithText("The tail.").performClick()
         assertEquals("notes/G.md" to 12, went)
+    }
+    private val doing = CalendarActs({}, {}, { _, _ -> }, { _, _ -> }, { _, _ -> }, {})
+    @Composable private fun MonthShown() = androidx.compose.runtime.CompositionLocalProvider(LocalCalendar provides doing) { CalendarScreen(day, day, Loaded(days(monthStart(day), MONTH_DAYS, day, events, tasks)), null, {}, { _, _ -> }, {}, {}, wholeMonth = true) }
+    @Test fun month() = picture("month") { MonthShown() }
+    @Config(qualifiers = "w992dp-h1323dp-300dpi") @Test fun `month on e-ink`() = picture("month-eink", eink = true) { MonthShown() }
+    @Test fun `an event's form`() = picture("event-form") { EventForm(Planned("Seminar", day.atTime(10, 0), day.atTime(11, 0), place = "Room 2"), listOf(Calendar("a", "Work"), Calendar("b", "Home")), day, {}) { _, _ -> null } }
+    @Test fun `an event not saved keeps its form`() {
+        val said = mutableListOf<Planned>(); var closed = false; var answer: String? = "Not saved: no network"
+        rule.setContent { AtlasTheme { EventForm(Planned("Seminar", day.atTime(10, 0), day.atTime(11, 0)), listOf(Calendar("a", "Work")), day, { closed = true }) { d, _ -> said.add(d); answer } } }
+        rule.onNodeWithText("Save").performClick(); rule.waitForIdle()
+        rule.onNodeWithText("Not saved: no network").assertIsDisplayed(); assertEquals(false, closed)
+        answer = null; rule.onNodeWithText("Save").performClick(); rule.waitForIdle()
+        assertEquals(true to 2, closed to said.size)
+    }
+    @Test fun `a repeating event is deleted once it is said which`() {
+        var gone = ""
+        val e = Event("Class", day.atTime(8, 0), day.atTime(9, 0), false, "", "", "", at = EventAt("c", "h", "u", "r", ""), repeats = true, writable = true)
+        rule.setContent { AtlasTheme { androidx.compose.runtime.CompositionLocalProvider(LocalCalendar provides CalendarActs({}, {}, { _, s -> gone = s }, { _, _ -> }, { _, _ -> }, {})) { EventLine(e, day) {} } } }
+        rule.onNodeWithText("Class").performClick(); rule.onNodeWithText("Delete").performClick(); assertEquals("", gone)
+        rule.onNodeWithText("All of them").performClick(); assertEquals("all", gone)
     }
     @Test fun `an event opened`() {
         val talk = Event("Group meeting", day.atTime(10, 0), day.atTime(11, 30), false, "https://meet.example.org/abc", "Work", "notes/Meeting.md", "What to decide:\n- the next run\n- who writes")
@@ -156,7 +211,7 @@ class PicturesTest {
         NoteScreen("notes/Physics.md", Loaded(readNote("# Physics\n\nWhat this topic holds.\n\n![[topic.base]]\n\n## After it\nMore words.")), emptyList(),
             NoteActions(base = { listOf(BaseView("By kind", rows, 12), BaseView("Recent", rows, 12)) }), {}, {}, {})
     }
-    @Test fun `a film`() = picture("film", true, shown("films/Example.md", "---\ntype: movie\nyear: 2020\ndirector:\n  - '[[Jane Doe]]'\ngenres:\n  - '[[Drama]]'\nduration: 1h 42m\nstatus: '[[watched]]'\nrating: 8\nposter: https://films.example.org/p.jpg\n---\n\n```view\ntype: catalog.item\n```\n\nTwo people talk about examples.\n"))
+    @Test fun `a film`() = picture("film", true, content = shown("films/Example.md", "---\ntype: movie\nyear: 2020\ndirector:\n  - '[[Jane Doe]]'\ngenres:\n  - '[[Drama]]'\nduration: 1h 42m\nstatus: '[[watched]]'\nrating: 8\nposter: https://films.example.org/p.jpg\n---\n\n```view\ntype: catalog.item\n```\n\nTwo people talk about examples.\n"))
     @Test fun vault() = picture("vault") { VaultsScreen(listOf("Notes" to "/storage/emulated/0/Notes"), emptyList(), "/storage/emulated/0/Notes", true, {}, {}, {}, {},
         Sync("notes.example.org answers · Atlas syncs every file · in step 4 min ago", false, true, false, "/storage/emulated/0/Notes"), {}, {}) }
     @Test fun player() = picture("player") { PlayerBar(Playing("An example of a long title that has to be cut somewhere", "Chapter two", true, 0.4f, "books", ""), {}, {}, {}) }
@@ -181,6 +236,7 @@ class PicturesTest {
         rule.onNodeWithText("Move to the trash").performClick()
         assertEquals("trash notes/trips/2026", asked.last())
     }
+    @Config(qualifiers = "w992dp-h1323dp-300dpi") @Test fun `where a Boox opens PDFs`() = picture("vault-eink", eink = true) { VaultsScreen(listOf("Notes" to "https://notes.example.org"), emptyList(), "https://notes.example.org", true, {}, {}, {}, {}, settings = {}, readers = "In Folium" to "Back there leads to Atlas again.") }
     @Test fun `capture's other ways`() = picture("capture-ways") { VaultsScreen(listOf("Notes" to "/storage/emulated/0/Notes"), emptyList(), "/storage/emulated/0/Notes", true, {}, {}, {}, {}, capture = CaptureSetup(true, true, {}, {}, CaptureMore(false, true, 2, {}, {}, {}, {})), details = {}) }
     @Test fun `signed out of the server`() {
         var asked = 0

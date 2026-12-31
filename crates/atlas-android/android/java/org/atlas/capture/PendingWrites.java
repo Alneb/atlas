@@ -16,7 +16,8 @@ import org.json.JSONObject;
  * as Outbox does for captures. One folder per file (a later save of it replaces the waiting one): `write.json` {server, path,
  * at} and `body`. While a write waits, reading that file gives it back (VaultFiles.OnServer), so a drawing reopened
  * offline is the one last drawn. Sent oldest first by Outbox.send (the box, the app, OutboxJob once there is a network).
- * The server's copy is overwritten when it is sent: an edit made elsewhere meanwhile loses to this one. Nothing kept is
+ * When it is sent, the server's copy is replaced only if it is still the one this was made from (`seen`); one changed
+ * elsewhere meanwhile stays, and ours goes beside it as a conflict copy (Versions). Nothing kept is
  * ever deleted but by a send that reached the server, or a newer save of the same file that did (an HTTP error keeps it).
  */
 final class PendingWrites {
@@ -53,6 +54,34 @@ final class PendingWrites {
     /** A write that reached the server: an older one of the same file waiting must not follow it. */
     static synchronized void drop(Context c, String server, String path) { deleteAll(of(c, server, path)); }
 
+    /** The server's version of a file last seen here, by its hash, and where ours went when the two parted. */
+    private static android.content.SharedPreferences seen(Context c) { return c.getSharedPreferences("server-seen", Context.MODE_PRIVATE); }
+    private static final int SEEN_MAX = 4000;
+
+    static String base(Context c, String server, String path) { String s = seen(c).getString("at:" + server + "\n" + path, null); return s == null ? null : s.split(" ")[0]; }
+
+    /** Its modification time there, as the server says it: what a save is checked by. 0: not known. */
+    static long baseTime(Context c, String server, String path) {
+        String s = seen(c).getString("at:" + server + "\n" + path, null);
+        int i = s == null ? -1 : s.indexOf(' ');
+        return i < 0 ? 0 : Long.parseLong(s.substring(i + 1));
+    }
+
+    static void saw(Context c, String server, String path, String hash, long time) {
+        String now = time == 0 ? hash : hash + " " + time;
+        android.content.SharedPreferences p = seen(c);
+        String k = server + "\n" + path;
+        if (now.equals(p.getString("at:" + k, null)) && !p.contains("aside:" + k)) return;
+        android.content.SharedPreferences.Editor e = p.edit();
+        // one forgotten is only taken for changed: its next offline save goes beside the server's
+        if (p.getAll().size() > SEEN_MAX) for (String old : p.getAll().keySet()) if (old.startsWith("at:") && Math.floorMod(old.hashCode(), 2) == 0) e.remove(old);
+        e.putString("at:" + k, now).remove("aside:" + k).apply();
+    }
+
+    /** Where saves of this file go since ours was set aside, until the server's is read again; or null. */
+    static String asideOf(Context c, String server, String path) { return seen(c).getString("aside:" + server + "\n" + path, null); }
+    static void parted(Context c, String server, String path, String copy) { seen(c).edit().putString("aside:" + server + "\n" + path, copy).commit(); }
+
     /** How many writes wait for `server`. */
     static int waiting(Context c, String server) {
         int n = 0;
@@ -75,7 +104,7 @@ final class PendingWrites {
                 String server = o.getString("server"), path = o.getString("path");
                 if (down.contains(server)) { left[0] = true; continue; }
                 try {
-                    new VaultFiles.OnServer(c, server).writeNow(path, Files.readAllBytes(new File(d, "body").toPath()));
+                    new VaultFiles.OnServer(c, server).settle(path, Files.readAllBytes(new File(d, "body").toPath()), o.optLong("at"));
                     deleteAll(d);
                     sent++;
                     Log.i(TAG, "sent " + path + " to " + server);

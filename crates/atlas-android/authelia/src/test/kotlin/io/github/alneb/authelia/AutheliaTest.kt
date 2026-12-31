@@ -52,6 +52,24 @@ class AutheliaTest {
     Fake(api = { Said(200, "<html>") }).use { assertNull(Authelia.inFrontOf(it.at)) }
   }
 
+  @Test fun aSessionThatOpensItNeedsNoLogin(): Unit = runBlocking {
+    val gate = { asked: Asked, fake: Fake ->
+      if (asked.path == "/music" && "s=whole" in asked.headers["cookie"].orEmpty()) Said(200, "music") else Said(302, "", "Location" to "${fake.at}/auth/?rd=x")
+    }
+    Fake(gate, ::twoSteps).use { fake ->
+      assertNull(Authelia.inFrontOf("${fake.at}/music", "s=whole"))
+      assertEquals("${fake.at}/auth", Authelia.inFrontOf("${fake.at}/music", "s=old")?.address)
+    }
+    // The session goes to its own server only, not to where that sends us.
+    Fake({ _, _ -> Said(200, "") }, ::twoSteps).use { other ->
+      Fake({ _, _ -> Said(302, "", "Location" to "${other.at}/auth/?rd=x") }, ::twoSteps).use { fake ->
+        Authelia.inFrontOf("${fake.at}/music", "s=whole")
+        assertTrue(other.asked.isNotEmpty())
+        assertTrue(other.asked.none { "s=whole" in it.headers["cookie"].orEmpty() })
+      }
+    }
+  }
+
   @Test fun aPasswordAndACode() = Fake(api = ::twoSteps).use { fake ->
     runBlocking {
       val login = at(fake)

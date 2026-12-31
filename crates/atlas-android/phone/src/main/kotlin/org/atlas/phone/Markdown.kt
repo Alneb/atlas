@@ -166,6 +166,10 @@ private fun placed(lines: List<String>, first: Int): List<Pair<Int, Block>> {
             i++; continue
         }
         if (t.isEmpty() || MARK_ALONE.matches(t)) { flush(); i++; continue } // `^id` under a table marks it
+        if (t.startsWith("<!--")) { // the same in HTML; one that is never closed is shown, not the rest of the note hidden
+            val close = (i until lines.size).firstOrNull { "-->" in lines[it] }
+            if (close != null && lines[close].trimEnd().endsWith("-->")) { flush(); i = close + 1; continue }
+        }
         if (t.startsWith("%%")) { // a comment: to its end, not shown
             flush()
             if (!(t.length > 2 && t.endsWith("%%"))) { i++; while (i < lines.size && !lines[i].trim().endsWith("%%")) i++ }

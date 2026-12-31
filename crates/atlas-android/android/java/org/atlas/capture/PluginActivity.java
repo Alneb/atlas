@@ -15,8 +15,8 @@ public class PluginActivity extends Activity {
     private static final String ID = "org.atlas.plugin", PATH = "org.atlas.path", VAULT = "org.atlas.vault";
 
     static void start(Activity from, String id, String path) {
-        if (Folium.takes(from, path)) return;
-        from.startActivity(new Intent(from, PluginActivity.class).putExtra(ID, id).putExtra(PATH, path));
+        Runnable here = () -> from.startActivity(new Intent(from, PluginActivity.class).putExtra(ID, id).putExtra(PATH, path));
+        if (!Folium.takes(from, path, here)) here.run();
     }
 
     /** In `vault` rather than the one in use (a file another app opened: OpenWithActivity's own folder). */

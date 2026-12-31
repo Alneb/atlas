@@ -71,7 +71,7 @@ class SignInActivity : ComponentActivity() {
             else SignInScreen(now, URI(to).host.orEmpty(), ::goOn, ::finish)
         } } }
         lifecycleScope.launch {
-            val found = try { Authelia.inFrontOf(to) } catch (_: AutheliaTrouble) { null } catch (_: IllegalArgumentException) { null }
+            val found = try { Authelia.inFrontOf(to, CookieManager.getInstance().getCookie(to)) } catch (_: AutheliaTrouble) { null } catch (_: IllegalArgumentException) { null }
             if (found == null) goOn() else login = Login(found, lifecycleScope, this@SignInActivity) { keep(found, it); goOn() }
         }
     }
@@ -89,13 +89,20 @@ class SignInActivity : ComponentActivity() {
         for (url in listOf(at.target, at.address)) {
             val domain = domainOf(url) { at.cookie(it) != null }
             val safe = if (url.startsWith("https:")) "; Secure" else ""
-            at.cookie(url)?.split("; ")?.forEach { jar.setCookie(url, "$it; Path=/; HttpOnly$safe$lasts" + domain?.let { d -> "; Domain=$d" }.orEmpty()) }
+            at.cookie(url)?.split("; ")?.forEach { one ->
+                // one of the same name for this host alone, from a sign-in in the browser, would go beside it
+                if (domain != null) jar.setCookie(url, "${one.substringBefore('=')}=; Path=/; Max-Age=0$safe")
+                jar.setCookie(url, "$one; Path=/; HttpOnly$safe$lasts" + domainFor(one, domain))
+            }
         }
         jar.flush()
     }
 
     private companion object { const val MONTH = 31 * 24 * 3600 }
 }
+
+/** A cookie called `__Host-…` is for its own host only: browsers refuse one that names a domain. */
+internal fun domainFor(cookie: String, domain: String?) = if (domain == null || cookie.startsWith("__Host-")) "" else "; Domain=$domain"
 
 /** The widest domain above `url`'s host that the session `opens`, as Authelia set it; null: that host alone. */
 internal fun domainOf(url: String, opens: (String) -> Boolean): String? {
@@ -156,7 +163,7 @@ internal fun AutheliaTrouble.said(host: String, refused: String): String = when 
     is AutheliaTrouble.TooMany -> "Too many tries. Wait ${seconds?.let { "${(it + 59) / 60} min" } ?: "a little"}."
     is AutheliaTrouble.Unreachable -> "$host doesn't answer."
     is AutheliaTrouble.NeedsPage -> "Your password must be changed first, on the web page."
-    is AutheliaTrouble.NoKeys -> "No app on this phone could ask for your key. Use a code or the web page."
+    is AutheliaTrouble.NoKeys -> "No app on this device could ask for your key. Use a code or the web page."
     is AutheliaTrouble.Unexpected -> "Atlas doesn't understand $host. Use the web page."
 }
 

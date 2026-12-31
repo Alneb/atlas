@@ -2,6 +2,8 @@ package org.atlas.phone
 
 import android.os.SystemClock
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -85,13 +87,14 @@ import java.util.Locale
 fun CaptureFrame(s: CaptureState) {
     val shown = remember { MutableTransitionState(false) }
     shown.targetState = s.open
+    val still = LocalEInk.current // no fading, and no grey over the page
     var since by remember { mutableStateOf(0L) }
     LaunchedEffect(s.open) { since = SystemClock.uptimeMillis() }
     Box(Modifier.fillMaxSize()) {
-        AnimatedVisibility(shown, enter = fadeIn(tween(160)), exit = fadeOut(tween(160))) {
-            Box(Modifier.fillMaxSize().background(Color(0x66101418)).pointerInput(Unit) { detectTapGestures { if (SystemClock.uptimeMillis() - since > 500) s.close() } })
+        AnimatedVisibility(shown, enter = if (still) EnterTransition.None else fadeIn(tween(160)), exit = if (still) ExitTransition.None else fadeOut(tween(160))) {
+            Box(Modifier.fillMaxSize().background(if (still) Color.Transparent else Color(0x66101418)).pointerInput(Unit) { detectTapGestures { if (SystemClock.uptimeMillis() - since > 500) s.close() } })
         }
-        AnimatedVisibility(shown, Modifier.align(Alignment.BottomCenter).windowInsetsPadding(WindowInsets.safeDrawing), slideInVertically(tween(200)) { it }, slideOutVertically(tween(160)) { it }) {
+        AnimatedVisibility(shown, Modifier.align(Alignment.BottomCenter).windowInsetsPadding(WindowInsets.safeDrawing), if (still) EnterTransition.None else slideInVertically(tween(200)) { it }, if (still) ExitTransition.None else slideOutVertically(tween(160)) { it }) {
             Box(Modifier.pointerInput(Unit) { detectTapGestures { } }.padding(start = 8.dp, end = 8.dp, top = 20.dp, bottom = 8.dp), Alignment.BottomCenter) { CaptureSheet(s) }
         }
     }

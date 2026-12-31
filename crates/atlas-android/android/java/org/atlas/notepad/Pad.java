@@ -295,6 +295,8 @@ final class Pad extends View {
         int t = e.getToolType(0);
         boolean pen = penIn.saw(e);
         if (pen) n.livePointer(ox + e.getX() / k(), oy + e.getY() / k(), e.getActionMasked() != MotionEvent.ACTION_UP && e.getActionMasked() != MotionEvent.ACTION_CANCEL);
+        if (pen && n.tool == NotepadView.Tool.HAND) { n.tool = NotepadView.Tool.PEN; n.drawBar(); } // the first pen on a phone
+        if (!pen && fingerPen(e)) pen = true;
         if (!pen) return fingersMove(e); // fingers move and zoom the page; the pen writes
         if (fingers) return true;
         // a pen that landed while a finger was down came as a second pointer, with no down of its own: ignore it to its up
@@ -350,6 +352,45 @@ final class Pad extends View {
         }
     }
 
+    /** A finger writing in place of a pen (NotepadView.byFinger): from its touch to its lift. */
+    private boolean touchPen;
+
+    /** Whether this touch is the finger that writes. A second finger makes it a gesture: what the first had begun is
+     *  dropped, and the gesture starts where that one came down. */
+    private boolean fingerPen(MotionEvent e) {
+        int act = e.getActionMasked();
+        if (act == MotionEvent.ACTION_DOWN) touchPen = n.byFinger() && n.tool != NotepadView.Tool.HAND;
+        if (!touchPen) return false;
+        if (e.getPointerCount() == 1) return true;
+        touchPen = false;
+        drop();
+        MotionEvent down = MotionEvent.obtain(e.getDownTime(), e.getDownTime(), MotionEvent.ACTION_DOWN, e.getX(0), e.getY(0), 0);
+        fingersMove(down);
+        down.recycle();
+        return false;
+    }
+
+    /** What the writing finger had begun, undone: it was the first of two. */
+    private void drop() {
+        stylusDown = false;
+        removeCallbacks(hold);
+        if (erasing) {
+            erasing = false;
+            if (!erasingStep.empty()) erasingStep.undo(n.scene);
+            erasingStep = null;
+        }
+        if (dragging) endDrag(); // a move of the selection stays: Undo takes it back
+        current.clear();
+        snapped = null;
+        snapWith = null;
+        rulerEdge = 0;
+        axesDrawn = new ArrayList<>();
+        lasso.reset();
+        lassoPts.clear();
+        n.liveDraft(null, 0);
+        ink();
+    }
+
     /** One sample of the pen (h: the historical index, -1 the event's own), in scene units. */
     private void sample(MotionEvent e, int h) {
         float k = k();
@@ -376,7 +417,8 @@ final class Pad extends View {
         float dir = h < 0 ? e.getAxisValue(MotionEvent.AXIS_ORIENTATION) : e.getHistoricalAxisValue(MotionEvent.AXIS_ORIENTATION, h);
         long t = (h < 0 ? e.getEventTime() : e.getHistoricalEventTime(h)) - downAt;
         // no pressure (the lift's own sample): the last one, not a made-up half press that fattened the stroke's end
-        float pressure = p > 0 ? Math.min(1f, p) : current.isEmpty() ? 0.5f : current.get(current.size() - 1)[2];
+        // a finger has none to speak of: phones give any number
+        float pressure = touchPen ? 0.5f : p > 0 ? Math.min(1f, p) : current.isEmpty() ? 0.5f : current.get(current.size() - 1)[2];
         current.add(new float[] { x, y, pressure, (float) (tilt * Math.sin(dir)), (float) (-tilt * Math.cos(dir)), t });
         if (!n.look.eink || !quickOn) invalidate(); // on a Boox the quick ink shows it, when on; else this view draws it
         if (h < 0 && n.tool == NotepadView.Tool.PEN) n.liveDraft(current, penWidth(Stroke.sceneDefaults(n.host, n.pen, n.density)[0]) / 7f); // the others see it grow
@@ -758,8 +800,8 @@ final class Pad extends View {
                 if (Math.hypot(e.getX() - tapX, e.getY() - tapY) > n.look.dp(12)) tapMoved = true;
                 if (dragging && e.getPointerCount() == 1) { drag(ox + e.getX() / k, oy + e.getY() / k); return true; }
                 if (rulerHold != RulerHold.NONE && e.getPointerCount() == 1) { holdRuler(e.getX(), e.getY()); return true; }
-                // Two fingers move the page (their middle) while the pinch zooms it; one finger never pans.
-                if (e.getPointerCount() >= 2) {
+                // Two fingers move the page (their middle) while the pinch zooms it; one finger only with the hand.
+                if (e.getPointerCount() >= 2 || n.tool == NotepadView.Tool.HAND && tapMoved) {
                     float[] m = middle(e, -1);
                     ox -= (m[0] - fx) / k;
                     oy -= (m[1] - fy) / k;
@@ -804,10 +846,13 @@ final class Pad extends View {
     /** One finger swiped from near a side, as in a reader: towards the middle from the right (or upwards) is the next
      *  page, from the left (or downwards) the one before. Elsewhere one finger moves nothing. */
     private void edgeSwipe(float x, float y) {
+        // the hand moved the page as far as it goes: a swipe from anywhere turns it
+        boolean hand = n.tool == NotepadView.Tool.HAND, stayed = Math.hypot(ox - panFromX, oy - panFromY) * k() < n.look.dp(8);
+        if (hand && !stayed) return;
         float edge = Math.max(getWidth(), getHeight()) * EDGE;
         boolean nearEdge = tapX < edge || tapX > getWidth() - edge || tapY < edge || tapY > getHeight() - edge;
         float dx = x - tapX, dy = y - tapY, min = n.look.dp(48);
-        if (!nearEdge || Math.max(Math.abs(dx), Math.abs(dy)) < min || n.scene.pages.isEmpty()) return;
+        if (!hand && !nearEdge || Math.max(Math.abs(dx), Math.abs(dy)) < min || n.scene.pages.isEmpty()) return;
         boolean next = Math.abs(dx) >= Math.abs(dy) ? dx < 0 : dy < 0;
         int at = n.currentPage();
         if (next) { if (at < n.scene.pages.size() - 1) n.toPage(at + 1); }

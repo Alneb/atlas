@@ -1,6 +1,6 @@
-// Atlas on the phone (docs/guides/ANDROID.md, "The phone app"): Kotlin and Compose screens over the same core and the same
-// way to a vault as the Boox app, whose Java (../android/java, the plugins' android/) is compiled in for what has no
-// screen of its own: the vaults, the sign-ins, the readers. Built on GitHub (.github/workflows/phone.yml).
+// Atlas on Android (docs/guides/ANDROID.md, "The Android app"), one app in two flavours: `phone`, and `boox` for e-ink
+// tablets. Kotlin and Compose screens; the Java (../android/java, the plugins' android/) is compiled in for what has no
+// screen of its own here: the vaults, the sign-ins, the readers, the notepad. Built on GitHub (.github/workflows/phone.yml).
 plugins {
     id("com.android.application") version "8.13.2"
     id("org.jetbrains.kotlin.android") version "2.2.21"
@@ -28,7 +28,7 @@ val pluginJava: List<String> = run {
 val launchers: File? = parts?.let {
     val out = generated.resolve("launchers").apply { mkdirs() }
     val p = ProcessBuilder("node", "$repo/scripts/dev/android-launchers.mjs", file("src/main/AndroidManifest.xml").path, "$out/AndroidManifest.xml", "$out/res",
-        "$generated/org/atlas/capture/PluginLaunchers.java", "org.atlas.app").inheritIO().start()
+        "$generated/org/atlas/capture/PluginLaunchers.java", "\${applicationId}").inheritIO().start()
     check(p.waitFor() == 0) { "android-launchers.mjs failed" }
     out
 }
@@ -38,13 +38,19 @@ android {
     namespace = "org.atlas.phone"
     compileSdk = 36
     defaultConfig {
-        applicationId = "org.atlas.app"
         minSdk = 26
         targetSdk = 35
         // minutes since 1970, as build-apk.sh numbers its own: every build is an update of the last
         versionCode = (System.currentTimeMillis() / 60_000).toInt()
         versionName = appVersion
-        ndk { abiFilters += "arm64-v8a" }
+        // x86_64 for the emulator, when the parts hold it (build-apk.sh --emulator)
+        ndk { abiFilters += System.getenv("ATLAS_PHONE_ABIS")?.split(",") ?: listOf("arm64-v8a") }
+    }
+    // the package says which one it is, to the Java too (Edition.java); each updates the app it was before
+    flavorDimensions += "device"
+    productFlavors {
+        create("phone") { dimension = "device"; applicationId = "org.atlas.app"; manifestPlaceholders["label"] = "Atlas" }
+        create("boox") { dimension = "device"; applicationId = "org.atlas.boox"; manifestPlaceholders["label"] = "Atlas for Boox" }
     }
     sourceSets["main"].apply {
         java.srcDirs(listOf("../android/java", "../authelia/src/main/kotlin", generated.path) + pluginJava)

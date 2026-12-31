@@ -88,7 +88,7 @@ class Catching(context: Context) : CaptureWork {
         val r = CaptureSend.send(app, known, vault, text, files.map { it.path }, emptyList())
         if (r.has("error")) error(r.optString("error"))
         val name = known.title(vault)
-        if (r.has("queued")) return Outcome("", 0, "Kept on the phone, sent to $name when it answers", null)
+        if (r.has("queued")) return Outcome("", 0, "Kept on the device, sent to $name when it answers", null)
         val at = r.optString("at", vault)
         // only a line known as it was written is taken back: without it the core would put the whole note in the trash
         val source = r.optString("source").takeIf { r.has("source") && !r.isNull("source") && it.isNotEmpty() }

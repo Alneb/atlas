@@ -168,14 +168,15 @@ public class Authelia(address: String, public val target: String) {
     private const val HOPS = 4
 
     /** The Authelia in front of `target`, which it finds as a browser does: by where it is sent. `null` when nothing stands
-     *  there, or something else does. */
-    public suspend fun inFrontOf(target: String): Authelia? {
+     *  there, or something else does, or when `cookie`, the session this app has for `target`, opens it already. */
+    public suspend fun inFrontOf(target: String, cookie: String? = null): Authelia? {
+      val own = uri(target)?.let { it.scheme to it.authority }
       var url = target
       repeat(HOPS) {
         val from = uri(url) ?: return null
         val answer = try {
           // Some gates send only a browser to the login, and anything else a bare 401.
-          withContext(Dispatchers.IO) { send("GET", url, mapOf("Accept" to "text/html", "Sec-Fetch-Mode" to "navigate"), read = false) }
+          withContext(Dispatchers.IO) { send("GET", url, mapOf("Accept" to "text/html", "Sec-Fetch-Mode" to "navigate") + if (cookie != null && (from.scheme to from.authority) == own) mapOf("Cookie" to cookie) else emptyMap(), read = false) }
         } catch (e: IOException) {
           throw AutheliaTrouble.Unreachable(e)
         }

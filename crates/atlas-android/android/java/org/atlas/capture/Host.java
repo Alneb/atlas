@@ -54,6 +54,22 @@ public final class Host {
         } catch (IOException e) { return null; }
     }
 
+    /** For who reads a file, changes it and writes it back (writeOver): null only when there is none; throws when it
+     *  cannot be read now, which must never be taken for an empty file. */
+    public String currentText(String path) throws IOException {
+        byte[] b = files.current(path);
+        told();
+        return b == null ? null : new String(b, StandardCharsets.UTF_8);
+    }
+
+    /** Where what could not be saved of `path` waits on this device until it can (it may not exist). */
+    public File unsaved(String path) {
+        return new File(new File(activity.getFilesDir(), "unsaved"), Versions.hash((vault + "\n" + path).getBytes(StandardCharsets.UTF_8)));
+    }
+
+    /** False, and nothing written, when the file changed since it was read: read it again and put the change in anew. */
+    public boolean writeOver(String path, byte[] bytes) throws IOException { return files.writeOver(path, bytes); }
+
     /** Writes a file whole (never half of it). */
     public void write(String path, byte[] bytes) throws IOException { files.write(path, bytes); }
 

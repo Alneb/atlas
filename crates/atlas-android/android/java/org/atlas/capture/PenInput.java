@@ -17,7 +17,18 @@ public final class PenInput {
     /** A pen seen on this device (static: every screen's PenInput), so a wide contact may be the hand that writes. */
     private static volatile boolean penEver;
 
+    /** A pen has written or hovered on this device, now or in an earlier run: from then on fingers only move the page. */
+    private static volatile boolean penUsed;
+    private static final String USED = "pen:used";
+    private final android.content.SharedPreferences kept;
+
+    /** Whether a finger writes: no e-ink screen, and no pen was ever used here (a touchscreen may say it takes one
+     *  although the phone came with none, so what the device says does not count). */
+    public static boolean fingerWrites(Look look) { return !look.eink && !penUsed; }
+
     public PenInput(Context c) {
+        kept = c.getSharedPreferences("atlas", Context.MODE_PRIVATE);
+        if (!penUsed) penUsed = kept.getBoolean(USED, false);
         palmPx = PALM_MM / 25.4f * c.getResources().getDisplayMetrics().xdpi;
         if (!penEver) for (int id : android.view.InputDevice.getDeviceIds()) { // a device with a stylus (the Boox): from the start
             android.view.InputDevice d = android.view.InputDevice.getDevice(id);
@@ -48,7 +59,7 @@ public final class PenInput {
     /** Every event the view sees, touches and hovers alike: notes when the pen was near. Returns `e`'s being the pen. */
     public boolean saw(MotionEvent e) {
         boolean p = pen(e);
-        if (p) { penSeenAt = e.getEventTime(); penEver = true; }
+        if (p) { penSeenAt = e.getEventTime(); penEver = true; if (!penUsed) { penUsed = true; kept.edit().putBoolean(USED, true).apply(); } }
         return p;
     }
 

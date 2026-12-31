@@ -5,13 +5,13 @@ import android.view.View;
 import org.atlas.capture.Host;
 import org.atlas.capture.NativePlugin;
 
-/** The notepad's Android side: on an e-ink screen a drawing opened from the vault goes to the pen screen; a phone keeps
- *  Excalidraw. A PDF goes to the book reader, whose pen and marks are kept in the PDF's note (pdf-marks), as on the
+/** The notepad's Android side: a drawing opened from the vault goes to the pen screen, written with a pen or, where there is
+ *  none, a finger; "Open in Excalidraw" in its menu is the web editor. A PDF goes to the book reader, whose pen and marks are kept in the PDF's note (pdf-marks), as on the
  *  desktop; an older `x.pdf.excalidraw` still opens here until `atlas pdf-marks migrate` moves it into the note. */
 public final class Notepad implements NativePlugin {
     @Override public String id() { return "notepad"; }
 
-    @Override public boolean opens(String path) { return (path.endsWith(".excalidraw") || path.toLowerCase(java.util.Locale.ROOT).endsWith(".pdf")) && Host.einkScreen(); }
+    @Override public boolean opens(String path) { return path.endsWith(".excalidraw") || path.toLowerCase(java.util.Locale.ROOT).endsWith(".pdf") && Host.einkScreen(); }
 
 
     @Override public View view(Host host, String path) {

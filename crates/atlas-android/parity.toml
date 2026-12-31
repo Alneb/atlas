@@ -133,7 +133,7 @@
 # ---- the page, as on the desktop ----
 "notifications" = { native = "Notices", note = "what it raises reaches the shade through the core's notices, with their buttons, a channel per kind (NoticeKind); planned notices ring on time with the app gone (ReminderAlarms, exact alarms); the native Agenda lists what is planned (AgendaScreen)" }
 "plan" = { native = "AgendaScreen", note = "its dated tasks in the native Agenda (the top bar's calendar, the launcher's Agenda, the widget's Coming up): a day, 3 days or a week beside the Calendar's events, a task ticked through the core; its nudges ring on time with the app gone (ReminderAlarms); its settings are the page's" }
-"catalog" = { page = true, note = "its library pages planned native with the libraries (§4); the note of a thing (its `note` tool, the one-note rule) is asked by the native screens through Host.thingNote, the same call" }
+"catalog" = { page = true, note = "its libraries are native (LibraryScreens), the services' parts in the page; the note of a thing (its `note` tool, the one-note rule) is asked by the native screens through Host.thingNote, the same call" }
 "catalog-anime" = { page = true, note = "a catalog source: its JavaScript helper runs in the phone's core as on the desktop" }
 "catalog-books" = { page = true, note = "a catalog source: its JavaScript helper runs in the phone's core as on the desktop" }
 "catalog-letterboxd" = { page = true, note = "a catalog source: its JavaScript helper runs in the phone's core as on the desktop" }
@@ -159,9 +159,9 @@
 "claude" = { missing = "not made for the phone app" }
 "dav" = { missing = "not made for the phone app", note = "a vault on the phone runs no Calendar engine; a server's vault does, and its events reach the native Agenda (AgendaScreen) and the page's pane" }
 "downloader" = "page"
-"email" = { missing = "not made for the phone app" }
+"email" = { missing = "not made for the phone app", note = "its engine does not run there; the server's is asked by the native mail (MailScreens)" }
 "export" = { missing = "not made for the phone app" }
-"finance" = { missing = "not made for the phone app" }
+"finance" = { missing = "not made for the phone app", note = "a server's vault runs it there, in its page" }
 "ocr" = { missing = "not made for the phone app" }
 "print" = "page"   # its dialog in the page; the system print dialog through the bridge (atlas.systemPrint, SystemPrint.java)
 "rnote" = { missing = "not made for the phone app" }

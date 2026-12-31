@@ -44,7 +44,7 @@ final class Dataset {
         String path = DIR + new SimpleDateFormat("yyyy-MM-dd", Locale.ROOT).format(new Date()) + ".jsonl";
         ONE.execute(() -> {
             try {
-                String had = host.exists(path) ? host.readText(path) : "";
+                String had = host.currentText(path);
                 host.write(path, ((had == null ? "" : had) + line).getBytes(StandardCharsets.UTF_8));
             } catch (Exception e) { /* a lost sample, never a lost drawing */ }
         });

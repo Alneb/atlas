@@ -58,6 +58,13 @@ pub fn original_of(rel: &str) -> Option<String> {
     conflict_copy(rel).map(|c| c.original)
 }
 
+/// Whether the base kept here is what the copy parts from. Atlas's own sync and Syncthing name the device in capitals
+/// and set aside what was changed on top of that base. An app that saves to this core (small letters: Versions.java
+/// `aside`) had read some other version: measured against our base, what it never saw would look taken out by it.
+fn from_our_base(copy: &str) -> bool {
+    conflict_copy(copy).is_some_and(|c| !c.device.bytes().any(|b| b.is_ascii_lowercase()))
+}
+
 /// The result of a three-way merge.
 #[derive(Debug, PartialEq, Eq)]
 pub enum Merged {
@@ -213,9 +220,9 @@ fn to_trash(ws: &Workspace, copy: &str) -> crate::Result<()> {
     crate::files::to_vault_trash(ws.root(), copy).map(drop)
 }
 
-/// Drawings merge element by element in their pane (Excalidraw.svelte `mergeTheirs`), not by lines.
-fn by_lines(rel: &str) -> bool {
-    !rel.ends_with(".excalidraw") && !rel.ends_with(".excalidraw.md")
+/// Drawings merge element by element (draw_merge.rs). Obsidian's own kind is packed text no merge here can read.
+fn is_drawing(rel: &str) -> bool {
+    rel.ends_with(".excalidraw")
 }
 
 /// Settles the conflict copy `copy` (vault-relative).
@@ -229,8 +236,8 @@ pub fn settle(ws: &Workspace, copy: &str) -> crate::Result<Settled> {
         to_trash(ws, copy)?;
         return Ok(Settled::Same);
     }
-    if !by_lines(&orig) {
-        return Ok(Settled::Left("a drawing: merged in its pane".into()));
+    if orig.ends_with(".excalidraw.md") {
+        return Ok(Settled::Left("a drawing in Obsidian's own format".into()));
     }
     let (Ok(theirs), Ok(ours)) = (String::from_utf8(theirs), String::from_utf8(ours)) else {
         return Ok(Settled::Left("not text".into()));
@@ -244,9 +251,10 @@ pub fn settle(ws: &Workspace, copy: &str) -> crate::Result<Settled> {
             return Ok(Settled::Left("older than the last version kept here".into()));
         }
     }
-    let base = std::fs::read_to_string(base_file).ok();
+    let base = std::fs::read_to_string(base_file).ok().filter(|_| from_our_base(copy));
     let marks = pdf_marks::has_block(&ours) || pdf_marks::has_block(&theirs);
     let merged = match (base, marks) {
+        (b, _) if is_drawing(&orig) => crate::draw_merge::merge(b.as_deref(), &ours, &theirs).map(Merged::Clean),
         // a note with PDF marks: its text by lines, its marks mark by mark (with no base, only when the text agrees)
         (Some(b), true) => pdf_marks::merge_notes(&b, &ours, &theirs).map(Merged::Clean),
         (None, true) if pdf_marks::outside(&ours) == pdf_marks::outside(&theirs) => pdf_marks::merge_notes(&ours, &ours, &theirs).map(Merged::Clean),
@@ -601,6 +609,44 @@ mod tests {
         let (x, y): (Vec<&str>, Vec<&str>) = ((0..5000).map(|_| "x\n").collect(), (0..5000).map(|_| "y\n").collect());
         assert!(matches(&x, &y).is_none(), "too different to align");
         assert_eq!(matches(&x, &x).unwrap().iter().flatten().count(), 5000, "the same: no table at all");
+    }
+
+    #[test]
+    fn a_copy_of_an_app_that_read_another_version_takes_nothing_out() {
+        let d = tempfile::tempdir().unwrap();
+        let ws = Workspace::open(d.path()).unwrap();
+        let (note, draw) = ("log.sync-conflict-20261020-231529-tabultracpro.md", "a.sync-conflict-20261020-231529-tabultracpro.excalidraw");
+        let e = |ids: &[&str]| serde_json::json!({"elements": ids.iter().map(|i| serde_json::json!({"id": i, "version": 1})).collect::<Vec<_>>()}).to_string();
+        std::fs::create_dir_all(d.path().join(".atlas/cache/sync-base")).unwrap();
+        for (file, text) in [("log.md", "a\nnew\n".to_string()), ("a.excalidraw", e(&["x", "new"]))] {
+            std::fs::write(d.path().join(".atlas/cache/sync-base").join(file), &text).unwrap();
+            std::fs::write(d.path().join(file), &text).unwrap();
+        }
+        // both were made before "new" was there
+        std::fs::write(d.path().join(note), "a\ntablet\n").unwrap();
+        std::fs::write(d.path().join(draw), e(&["x", "tablet"])).unwrap();
+        assert!(matches!(settle(&ws, note).unwrap(), Settled::Left(_)));
+        assert_eq!(std::fs::read_to_string(d.path().join("log.md")).unwrap(), "a\nnew\n");
+        assert_eq!(settle(&ws, draw).unwrap(), Settled::Merged);
+        let now = std::fs::read_to_string(d.path().join("a.excalidraw")).unwrap();
+        assert!(now.contains("new") && now.contains("tablet"));
+    }
+
+    #[test]
+    fn a_drawing_changed_on_two_devices_becomes_one() {
+        let d = tempfile::tempdir().unwrap();
+        let ws = Workspace::open(d.path()).unwrap();
+        let e = |ids: &[&str]| serde_json::json!({"elements": ids.iter().map(|i| serde_json::json!({"id": i, "version": 1})).collect::<Vec<_>>()}).to_string();
+        let copy = "a.sync-conflict-20261020-231529-H3IIIUW.excalidraw";
+        std::fs::create_dir_all(d.path().join(".atlas/cache/sync-base")).unwrap();
+        std::fs::write(d.path().join(".atlas/cache/sync-base/a.excalidraw"), e(&["x", "y"])).unwrap();
+        std::fs::write(d.path().join("a.excalidraw"), e(&["x", "here"])).unwrap();
+        std::fs::write(d.path().join(copy), e(&["x", "y", "there"])).unwrap();
+        assert_eq!(settle(&ws, copy).unwrap(), Settled::Merged);
+        let now: serde_json::Value = serde_json::from_slice(&std::fs::read(d.path().join("a.excalidraw")).unwrap()).unwrap();
+        let ids: Vec<&str> = now["elements"].as_array().unwrap().iter().map(|e| e["id"].as_str().unwrap()).collect();
+        assert_eq!(ids, ["x", "here", "there"], "y was erased here");
+        assert!(!d.path().join(copy).exists());
     }
 
     #[test]

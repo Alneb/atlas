@@ -12,6 +12,8 @@ final class Core {
     static native String describe(String vault, String text);
     /** Writes the capture: {path, line} or {error}. */
     static native String save(String vault, String text);
+    /** Two versions of a drawing and the one they part from, made one (atlas-core draw_merge.rs); "" when it cannot be. */
+    static native String mergeDrawing(String base, String ours, String theirs);
     /** Copies a file beside today's log note: {path, embed} or {error}. */
     static native String attach(String vault, String name, String source);
     /** Vault folders under root: [{name, path, kind}]. */

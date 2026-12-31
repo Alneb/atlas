@@ -889,6 +889,7 @@ final class PdfView extends FrameLayout implements NativePlugin.Back {
 
     @Override public boolean dispatchTouchEvent(MotionEvent e) {
         if (bars.dispatch(e) || penBar.over(e.getX(), e.getY()) || overSelBar(e)) return super.dispatchTouchEvent(e);
+        ink.fingers(penBar.shown()); // without a pen, the pen tools are for a finger
         if (ink.take(e)) return true; // the pen: ink, a note, or its tap handed back (tapped); a palm moves nothing
         pinch.onTouchEvent(e);
         if (ink.writing() && ink.penNear() && !pinch.isInProgress()) return true; // the hand that writes: no turn, no menu
@@ -906,6 +907,7 @@ final class PdfView extends FrameLayout implements NativePlugin.Back {
         if (act == MotionEvent.ACTION_UP || act == MotionEvent.ACTION_CANCEL) removeCallbacks(hold);
         if (act == MotionEvent.ACTION_DOWN) { downX = lastX = e.getX(); downY = lastY = e.getY(); multi = false; }
         if (act == MotionEvent.ACTION_POINTER_DOWN) multi = true;
+        if (ink.fingers() && twoFingers(e)) return true;
         if (act == MotionEvent.ACTION_MOVE && !pinch.isInProgress() && e.getPointerCount() == 1 && overflows() && !multi) {
             panX += e.getX() - lastX; panY += e.getY() - lastY; // larger than the screen: one finger moves the page
             clampPan();
@@ -934,6 +936,29 @@ final class PdfView extends FrameLayout implements NativePlugin.Back {
         if (act == MotionEvent.ACTION_UP && overflows() && host.eink()) postDelayed(host::einkRefresh, 60); // a clean picture after a pan or a zoom
         return true;
     }
+
+    private float twoX, twoY, twoFrom;
+
+    /** While one finger writes, two move the page, and sideways turn it when it does not move that way. */
+    private boolean twoFingers(MotionEvent e) {
+        int act = e.getActionMasked();
+        if (e.getPointerCount() != 2 || sizes.length == 0) return false;
+        float x = (e.getX(0) + e.getX(1)) / 2, y = (e.getY(0) + e.getY(1)) / 2;
+        if (act == MotionEvent.ACTION_POINTER_DOWN) { twoX = twoFrom = x; twoY = y; twoZoom = zoom; return true; }
+        if (act == MotionEvent.ACTION_MOVE) {
+            panX += x - twoX; panY += y - twoY;
+            twoX = x; twoY = y;
+            clampPan();
+            redraw();
+            return true;
+        }
+        if (act != MotionEvent.ACTION_POINTER_UP) return false;
+        if (panLimits()[0] == 0 && Math.abs(zoom - twoZoom) < 0.05f && Math.abs(x - twoFrom) > look.dp(48)) turnPage(x < twoFrom ? 1 : -1);
+        return true;
+    }
+
+    /** The zoom as the two fingers came down: a pinch turns no page. */
+    private float twoZoom;
 
     @Override public boolean back() {
         if (bars.back()) return true;

@@ -21,6 +21,11 @@ class MarkdownTest {
         assertEquals(Block.Table(listOf("a", "b"), listOf(listOf("`x|y`", "\$|q|\$"))), b[4])
     }
 
+    @Test fun `comments are not shown, one left open is`() {
+        val b = readNote("<!-- made by Atlas -->\n## Pages\n<!-- two\nlines -->\nText\n<!-- open\nmore\n").blocks
+        assertEquals(listOf(Block.Heading(2, "Pages"), Block.Paragraph("Text <!-- open more")), b)
+    }
+
     @Test fun `callouts and embeds`() {
         val b = readNote("> [!note] Read this\n> - [ ] inside\n\n![[plot.png|300]]\n![A cat](img/cat.jpg)\n").blocks
         assertEquals(Block.Callout("note", "Read this", listOf(Block.Item(0, null, false, "inside", 2))), b[0])

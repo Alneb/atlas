@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Atlas on the phone (docs/guides/ANDROID.md, "The phone app"). Its own screens, and those it shares with the Boox app:
+<!-- Atlas on the phone and on Boox tablets (docs/guides/ANDROID.md, "The Android app"). Its own screens, and those in Java:
      the readers (PluginActivity), the sign-in, the player. The package and the names of what Android remembers (the icon,
      the accessibility service, the tile, the widget) are those of the app before it, so an update keeps them all. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
@@ -24,8 +24,13 @@
   <queries>
     <intent><action android:name="android.speech.RecognitionService" /></intent>
     <intent><action android:name="android.media.action.IMAGE_CAPTURE" /></intent>
+    <!-- on a Boox, PDFs and drawings open in it when it is installed (Folium.java) -->
+    <package android:name="io.github.alneb.folium" />
+    <package android:name="io.github.alneb.folium.debug" />
+    <!-- it opens in the place of the Manga plugin's screens (Instead.kt) -->
+    <package android:name="io.github.alneb.tankobon" />
   </queries>
-  <application android:networkSecurityConfig="@xml/network" android:label="Atlas" android:icon="@mipmap/ic_launcher" android:extractNativeLibs="true" android:requestLegacyExternalStorage="true" android:theme="@style/Phone">
+  <application android:networkSecurityConfig="@xml/network" android:label="${label}" android:icon="@mipmap/ic_launcher" android:extractNativeLibs="true" android:requestLegacyExternalStorage="true" android:theme="@style/Phone">
     <activity android:name=".MainActivity" android:exported="true" android:windowSoftInputMode="adjustResize" android:launchMode="singleTask" android:enableOnBackInvokedCallback="true" />
     <!-- its icon, under the name it always had: an icon put on the home screen stays there after an update -->
     <activity-alias android:name="org.atlas.capture.AtlasActivity" android:targetActivity=".MainActivity" android:exported="true">
@@ -97,6 +102,7 @@
     <service android:name="org.atlas.capture.MediaListener" android:exported="true" android:label="@string/media_listener" android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
       <intent-filter><action android:name="android.service.notification.NotificationListenerService" /></intent-filter>
     </service>
+    <service android:name="org.atlas.capture.SyncJob" android:exported="false" android:permission="android.permission.BIND_JOB_SERVICE" />
     <service android:name="org.atlas.capture.OutboxJob" android:exported="false" android:permission="android.permission.BIND_JOB_SERVICE" />
     <activity android:name="org.atlas.capture.PluginActivity" android:exported="false" android:theme="@style/App" android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden" />
     <activity android:name=".SignInActivity" android:exported="false" android:windowSoftInputMode="adjustResize" android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|uiMode" />
@@ -106,7 +112,7 @@
         <action android:name="android.intent.action.VIEW" />
         <category android:name="android.intent.category.DEFAULT" />
         <category android:name="android.intent.category.BROWSABLE" />
-        <data android:scheme="org.atlas.app" />
+        <data android:scheme="${applicationId}" />
       </intent-filter>
     </activity>
     <!-- the home-screen widget: the day, what is next, the open tasks, Capture -->
@@ -125,6 +131,10 @@
     <!-- the buttons on a notice, other than Open -->
     <receiver android:name="org.atlas.capture.NoticeActions" android:exported="false" />
     <service android:name="org.atlas.capture.MediaService" android:exported="false" android:foregroundServiceType="mediaPlayback" />
-    <provider android:name="org.atlas.capture.PhotoProvider" android:authorities="org.atlas.app.photos" android:exported="false" android:grantUriPermissions="true" />
+    <provider android:name="org.atlas.capture.PhotoProvider" android:authorities="${applicationId}.photos" android:exported="false" android:grantUriPermissions="true" />
+    <!-- a folder vault for Folium, which it checks by its signature (FolderDoor) -->
+    <provider android:name="org.atlas.capture.FolderDoor" android:authorities="${applicationId}.folders" android:exported="true" />
+    <!-- this app's sign-in for Folium, when the person allows it; anybody else is turned away (LendActivity) -->
+    <activity android:name="org.atlas.capture.LendActivity" android:exported="true" android:excludeFromRecents="true" android:theme="@android:style/Theme.DeviceDefault.Dialog.NoActionBar" />
   </application>
 </manifest>

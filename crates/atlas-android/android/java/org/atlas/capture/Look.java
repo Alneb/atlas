@@ -65,8 +65,11 @@ public final class Look {
     /** Whether the last Look made was e-ink: what `Host.einkScreen` answers, where there is no Context to ask. */
     static volatile boolean einkApp = isEink();
 
+    /** The Boox app is always e-ink. */
+    static boolean eink(Context c) { return Edition.of(c) == Edition.BOOX || isEink(); }
+
     Look(Context c) {
-        eink = Edition.of(c) == Edition.BOOX || isEink(); // the Boox app is always e-ink
+        eink = eink(c);
         einkApp = eink;
         boolean dark = !eink && systemDark(c);
         // e-ink: everything a little larger, its text too (label)

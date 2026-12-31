@@ -60,10 +60,29 @@ final class VaultChoice {
             .setPositiveButton("Next", (d, w) -> {
                 String u = url.getText().toString().trim();
                 if (!u.isEmpty() && !Server.is(u)) u = "https://" + u;
-                if (Server.is(u)) signIn(a, look, vaults, u, chosen);
+                if (Server.is(u)) enter(a, look, vaults, Vaults.plain(u), chosen);
             })
             .setNegativeButton("Cancel", null)
             .show();
+    }
+
+    /** A vault of a server this device is signed in to already needs no sign-in of its own. */
+    private static void enter(Activity a, Look look, Vaults vaults, String server, Consumer<String> chosen) {
+        String token = vaults.token(server);
+        if (token.isEmpty()) { signIn(a, look, vaults, server, chosen); return; }
+        new Thread(() -> {
+            boolean in = SignIn.probe(a, server, true).front == SignIn.Front.OPEN;
+            a.runOnUiThread(() -> {
+                if (a.isFinishing() || a.isDestroyed()) return;
+                if (!in) { signIn(a, look, vaults, server, chosen); return; }
+                boolean cookies = vaults.cookies(server);
+                String gate = vaults.gate(server);
+                vaults.useServer(server, token);
+                vaults.keepCookies(server, cookies);
+                vaults.keepGate(server, gate);
+                chosen.accept(server);
+            });
+        }).start();
     }
 
     /** Looks at what answers at the server, then offers the ways in that fit it (docs/guides/ANDROID.md, "Signing in"). */
@@ -116,7 +135,7 @@ final class VaultChoice {
                 runs.add(() -> SignIn.atlasInBrowser(a, server));
                 break;
             default:
-                boolean own = Edition.of(a) == Edition.ATLAS; // the phone app asks a security key itself (Edition.login)
+                boolean own = Edition.of(a).full(); // Atlas asks a security key itself (Edition.login)
                 says = "A sign-in stands in front of this server" + (p.host == null ? "" : " (" + p.host + ")")
                     + (own ? ". Here, in the app: its password, then a security key or a one-time code." : ". Here, in the app: its password and a one-time code. In the browser: a security key too.");
                 ways.add(new String[] {"check", "Sign in here", own ? "password, then key or code" : "password, code"});

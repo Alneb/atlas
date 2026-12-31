@@ -83,14 +83,16 @@ pub struct Rooms {
 }
 
 impl Rooms {
-    /// A new device in `path`'s room: its id, the room's channel, already listening, and who writes. Subscribed under
-    /// the rooms' lock, so a writer leaving right after is heard (else the room would wait on a writer that is gone).
-    fn join(&self, path: &str) -> (u64, broadcast::Sender<Said>, broadcast::Receiver<Said>, u64) {
-        let peer = self.next.fetch_add(1, Ordering::Relaxed) + 1;
+    /// A new device in `path`'s room: its id, the room's channel, already listening, who writes, and how many were
+    /// there. Numbered, counted and subscribed under the rooms' lock: whoever comes later has a higher number, is not in
+    /// the count and is heard as a "join", also when two come at once; and a writer
+    /// leaving right after is heard (else the room would wait on a writer that is gone).
+    fn join(&self, path: &str) -> (u64, broadcast::Sender<Said>, broadcast::Receiver<Said>, u64, usize) {
         let mut rooms = self.rooms.lock().expect("rooms");
+        let peer = self.next.fetch_add(1, Ordering::Relaxed) + 1;
         let room = rooms.entry(path.to_string()).or_insert_with(|| Room { tx: broadcast::channel(256).0, members: Vec::new(), places: HashMap::new() });
         room.members.push(peer);
-        (peer, room.tx.clone(), room.tx.subscribe(), room.members[0])
+        (peer, room.tx.clone(), room.tx.subscribe(), room.members[0], room.members.len() - 1)
     }
 
     /// `peer` left: the room goes with its last device; the writer leaving hands the room to the next.
@@ -163,8 +165,8 @@ fn stamped(peer: u64, message: &str) -> String {
 /// reconnects, joins again: how a pane that fell back to this room moves to the server's).
 pub async fn session(mut socket: WebSocket, rooms: std::sync::Arc<Rooms>, path: String, name: String, until: impl std::future::Future<Output = ()>) {
     tokio::pin!(until);
-    let (peer, tx, mut rx, writer) = rooms.join(&path);
-    let hello = serde_json::json!({ "t": "hello", "peer": peer, "others": tx.receiver_count() - 1, "writer": writer }).to_string();
+    let (peer, tx, mut rx, writer, others) = rooms.join(&path);
+    let hello = serde_json::json!({ "t": "hello", "peer": peer, "others": others, "writer": writer }).to_string();
     let _ = tx.send((peer, stamped(peer, &serde_json::json!({ "t": "join", "name": name }).to_string())));
     if socket.send(Message::Text(hello.into())).await.is_ok() {
         loop {
@@ -205,14 +207,15 @@ mod tests {
     #[test]
     fn a_room_lives_while_a_device_is_in_it_and_its_first_device_writes() {
         let rooms = Rooms::default();
-        let (a, _tx, mut rx, w) = rooms.join("d.excalidraw");
+        let (a, _tx, mut rx, w, others) = rooms.join("d.excalidraw");
         assert_eq!(w, a, "alone: the writer");
-        let (b, _, _, w) = rooms.join("d.excalidraw");
+        let (b, _, _, w, with_a) = rooms.join("d.excalidraw");
+        assert_eq!((others, with_a, a < b), (0, 1, true), "one who comes later is announced, not counted before");
         assert_ne!(a, b);
         assert_eq!((w, rooms.count("d.excalidraw")), (a, 2), "the first stays the writer");
         rooms.leave("d.excalidraw", b);
         assert!(rx.try_recv().is_err(), "a reader leaving changes nothing");
-        let (c, _, mut heard, _) = rooms.join("d.excalidraw");
+        let (c, _, mut heard, _, _) = rooms.join("d.excalidraw");
         rooms.leave("d.excalidraw", a);
         // c joined before a left: it hears the handover even though its session had not started listening yet
         assert_eq!(heard.try_recv().unwrap().0, ROOM, "the newcomer hears it is the writer");

@@ -26,7 +26,7 @@ jobs:
           gradle-version: "8.14.3"
       - name: Tests and pictures
         working-directory: crates/atlas-android/phone
-        run: gradle --no-daemon testDebugUnitTest -Proborazzi.test.record=true
+        run: gradle --no-daemon testPhoneDebugUnitTest compileBooxDebugKotlin -Proborazzi.test.record=true
       - uses: actions/upload-artifact@v7
         if: always()
         with:

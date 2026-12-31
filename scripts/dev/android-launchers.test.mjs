@@ -44,8 +44,6 @@ test("the fragment goes at the manifest's marker, which must be there once", () 
   assert.throws(() => withLaunchers("<application/>", []), /exactly once/);
 });
 
-test("this repo's launchers: Audiobookshelf and Manga, each on its own home place", async () => {
-  const all = Object.fromEntries((await entries()).map((e) => [e.id, e]));
-  assert.equal(all.audiobookshelf?.home, "audiobookshelf:home");
-  assert.equal(all.manga?.home, "manga:library");
+test("this repo's plugins have no icon of their own: they are in the app, under Apps", async () => {
+  assert.deepEqual(await entries(), []);
 });

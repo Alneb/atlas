@@ -17,7 +17,6 @@ replaces = ["audiobooks", "catalog-audiobookshelf"]
 # the phone's own listening app (android/): home, library, a book, the player, over the app's one player
 [android]
 main = "org.atlas.plugins.audiobookshelf.Audiobookshelf" # its places: `audiobookshelf:home`, `…:library`, `…:book/<item id>`, `…:playing` (Audiobookshelf.opens)
-launcher = { label = "Audiobooks", icon = "music", home = "audiobookshelf:home" } # its own app in the launcher (android-launchers.mjs)
 
 [permissions]
 net = ["*"]          # the server is a setting: any host

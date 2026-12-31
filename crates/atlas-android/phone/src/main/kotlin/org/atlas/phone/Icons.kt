@@ -38,5 +38,22 @@ object Icons {
     val Start = icon("start", "M8 5.5v13l10.5-6.5z")
     val Pause = icon("pause", "M9 5.5v13 M15 5.5v13")
     val More = icon("more", "M12 5.5v.01 M12 12v.01 M12 18.5v.01")
+    val Mail = icon("mail", "M5 5h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z M3.5 7.5l8.5 6l8.5-6")
+    val Star = icon("star", "M12 4l2.500 5.200l5.700.800l-4.100 4l1 5.700l-5.100-2.700l-5.100 2.700l1-5.700l-4.100-4l5.700-.800z")
+    val Archive = icon("archive", "M4 5h16v4H4z M5.500 9v10h13V9 M10 13h4")
+    val Trash = icon("trash", "M5 7h14 M9.500 7V4.500h5V7 M7 7l.800 12.500h8.400L17 7 M10.500 11v5 M13.500 11v5")
+    val Clip = icon("clip", "M19 11.500l-7.200 7.200a4.200 4.200 0 0 1-6-6l7.700-7.700a2.800 2.800 0 0 1 4 4l-7.500 7.500a1.400 1.400 0 0 1-2-2l6.800-6.800")
+    val Chart = icon("chart", "M4 4v16h16 M9 16v-5 M13.5 16V7 M18 16v-8")
+    val Grid = icon("grid", "M4 4h6v6H4z M14 4h6v6h-6z M4 14h6v6H4z M14 14h6v6h-6z")
+    val Server = icon("server", "M4 4h16v6H4z M4 14h16v6H4z M8 7v.01 M8 17v.01")
+    val Image = icon("image", "M5 4h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z M9 8.2a1.3 1.3 0 1 0 0 2.6a1.3 1.3 0 1 0 0-2.6 M4.5 18l5.5-5l3 2.5l3-3l4 4")
+    val Headphones = icon("headphones", "M4 15v-3a8 8 0 0 1 16 0v3 M4 14h3v6H5.5A1.5 1.5 0 0 1 4 18.5z M20 14h-3v6h1.5a1.5 1.5 0 0 0 1.5-1.5z")
+    val Book = icon("book", "M12 6.5C10 5 7 4.500 3.500 4.500V18c3.500 0 6.500.5 8.500 2c2-1.500 5-2 8.500-2V4.500C17 4.500 14 5 12 6.500z M12 6.500V20")
+    /** A plugin's icon by the name its manifest gives. */
+    fun named(name: String): ImageVector = when (name) {
+        "mail" -> Mail; "chart" -> Chart; "grid" -> Grid; "server" -> Server; "image" -> Image; "headphones", "music" -> Headphones; "globe" -> Page; "calendar" -> Calendar; "file", "book", "library", "pages" -> Book; "file-text" -> File; "play", "film" -> Play
+        else -> Grid
+    }
+
     val Close = icon("close", "M6 6l12 12 M18 6L6 18")
 }

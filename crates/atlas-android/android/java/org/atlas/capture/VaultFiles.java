@@ -43,6 +43,12 @@ abstract class VaultFiles {
     String offlineNotice() { return null; }
     /** The file whole, never half of it. */
     abstract void write(String path, byte[] bytes) throws IOException;
+
+    /** For who reads a file, changes it and writes it back: null only when there is none. One that cannot be read now
+     *  throws; taken for an empty one, it would be written over. */
+    abstract byte[] current(String path) throws IOException;
+    /** The other half: false, and nothing written, when the file changed since it was read. */
+    abstract boolean writeOver(String path, byte[] bytes) throws IOException;
     /** A drawing was written: its companion note follows. Null, or why it could not. */
     abstract String drawingSaved(String path, String scene);
     /** `path` to the vault's trash, recoverable, never a hard delete (the core's files::trash: `.atlas/trash/<stamp>/`
@@ -53,6 +59,9 @@ abstract class VaultFiles {
 
     /** The server answered and said no (an HTTP error): unlike no answer at all, waiting will not help. */
     static class Refused extends IOException { Refused(String why) { super(why); } }
+
+    /** The file is not the version this save was made from. */
+    static final class Changed extends Refused { Changed(String why) { super(why); } }
 
     /** Refused for want of a sign-in: the sign-in in front answered instead of Atlas, or the server no longer knows this device. */
     static final class SignedOut extends Refused { SignedOut() { super("the server asks you to sign in again"); } }
@@ -393,7 +402,8 @@ abstract class VaultFiles {
             if (code >= 300) {
                 InputStream e = h.getErrorStream();
                 String why = e == null ? "" : new String(Bytes.all(e), StandardCharsets.UTF_8);
-                throw new Refused("the server answered " + code + (why.isEmpty() ? "" : ": " + why));
+                why = "the server answered " + code + (why.isEmpty() ? "" : ": " + why);
+                throw code == 409 ? new Changed(why) : new Refused(why);
             }
             try (InputStream in = h.getInputStream()) { return Bytes.all(in); }
         }
@@ -406,6 +416,8 @@ abstract class VaultFiles {
             return off(() -> {
                 HttpURLConnection h = open(method, path);
                 try {
+                    // a plugin's engine may take minutes (a mail with files): given up earlier, it would be said not sent when it was
+                    if (path.endsWith("/helper")) h.setReadTimeout(200000);
                     h.setDoOutput(true);
                     h.setRequestProperty("Content-Type", type);
                     try (OutputStream o = h.getOutputStream()) { o.write(body); }
@@ -459,9 +471,9 @@ abstract class VaultFiles {
             return 0;
         }
 
-        /** The file's bytes streamed into `to` (a book is large: never whole in memory). */
-        private void fetch(String path, OutputStream to) throws IOException {
-            off(() -> {
+        /** → its modification time there (0: not said). The file's bytes streamed into `to` (a book is large: never whole in memory). */
+        private long fetch(String path, OutputStream to) throws IOException {
+            return off(() -> {
                 HttpURLConnection h = open("GET", "/api/raw?path=" + q(path));
                 try {
                     if (h.getResponseCode() >= 300) answer(h); // throws, saying why
@@ -469,7 +481,8 @@ abstract class VaultFiles {
                         byte[] buf = new byte[65536];
                         for (int n; (n = in.read(buf)) > 0; ) to.write(buf, 0, n);
                     }
-                    return null;
+                    String time = h.getHeaderField("x-atlas-mtime");
+                    return time == null ? 0L : Long.parseLong(time);
                 } finally { h.disconnect(); }
             });
         }
@@ -479,13 +492,84 @@ abstract class VaultFiles {
         @Override InputStream read(String path) throws IOException {
             byte[] kept = PendingWrites.waitingFor(c, base, path); // written offline, not sent yet: the newest
             if (kept != null) return new ByteArrayInputStream(kept);
-            try { return new ByteArrayInputStream(get("/api/raw?path=" + q(path))); }
+            try {
+                java.io.ByteArrayOutputStream now = new java.io.ByteArrayOutputStream();
+                long time = fetch(path, now);
+                PendingWrites.saw(c, base, path, Versions.hash(now.toByteArray()), time);
+                keepCopy(path, now.toByteArray());
+                return new ByteArrayInputStream(now.toByteArray());
+            }
             catch (Refused r) { throw r; }
             catch (IOException offline) {
                 File f = cached(path); // opened before: its copy, as local() would give it
-                if (folder == null && f.isFile()) { said(path); return new java.io.FileInputStream(f); }
+                if (folder == null && f.isFile()) { said(path); sawCopy(path, f, 0); return new java.io.FileInputStream(f); }
                 throw offline;
             }
+        }
+
+        private static final int COPY_MAX = 16 << 20;
+
+        /** A server's file as it was last read or written here, for when there is no connection (read, local). */
+        private void keepCopy(String path, byte[] bytes) {
+            if (folder != null || bytes.length > COPY_MAX) return;
+            File f = cached(path), part = new File(f.getPath() + ".new");
+            if (!cache.isDirectory() && !cache.mkdirs()) return;
+            try (FileOutputStream o = new FileOutputStream(part)) { o.write(bytes); } catch (IOException e) { part.delete(); return; }
+            // its time is not the server's to the second: local() asks once more
+            if (part.renameTo(f)) f.setLastModified(1000); else part.delete();
+        }
+
+        @Override byte[] current(String path) throws IOException {
+            try (InputStream in = read(path)) { return Bytes.all(in); }
+            catch (Refused r) { if (r.getMessage().startsWith("the server answered 404")) return null; throw r; }
+            catch (IOException offline) {
+                // never seen here: made here just now, as far as anyone can tell. Should the server have one after all,
+                // ours goes beside it (settle)
+                if (folder == null && PendingWrites.base(c, base, path) == null) return null;
+                throw offline;
+            }
+        }
+
+        /** The version a waiting save parts from, once its place is taken by that save (local). */
+        private File was(String path) { return new File(cached(path).getPath() + ".was"); }
+
+        /** The version what is worked on here was made from, when it is still kept: known by its hash, never guessed. */
+        private byte[] partedFrom(String path) {
+            String hash = PendingWrites.base(c, base, path);
+            if (hash == null) return null;
+            for (File f : new File[] { cached(path), was(path) }) {
+                if (!f.isFile() || f.length() > COPY_MAX) continue;
+                try {
+                    byte[] b = java.nio.file.Files.readAllBytes(f.toPath());
+                    if (hash.equals(Versions.hash(b))) return b;
+                } catch (IOException e) { /* the other one, or none */ }
+            }
+            return null;
+        }
+
+        /** A drawing changed here and on the server, made one there, stroke by stroke. What is open here stays ours: it is
+         *  noted as what the next save parts from (with no time, so that save comes through settle too) until the server's is
+         *  read again. → whether it was done. */
+        private boolean merged(String path, byte[] bytes) throws IOException {
+            if (folder != null || !path.endsWith(".excalidraw") || Versions.isAside(path)) return false;
+            byte[] from = partedFrom(path);
+            if (from == null) return false;
+            java.io.ByteArrayOutputStream there = new java.io.ByteArrayOutputStream();
+            long time = fetch(path, there);
+            if (time == 0) return false; // no way to know that nobody saves in between
+            java.nio.charset.Charset u = StandardCharsets.UTF_8;
+            String one = Core.mergeDrawing(new String(from, u), new String(bytes, u), new String(there.toByteArray(), u));
+            if (one.isEmpty()) return false;
+            writeNow(path, one.getBytes(u), time);
+            keepCopy(path, bytes);
+            PendingWrites.saw(c, base, path, Versions.hash(bytes), 0);
+            copies.changed(path);
+            return true;
+        }
+
+        /** What is worked on from now is this copy, though a newer one was seen before. */
+        private void sawCopy(String path, File f, long time) throws IOException {
+            try (InputStream in = new java.io.FileInputStream(f)) { PendingWrites.saw(c, base, path, Versions.hash(in), time); }
         }
 
         private void said(String path) { if (told.add(path)) notice = path; }
@@ -504,15 +588,18 @@ abstract class VaultFiles {
             byte[] kept = PendingWrites.waitingFor(c, base, path);
             if (kept != null) {
                 if (!cache.isDirectory() && !cache.mkdirs()) throw new IOException("no cache folder");
+                if (partedFrom(path) != null && f.isFile()) java.nio.file.Files.copy(f.toPath(), was(path).toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
                 try (FileOutputStream o = new FileOutputStream(f)) { o.write(kept); }
                 copies.changed(path);
                 return f;
             }
+            long[] time = { 0 };
             ServerCopy.Got got = copies.get(f, path, new ServerCopy.Server() {
                 @Override public long modified(String p) throws IOException { return modifiedOnline(p); }
-                @Override public void fetch(String p, OutputStream to) throws IOException { OnServer.this.fetch(p, to); }
+                @Override public void fetch(String p, OutputStream to) throws IOException { time[0] = OnServer.this.fetch(p, to); }
             });
             if (got == ServerCopy.Got.OFFLINE) said(path); else told.remove(path);
+            if (got != ServerCopy.Got.FRESH || PendingWrites.base(c, base, path) == null || PendingWrites.asideOf(c, base, path) != null) sawCopy(path, f, time[0]);
             return f;
         }
 
@@ -521,28 +608,75 @@ abstract class VaultFiles {
         /** Sent now; with no answer (offline, the server down) kept on the device and sent later (PendingWrites) — the
          *  save succeeds for the one saving, as a capture does. A refusal (an HTTP error) is kept too — never lost (the
          *  user: "http errors should not delete the queued files") — and thrown, so the one saving says so. */
-        @Override void write(String path, byte[] bytes) throws IOException {
+        @Override void write(String path, byte[] bytes) throws IOException { write(path, bytes, false); }
+        @Override boolean writeOver(String path, byte[] bytes) throws IOException { return write(path, bytes, true); }
+
+        /** `again`: whoever writes can put it together anew: told (false) when the file changed since it was read. */
+        private boolean write(String path, byte[] bytes, boolean again) throws IOException {
+            // set aside before, and the server's not read since: what is open here is still ours, not the server's
+            String copy = PendingWrites.asideOf(c, base, path);
+            if (copy != null) return write(copy, bytes, false);
+            if (folder == null) {
+                if (PendingWrites.waitingFor(c, base, path) != null) { // the one before never got there: this one goes by the same check
+                    PendingWrites.keep(c, base, path, bytes);
+                    PendingWrites.send(c, new boolean[1]);
+                    return true;
+                }
+            }
             try {
-                writeNow(path, bytes);
+                // read here before: only over that version. Never read: whoever writes it has no older one in hand
+                long from = PendingWrites.baseTime(c, base, path);
+                if (from == 0 && PendingWrites.base(c, base, path) != null) settle(path, bytes, System.currentTimeMillis());
+                else try { PendingWrites.saw(c, base, path, Versions.hash(bytes), writeNow(path, bytes, from)); }
+                catch (Changed e) { if (again) return false; settle(path, bytes, System.currentTimeMillis()); }
+                if (PendingWrites.asideOf(c, base, path) == null) keepCopy(path, bytes);
                 copies.changed(path); // the next open fetches what was just written
                 PendingWrites.drop(c, base, path); // an older offline save of it must not follow
             } catch (Refused r) {
                 PendingWrites.keep(c, base, path, bytes);
                 throw new Refused(r.getMessage() + " — kept on this device, sent again later");
             } catch (IOException offline) {
+                if (folder != null) throw offline; // no server to wait for: whoever saves must know
                 PendingWrites.keep(c, base, path, bytes);
             }
+            return true;
         }
 
-        void writeNow(String path, byte[] bytes) throws IOException {
-            if (path.endsWith(".excalidraw")) {
+        /** A save kept from `at`, sent now: in the server's place when that is still the one it was made from, else beside it. */
+        void settle(String path, byte[] bytes, long at) throws IOException {
+            String there, ours = Versions.hash(bytes);
+            long time = 0;
+            java.security.MessageDigest d = Versions.digest();
+            try { time = fetch(path, new java.security.DigestOutputStream(new OutputStream() { @Override public void write(int b) { } @Override public void write(byte[] b, int from, int n) { } }, d)); there = Versions.hex(d); }
+            catch (Refused r) { if (!r.getMessage().startsWith("the server answered 404")) throw r; there = null; }
+            switch (Versions.settle(PendingWrites.base(c, base, path), there, ours)) {
+                case WRITE: time = writeNow(path, bytes, time); break;
+                case SAME: break;
+                case ASIDE:
+                    if (Versions.minor(path)) return; // theirs stays
+                    if (merged(path, bytes)) return;
+                    String copy = Versions.aside(path, at, java.time.ZoneId.systemDefault(), android.os.Build.MODEL);
+                    PendingWrites.saw(c, base, copy, ours, writeNow(copy, bytes, 0));
+                    PendingWrites.parted(c, base, path, copy);
+                    android.util.Log.w("AtlasPendingWrites", path + " was changed on the server meanwhile: ours is " + copy);
+                    return;
+            }
+            PendingWrites.saw(c, base, path, ours, time);
+        }
+
+        /** `from`: the version it may take the place of, by its time (0: any); another there → Changed. → the new one's time. */
+        private long writeNow(String path, byte[] bytes, long from) throws IOException {
+            byte[] said;
+            if (path.endsWith(".excalidraw") && !Versions.isAside(path)) {
                 try {
-                    String body = new JSONObject().put("path", path).put("text", new String(bytes, StandardCharsets.UTF_8)).toString();
-                    send("PUT", "/api/file", "application/json", body.getBytes(StandardCharsets.UTF_8));
+                    JSONObject body = new JSONObject().put("path", path).put("text", new String(bytes, StandardCharsets.UTF_8));
+                    if (from != 0) body.put("base_mtime", from);
+                    said = send("PUT", "/api/file", "application/json", body.toString().getBytes(StandardCharsets.UTF_8));
                 } catch (org.json.JSONException e) { throw new IOException(e); }
             } else {
-                send("PUT", "/api/raw?path=" + q(path), "application/octet-stream", bytes);
+                said = send("PUT", "/api/raw?path=" + q(path) + (from == 0 ? "" : "&base_mtime=" + from), "application/octet-stream", bytes);
             }
+            try { return new JSONObject(new String(said, StandardCharsets.UTF_8)).optLong("mtime"); } catch (org.json.JSONException e) { return 0; }
         }
 
         /** The server wrote the note with the drawing (write above). */

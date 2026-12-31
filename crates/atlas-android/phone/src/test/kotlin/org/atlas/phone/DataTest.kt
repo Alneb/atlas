@@ -61,6 +61,52 @@ class DataTest {
         assertEquals("notes/Talk.md" to "Join\nhere", one(""""source":"notes/Talk.md","description":"Join<br>here"""").let { it.note to it.about })
     }
 
+    private val held = """{"events":[{"summary":"Seminar","start":"2026-11-16T10:00:00-05:00","end":"2026-11-16T11:00:00-05:00","all_day":false,"description":"<b>Hi</b>","recurring":true,"rrule":"FREQ=DAILY","calendar":"home/work","href":"https://c/1.ics","uid":"u1","rid":"20261116T150000Z","writable":true,"color":"#ff0000"}],"undo":7}"""
+    private fun asked(core: Told, n: Int = core.sent.lastIndex) = org.json.JSONObject(core.sent[n].substringAfter("helper ")).let { it.getString("method") to it.getJSONObject("params") }
+
+    @Test fun `an event changed says only what changed, and can be taken back`() {
+        val core = Told(mapOf("/api/plugins/@calendar/helper" to held)); val v = Vault(core, ZoneId.of("America/Toronto"))
+        val e = v.events(LocalDate.of(2026, 11, 16), LocalDate.of(2026, 11, 16)).single()
+        val back = v.change(Planned.of(e).from(e.start.plusDays(1).withHour(15)), "following")
+        val (method, p) = asked(core)
+        assertEquals("update", method)
+        assertEquals(setOf("calendar", "href", "uid", "scope", "rid", "from_start", "all_day", "start", "end", "tz"), p.keys().asSequence().toSet())
+        assertEquals(listOf("2026-11-17T15:00", "2026-11-17T16:00", "following", "2026-11-16T10:00:00-05:00"), listOf("start", "end", "scope", "from_start").map(p::getString))
+        back()
+        assertEquals("undo" to 7, asked(core).let { it.first to it.second.getInt("id") })
+        v.delete(e, "this")
+        assertEquals("delete" to "20261116T150000Z", asked(core).let { it.first to it.second.getString("rid") })
+    }
+
+    @Test fun `an all-day event ends the day after its last`() {
+        val core = Told(mapOf("/api/plugins/@calendar/helper" to """{"undo":1}"""))
+        val day = LocalDate.of(2026, 11, 16)
+        val d = Planned("Trip", day.atStartOfDay(), day.plusDays(3).atStartOfDay(), allDay = true)
+        assertEquals(day.plusDays(2), d.last)
+        Vault(core, ZoneId.of("America/Toronto")).create(d)
+        assertEquals(listOf("2026-11-16", "2026-11-19"), asked(core).second.let { listOf(it.getString("start"), it.getString("end")) })
+        assertEquals("It ends before it starts.", d.copy(end = d.start).wrong())
+        assertEquals(LocalDate.of(2026, 10, 26), monthStart(LocalDate.of(2026, 11, 16)))
+    }
+
+    @Test fun `a task goes to another day in its own line, or not at all`() {
+        val text = "# A\n- [ ] Call **Ana** 📅 2026-11-16 ^t1\n- [ ] Call Ben ⏳ 2026-11-16\n- [x] Done 📅 2026-11-16\n"
+        val t = Task("Call Ana", "a.md", 2, LocalDate.of(2026, 11, 16)); val to = LocalDate.of(2026, 11, 20)
+        assertEquals(text.replace("Ana** 📅 2026-11-16", "Ana** 📅 2026-11-20"), moved(text, t, to))
+        assertEquals(text.replace("⏳ 2026-11-16", "⏳ 2026-11-20"), moved(text, t.copy(title = "Call Ben", line = 3), to))
+        for (no in listOf(t.copy(line = 3), t.copy(title = "Done", line = 4), t.copy(due = to), t.copy(line = 40))) assertEquals(null, moved(text, no, to))
+        val core = Told(mapOf("/api/file?path=a.md" to org.json.JSONObject().put("text", text).put("mtime", 12345678901234L).toString(), "/api/file" to "{}"))
+        Vault(core).moveTask(t, to)
+        assert("\"base_mtime\":12345678901234" in core.sent.single())
+    }
+
+    @Test fun `repeats are said in words`() {
+        val monday = LocalDate.of(2026, 11, 16)
+        assertEquals("Every Monday", ruleWords("FREQ=WEEKLY;BYDAY=MO", monday))
+        assertEquals("Every 3 days, 5 times", ruleWords("FREQ=DAILY;INTERVAL=3;COUNT=5", monday))
+        assertEquals("Every week, until 2026-12-01", ruleWords("FREQ=WEEKLY;UNTIL=20261201T000000Z", monday))
+    }
+
     @Test fun `projects gather their notes, runs and papers`() {
         val p = groupProjects(listOf(
             Props("p/Sub-bath diagrams.md", "Sub-bath diagrams", "project", "", "", ""),
@@ -96,9 +142,12 @@ class DataTest {
     }
 
     @Test fun `the plugins that open by themselves`() {
-        val v = Vault(Told(mapOf("/api/plugins?platform=android" to """[{"id":"email","title":"Email","view":"v.js","rail":true},{"id":"catalog","title":"Catalog","view":"v.js","rail":false,"provides":["libraries"]},
+        val v = Vault(Told(mapOf("/api/plugins?platform=android" to """[{"id":"email","title":"Email","description":"mail: search; more","icon":"mail","view":"v.js","rail":true,"provides":["mail"]},{"id":"catalog","title":"Catalog","view":"v.js","rail":false,"provides":["libraries"]},
             {"id":"manga","title":"Manga","view":"v.js","rail":false},{"id":"rnote","title":"Rnote","view":"v.js","rail":false},{"id":"finance","title":"Finance","view":"v.js","rail":true,"blocked":"off in this vault"}]""")))
-        assertEquals(listOf(PluginPage("email", "Email"), PluginPage("catalog", "Library"), PluginPage("manga", "Manga", "manga:library")), v.apps(mapOf("manga" to "manga:library", "audiobookshelf" to "audiobookshelf:library")))
+        assertEquals(listOf(PluginPage("email", "Email", null, "Mail: search", "mail", mail = true), PluginPage("catalog", "Library", library = true), PluginPage("manga", "Manga", "manga:library")), v.apps(mapOf("manga" to "manga:library", "audiobookshelf" to "audiobookshelf:library"), false))
+        val away = Vault(Told(mapOf("/api/plugins?platform=android" to """[{"id":"email","title":"Email","view":"v.js","rail":true,"provides":["mail"],"not_here":"no engine here","blocked":"no engine here"},{"id":"other","title":"Other","view":"v.js","rail":true,"not_here":"no","blocked":"no"}]""")))
+        assertEquals(listOf("email"), away.apps(emptyMap(), true).map { it.id })
+        assertEquals(emptyList<PluginPage>(), away.apps(emptyMap(), false))
     }
 
     @Test fun `a session is kept for the domain it opens`() {
@@ -106,6 +155,22 @@ class DataTest {
         assertEquals("example.org", domainOf("https://notes.example.org/", whole))
         assertEquals(null, domainOf("https://notes.example.org/") { false })
         assertEquals(null, domainOf("http://127.0.0.1:8080/") { true })
+        assertEquals("; Domain=example.org", domainFor("__Secure-porter-site=x", "example.org"))
+        assertEquals("", domainFor("__Host-porter=x", "example.org"))
         assertEquals("example.co.uk", domainOf("https://notes.example.co.uk/") { it == "https://example.co.uk/" })
+    }
+
+    @Test fun `a day is said short, with its year only when that is another`() {
+        val now = LocalDate.of(2026, 11, 16)
+        assertEquals(listOf("3 Nov", "3 Nov 2025", "soon", ""), listOf("2026-11-03", "2025-11-03", "soon", "").map { shortDate(it, now) })
+    }
+
+    @Test fun `what was searched for is bold, and near the beginning of a long line`() {
+        fun bold(text: String, words: String) = marked(text, words).let { m -> m.spanStyles.map { m.text.substring(it.start, it.end) } }
+        assertEquals(listOf("Wave", "wave"), bold("Wave after wave", " wave "))
+        assertEquals(emptyList<String>(), bold("Wave after wave", ""))
+        assertEquals("nothing here", marked("nothing here", "wave").text)
+        val long = "word ".repeat(40) + "wave at the end"
+        assert(marked(long, "wave").text.let { it.startsWith("…") && it.endsWith("wave at the end") && it.length < 60 })
     }
 }

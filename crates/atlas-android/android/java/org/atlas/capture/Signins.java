@@ -24,7 +24,7 @@ final class Signins {
                 String k = it.next();
                 if (!k.equalsIgnoreCase("Cookie")) out.put(k, h.optString(k));
             }
-        } catch (UnsatisfiedLinkError | Exception e) { /* none kept, or no core here: nothing to add */ }
+        } catch (LinkageError | Exception e) { /* none kept, or no core here (the first call says UnsatisfiedLinkError, the next ones NoClassDefFoundError): nothing to add */ }
         return out;
     }
 
@@ -56,7 +56,7 @@ final class Signins {
     /** The header name of the key kept for `server`'s host, "" when none. */
     static String kept(Context c, String server) {
         try { return new JSONObject(Core.keptHeader(c.getFilesDir().getPath(), server)).optString("header", "").replace("null", ""); }
-        catch (UnsatisfiedLinkError | Exception e) { return ""; }
+        catch (LinkageError | Exception e) { return ""; }
     }
 
     /** The per-server `header:` preference of before, moved into the one store once (each server with one), then removed. */

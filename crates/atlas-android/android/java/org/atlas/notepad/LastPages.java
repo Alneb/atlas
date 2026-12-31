@@ -29,7 +29,7 @@ final class LastPages {
         if (pageId == null) return;
         ONE.execute(() -> {
             try {
-                String text = host.exists(FILE) ? host.readText(FILE) : null;
+                String text = host.currentText(FILE);
                 JSONObject all = text == null || text.trim().isEmpty() ? new JSONObject() : new JSONObject(text);
                 if (pageId.equals(all.optString(drawing, null))) return;
                 host.write(FILE, all.put(drawing, pageId).toString(1).getBytes(StandardCharsets.UTF_8));

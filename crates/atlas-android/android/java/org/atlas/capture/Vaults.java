@@ -29,8 +29,43 @@ final class Vaults {
         return l.isEmpty() ? null : l.get(0);
     }
 
+    /** A server's address as it is kept: without the slash a browser shows after it. */
+    static String plain(String url) { return Server.is(url) ? url.replaceAll("/+$", "") : url; }
+
+    /** The server of a vault's address, whose sign-in is good for all its vaults: what stands before `/v/`. */
+    static String serverOf(String url) {
+        String u = plain(url);
+        int v = u.indexOf("/v/"), host = u.indexOf('/', u.indexOf("://") + 3), end = v < 0 ? u.length() : v;
+        return host < 0 || host > end ? u.substring(0, end).toLowerCase(java.util.Locale.ROOT) : u.substring(0, host).toLowerCase(java.util.Locale.ROOT) + u.substring(host, end);
+    }
+
+    /** `url` as it may have been kept, then the other vaults of its server here. */
+    private List<String> alike(String url) {
+        java.util.LinkedHashSet<String> out = new java.util.LinkedHashSet<>();
+        out.addAll(written(url));
+        if (Server.is(url)) for (String p : list()) if (Server.is(p) && serverOf(p).equals(serverOf(url))) out.addAll(written(p));
+        return new ArrayList<>(out);
+    }
+
+    /** One address in the ways it may have been kept: with and without the slash at its end. */
+    private static List<String> written(String url) {
+        return Server.is(url) ? java.util.Arrays.asList(url, plain(url), plain(url) + "/") : java.util.Arrays.asList(url);
+    }
+
+    private String signIn(String what, String url) {
+        for (String u : alike(url)) { String s = prefs.getString(what + u, ""); if (!s.isEmpty()) return s; }
+        return "";
+    }
+
+    private void keepSignIn(String what, String url, String value) {
+        SharedPreferences.Editor e = prefs.edit();
+        for (String u : alike(url)) if (value.isEmpty()) e.remove(what + u); else e.putString(what + u, value);
+        e.apply();
+    }
+
     void use(String path) {
         List<String> l = list();
+        if (!l.contains(path)) for (String p : l) if (plain(p).equals(plain(path))) path = p; // the same one, written another way
         if (!l.contains(path)) l.add(path);
         prefs.edit().putString("vaults", new JSONArray(l).toString()).putString("current", path).apply();
     }
@@ -47,9 +82,14 @@ final class Vaults {
      *  untouched. The next vault becomes the current one. */
     void remove(String path) {
         List<String> l = list();
+        // its server's other vaults keep the sign-in that may have been kept under this one
+        String token = token(path), gate = gate(path);
+        boolean cookies = cookies(path);
+        if (Server.is(path)) for (String p : l) if (!p.equals(path) && Server.is(p) && serverOf(p).equals(serverOf(path)))
+            prefs.edit().putString("token:" + p, token).putString("gate:" + p, gate).putBoolean("cookies:" + p, cookies).apply();
         l.remove(path);
         android.content.SharedPreferences.Editor e = prefs.edit().putString("vaults", new JSONArray(l).toString());
-        for (String k : new String[] {"token:", "cookies:", "gate:", "header:", "open:", "label:"}) e.remove(k + path);
+        for (String k : new String[] {"token:", "cookies:", "gate:", "header:", "open:", "label:"}) for (String u : written(path)) e.remove(k + u);
         if (path.equals(prefs.getString("current", null))) e.remove("current");
         e.apply();
     }
@@ -66,19 +106,21 @@ final class Vaults {
 
     /** Every sign-in kept for a server forgotten (the token, the sessions, the header): the next use signs in again. */
     void forgetSignIn(String url) {
-        prefs.edit().remove("token:" + url).remove("cookies:" + url).remove("gate:" + url).remove("header:" + url).remove("open:" + url).apply();
+        SharedPreferences.Editor e = prefs.edit();
+        for (String u : alike(url)) for (String k : new String[] {"token:", "cookies:", "gate:", "header:", "open:"}) e.remove(k + u);
+        e.apply();
     }
 
     /** Signed in to a server: it is used from now on, unless it is the mirror of the folder in use (a sign-in for the
      *  mirror, from the folder's details), which stays in use. */
     void useServer(String url, String token) {
-        prefs.edit().putString("token:" + url, token).apply();
+        keepSignIn("token:", url, token);
         String now = current();
         if (now != null && !Server.is(now) && url.equals(mirror(now))) return;
         use(url);
     }
 
-    String token(String url) { return prefs.getString("token:" + url, ""); }
+    String token(String url) { return signIn("token:", url); }
 
     /** The folder's copy on a server (docs/design/DESIGN-mirror-v2.md): the one set for it, else the known server vault of
      *  the same name (~/Notes ↔ https://…/v/notes/); null when none. Files are still written in the folder
@@ -112,14 +154,21 @@ final class Vaults {
     private static final String NONE = "none";
 
     /** Signed in through a WebView: its cookies (the sign-in in front's session) go with every request. */
-    void keepCookies(String url, boolean on) { prefs.edit().putBoolean("cookies:" + url, on).apply(); }
+    void keepCookies(String url, boolean on) {
+        SharedPreferences.Editor e = prefs.edit();
+        for (String u : alike(url)) e.putBoolean("cookies:" + u, on);
+        e.apply();
+    }
 
-    boolean cookies(String url) { return prefs.getBoolean("cookies:" + url, false); }
+    boolean cookies(String url) {
+        for (String u : alike(url)) if (prefs.getBoolean("cookies:" + u, false)) return true;
+        return false;
+    }
 
     /** The gate's session (its cookies, `name=value; …`), handed over by Atlas after a sign-in in the browser. */
-    void keepGate(String url, String cookies) { prefs.edit().putString("gate:" + url, cookies).apply(); }
+    void keepGate(String url, String cookies) { keepSignIn("gate:", url, cookies); }
 
-    String gate(String url) { return prefs.getString("gate:" + url, ""); }
+    String gate(String url) { return signIn("gate:", url); }
 
     /** The extra header of before (`Name: value`, per server): moved into the device's sign-ins by Signins.migrate. */
     String legacyHeader(String url) { return prefs.getString("header:" + url, ""); }

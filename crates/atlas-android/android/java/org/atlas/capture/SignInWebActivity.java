@@ -46,6 +46,7 @@ public final class SignInWebActivity extends Activity {
                     Vaults vaults = new Vaults(SignInWebActivity.this);
                     vaults.useServer(server, token);
                     vaults.keepCookies(server, true);
+                    vaults.keepGate(server, ""); // an older sign-in in the browser: its session would go before this one
                     Toast.makeText(SignInWebActivity.this, "Signed in to " + Vaults.name(server), Toast.LENGTH_LONG).show();
                     Server.verify(SignInWebActivity.this, server);
                     if (Edition.of(SignInWebActivity.this).full()) // the vault's page again, now let in

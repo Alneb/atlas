@@ -52,7 +52,7 @@ function unwrap(md) {
 const WHICH_FILE = `### Which file
 - **Linux**: \`atlas.flatpak\` (\`flatpak install --user atlas.flatpak\`; at its first start it puts \`atlas\` and \`atlas-capture\` in \`~/.local/bin\`), the \`.AppImage\`, or the \`.deb\` / \`.rpm\`.
 - **macOS** (Apple silicon): the \`.dmg\`. **Windows**: the \`-setup.exe\`. Neither is signed yet.
-- **Android**: \`atlas.apk\` (the full app), \`atlas-boox.apk\` (the same app tuned for Boox e-ink and its pen), \`atlas-capture.apk\` (only the capture box).
+- **Android**: \`atlas.apk\` (the full app), \`atlas-boox.apk\` (the same app for Boox e-ink tablets), \`atlas-capture.apk\` (only the capture box).
 - \`atlas\`, \`atlas-app\`, \`atlas-capture\`: the bare Linux x86-64 programs (the CLI and core, the desktop app, the capture box), for a server or a hand install.
 - \`atlas-plugin-*.tar.gz\` and \`plugins.json\`: the plugins, which Atlas installs itself from **Install a plugin**.`;
 

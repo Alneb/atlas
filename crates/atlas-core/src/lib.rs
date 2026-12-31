@@ -18,6 +18,7 @@ pub mod config;
 pub mod convert;
 pub mod detect;
 pub mod devices;
+pub mod draw_merge;
 pub mod drawing_compact;
 pub mod drawing_note;
 pub mod error;

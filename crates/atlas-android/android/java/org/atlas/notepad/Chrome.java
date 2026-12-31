@@ -36,7 +36,7 @@ final class Chrome {
     private final View menuIsland, pageIsland, toolIsland;
     private final ScrollView panelBox;
     private final LinearLayout panel, favourites;
-    private final TextView pageLabel;
+    private final TextView pageLabel, title;
     private final View[] toolButtons = new View[NotepadView.Tool.values().length];
     private final ImageView shapeIcon;
     /** Whether the tool in hand shows its options (a selection always shows its own). */
@@ -61,13 +61,13 @@ final class Chrome {
         // the menu and the drawing's name
         LinearLayout menu = island();
         menu.addView(button("menu", "Menu: close, the file, the screen", n::mainMenu));
-        TextView title = text(name(n.path), 15, look.text, false);
+        title = text(name(n.path), 15, look.text, false);
         title.setSingleLine(true);
         title.setEllipsize(android.text.TextUtils.TruncateAt.END);
         title.setMaxWidth(look.dp(compact ? 120 : 220));
         title.setPadding(look.dp(2), 0, look.dp(10), 0);
         menu.addView(title);
-        menu.addView(button("palette", "The tool's options: show / hide the side panel", v -> setPanel(!panelOpen)));
+        if (!compact) menu.addView(button("palette", "The tool's options: show / hide the side panel", v -> setPanel(!panelOpen))); // on a phone a second tap on the tool does it: the pages need the room
         menuIsland = menu;
         stage.addView(menu, at(Gravity.TOP | Gravity.START, gap, gap));
 
@@ -136,7 +136,9 @@ final class Chrome {
         // the quick ink kept out of wherever they land
         View.OnLayoutChangeListener moved = (v, l, t, r, b, ol, ot, or, ob) -> { if (l != ol || t != ot || r != or || b != ob) n.pad.quickArea(); };
         for (View v : new View[] { menuIsland, toolIsland, pageIsland, panelBox }) v.addOnLayoutChangeListener(moved);
-        stage.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> { if (r - l != or - ol) v.post(this::placeTools); });
+        View.OnLayoutChangeListener wider = (v, l, t, r, b, ol, ot, or, ob) -> { if (r - l != or - ol) v.post(this::placeTools); };
+        stage.addOnLayoutChangeListener(wider);
+        pageIsland.addOnLayoutChangeListener(wider); // "10 / 12" leaves the name less room than "9 / 12"
     }
 
     /** The tools between the menu and the pages at the top, as Excalidraw has them, when the three fit side by side;
@@ -144,6 +146,11 @@ final class Chrome {
     private void placeTools() {
         View row = ((ViewGroup) toolIsland).getChildAt(0);
         int width = ((View) toolIsland.getParent()).getWidth(), gap = look.dp(12);
+        if (compact && width > 0) { // the name takes what the pages leave, and goes when that is next to nothing
+            int left = width - pageIsland.getWidth() - (menuIsland.getWidth() - (title.getVisibility() == View.GONE ? 0 : title.getWidth())) - 3 * gap;
+            title.setMaxWidth(Math.max(0, Math.min(look.dp(120), left)));
+            title.setVisibility(left < look.dp(48) ? View.GONE : View.VISIBLE);
+        }
         boolean top = width > 0 && menuIsland.getWidth() + row.getWidth() + pageIsland.getWidth() + 4 * gap <= width;
         FrameLayout.LayoutParams p = (FrameLayout.LayoutParams) toolIsland.getLayoutParams();
         int want = (top ? Gravity.TOP : Gravity.BOTTOM) | Gravity.CENTER_HORIZONTAL;
@@ -159,6 +166,7 @@ final class Chrome {
     /** The controls as the notepad now is: the tool in hand marked, the page, the panel for the tool or the selection. */
     void draw() {
         for (NotepadView.Tool t : NotepadView.Tool.values()) mark(toolButtons[t.ordinal()], n.tool == t);
+        toolButtons[NotepadView.Tool.HAND.ordinal()].setVisibility(n.byFinger() ? View.VISIBLE : View.GONE); // with a pen, every finger is one
         shapeIcon.setImageDrawable(look.icon(c, n.tool == NotepadView.Tool.SHAPE ? n.shape.icon : "shapes", iconColor(n.tool == NotepadView.Tool.SHAPE)));
         int p = n.currentPage();
         pageLabel.setText(n.scene.pages.isEmpty() ? "—" : (p + 1) + " / " + n.scene.pages.size());
@@ -253,7 +261,7 @@ final class Chrome {
             // its own way out: an × at the top right (the palette button in the menu brings it back)
             LinearLayout top = new LinearLayout(c);
             top.setGravity(Gravity.END);
-            top.addView(button("close", "Hide the side panel (the palette button at the top left shows it again)", v -> setPanel(false)));
+            top.addView(button("close", compact ? "Hide the tool's options (a second tap on the tool shows them again)" : "Hide the side panel (the palette button at the top left shows it again)", v -> setPanel(false)));
             panel.addView(top, new LinearLayout.LayoutParams(-1, -2));
         }
         switch (k) {

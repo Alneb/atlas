@@ -2,30 +2,44 @@
 
 The requirements: a native Rust app for Android, built without downloading the whole Android SDK; the app is simple — the capture part, a small UI to find the vault, and plugins. It must be very fast and reachable by a shortcut like the screenshot one, offering the last screen as a screenshot, the clipboard, typed text, or all of them; sharing files into it stays important. Android came first.
 
-## The phone app
+## The Android app
 
-`crates/atlas-android/phone` is Atlas on a phone (`atlas.apk`, `org.atlas.app`): Kotlin and Compose. Tablets with a Boox
-pen have **Atlas for Boox** (`atlas-boox.apk`, `org.atlas.boox`), the older Java screens described further down.
+`crates/atlas-android/phone` is Atlas on Android: Kotlin and Compose, one app in two flavours. `phone` is `atlas.apk`
+(`org.atlas.app`), `boox` is `atlas-boox.apk` (`org.atlas.boox`) for e-ink tablets. The Java screens that were Atlas for
+Boox before (`AtlasActivity`) are discontinued and in no APK's icon any more; what this guide says of them further down
+is history. The Java under the screens stays: the vaults, the sign-ins, the readers, the notepad.
 
-- **An update of the app before it.** The Java screens were `org.atlas.app` until this app took their place. It keeps
-  their package, signing key and data, and the names Android remembers: the icon (`AtlasActivity`, now an alias of
+- **On a Boox** (`LocalEInk`, `Theme.kt`; `Edition.BOOX`): black on white whatever the system says, everything 12 % larger, no
+  ripple, nothing that fades or slides, a calm refresh after each change of place, the notification bar hidden. On any
+  wide screen the page is at most 760 dp wide.
+
+- **An update of the app before it.** Both packages had the Java screens until this app took their place. It keeps
+  each one's package, signing key and data, and the names Android remembers: the icon (`AtlasActivity`, now an alias of
   `MainActivity`), `ScreenService`, `CaptureTile`, `TodayWidget`, `CaptureIcon`. Renaming one would take the icon off the
   home screen or switch capture off in the accessibility settings.
-- **PDFs and drawings** open in the app's own readers and editor. On a Boox they open in Folium when it is installed
-  (`Folium.java`): a PDF by `io.github.alneb.folium.READ`, a drawing by `…DRAW`, each with the extra `link` = the vault's
-  address on its server, the path, the place. A folder with no server, or a Folium that cannot take the file, stays in
-  Atlas's own.
+- **PDFs and drawings** open in the app's own readers: a PDF in Books, a drawing in the notepad (`Notepad.java`). Where no
+  pen was ever used a finger writes there: one finger with the tool in hand, two move and zoom, a tap of two undoes, of
+  three redoes; the hand tool moves the page with one, and a drawing with something in it opens with the hand. The first
+  touch of a pen ends that for good on the device (`PenInput.fingerWrites`), and fingers only move the page. It is the same on a
+  PDF while its pen tools are out (`PageInk.fingers`), two fingers sideways turning the page. "Open in
+  Excalidraw" in the notepad's menu is the web editor. On an ordinary device that is always so. On a Boox (told by the
+  device, not only by Atlas's package) they open in Folium when it is there, released or debug build
+  (`Folium.java`; Vaults says which it is and why): a PDF by `io.github.alneb.folium.READ`, a drawing by `…DRAW`, each with the extra `link` = the vault's
+  address on its server, the path, the place. A vault that is only a folder of the tablet goes there too: `FolderDoor.java` tells the released
+  Folium (known by its signature) where the core serves that folder and this run's key. A drawing without pages (an endless canvas), or a Folium that cannot take the file, stays in
+  Atlas's own. Folium asks for the sign-in when it does not know the vault's server, then opens the file; Back leads to
+  Atlas again. The place is a link's: `page=3` in a PDF; `Page 2`, a page's name or `^frame=<id>` in a drawing.
 
 - **One design.** Today, Notes (projects, then folders), Search and Calendar are native screens made of the few pieces
   in `Parts.kt`; one look (`Theme.kt`). A note opens to read natively (`Markdown.kt` takes it apart, `NoteText.kt` draws
   it, formulas included); only writing opens the page's editor (`EditorActivity`), loaded once and kept.
 - **One core.** `Door.kt` is the only way to what is under the screens: the vaults, the core inside the app or the
-  server, the sign-ins, the readers of books and PDFs, which are Java shared with the Boox app. `Data.kt` asks the
+  server, the sign-ins, the readers of books and PDFs, which are Java. `Data.kt` asks the
   core and decides nothing it decides.
 - **There at once, and offline.** A folder's vault is on the phone. What the core last answered is kept (`Kept`) and
   shown while it starts; a fault is said beside what is known, never instead of it.
 - **Seen without a phone.** `.github/workflows/phone.yml` compiles it, runs its tests and draws every screen, light and
-  dark, as pictures (the run's `phone-pictures`). The app itself is made after the other two APKs: `build-apk.sh` with
+  dark, as pictures (the run's `phone-pictures`). The apps themselves are made after the capture APK: `build-apk.sh` with
   `ATLAS_PHONE_PARTS=<folder>` leaves the core, the plugins and the icons there, and Gradle takes them.
 - **Capture over any app** (`CaptureState.kt` what it holds and does, `CaptureBox.kt` how it looks). The volume keys, the
   accessibility button and the tile open it in a window of the accessibility service (`CaptureFloat.kt`, made by `ScreenService` through `Edition.window`), so the app under
@@ -36,8 +50,23 @@ pen have **Atlas for Boox** (`atlas-boox.apk`, `org.atlas.boox`), the older Java
   Undo is offered only when the core says which line it wrote. Speech uses the phone's own recogniser, on the device where
   Android has it there, else the phone's speech service, which may send the sound to its maker.
   Reading the screen, sending and the outbox are shared with the other apps (`ScreenService`, `CaptureIn`, `CaptureSend`, `Outbox`).
-- **The vault's plugins** are under Notes → Apps: those with a screen of their own in the app (Manga, Audiobookshelf) open
-  there, the others (mail, the calendar's full page, the Library) in the vault's page.
+- **The vault's plugins** have a tab, Apps (`AppsScreen`), with the unread mail beside Email. What is used every day
+  is native (mail, the Library; the calendar is a tab), Manga and Audiobookshelf have their own Java screens, and every other
+  plugin keeps its page of the vault: it is written once. A plugin that only a server runs (finance) is listed when the vault
+  is that server's own, whose page runs it there. Where an app made for the same thing is installed (Tankobon for Manga: `Instead.kt`), it opens instead; a
+  `.cbz` of the vault still opens in Atlas.
+- **Mail** (`Mail.kt`, `MailScreens.kt`): the engine of whatever plugin provides `mail`, asked on the vault's server, also
+  for a folder with its copy there. Conversations, reading (a page of HTML without scripts, its outside pictures left out),
+  answering, drafts, files, archive, trash, snooze, each to be undone. A call waits 200 s, so a slow mail is not said unsent.
+- **The Library** (`Library.kt`, `LibraryScreens.kt`): the catalog's `kinds`, then one query of the notes (`/api/base/query`),
+  read as the plugin's own page reads them (`main.js` `librarySource`, `start.ts`): a change of rules there is made here too.
+  What is begun, what next and why (from the person's own ratings), then every library by its covers, with search and shelves.
+  A thing's screen writes its rating and shelf to its note; + takes a link, an ISBN or a title and asks when several match.
+  What a server holds (Jellyfin…) is on the whole Library page, in the menu.
+- **The calendar** (`CalendarScreens.kt`): events and tasks made, changed, moved and deleted, one of a series or those after
+  it, each to be undone; an invitation answered.
+- **Folium's vaults**: Folium lists Atlas's (`FolderDoor.java`, for the released Folium by its signature). A folder is handed
+  over as it is; a server's sign-in only after "Let Folium use your sign-in?" (`LendActivity.java`).
 - **What plays** is above the tabs (`NowPlaying`); reminders ring with the app closed.
 - **The home-screen widget** is shared (`TodayWidget`); its taps come here through `Edition.front` and `Edition.box`.
 - **The pen**: + → Draw in the capture box opens a sheet of paper (`Sketch.kt`, the pen canvas `PenView`); the drawing goes with the
@@ -192,6 +221,13 @@ Two versions were asked for: one with just the capture, where opening the app no
 - **Checking without a phone**: `get-toolchain.sh --emulator` fetches Google's emulator and an Android 15 x86_64 image into `local/toolchains/` (~2 GB, checksums checked); `build-apk.sh --emulator` adds the x86_64 library to the APKs; `run-emulator.sh start | shot <png> | stop` makes a phone-sized virtual device by hand (no avdmanager; the system's adb linked as platform-tools), boots it headless and installs the APKs. One heavy job at a time: the emulator takes 4 cores and 3 GB. `run-emulator.sh plugin <package> <plugin id> <file>` makes a test vault inside the app (the image's root shell), puts the file in its `drawings/`, points the app at it and opens the native plugin on it — e.g. `plugin org.atlas.boox notepad my.excalidraw`; write with a simulated pen: `adb -s emulator-5580 shell input stylus swipe …` or `input stylus motionevent DOWN|MOVE|UP x y` (a finger pans). The GPU mode defaults to `swangle_indirect`: `swiftshader_indirect` segfaulted in qemu's RenderThread on the development host; `ATLAS_EMU_RAM=2048` when memory is short.
 
 
+- **One sign-in per server** (`Vaults.alike`): the token, the gate's session and the cookies count for every vault of the same
+  server (what stands before `/v/`), with or without a slash at the address's end. A second vault is asked for with them first
+  (`VaultChoice.enter`) and needs no sign-in when they open it; signing in again, or forgetting the sign-in, goes for all of them.
+  Another Atlas server behind the same sign-in in front is reached with the app's session (`Authelia.inFrontOf(target, cookie)`),
+  and asks only to let the device in. No other host gets any of it. A new sign-in in the app drops the browser's older session,
+  which used to be sent beside the new one: a gate that reads only the first of two would ask again (porter tries them all).
+
 **Two sign-in bugs fixed**:
 - **The ways in were never drawn.** `VaultChoice.offer` built an `AlertDialog` with both `setMessage(…)` and `setItems(…)`; Android shows only the message when both are set, so behind Authelia the dialog said *"A sign-in stands in front of this server…"* and offered nothing but Cancel. Now `VaultChoice.choose` puts the explanation and the ways in (`Look.row`s: **Sign in here** — password, one-time code; **Sign in in the browser** — security key; **A token or a header…**; **Look again** when nothing answered) in one custom view. Never combine `setMessage` with `setItems` / `setSingleChoiceItems` in this app.
 - **The Boox app's token went to the wrong app.** All full editions asked the server as `app=atlas`, so `/auth/app` sent the token to `org.atlas.app://signed-in`, the plain Atlas app's address, not `org.atlas.boox`'s. Now `SignIn.app` names the edition (`boox`, server.rs `APPS` knows it, test `behind_a_gate_the_phone_gets_the_gates_cookies`) for the browser path; the in-app path (`SignInWebActivity`) asks by scope only (`SignIn.scopeApp`) and catches any `org.atlas.*://signed-in` redirect itself (`SignIn.isReturn`), so it also works against a server deployed before `boox` existed. A refusal (`?error=`) is now shown, not silently closed.
@@ -336,6 +372,14 @@ For YouTube and YT Music the URL matters: it is passed on to TubeArchivist or an
 - **The Library tab** is the page's Libraries; the app's own readers (Books, Manga) are tabs of it that open the
   reader (`AtlasNative.nativePlaces` / `openPlace`, `registerNativeLibrary`), standing in for their plugins' page
   libraries; the ⋯ menu no longer lists them.
+- **Every folder with a copy on a server is synced, in use or not** (`SyncJob`): when the app opens, a few seconds after
+  it is left, and about every hour while it is closed (Android decides the moment). Choosing the server's vault in a
+  folder's details ("Sync with a server…") also switches Atlas's own sync on for it, so all of the folder is carried; one
+  found by its name only is not switched on by itself.
+- **A file saved here never replaces a newer one**, with a connection or without, on a server or in a folder (`Versions`, `PendingWrites`): it takes the server's
+  place only when that is still the version it was made from; else it goes beside it as a conflict copy, listed in Sync
+  conflicts, and later saves of the open file go to the copy until the server's is read again. With a
+  connection the core does the check (`base_mtime`).
 - **The mirror**: `Core.mirror` gives the in-app core a folder's mirror and the phone's
   sign-in for it; Settings → Vaults shows a folder and its mirror as one row, and a server vault's details offer
   "Its copy on this device…". A capture of a folder vault is always written by the in-app core (`toFolder`), mirrored
@@ -586,15 +630,9 @@ and a live server to confirm.
 
 ## A plugin's own launcher icon
 
-Audiobooks and Manga each show in the phone's launcher as an app of their own, beside Atlas: a native plugin says so in
-its manifest (`[android] launcher = { label, icon, home }`, PLUGIN-API.md), and `build-apk.sh` makes the entry —
-`scripts/dev/android-launchers.mjs` writes an `<activity>` per launcher into the full apps' manifest at its marker (its
-own `LAUNCHER` filter, label, an adaptive icon of the app's icon on Atlas's tile, and its own `taskAffinity`, so it is
-its own app in recents), the icon into `mipmap-anydpi-v26/ic_plugin_<id>.xml`, and an empty `PluginLaunchers.<id>`
-subclass of `PluginActivity` for it to name. `PluginActivity` reads the plugin and its place from the entry's
-meta-data: the plugin's native home opens in Atlas's own process, on the same core and the vault in use (no vault yet:
-it says to choose one first). The Boox app gets the same entries under its own package. The generator is tested by
-`node --test scripts/dev/android-launchers.test.mjs` (build-apk.sh runs it first).
+A native plugin may have an icon of its own in the phone's launcher (`[android] launcher = { label, icon, home }`,
+PLUGIN-API.md; made by `scripts/dev/android-launchers.mjs`). None of this repository's plugins has one: they are in the
+app, under Apps.
 
 ## Plugins bundled in the app
 

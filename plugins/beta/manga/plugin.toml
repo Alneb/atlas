@@ -22,7 +22,6 @@ net = ["*"]
 [android]
 main = "org.atlas.plugins.manga.Manga"
 opens = ["*.cbz"]                      # and a folder of pictures, a `suwayomi:<chapter id>/<name>` chapter, the app's own `manga:library` and `manga:series/<key>` (Manga.opens): the library, a series and the reader, native
-launcher = { label = "Manga", icon = "pages", home = "manga:library" } # its own app in the launcher (android-launchers.mjs)
 
 [[setting]]
 key = "folder"

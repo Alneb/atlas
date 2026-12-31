@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # The phone app's APK from the NDK and two small pieces of Google's repository, all in atlas/local/toolchains/
 # (docs/guides/ANDROID.md): no SDK manager, no Gradle, no Android Studio.
-#   bash crates/atlas-android/build-apk.sh [--debug] [--emulator] [capture|boox]   → target/dist/android/atlas-capture.apk, atlas-boox.apk
+#   bash crates/atlas-android/build-apk.sh [--debug] [--emulator] [capture|atlas]   → target/dist/android/atlas-capture.apk
 # --emulator: the library for x86_64 too, so the same APKs run in the emulator (run-emulator.sh).
-# Two apps from one library and one dex: "Atlas capture" (the capture box, its launcher opening Settings) and "Atlas for
-# Boox" (the full app, always in e-ink mode, with the pen: Edition.java) — android/AndroidManifest.{capture,boox}.xml.
-# Atlas on the phone (atlas.apk) is made by Gradle (phone/) from what this leaves with ATLAS_PHONE_PARTS=<folder>.
+# "Atlas capture" (the capture box, its launcher opening Settings: android/AndroidManifest.capture.xml) is made here whole.
+# Of Atlas itself (atlas.apk, atlas-boox.apk) this makes the core and the plugins, left in ATLAS_PHONE_PARTS=<folder>;
+# Gradle (phone/) makes the apps from them.
 set -euo pipefail
 repo=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)
 tc=$repo/local/toolchains
@@ -13,8 +13,8 @@ ndk=$tc/android-ndk-r30
 bt=$(dirname "$(ls "$tc"/unpack/*/aapt2 | head -1)")                      # build-tools: aapt2, zipalign, apksigner
 jar=$(ls "$tc"/unpack/*/android.jar | head -1)                              # the platform's API stubs
 api=26                                                                       # Android 8.0 and newer
-profile=release; apps="capture boox"; abis="aarch64:arm64-v8a"
-for a in "$@"; do case "$a" in --debug) profile=debug;; --emulator) abis="$abis x86_64:x86_64";; capture|boox) apps=$a;; *) echo "[apk] unknown argument $a" >&2; exit 2;; esac; done
+profile=release; apps="capture atlas"; abis="aarch64:arm64-v8a"
+for a in "$@"; do case "$a" in --debug) profile=debug;; --emulator) abis="$abis x86_64:x86_64";; capture|atlas) apps=$a;; *) echo "[apk] unknown argument $a" >&2; exit 2;; esac; done
 for p in "$ndk/toolchains/llvm/prebuilt/linux-x86_64/bin" "$bt/aapt2" "$jar"; do [ -e "$p" ] || { echo "[apk] missing $p (docs/guides/ANDROID.md, Toolchain)" >&2; exit 1; }; done
 bin=$ndk/toolchains/llvm/prebuilt/linux-x86_64/bin
 out=$repo/target/dist/android; mkdir -p "$out" "$repo/target/tmp"
@@ -22,7 +22,7 @@ out=$repo/target/dist/android; mkdir -p "$out" "$repo/target/tmp"
 work=$(mktemp -d "${TMPDIR:-$repo/target/tmp}/apk.XXXXXX"); trap 'rm -rf "$work"' EXIT
 
 # the native library, per app: the capture app's without the server (`full`), the full app's with it
-full_app() { [ "$1" = boox ]; }
+full_app() { [ "$1" = atlas ]; }
 native() { # native <app> → $work/lib-<app>/<abi>/libatlas_android.so
   local feat=; full_app "$1" && feat="--features full"
   for pair in $abis; do
@@ -65,7 +65,7 @@ engines() {
     done
   done
 }
-case " $apps " in *" boox "*) engines ;; esac
+case " $apps " in *" atlas "*) engines ;; esac
 
 # The plugin engines compiled for Android (helpers/<abi>/<name>), beside our library as libhelper_<name>.so. No Python:
 # every first-party helper a phone runs is JavaScript in the core (docs/guides/ANDROID.md).
@@ -81,7 +81,7 @@ for app in $apps; do full_app "$app" && for pair in $abis; do helpers_for "$app"
 # The plugins the full apps carry (docs/guides/ANDROID.md, "Plugins bundled in the app"): every phone-ready plugin's
 # run-time files as the APK's plugins/<id>/ assets; the app brings a folder vault's older copies up to them on opening
 # it (Bundled.java → plugin_install::sync_bundled). The selection's test first: a wrong rule fails the build.
-case " $apps " in *" boox "*)
+case " $apps " in *" atlas "*)
   echo "[apk]   the carried plugins (scripts/dev/bundle-plugins.mjs)"
   node --test "$repo/scripts/dev/bundle-plugins.test.mjs"
   node "$repo/scripts/dev/bundle-plugins.mjs" copy "$work/assets-full"
@@ -98,7 +98,7 @@ mapfile -t plugin_dirs < <(bash "$repo/crates/atlas-android/native-plugins.sh" "
 # the class it names (android-launchers.mjs; its test first)
 node --test "$repo/scripts/dev/android-launchers.test.mjs"
 mkdir -p "$work/launcher-res"
-node "$repo/scripts/dev/android-launchers.mjs" "$repo/crates/atlas-android/android/AndroidManifest.boox.xml" "$work/AndroidManifest.boox.xml" "$work/launcher-res" "$work/PluginLaunchers.java" org.atlas.boox
+node "$repo/scripts/dev/android-launchers.mjs" "$repo/crates/atlas-android/phone/src/main/AndroidManifest.xml" "$work/AndroidManifest.atlas.xml" "$work/launcher-res" "$work/PluginLaunchers.java" org.atlas.app
 plugin_java=(); for d in "${plugin_dirs[@]+"${plugin_dirs[@]}"}"; do while IFS= read -r f; do plugin_java+=("$f"); done < <(find "$d" -name '*.java'); done
 javac -nowarn -source 17 -target 17 -cp "$jar" -d "$work/classes" "$repo"/crates/atlas-android/android/java/org/atlas/capture/*.java "$repo"/crates/atlas-android/android/java/org/atlas/notepad/*.java "$work/NativePlugins.java" "$work/PluginLaunchers.java" "${plugin_java[@]+"${plugin_java[@]}"}"
 "$bt/d8" --release --min-api $api --lib "$jar" --output "$work" $(find "$work/classes" -name '*.class')
@@ -108,30 +108,29 @@ cargo run -q -p atlas-android --bin android-res -- "$work/res"
 "$bt/aapt2" compile --dir "$work/res" -o "$work/res.zip"
 key=$tc/atlas-debug.keystore
 [ -f "$key" ] || keytool -genkeypair -keystore "$key" -storepass atlas-debug -keypass atlas-debug -alias atlas -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Atlas debug" >/dev/null 2>&1
-# What the phone app (phone/, built by Gradle after this) takes from here: the core, the carried plugins, the icons
-if [ -n "${ATLAS_PHONE_PARTS:-}" ] && [ -d "$work/lib-boox-arm64-v8a" ]; then
+# What Atlas (phone/, built by Gradle after this) takes from here: the core, the carried plugins, the icons
+if [ -n "${ATLAS_PHONE_PARTS:-}" ] && [ -d "$work/lib-atlas-arm64-v8a" ]; then
   mkdir -p "$ATLAS_PHONE_PARTS/assets"
-  cp -r "$work/lib-boox-arm64-v8a/lib" "$ATLAS_PHONE_PARTS/"
-  cp -r "$work/assets-boox-arm64-v8a/." "$ATLAS_PHONE_PARTS/assets/"
-  # the icons made here; the resources of android/res are the phone app's already
+  for pair in $abis; do cp -r "$work/lib-atlas-${pair#*:}/lib" "$ATLAS_PHONE_PARTS/"; done
+  cp -r "$work/assets-atlas-arm64-v8a/." "$ATLAS_PHONE_PARTS/assets/"
+  # the icons made here; the resources of android/res are the app's already
   mkdir -p "$ATLAS_PHONE_PARTS/res/drawable"
   for f in "$work"/res/drawable/ic_*.xml; do [ -e "$repo/crates/atlas-android/android/res/drawable/$(basename "$f")" ] || cp "$f" "$ATLAS_PHONE_PARTS/res/drawable/"; done
 fi
-# One APK per ABI: the phone's arm64 one is <name>.apk, the emulator's
+# The capture APK, one per ABI: the phone's arm64 one is <name>.apk, the emulator's
 # x86_64 one <name>-x86_64.apk — neither carries the other's libraries.
 for app in $apps; do
+  full_app "$app" && continue # Gradle's
   for pair in $abis; do
   abi=${pair#*:}
   name=atlas-$app$([ "$abi" = arm64-v8a ] || echo "-$abi")
   manifest=$repo/crates/atlas-android/android/AndroidManifest.$app.xml
-  [ "$app" = boox ] && manifest=$work/AndroidManifest.boox.xml # with the plugins' launcher entries
   echo "[apk] 3/4 $name: linked with $(basename "$manifest"), the library and the code in, aligned"
   # a new version number every build (minutes since 1970) and the commit in its name, so the phone sees an update;
   # the name starts with the manifest's (scripts/dev/release-version.mjs sets it)
   vname=$(grep -o 'android:versionName="[^"]*"' "$manifest" | cut -d'"' -f2)
   [ -n "$vname" ] || { echo "[apk] no android:versionName in $(basename "$manifest")" >&2; exit 1; }
-  assets=; [ -d "$work/assets-$app-$abi" ] && assets="-A $work/assets-$app-$abi"
-  "$bt/aapt2" link -o "$work/$name.apk" -R "$work/res.zip" $assets -0 zip --auto-add-overlay --manifest "$manifest" -I "$jar" --min-sdk-version $api --target-sdk-version 35 \
+  "$bt/aapt2" link -o "$work/$name.apk" -R "$work/res.zip" -0 zip --auto-add-overlay --manifest "$manifest" -I "$jar" --min-sdk-version $api --target-sdk-version 35 \
     --replace-version --version-code $(( $(date +%s) / 60 )) --version-name "$vname-$(git -C "$repo" rev-parse --short HEAD)"
   cp "$work/classes.dex" "$work/lib-$app-$abi/" && (cd "$work/lib-$app-$abi" && zip -q -r "../$name.apk" lib classes.dex)
   "$bt/zipalign" -P 16 -f 4 "$work/$name.apk" "$work/$name-aligned.apk"

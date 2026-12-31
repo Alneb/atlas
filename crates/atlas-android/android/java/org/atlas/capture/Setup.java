@@ -201,6 +201,11 @@ final class Setup {
         vaults.setMirror(folder, server);
         if (server != null) ANSWERED.remove(server);
         if (a instanceof AtlasActivity) ((AtlasActivity) a).mirrorChanged(folder);
+        android.content.Context app = a.getApplicationContext();
+        new Thread(() -> {
+            try { if (server == null) SyncJob.link(app, folder); else SyncJob.turnOn(app, folder); }
+            catch (java.io.IOException e) { a.runOnUiThread(() -> android.widget.Toast.makeText(app, "Not synced yet: " + e.getMessage(), android.widget.Toast.LENGTH_LONG).show()); }
+        }, "mirror-set").start();
         draw();
     }
 
@@ -211,7 +216,7 @@ final class Setup {
         for (String p : vaults.list()) if (Server.is(p)) servers.add(p);
         String now = vaults.mirror(folder);
         String[] labels = new String[servers.size() + 2];
-        labels[0] = "None: everything stays in the folder";
+        labels[0] = "Nothing: it stays on this device";
         int at = 0;
         for (int i = 0; i < servers.size(); i++) {
             labels[i + 1] = vaults.title(servers.get(i)) + (servers.get(i).equals(now) && !vaults.mirrorChosen(folder) ? " (same name)" : "");
@@ -219,7 +224,7 @@ final class Setup {
         }
         labels[servers.size() + 1] = "Another server…";
         String inUse = vaults.current();
-        new android.app.AlertDialog.Builder(a).setTitle("Mirror of " + vaults.title(folder))
+        new android.app.AlertDialog.Builder(a).setTitle("Keep " + vaults.title(folder) + " in step with")
             .setSingleChoiceItems(labels, at, (d, w) -> {
                 d.dismiss();
                 if (w == 0) mirrorSet(folder, null);
@@ -244,11 +249,11 @@ final class Setup {
             labels.add(copyOf(v) == null ? "Its copy on this device…" : "Its copy on this device: " + vaults.title(copyOf(v)) + "…"); runs.add(() -> chooseCopy(v));
         }
         if (!server) {
-            labels.add(mirror == null ? "Mirror on a server…" : "Change the mirror…"); runs.add(() -> chooseMirror(v));
+            labels.add(mirror == null ? "Sync with a server…" : "Sync with another server…"); runs.add(() -> chooseMirror(v));
             if (mirror != null) {
                 signInRows(mirror, " (" + Web.host(mirror) + ")", labels, runs);
                 labels.add("Open the server's copy"); runs.add(() -> { vaults.use(mirror); chosen(); draw(); });
-                labels.add("Unlink the mirror"); runs.add(() -> mirrorSet(v, null));
+                labels.add("Stop syncing"); runs.add(() -> mirrorSet(v, null));
             }
         }
         labels.add("Remove from this device"); runs.add(() -> new android.app.AlertDialog.Builder(a)
@@ -257,7 +262,7 @@ final class Setup {
             .setPositiveButton("Remove", (d, w) -> { vaults.remove(v); draw(); })
             .setNegativeButton("Cancel", null).show());
         String where = server ? v + "\n" + vaults.how(a, v)
-            : v.replace("/storage/emulated/0", "~") + (mirror == null ? "\nno mirror" : "\n⇄ " + mirror + "\n" + vaults.how(a, mirror)
+            : v.replace("/storage/emulated/0", "~") + (mirror == null ? "\nonly on this device" : "\n⇄ " + mirror + "\n" + vaults.how(a, mirror)
                 + (vaults.mirrorChosen(v) ? "" : " · found by its name"));
         // our own rows under the address: a dialog given a message and items draws only the message
         LinearLayout box = new LinearLayout(a);

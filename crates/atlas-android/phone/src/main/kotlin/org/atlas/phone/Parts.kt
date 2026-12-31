@@ -34,9 +34,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 
 /** The pieces every screen is made of: one bar, one row, one heading, one empty line, one box to tick. */
@@ -53,15 +59,35 @@ fun Bar(title: String, back: (() -> Unit)? = null, under: String = "", actions: 
     }
 }
 
+/** `text` with what was searched for in bold, from a little before it, so that it is seen in a long line. */
+internal fun marked(text: String, words: String): AnnotatedString {
+    val w = words.trim()
+    val first = if (w.isEmpty()) -1 else text.indexOf(w, ignoreCase = true)
+    if (first < 0) return AnnotatedString(text)
+    val from = if (first < 60) 0 else text.lastIndexOf(' ', first - 30).coerceAtLeast(0)
+    return buildAnnotatedString {
+        if (from > 0) append("…")
+        var at = from
+        while (true) {
+            val k = text.indexOf(w, at, ignoreCase = true)
+            if (k < 0) break
+            append(text.substring(at, k))
+            withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { append(text.substring(k, k + w.length)) }
+            at = k + w.length
+        }
+        append(text.substring(at))
+    }
+}
+
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-fun Line(title: String, detail: String = "", icon: ImageVector? = null, end: String = "", lines: Int = 2, lead: (@Composable () -> Unit)? = null, faint: Boolean = false, hold: (() -> Unit)? = null, click: (() -> Unit)? = null) {
+fun Line(title: String, detail: String = "", icon: ImageVector? = null, end: String = "", lines: Int = 2, lead: (@Composable () -> Unit)? = null, faint: Boolean = false, hold: (() -> Unit)? = null, mark: String = "", click: (() -> Unit)? = null) {
     Row(Modifier.fillMaxWidth().then(if (click != null) Modifier.combinedClickable(onLongClick = hold, onClick = click) else Modifier).heightIn(min = 52.dp).padding(horizontal = 20.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {
         lead?.invoke()
         if (icon != null) Icon(icon, null, Modifier.padding(end = 14.dp).size(20.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
         Column(Modifier.weight(1f)) {
             Text(title, style = MaterialTheme.typography.bodyLarge, color = if (faint) MaterialTheme.colorScheme.onSurfaceVariant else Color.Unspecified, maxLines = lines, overflow = TextOverflow.Ellipsis)
-            if (detail.isNotEmpty()) Text(detail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            if (detail.isNotEmpty()) Text(marked(detail, mark), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
         }
         if (end.isNotEmpty()) Text(end, Modifier.padding(start = 12.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
@@ -77,6 +103,10 @@ fun Part(title: String, more: String = "", tap: () -> Unit = {}) {
         }
     }
 }
+
+/** The ground of a code block, a callout, a table's head: a soft grey, on e-ink a line around it. */
+@Composable
+fun Modifier.ground(shape: Shape): Modifier = if (LocalEInk.current) border(1.2.dp, MaterialTheme.colorScheme.outline, shape) else background(MaterialTheme.colorScheme.surfaceContainer, shape)
 
 @Composable
 fun Quiet(text: String) = Text(text, Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)

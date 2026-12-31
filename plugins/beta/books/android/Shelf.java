@@ -56,7 +56,8 @@ final class Shelf {
     interface FileChange { void apply(JSONObject reading) throws Exception; }
 
     static synchronized void updateFile(Host host, String at, FileChange change) throws Exception {
-        JSONObject r = reading(host, at);
+        String had = host.currentText(at); // one that cannot be read now throws: never written over as if it were empty
+        JSONObject r = had == null || had.trim().isEmpty() ? new JSONObject() : new JSONObject(had);
         change.apply(r);
         host.write(at, r.toString(2).getBytes(StandardCharsets.UTF_8));
     }
@@ -91,8 +92,11 @@ final class Shelf {
     /** The book's entry — spine, at, progress, updated, options, bookmarks — from its note, else its old reading.json. */
     static JSONObject entryOf(Host host, String book) {
         String note = noteOf(host, book);
+        return entryOf(host, book, host.exists(note) ? host.readText(note) : null);
+    }
+
+    private static JSONObject entryOf(Host host, String book, String text) {
         try {
-            String text = host.exists(note) ? host.readText(note) : null;
             java.util.Map<String, String> p = Props.read(text);
             boolean pdf = book.toLowerCase(Locale.ROOT).endsWith(".pdf");
             String place = p.get(pdf ? "reading_page" : "reading_chapter");
@@ -132,11 +136,11 @@ final class Shelf {
     }
 
     static synchronized void update(Host host, String book, Change change) throws Exception {
-        JSONObject e = entryOf(host, book);
-        change.apply(e, new JSONObject());
         String note = noteOf(host, book);
+        String text = host.currentText(note); // throws when it cannot be read now: its bookmarks would be written away
+        JSONObject e = entryOf(host, book, text);
+        change.apply(e, new JSONObject());
         boolean pdf = book.toLowerCase(Locale.ROOT).endsWith(".pdf");
-        String text = host.exists(note) ? host.readText(note) : null;
         if (text == null && !yours(e)) { // barely begun: the place waits in the library's reading.json, no note yet
             final JSONObject entry = e;
             updateFile(host, readingFor(host, book), r -> {
@@ -149,7 +153,7 @@ final class Shelf {
             String name = book.substring(book.lastIndexOf('/') + 1), title = name.replaceFirst("\\.[^.]+$", "");
             note = host.ensureCompanionNote(book, title, new JSONObject().put(pdf ? "pdf" : "book", "[[" + name + "]]"));
             notes.put(book, note);
-            text = host.readText(note);
+            text = host.currentText(note);
         }
         java.util.Map<String, String> set = new java.util.LinkedHashMap<>();
         if (e.has("progress")) set.put("progress", pct(e.optDouble("progress"), 1));

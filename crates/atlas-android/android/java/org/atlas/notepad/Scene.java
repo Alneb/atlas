@@ -306,6 +306,39 @@ final class Scene {
         final Map<String, JSONObject> items = new LinkedHashMap<>(), frames = new LinkedHashMap<>();
         final Set<String> gone = new HashSet<>();
         final Map<String, JSONObject> files = new LinkedHashMap<>();
+
+        /** For a file on the device, until they can be written into the drawing. */
+        String text() throws JSONException {
+            return new JSONObject().put("items", new JSONObject(items)).put("frames", new JSONObject(frames)).put("files", new JSONObject(files)).put("gone", new JSONArray(gone)).toString();
+        }
+
+        static Changes of(String text) throws JSONException {
+            JSONObject o = new JSONObject(text);
+            Changes c = new Changes();
+            fill(c.items, o.getJSONObject("items"));
+            fill(c.frames, o.getJSONObject("frames"));
+            fill(c.files, o.getJSONObject("files"));
+            JSONArray g = o.getJSONArray("gone");
+            for (int i = 0; i < g.length(); i++) c.gone.add(g.getString(i));
+            return c;
+        }
+
+        private static void fill(Map<String, JSONObject> to, JSONObject from) throws JSONException {
+            for (java.util.Iterator<String> k = from.keys(); k.hasNext(); ) { String id = k.next(); to.put(id, from.getJSONObject(id)); }
+        }
+
+        /** These and what was changed after them, as one. */
+        Changes then(Changes later) {
+            if (later == null) return this;
+            for (String id : later.gone) { items.remove(id); frames.remove(id); }
+            gone.removeAll(later.items.keySet());
+            gone.removeAll(later.frames.keySet());
+            items.putAll(later.items);
+            frames.putAll(later.frames);
+            gone.addAll(later.gone);
+            files.putAll(later.files);
+            return this;
+        }
     }
 
     Changes takeChanges() throws JSONException {
@@ -322,7 +355,8 @@ final class Scene {
      *  stays. Off the screen's thread: a drawing with pictures is megabytes to parse and write. */
     static String merge(String onDisk, Changes c) throws JSONException {
         JSONObject scene;
-        try { scene = new JSONObject(onDisk == null || onDisk.isEmpty() ? "{}" : onDisk); } catch (JSONException e) { scene = new JSONObject(); }
+        // one that cannot be understood throws: taken for an empty one, it would be written over
+        scene = new JSONObject(onDisk == null || onDisk.trim().isEmpty() ? "{}" : onDisk);
         JSONArray old = scene.optJSONArray("elements"), els = new JSONArray();
         Map<String, JSONObject> items = new LinkedHashMap<>(c.items), frames = new LinkedHashMap<>(c.frames);
         for (int i = 0; old != null && i < old.length(); i++) {

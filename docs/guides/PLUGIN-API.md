@@ -714,8 +714,8 @@ drawn white on Atlas's tile as an adaptive icon), `home` the native place it ope
 `scripts/dev/android-launchers.mjs` (tested by `android-launchers.test.mjs`), into an `<activity>` of the full apps'
 manifest with its own `LAUNCHER` filter, label, icon and `taskAffinity` — so it shows as its own app in recents — named by
 an empty generated `PluginLaunchers` subclass of `PluginActivity`, which reads the plugin and the place from the entry's
-meta-data. It runs in the same process as Atlas, on the same core and the vault in use. Audiobookshelf
-(`audiobookshelf:home`) and Manga (`manga:library`) have one.
+meta-data. It runs in the same process as Atlas, on the same core and the vault in use. None of this repository's plugins
+has one: they open from the app's Apps tab.
 
 (`place = "…"`, an entry of its own in the app, is still parsed but unused: the app's places are the page's libraries.)
 

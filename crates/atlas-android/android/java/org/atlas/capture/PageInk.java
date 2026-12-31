@@ -164,7 +164,8 @@ public final class PageInk extends View implements PenBar.Pen {
      *  pen's ink, an erasure, a note, a pen tap handed back to `taps`, or a palm (which moves and taps nothing). False:
      *  a finger's, the plugin's. */
     public boolean take(MotionEvent e) {
-        if (!penIn.saw(e)) {
+        boolean pen = penIn.saw(e);
+        if (!pen && !finger(e)) {
             int act = e.getActionMasked();
             if (act == MotionEvent.ACTION_DOWN) palm = penIn.palm(e);
             else if (!palm && penIn.palm(e)) palm = true; // a second, wide contact
@@ -173,7 +174,7 @@ public final class PageInk extends View implements PenBar.Pen {
             return was;
         }
         RectF r = frame.shown();
-        penAt = android.os.SystemClock.uptimeMillis();
+        if (pen) penAt = android.os.SystemClock.uptimeMillis();
         if (select(e)) return true;
         switch (e.getActionMasked()) {
             case MotionEvent.ACTION_DOWN:
@@ -215,6 +216,27 @@ public final class PageInk extends View implements PenBar.Pen {
         }
     }
 
+    /** Whether a finger may write now, and whether the one on the glass does. */
+    private boolean fingers, touch;
+
+    /** The reader's pen tools are out: one finger writes, where no pen was ever used (PenInput.fingerWrites). The reader
+     *  moves and turns the page with two meanwhile. */
+    public void fingers(boolean on) { fingers = on && PenInput.fingerWrites(host.look()); }
+    public boolean fingers() { return fingers; }
+
+    /** Whether this touch is the finger that writes; a second one makes it the reader's, what it had drawn dropped. */
+    private boolean finger(MotionEvent e) {
+        if (e.getActionMasked() == MotionEvent.ACTION_DOWN) touch = fingers && writing && store != null && page >= 0;
+        if (!touch) return false;
+        if (e.getPointerCount() == 1) return true;
+        touch = false;
+        drawing.clear();
+        samples.clear();
+        if (selectingNow) { selectingNow = false; selector.cancel(); }
+        invalidate();
+        return false;
+    }
+
     /** The Select tool: the pen's stroke goes to the reader's selector (the side button still erases). */
     private boolean select(MotionEvent e) {
         int act = e.getActionMasked();
@@ -248,7 +270,7 @@ public final class PageInk extends View implements PenBar.Pen {
      *  the desktop's tilt x / y, −1…1 of 90°, as a browser's PointerEvent gives them) and the ms since the pen came down. */
     private void sample(float pressure, float tilt, float orientation, long at) {
         double tx = Math.toDegrees(Math.atan(Math.tan(tilt) * Math.sin(-orientation))) / 90, ty = Math.toDegrees(Math.atan(Math.tan(tilt) * Math.cos(orientation))) / 90;
-        samples.add(Math.max(0f, Math.min(1f, pressure)));
+        samples.add(touch ? 0.5f : Math.max(0f, Math.min(1f, pressure))); // a finger has none to speak of
         samples.add((float) Math.max(-1, Math.min(1, tx)));
         samples.add((float) Math.max(-1, Math.min(1, ty)));
         samples.add((float) Math.max(0, at - downAt));

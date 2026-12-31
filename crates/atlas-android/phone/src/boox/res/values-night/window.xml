@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- e-ink is white whatever the system says (Theme.kt) -->
+  <color name="page">#FFFFFF</color>
+</resources>

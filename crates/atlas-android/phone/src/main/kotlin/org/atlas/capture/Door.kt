@@ -5,6 +5,9 @@ import android.content.Context
 import org.json.JSONArray
 import org.json.JSONObject
 
+/** The Boox app, or any app here on a Boox. */
+fun onEInk(c: Context) = Look.eink(c)
+
 /** The one way from the new app's screens to what the first app already does without a screen: which vaults this phone
  *  has, the core for a folder or the server for the others, the sign-ins and the readers. In this package because those
  *  classes are private to it. Everything here but the vault list talks to the core: never on the main thread. */
@@ -21,7 +24,19 @@ class Door(context: Context) {
     fun use(vault: String) = vaults.use(vault)
     fun name(vault: String): String = vaults.title(vault)
     fun ownName(vault: String): String = Vaults.name(vault)
+    /** The vault another app means by `want`: its name here, its folder, its address; or the folder here that mirrors that
+     *  address, as Folium names it (the one in use first). Null when this device has none. */
+    fun called(want: String): String? {
+        FolderDoor.vault(app, want)?.let { return it }
+        val at = want.trimEnd('/')
+        fun same(v: String?) = v?.trimEnd('/') == at
+        val all = vaults.list()
+        val mirrors = all.filter { !onServer(it) && same(vaults.mirror(it)) }
+        return mirrors.firstOrNull { it == current } ?: all.firstOrNull { same(it) || want == vaults.title(it) || want == Vaults.name(it) } ?: mirrors.firstOrNull()
+    }
     fun onServer(vault: String) = Server.`is`(vault)
+    /** It is on a server, or a folder with its copy there: a plugin's engine that does not run on a phone is asked there. */
+    fun hasServer(vault: String) = onServer(vault) || !vaults.mirror(vault).isNullOrEmpty()
 
     fun mayReadFolders() = VaultChoice.canWriteStorage(app)
     fun askForFolders(from: Activity) = VaultChoice.askStorage(from)
@@ -42,9 +57,11 @@ class Door(context: Context) {
         if (onServer(vault)) return
         if (!Local.running(vault)) Bundled.sync(app, vault)
         Local.of(app, vault)
-        val mirror = vaults.mirror(vault)
-        Core.mirror(vault, mirror ?: "", if (mirror == null) "" else Web.cookies(app, mirror))
+        runCatching { SyncJob.link(app, vault) }.onFailure { android.util.Log.w("AtlasSync", "not linked: $it") }
     }
+
+    /** Every folder with a copy on a server brought in step, not only the one in use. Not on the main thread. */
+    fun syncAll() { SyncJob.all(app) { false } }
 
     /** The address that opens the vault's page in this app's own web view: a folder's is good once (its cookie). */
     fun page(vault: String): String {
@@ -85,7 +102,9 @@ class Door(context: Context) {
 
     /** The plugins with a library of their own among this app's screens, and its address (Manga's, Audiobookshelf's). */
     val screens: Map<String, String> = NativePlugins.ALL.filter { it.opens(it.id() + ":library") }.associate { it.id() to it.id() + ":library" }
-    fun show(from: Activity, plugin: String, address: String) = PluginActivity.start(from, plugin, address)
+    /** The installed app that opens in the place of a plugin's screen, by its name. */
+    fun instead(plugin: String): String? = Instead.name(app, plugin)
+    fun show(from: Activity, plugin: String, address: String) { val other = Instead.opens(from, plugin); if (other != null) from.startActivity(other) else PluginActivity.start(from, plugin, address) }
 
     /** The app's player, whichever screen started it: its state told now and at each change, until what is given back is called. */
     fun watchPlayer(told: (String) -> Unit): () -> Unit {
@@ -119,9 +138,25 @@ class Door(context: Context) {
     fun sendWaiting() = Outbox.retryRefused(app)
     /** As the app opens: the capture notification again after a restart of the phone. */
     fun came() = CaptureWays.post(app)
+    /** The app was left: what was written goes on its way, and the vaults stay in step while it is closed. */
+    fun gone() = SyncJob.left(app)
 
     /** What the editor's page asks of the phone. */
     fun print(from: Activity, title: String, pdf: ByteArray) { val f = SystemPrint.keep(app, pdf); from.runOnUiThread { runCatching { SystemPrint.show(from, title, f) }.onFailure { android.widget.Toast.makeText(from, "Not printed: ${it.message}", android.widget.Toast.LENGTH_LONG).show() } } }
+    /** A Boox: the notification bar hidden, as its readers have it. */
+    fun bars(from: Activity) { if (Edition.of(from) == Edition.BOOX) Shell.bars(from, false) }
+    /** Another place shown: on e-ink, what is left of the one before cleared, without a flash. */
+    fun settled(from: Activity) { if (Look.eink(from)) Look.calmRefresh(from.window.decorView) }
+    val eink = Look.eink(app)
+    /** The screen cleared of every trace, with a flash: only when asked for. */
+    fun cleared(from: Activity) { if (eink) Look.fullRefresh(from.window.decorView) }
+    /** Where PDFs and drawings open on a Boox, in words: a title and why. Null on any other device: always here. */
+    fun folium(): Pair<String, String>? = when {
+        !Folium.wanted(app) -> null
+        Folium.app(app) == null -> if (Folium.installed(app)) "In Atlas, not in Folium" to "The Folium here does not take files from Atlas. Install its newest version." else "In Atlas" to "Folium is not on this tablet."
+        Folium.address(app, Folium.app(app)) == null -> "In Atlas, not in Folium" to "This Folium opens only vaults on a server. Install its newest version."
+        else -> "In Folium" to "Back there leads to Atlas again."
+    }
     fun deviceId(): String = AtlasActivity.deviceId(app)
     fun signIn(from: Activity, url: String, back: String, done: (String) -> Unit) = SignInWebActivity.oauth(from, url, back) { done(it) }
     /** A service's own sign-in page, handed to the vault's core; a server's vault signs in on the server. */

@@ -51,8 +51,8 @@ class Dictation(private val context: Context, private val heard: (String, Boolea
     private fun why(code: Int): String? = when (code) {
         SpeechRecognizer.ERROR_NO_MATCH, SpeechRecognizer.ERROR_SPEECH_TIMEOUT -> null // nothing was said
         SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS -> "Android does not let Atlas use the microphone."
-        SpeechRecognizer.ERROR_NETWORK, SpeechRecognizer.ERROR_NETWORK_TIMEOUT, SpeechRecognizer.ERROR_SERVER -> "The phone's speech service needs a connection."
-        else -> "The phone's speech service stopped (error $code)."
+        SpeechRecognizer.ERROR_NETWORK, SpeechRecognizer.ERROR_NETWORK_TIMEOUT, SpeechRecognizer.ERROR_SERVER -> "The device's speech service needs a connection."
+        else -> "The device's speech service stopped (error $code)."
     }
 
     companion object {

@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -84,7 +85,7 @@ fun Words(text: String, modifier: Modifier = Modifier, style: TextStyle = LocalT
     val scheme = MaterialTheme.colorScheme
     val size = with(density) { style.fontSize.toPx() }
     val formulas = remember(text, size, color) { pieces.filterIsInstance<Span.Math>().associate { it.tex to Formula.draw(it.tex, size, color.toArgb()) } }
-    val links = TextLinkStyles(SpanStyle(color = scheme.primary))
+    val links = TextLinkStyles(SpanStyle(color = scheme.primary, textDecoration = if (LocalEInk.current) TextDecoration.Underline else null)) // black there, as the words are
     val shown = buildAnnotatedString {
         for (p in pieces) when (p) {
             is Span.Text -> withStyle(SpanStyle(
@@ -122,15 +123,15 @@ fun NoteBlock(b: Block) {
             Box(Modifier.width(3.dp).fillMaxHeight().background(scheme.outline, RoundedCornerShape(2.dp)))
             Column(Modifier.padding(start = 12.dp)) { b.blocks.forEach { NoteBlock(it) } }
         }
-        is Block.Callout -> Row(Modifier.fillMaxWidth().padding(vertical = 8.dp).height(IntrinsicSize.Min).clip(RoundedCornerShape(8.dp)).background(scheme.surfaceContainer)) {
-            val tone = when (b.kind) { "warning", "caution", "attention" -> Color(0xFFC8881E); "danger", "error", "bug", "failure", "fail", "missing" -> scheme.error; else -> scheme.primary }
+        is Block.Callout -> Row(Modifier.fillMaxWidth().padding(vertical = 8.dp).height(IntrinsicSize.Min).clip(RoundedCornerShape(8.dp)).ground(RoundedCornerShape(8.dp))) {
+            val tone = if (LocalEInk.current) scheme.primary else when (b.kind) { "warning", "caution", "attention" -> Color(0xFFC8881E); "danger", "error", "bug", "failure", "fail", "missing" -> scheme.error; else -> scheme.primary }
             Box(Modifier.width(3.dp).fillMaxHeight().background(tone))
             Column(Modifier.padding(horizontal = 12.dp, vertical = 9.dp)) {
                 Words(b.title.ifEmpty { b.kind.replaceFirstChar { it.uppercase() } }, style = type.bodyLarge.copy(fontWeight = FontWeight.SemiBold), color = tone)
                 b.blocks.forEach { NoteBlock(it) }
             }
         }
-        is Block.Code -> Box(Modifier.fillMaxWidth().padding(vertical = 8.dp).clip(RoundedCornerShape(8.dp)).background(scheme.surfaceContainer).horizontalScroll(rememberScrollState())) {
+        is Block.Code -> Box(Modifier.fillMaxWidth().padding(vertical = 8.dp).clip(RoundedCornerShape(8.dp)).ground(RoundedCornerShape(8.dp)).horizontalScroll(rememberScrollState())) {
             Text(b.text, Modifier.padding(12.dp), style = TextStyle(fontFamily = FontFamily.Monospace, fontSize = 13.sp, lineHeight = 19.sp), color = scheme.onSurface, softWrap = false)
         }
         is Block.Formula -> {
@@ -166,7 +167,7 @@ private fun ListItem(b: Block.Item) {
     var changed by remember(b) { mutableStateOf(false) } // shown at once, before the vault has answered
     val done = b.task != null && b.task != changed
     Row(Modifier.fillMaxWidth().padding(start = (b.depth.coerceAtMost(6) * 18).dp, top = 2.dp, bottom = 2.dp)) {
-        if (b.task != null) Tick(done, Modifier.padding(top = 1.dp)) { if (!changed) { changed = true; act.tick(b.line, b.task) { changed = false } } }
+        if (b.task != null) Tick(done, Modifier.offset(y = (-1).dp)) { if (!changed) { changed = true; act.tick(b.line, b.task) { changed = false } } }
         else Text(b.mark ?: "•", Modifier.widthIn(min = 22.dp).padding(end = 6.dp), style = MaterialTheme.typography.bodyLarge, color = scheme.onSurfaceVariant)
         val (words, fields) = remember(b) { if (b.task != null) taskParts(b.text) else b.text to "" }
         Column(Modifier.padding(start = if (b.task != null) 8.dp else 0.dp)) {

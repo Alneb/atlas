@@ -38,6 +38,7 @@ import java.util.Set;
 final class NotepadView extends LinearLayout implements NativePlugin.Back {
     /** The tools of the island (Chrome), each with its icon and what it does. */
     enum Tool {
+        HAND("hand", "Move the page with one finger, or turn it with a swipe"),
         PEN("pen", "Pen — tap again to hide or show its pens, colours and widths"),
         ERASER("eraser", "Eraser — tap again for whole strokes, part of strokes, clear the page"),
         LASSO("lasso", "Lasso: circle strokes to move, resize, turn, copy, recolour or delete them"),
@@ -135,8 +136,23 @@ final class NotepadView extends LinearLayout implements NativePlugin.Back {
         holdScreen();
         try { scene.perRow = Math.max(1, Math.min(6, Integer.parseInt(settings.optString("per_row", "4").trim()))); } catch (NumberFormatException e) { /* the default */ }
         scene.paper = Page.Paper.of(settings.optString("paper", "blank"));
-        boolean existed = host.exists(path);
-        scene.load(existed ? host.readText(path) : null, host, density);
+        String text = null;
+        try {
+            text = host.currentText(path);
+            java.io.File left = host.unsaved(path);
+            if (left.isFile()) { // drawn before, and closed before it could be saved
+                owed = Scene.Changes.of(new String(java.nio.file.Files.readAllBytes(left.toPath()), java.nio.charset.StandardCharsets.UTF_8));
+                text = Scene.merge(text, owed);
+                saveSoon();
+            } else if (text != null && !text.trim().isEmpty()) new JSONObject(text); // a damaged one is not shown as an empty one
+        }
+        catch (java.io.IOException | JSONException e) {
+            unread = true;
+            host.toast("Cannot be opened now: " + e.getMessage());
+            post(() -> host.activity().finish());
+        }
+        boolean existed = unread || text != null;
+        scene.load(text, host, density);
         joinLive();
         lastShown = LastPages.of(host, path); // read as the drawing is, here
         boolean fresh = scene.pages.isEmpty() && scene.items.isEmpty();
@@ -149,12 +165,20 @@ final class NotepadView extends LinearLayout implements NativePlugin.Back {
         stage = new FrameLayout(host.activity());
         pad = new Pad(this);
         stage.addView(pad, new FrameLayout.LayoutParams(-1, -1));
+        // opened to look at, where a finger writes: the first touch must not leave a line. A new one is for writing.
+        if (byFinger() && existed && !scene.items.isEmpty()) tool = Tool.HAND;
         chrome = new Chrome(this, stage);
         addView(stage, new LayoutParams(-1, 0, 1f));
         drawBar();
     }
 
     // ---- the toolbar ---------------------------------------------------------------------------------------------
+
+    /** Whether a finger writes here (PenInput.fingerWrites): the hand is among the tools then. */
+    boolean byFinger() { return org.atlas.capture.PenInput.fingerWrites(look); }
+
+    /** This device in the others' live view. */
+    private String me() { return look.eink ? "Boox" : "phone"; }
 
     /** A tap on a tool: it is taken in hand; a second tap on the tool in hand hides or shows its options. */
     void pick(Tool t) {
@@ -1114,7 +1138,7 @@ final class NotepadView extends LinearLayout implements NativePlugin.Back {
         live = host.live(path, new org.atlas.capture.LiveSocket.Listener() {
             @Override public void joined(int peer, String name) {
                 peerNames.put(peer, name);
-                try { live.send(new JSONObject().put("t", "els").put("els", scene.allElements()).put("name", "Boox")); } catch (JSONException e) { /* next change */ }
+                try { live.send(new JSONObject().put("t", "els").put("els", scene.allElements()).put("name", me())); } catch (JSONException e) { /* next change */ }
             }
             @Override public void left(int peer) { pointers.remove(peer); peerNames.remove(peer); if (pad != null) pad.invalidate(); }
             @Override public void message(int from, JSONObject m) {
@@ -1134,7 +1158,7 @@ final class NotepadView extends LinearLayout implements NativePlugin.Back {
         if (live == null) return;
         try {
             org.json.JSONArray els = scene.takeLive();
-            if (els.length() > 0) live.send(new JSONObject().put("t", "els").put("els", els).put("name", "Boox"));
+            if (els.length() > 0) live.send(new JSONObject().put("t", "els").put("els", els).put("name", me()));
         } catch (JSONException e) { /* the next change sends it */ }
     }
 
@@ -1149,7 +1173,7 @@ final class NotepadView extends LinearLayout implements NativePlugin.Back {
         long now = android.os.SystemClock.uptimeMillis();
         try {
             if (pts == null || pts.size() < 2) {
-                if (drafted) { drafted = false; live.send(new JSONObject().put("t", "draft").put("el", JSONObject.NULL).put("name", "Boox")); }
+                if (drafted) { drafted = false; live.send(new JSONObject().put("t", "draft").put("el", JSONObject.NULL).put("name", me())); }
                 return;
             }
             if (now - lastDraft < 80) return;
@@ -1169,7 +1193,7 @@ final class NotepadView extends LinearLayout implements NativePlugin.Back {
                 .put("version", 1).put("versionNonce", 1).put("isDeleted", false).put("locked", true).put("groupIds", new org.json.JSONArray())
                 .put("frameId", JSONObject.NULL).put("boundElements", JSONObject.NULL).put("link", JSONObject.NULL).put("seed", 1)
                 .put("customData", new JSONObject().put("atlasPen", "fountain"));
-            live.send(new JSONObject().put("t", "draft").put("el", el).put("name", "Boox"));
+            live.send(new JSONObject().put("t", "draft").put("el", el).put("name", me()));
             drafted = true;
         } catch (JSONException e) { /* the next one */ }
     }
@@ -1180,7 +1204,7 @@ final class NotepadView extends LinearLayout implements NativePlugin.Back {
         long now = android.os.SystemClock.uptimeMillis();
         if (now - lastPointer < 50 && down) return;
         lastPointer = now;
-        try { live.send(new JSONObject().put("t", "ptr").put("x", x).put("y", y).put("tool", "pointer").put("button", down ? "down" : "up").put("name", "Boox")); }
+        try { live.send(new JSONObject().put("t", "ptr").put("x", x).put("y", y).put("tool", "pointer").put("button", down ? "down" : "up").put("name", me())); }
         catch (JSONException e) { /* the next one */ }
     }
 
@@ -1196,7 +1220,24 @@ final class NotepadView extends LinearLayout implements NativePlugin.Back {
      *  only; a write that cannot reach the server is kept and sent later (PendingWrites). */
     private static final java.util.concurrent.ExecutorService SAVES = java.util.concurrent.Executors.newSingleThreadExecutor();
 
+    /** Changes that could not be written yet; on the saving thread only. */
+    private Scene.Changes owed;
+    private static final int AGAIN_MS = 5_000;
+    /** The drawing could not be read: what is shown is not it, and nothing may be saved over it. */
+    private boolean unread;
+
+    /** Kept on the device, should the drawing be closed before they can be saved: put in when it is opened again. */
+    private void leave(Scene.Changes all) {
+        java.io.File to = host.unsaved(path), part = new java.io.File(to.getPath() + ".part");
+        try {
+            to.getParentFile().mkdirs();
+            java.nio.file.Files.write(part.toPath(), all.text().getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            if (!part.renameTo(to)) throw new java.io.IOException("not renamed");
+        } catch (JSONException | java.io.IOException e) { android.util.Log.e("AtlasNotepad", "unsaved changes not kept: " + e); }
+    }
+
     private void save() {
+        if (unread) return;
         int at = currentPage();
         String page = at >= 0 && at < scene.pages.size() ? scene.pages.get(at).id : null;
         // what changed, taken here (the scene is the screen's); read, merged and written on the saving thread
@@ -1204,14 +1245,22 @@ final class NotepadView extends LinearLayout implements NativePlugin.Back {
         try { changes = scene.unsaved() ? scene.takeChanges() : null; } catch (JSONException e) { host.toast("Not saved: " + e.getMessage()); return; }
         SAVES.execute(() -> {
             if (page != null) LastPages.remember(host, path, page);
-            if (changes == null) return;
+            if (changes == null && owed == null) return;
+            Scene.Changes all = owed == null ? changes : owed.then(changes);
+            owed = all;
             try {
-                String disk = host.exists(path) ? host.readText(path) : null;
-                String text = Scene.merge(disk, changes);
-                host.write(path, text.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+                String text = Scene.merge(host.currentText(path), all);
+                // changed between the reading and the writing: merged into that one
+                for (int tries = 0; !host.writeOver(path, text.getBytes(java.nio.charset.StandardCharsets.UTF_8)); tries++) {
+                    if (tries == 5) throw new java.io.IOException("it is being changed elsewhere all the time");
+                    text = Scene.merge(host.currentText(path), all);
+                }
+                owed = null;
+                host.unsaved(path).delete();
                 host.drawingSaved(path, text);
             } catch (JSONException | java.io.IOException | RuntimeException e) {
-                post(() -> host.toast("Not saved: " + e.getMessage()));
+                leave(all);
+                post(() -> { host.toast("Not saved yet: " + e.getMessage()); removeCallbacks(saveNow); postDelayed(saveNow, AGAIN_MS); });
             }
         });
     }

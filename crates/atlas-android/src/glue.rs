@@ -42,6 +42,12 @@ pub extern "system" fn Java_org_atlas_capture_Core_save(mut env: JNIEnv, _: JCla
 }
 
 #[no_mangle]
+pub extern "system" fn Java_org_atlas_capture_Core_mergeDrawing(mut env: JNIEnv, _: JClass, base: JString, ours: JString, theirs: JString) -> jstring {
+    let (b, o, t) = (arg(&mut env, &base), arg(&mut env, &ours), arg(&mut env, &theirs));
+    ret(&mut env, move || atlas_core::draw_merge::merge(Some(&b), &o, &t).unwrap_or_default())
+}
+
+#[no_mangle]
 pub extern "system" fn Java_org_atlas_capture_Core_attach(mut env: JNIEnv, _: JClass, vault: JString, name: JString, source: JString) -> jstring {
     let (v, n, s) = (arg(&mut env, &vault), arg(&mut env, &name), arg(&mut env, &source));
     ret(&mut env, move || phone::attach(Path::new(&v), &n, Path::new(&s)).to_string())

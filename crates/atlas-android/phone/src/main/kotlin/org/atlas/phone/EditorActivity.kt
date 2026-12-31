@@ -67,7 +67,7 @@ class EditorActivity : ComponentActivity() {
         return try { files.launch(pick); choosing = to; true } catch (e: ActivityNotFoundException) { false }
     }
     fun dictate() = try { words.launch(Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)) }
-        catch (e: ActivityNotFoundException) { Toast.makeText(this, "This phone has no speech recognition", Toast.LENGTH_LONG).show(); said("") }
+        catch (e: ActivityNotFoundException) { Toast.makeText(this, "This device has no speech recognition", Toast.LENGTH_LONG).show(); said("") }
 
     override fun onCreate(state: Bundle?) {
         super.onCreate(state)
@@ -176,8 +176,14 @@ class EditorActivity : ComponentActivity() {
                 val shown = (0 until a.length()).map(a::getJSONObject).firstOrNull { it.optBoolean("active") }?.optString("title").orEmpty()
                 ui.post { title = shown.removeSuffix(".md") }
             }
-            @JavascriptInterface fun fontScale(): String = wrapper.resources.configuration.fontScale.toString()
-            @JavascriptInterface fun nativeOpens(path: String): String = (wrapper.baseContext is EditorActivity && door.reads(path)).toString()
+            /** On e-ink never smaller than the page's own: thin small letters go grey there (Theme.kt does the same). */
+            @JavascriptInterface fun fontScale(): String = wrapper.resources.configuration.fontScale.let { if (door.eink) maxOf(it, 1f) else it }.toString()
+            /** What turns on the page's own e-ink look (ui/src/lib/eink.ts): black on white, larger, nothing moving. */
+            @JavascriptInterface fun eink(): String = door.eink.toString()
+            @JavascriptInterface fun einkRefresh() { ui.post { window()?.let(door::settled) } }
+            @JavascriptInterface fun einkClear() { ui.post { window()?.let(door::cleared) } }
+            @JavascriptInterface fun nativeOpens(path: String): String = // what this window was opened for stays here: a drawing sent to the web editor from its own screen
+                (wrapper.baseContext as? EditorActivity)?.let { it.intent.getStringExtra(PATH) != path && door.reads(path) }.let { it == true }.toString()
             @JavascriptInterface fun openNative(path: String) { ui.post { window()?.let { door.read(it, path) } } }
             @JavascriptInterface fun deviceId(): String = door.deviceId()
             @JavascriptInterface fun dictate() { ui.post { window()?.dictate() } }
